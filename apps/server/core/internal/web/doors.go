@@ -26,7 +26,9 @@ const (
 	// password itself, and those acts take no other word for it.
 	TheOwnerJustAsked
 	// AnyDevice: an app that has no credential yet. Only the two steps of a
-	// pairing stand behind this door, each held by its own bounds.
+	// pairing stand behind this door, each held by its own bounds, and a
+	// first start from an app: where it stands, and its own two steps, held
+	// by the first start's tries and minutes and answered at home alone.
 	AnyDevice
 	// ADevice: a device that was paired, by the credential it sends.
 	ADevice
@@ -55,7 +57,8 @@ func (d Door) forAnApp() bool {
 
 // encrypted says whether a door's routes are answered only over an encrypted
 // connection: those that carry what opens something, a device's credential
-// or a play's reference. The two steps of a pairing carry nothing that does.
+// or a play's reference. The two steps of a pairing carry nothing that
+// does, nor do those of a first start from an app.
 func (d Door) encrypted() bool {
 	return d == ADevice || d == APlay
 }
@@ -194,6 +197,12 @@ func (s *Server) throughForAnApp(route Route) http.Handler {
 			return
 		}
 		c := &call{from: cameFrom(r)}
+		// Before anything is read of it: from outside the home, what makes
+		// a server somebody's is not there to be tried.
+		if route.AtHomeAlone() && !s.callers.ownerMay(c.from) {
+			writeFailure(w, http.StatusForbidden, contract.Refused)
+			return
+		}
 		if route.Door == ADevice {
 			device, err := s.devices.Who(bearer(r))
 			if err != nil {

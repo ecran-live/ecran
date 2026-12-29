@@ -90,7 +90,14 @@ func TestOnlyTheNamedRoutesAreAnsweredOutside(t *testing.T) {
 			a.form = url.Values{"password": {password}, "code": {code}}
 			before := b.recordsFile()
 			answer := b.do(a)
-			turnedAway := answer.Code == http.StatusForbidden && strings.Contains(answer.Body.String(), notAtHome)
+			// A page says so in words. A route of the contract's that is
+			// answered at home alone says it in the contract's own, which
+			// another of its routes may say for a reason of its own.
+			saysSo := notAtHome
+			if strings.HasPrefix(route.Path, "/v1/") && route.AtHomeAlone() {
+				saysSo = `"word":"` + contract.Refused + `"`
+			}
+			turnedAway := answer.Code == http.StatusForbidden && strings.Contains(answer.Body.String(), saysSo)
 			if turnedAway != route.AtHomeAlone() {
 				t.Errorf("%s %s from %s at %q: %d %s", route.Method, route.Path, a.from, a.host, answer.Code, answer.Body)
 			}

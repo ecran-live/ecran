@@ -292,6 +292,20 @@ README (`apps/server/core/README.md`) has the layers and their rules;
   `packages/contract/vectors`, which an app's code is held to as
   well. Those files change only when the pairing itself is meant to
   change, which every paired app then has to follow.
+- **A server with no owner is made somebody's from an app with nothing
+  in the clear** (`docs/spec/first-start.md`, "From an app";
+  `acts/first_device.go`): the pairing's proof over what the server kept
+  of the word, on a channel of its own (`cpace.AskFirstStart`), held to
+  `vectors/first-start.json` as an app's code is. **An answer is a try
+  until its proof comes** (`FirstStart.Guessed`, `Proved`), counted with
+  the page's; one answer a proof, one device a first start, at home
+  alone (`Route.AtHomeAlone`), every refusal the same word. **It pairs a
+  device and makes no owner**: the word and a password at the first
+  start's own page do, as ever. `GET /v1/server` still tells nobody
+  whether a server has an owner; `GET /v1/first-start` says it at home
+  alone. **A password's field says what it is to a password manager, and
+  the three pages where the owner's is chosen or signs in carry a user
+  name the server reads nowhere** (`TestAPasswordManagerFindsThePasswordFields`).
 - **What is under `/v1` is in `packages/contract/openapi.json`, and
   the other way round** (`TestTheDocumentAndTheRoutesAreEqual`); what
   the server asks a plugin is `plugin-openapi.json`
@@ -1160,6 +1174,8 @@ built yet"), and of its own:
 | The owner's cookie | `__Host-ecran` over HTTPS, `ecran` over plain HTTP |
 | A device's credential | `<id>.<secret>`, in the header `Authorization: Bearer …`; never in an address |
 | A pairing's code | eight digits, shown `1234 5678` |
+| A first start from an app | how a server with no owner is made somebody's from an app that can show a page: the word typed there, proved with the pairing's proof over what the server kept of it, the app paired as the server's first device, and the first start's own page opened in the app. In the contract `GET /v1/first-start` (the kind `first-start`: its one member `state` says `open`, `closed` or `owned`), `POST /v1/first-start` and `POST /v1/first-start/proof`, which carry the pairing's own kinds (`pairing-ask`, `pairing-answer`, `pairing-proof`, `pairing-done`); answered at home alone. Its vector `first-start.json`. In Swift `FirstStarting` (the way), `EcranFirstStart` (its adapter), `FirstStartModel` (the page) |
+| The user name a password manager saves the owner's sign-in under | `owner`: a field the pages carry beside a password that is chosen or asked at the sign-in, and the server reads nowhere |
 | A guest | somebody the owner lets in, until a last day; their device is a guest's device |
 | A guest's link | `https://<a name of the server's>/invite/<secret>`; a page, no part of the contract |
 | A profile | somebody who watches: one of the home's people, or one under a guest. Its id is the making of the device that made it, `everyone` for the first profile of every device; in the contract `GET /v1/profiles`, and `PUT` and `DELETE /v1/profiles/<id>`; on the owner's pages "People", `/people` |

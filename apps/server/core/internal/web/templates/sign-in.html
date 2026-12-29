@@ -1,5 +1,6 @@
 {{define "body"}}
 <form method="post" action="/sign-in">
+<input name="username" type="text" value="owner" autocomplete="username" hidden>
 <label for="password">The owner's password</label>
 <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
 <button type="submit">Sign in</button>

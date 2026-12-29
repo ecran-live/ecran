@@ -76,6 +76,49 @@ func (f *FirstStart) Try(word string, now time.Time) error {
 	return nil
 }
 
+// Held is what was kept of the word, for the proof an app asks for: the two
+// prove to each other that they hold it, and it is never sent. Nothing is
+// counted here: Guessed counts.
+func (f *FirstStart) Held(now time.Time) ([]byte, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if !f.open(now) {
+		return nil, ErrFirstStartClosed
+	}
+	return f.word[:], nil
+}
+
+// Guessed counts an answer that was given to an app: until its proof shows
+// otherwise it is one guess at the word, as a wrong word in the page's form
+// is.
+func (f *FirstStart) Guessed() {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.tries++
+}
+
+// Proved takes back the count of an answer whose asker proved that it holds
+// the word: the right word costs no try, here as in the form. It is refused
+// once the word's minutes are over.
+func (f *FirstStart) Proved(now time.Time) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.closed || now.Sub(f.opened) >= FirstStartLife {
+		return ErrFirstStartClosed
+	}
+	if f.tries > 0 {
+		f.tries--
+	}
+	return nil
+}
+
+// HeldOfWord is what a word hashes to, as whoever was typed it works it out:
+// the word as it was made, whatever case and grouping it was typed in.
+func HeldOfWord(word string) []byte {
+	held := sha256.Sum256([]byte(plainWord(word)))
+	return held[:]
+}
+
 // Close ends the first start for good.
 func (f *FirstStart) Close() {
 	f.mu.Lock()

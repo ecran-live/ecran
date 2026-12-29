@@ -1,0 +1,35 @@
+{
+  "what": "One whole first start from an app with nothing left to chance, for the tests of a server's side and of an app's. Every value is hex but the word and the two plain texts.",
+  "suite": "As a pairing's (pairing.json), but for two things: the channel, and what stands in the code's place, which is held: the SHA-256 of the word as it was made, its 32 letters and digits in capitals with no dash, in ASCII.",
+  "word": "K7QM-2XTR-HB4N-WD6P-JZ3F-ACYE-5LUV-OGS2",
+  "held": "1d12e1c69358806663eda9c08725840c70d293cb70e88d19073361176704c398",
+  "channel": "656372616e20666972737420737461727420313a2061206465766963652061736b732c20612073657276657220616e7377657273",
+  "session": "101112131415161718191a1b1c1d1e1f",
+  "device": {
+    "scalar": "5329914f65fb62f9d64915d8c291fab99e6ee2c6cd4d763e21d55cc471407912",
+    "message": "04d24a673dd9b6f64cd26e27f97db13f3d32b17dbb6dfa44ffae7dac826d0930"
+  },
+  "server": {
+    "scalar": "3319a116d7e5b2267607a202c3d9fdbd862997ee7a91f434f12e2b835ea76882",
+    "message": "d23a76d8f8cf48b400159c431dd051088d8ed034d017ee0878c1c9f6699ad00a"
+  },
+  "key": "270aae448ecafe81c744916a14c741bd7c5bfbdf0d1a73d9d93a1ebd622864c11433676c92cc01ecd4c08964b0638947556ef17306b34bd49ddd9086ffe9549c",
+  "proofs": {
+    "server": "75ba51e1cedefe54bc3d561602da68420238373ceb80ac9e033cb1c3c7d622e0433ffe32dee908e82c3feea50185684dee6cfea19945ae464f9a563fe71486a2",
+    "device": "f585280255e0868eb89dbb7de614f2655876cc4686feb05017d13fe539daee95193650b4a26e374071072dfafb9d970290172ad0f458ca3b91a2f8a33af1114a"
+  },
+  "sealed": {
+    "by_the_device": {
+      "label": "ecran pairing 1: the device, sealed",
+      "key": "7cf397c3aacf9220152eac0a74b7c9b9efd11a9886bcc8eebe2c99babe903929",
+      "plain": "{\"name\":\"The laptop\",\"platform\":\"macos\"}",
+      "sealed": "2f4f57a7f9cf7df40846c37d982010c4efa1da233b6f01e9675208402020e15e93e0c42daa9606eb3be7b5cf84529c89a84fc2c0a3438243"
+    },
+    "by_the_server": {
+      "label": "ecran pairing 1: the server, sealed",
+      "key": "387f7f5f53e3532de412a73e5da5dd87026c14a23ebdac71d3fcdec9e053cd60",
+      "plain": "{\"server\":{\"key\":\"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEk9iVDTblXOEkOUHkHMJT8L3sEyt2eLwr_HI95EGeZhDQUTcKXO4PiMK86vGZZ4M-crZREUjbbJagiSoML7NcbA\"},\"credential\":\"YS1tYWRlLXVwLWRldmljZQ.YSBtYWRlLXVwIHNlY3JldCwgb2Ygbm8gZGV2aWNlLi4\"}",
+      "sealed": "2d8f1fd3bf7572ccc92489c3f14f8007bdadec08a59611cd703df4c90b29c66e5ed1b1c6230813b1a754294c2109905c7d7b71b2f2772a9f13915104a1d0c17163713ee53174f8f19bf143bb34f9f09f300994743d0c369c5ee48ed7b12598b80530d64e6b90f8a650489e35b039d509896f00c0b02d13e9f780d834af27ae4514906640700f93ccb17d24a1ff2b37ce5e1262b367c03e914903075caeeb0b9dd42ff0ac23101e589879d4eb131c39eb157e67ac3449006c6f18b838aa93b8c5814359e95431feb1789cb8cbed27e4a9b192f78e9beb6144270b6f44bba4101a24ed4d1d44ef3ffa38071a9f1c34f447b7"
+    }
+  }
+}

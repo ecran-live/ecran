@@ -132,6 +132,21 @@ An app writes the device's side itself, and holds it to two files:
   proofs, the two keys and what each seals. A device's code that gives
   these values pairs with a server.
 
+**A server with no owner yet pairs its first device by its word.** An
+app that can show the server's own pages asks where the first start
+stands (`GET /v1/first-start`, the kind `first-start`), is typed the
+word the server said as it started, and proves it with the same two
+steps at `/v1/first-start` and `/v1/first-start/proof`, which carry the
+pairing's own kinds. Two things differ: the channel, and what stands in
+the code's place, which is the SHA-256 of the word as it was made (its
+32 letters and digits in capitals, with no dash). The three are
+answered on the home's network alone. The server's side is specified in
+[docs/spec/first-start.md](../../docs/spec/first-start.md).
+
+- `vectors/first-start.json`: one whole first start from an app with
+  nothing left to chance, as `pairing.json` is one whole pairing: the
+  word, what is held of it, the channel, and every value after.
+
 ## Encrypted, and to whom
 
 A paired device speaks TLS 1.3 to the address it was paired at, on the same

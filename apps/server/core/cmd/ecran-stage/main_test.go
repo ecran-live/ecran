@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -11,6 +12,9 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"ecran.live/server/internal/contract"
+	"ecran.live/server/internal/doubles"
 )
 
 // The two programs a stage starts, built anew into a folder of the test's.
@@ -130,5 +134,106 @@ func TestAStageIsAServerWithItsOwnerMadeThatEndsWithWhoeverStartedIt(t *testing.
 func TestAStageAsksForOneFolder(t *testing.T) {
 	if err := run(nil, strings.NewReader(""), io.Discard); err == nil || !strings.Contains(err.Error(), "a folder") {
 		t.Errorf("no folder: %v", err)
+	}
+}
+
+// send is an app's message to the server, and what it was answered.
+func send[Answer any](t *testing.T, address string, message any) (int, Answer) {
+	t.Helper()
+	var answer Answer
+	body, err := json.Marshal(message)
+	if err != nil {
+		t.Fatal(err)
+	}
+	client := http.Client{Timeout: 20 * time.Second}
+	response, err := client.Post(address, "application/json", bytes.NewReader(body))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer response.Body.Close()
+	if response.StatusCode == http.StatusOK {
+		if err := json.NewDecoder(response.Body).Decode(&answer); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return response.StatusCode, answer
+}
+
+// With -no-owner a stage is the real server left at its first start: it
+// says the word, and an app that was typed the word is paired by it over
+// the server's own routes, while nobody is made the owner.
+func TestAStageWithNoOwnerIsLeftAtItsFirstStart(t *testing.T) {
+	server, standin := built(t)
+	holds, held := io.Pipe()
+	said, says := io.Pipe()
+	ended := make(chan error, 1)
+	go func() {
+		ended <- run([]string{"-server", server, "-standin", standin, "-until-input-ends", "-no-owner", t.TempDir()}, holds, says)
+	}()
+	var at where
+	first := make(chan error, 1)
+	go func() { first <- json.NewDecoder(said).Decode(&at) }()
+	select {
+	case err := <-first:
+		if err != nil {
+			t.Fatal(err)
+		}
+	case err := <-ended:
+		t.Fatalf("the stage ended before it said where it is: %v", err)
+	case <-time.After(time.Minute):
+		t.Fatal("the stage said nothing in a minute")
+	}
+	if at.Password != "" || !firstWord.MatchString(at.Word) {
+		t.Fatalf("a stage with no owner said a password of %d characters and a word of %d", len(at.Password), len(at.Word))
+	}
+	stands := func() string {
+		t.Helper()
+		status, body := get(t, "http://"+at.Server+"/v1/first-start")
+		if status != http.StatusOK {
+			t.Fatalf("where the first start stands: %d %s", status, body)
+		}
+		return body
+	}
+	if got := stands(); got != `{"state":"open"}` {
+		t.Fatalf("before anything: %s", got)
+	}
+	// The controls that are an owner's doing are not there.
+	if status, _ := get(t, "http://"+at.Control+"/pair?code=12345678"); status != http.StatusNotFound {
+		t.Errorf("typing a code with no owner: %d", status)
+	}
+
+	device := doubles.NewDeviceWithWord(at.Word)
+	status, answered := send[contract.PairingAnswer](t, "http://"+at.Server+"/v1/first-start", contract.PairingAsk{Session: device.Session, Message: device.Asked})
+	if status != http.StatusOK || !device.Hear(answered.Message, answered.Proof) {
+		t.Fatalf("asking with the word: %d, and the server's proof was not the one due", status)
+	}
+	introduction, _ := json.Marshal(contract.Introduction{Name: "The laptop", Platform: "macos"})
+	status, done := send[contract.PairingDone](t, "http://"+at.Server+"/v1/first-start/proof", contract.PairingProof{
+		Session: device.Session, Proof: device.Shared.DeviceProof(), Sealed: device.Shared.SealByDevice(introduction),
+	})
+	if status != http.StatusOK {
+		t.Fatalf("the proof: %d", status)
+	}
+	opened, err := device.Shared.OpenFromServer(done.Sealed)
+	var handover contract.Handover
+	if err != nil || json.Unmarshal(opened, &handover) != nil || len(handover.Server.Key) == 0 || handover.Credential == "" {
+		t.Fatalf("what was handed over: %v", err)
+	}
+	// A device, and no owner: the page still asks for the word.
+	if got := stands(); got != `{"state":"open"}` {
+		t.Fatalf("after the proof: %s", got)
+	}
+	if _, page := get(t, "http://"+at.Server+"/"); !strings.Contains(page, "Make this server yours") {
+		t.Error("the server's page no longer asks for the word")
+	}
+
+	held.Close()
+	select {
+	case err := <-ended:
+		if err != nil {
+			t.Errorf("the stage ended with %v", err)
+		}
+	case <-time.After(30 * time.Second):
+		t.Fatal("the stage did not end when its input closed")
 	}
 }

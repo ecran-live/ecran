@@ -36,11 +36,15 @@ type Pairing struct {
 	typed *typedCode
 	// codes is how many codes were typed on the page of each link.
 	codes map[[sha256.Size]byte]int
+	// byWord are the apps a first start answered, by their session, and
+	// first the one that proved it holds the word (first_device.go).
+	byWord map[string]*answer
+	first  *answer
 }
 
 // NewPairing puts the acts together.
 func NewPairing(owner *Owner, devices domain.DeviceRecords, guests *Guests, kept domain.KeyRecords, keys domain.ServerKeys, clock domain.Clock, random domain.Random) *Pairing {
-	return &Pairing{owner: owner, devices: devices, guests: guests, kept: kept, keys: keys, clock: clock, random: random, codes: map[[sha256.Size]byte]int{}}
+	return &Pairing{owner: owner, devices: devices, guests: guests, kept: kept, keys: keys, clock: clock, random: random, codes: map[[sha256.Size]byte]int{}, byWord: map[string]*answer{}}
 }
 
 // typedCode is a code the owner typed, or a guest on their link's page, and

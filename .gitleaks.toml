@@ -26,6 +26,13 @@ regexTarget = "line"
 regexes = ['''"key": "[0-9a-f]{64,128}"''']
 
 [[allowlists]]
+description = "The keys of the first start's test vector, which is made from a made-up word and from two scalars that are the hashes of two sentences: no server holds any of them"
+condition = "AND"
+paths = ['''(^|/)packages/contract/vectors/first-start\.json$''']
+regexTarget = "line"
+regexes = ['''"key": "[0-9a-f]{64,128}"''']
+
+[[allowlists]]
 description = "The made-up key of the catalogue's tests and of a stage: the words a-made-up-catalogue-key and ten digits in their order, which no source hands out"
 regexTarget = "line"
 regexes = ['''"a-made-up-catalogue-key-0123456789"''']

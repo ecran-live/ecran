@@ -10,6 +10,10 @@ the network, a page open in a browser on it, or anybody on the internet
 where the server was put behind a name first. A server that gave itself
 to the first comer would be theirs.
 
+And **somebody listens on the home's network** while the server is made
+its owner's from another machine: a word and a password typed into a
+browser there cross the network as they are typed.
+
 ## What the server does
 
 1. **It starts only on its records' folder.** `ECRAN_DATA_DIR` must
@@ -47,6 +51,76 @@ to the first comer would be theirs.
    and dashes, 64 characters at the most. A server that has an owner,
    or takes no word any more, reads none from an address.
 
+## From an app
+
+A server on a machine with no screen is made its owner's from another
+machine. In a browser there, the word and the password cross the home's
+network in the clear. An app that can show the server's pages has
+another way, in which neither does.
+
+```
+ an app, on the home's network                                  the server, no owner yet
+ ─────────────────────────────                                  ────────────────────────
+ GET /v1/first-start ───────────────────────────────────────▶   "open", "closed" or "owned"
+ somebody types it the word
+ POST /v1/first-start  its message ─────────────────────────▶   answers from what it kept of the
+        ◀── its message, its proof                              word: one of the ten tries
+ checks the proof: the server holds
+ the word. If not, it sends no more
+ POST /v1/first-start/proof  its proof; sealed: its name ───▶   checks it: the app holds the word.
+        ◀── sealed: the server's key, a credential              The try is given back; the app is
+ keeps both                                                     kept, the server's first device
+ opens the server's page, the word in its address,
+ over TLS held to that key ═════════════════════════════════▶   "Make this server yours": the word
+                                                                and a password make the owner (4)
+```
+
+1. **The proof is a pairing's**, with what the server kept of the word in
+   the code's place ([pairing.md](pairing.md), "The proof"): CPace, the
+   app asking and the server answering, then a proof from each side, and
+   what follows sealed. The word is never sent. What stands in the code's
+   place is the hash the server kept, which an app works out of the word
+   it was typed: the server keeps no more of the word for this than it
+   did.
+2. **It is another channel than a pairing by a code**: the channel's name
+   is part of what both sides start from, so a message made for one
+   proves nothing in the other.
+3. **An answer is a try until it is proved.** The server cannot tell a
+   right word from a wrong one before the proof comes, so each answer is
+   counted with the wrong words typed at the page, ten together; the
+   proof that holds gives its try back, as the right word in the form
+   costs none. The same ask is told the same again and is no new try;
+   what is no message of the proof's is refused and is none either.
+4. **The app is paired, and nobody is made the owner.** The proof that
+   holds makes the server's key and keeps the app as a device of the
+   home's own, as a pairing does ([pairing.md](pairing.md), "What is
+   handed over"). The owner is made as ever, by the word and a password
+   at the first start's own page (4, above), which the app opens next,
+   the word in the page's address (8, above), over a connection it holds
+   to the key it was just handed ([encryption.md](encryption.md)). The
+   server draws no other page for it, and the app reads no password.
+5. **One answer is for one proof, and a first start pairs one device.**
+   The first proof sent for an answer spends it, right or wrong. Once an
+   app is paired, no other is answered; the app that was paired, sending
+   its proof once more because the answer was lost on the way, is told
+   the same again.
+6. **At home alone, within the word's minutes.** The three routes are
+   refused from anywhere else before anything of them is read, as the
+   page is ([outside.md](outside.md)); after the ten minutes, or once
+   the server has its owner, no ask is answered and no proof is taken.
+7. **Whatever is refused is refused the same**: the word `refused`.
+
+**What an app is told before any word** (`GET /v1/first-start`) is what
+the server's page says to any browser that opens it there: that it has
+no owner and takes its word, that it takes none until it is started
+again, or that it has its owner. An app then shows the right page by
+itself. It is answered on the home's network alone, and
+`GET /v1/server`, which is answered everywhere, still says none of it.
+It proves nothing: whoever answers at an address may say any of it.
+
+No app of the repository's takes this way yet: what is here is the
+server's side of it, and the contract's.
+
 ## Why each part
 
 - **A word, and not only a window of minutes.** Without a word the
@@ -82,6 +156,22 @@ to the first comer would be theirs.
   start.
 - **Two claims at once make one owner.** The record is made under one
   lock, and the second is refused.
+- **A proof, and not the word sent encrypted.** An app that is not
+  paired holds no key to know the server by. Sent to whoever answers,
+  the word would be theirs to use at the real server within its minutes.
+  With the proof, whoever answers in the server's place without the word
+  shows a proof that is not the one due, and learns nothing to try the
+  word by; the app ends there, and no password's page is opened.
+- **The word can be read later, and what was sealed cannot.** The word
+  stays in the server's output. Each side adds a secret of its own to the
+  proof and throws it away, so that whoever kept what crossed and reads
+  the word afterwards opens nothing of it.
+- **A device before an owner.** The app needs the server's key before a
+  password is typed, and the key is handed over inside the proof, where a
+  pairing hands it. A device and a key are then what a first start from
+  an app leaves if it is left before the password: only somebody who held
+  the word made them. Started again, the server says a new word, and its
+  owner finds that device in the list of devices, to take back or keep.
 
 ## An empty folder is a first start, and a missing one is a refusal
 
@@ -103,3 +193,30 @@ Mount the disk and start the server again: it finds its owner.
 
 The contract's `/v1/server` says the same to everybody whether the
 server has an owner or not.
+
+## A password manager finds the fields
+
+The page where the first password is chosen, the sign-in and the page
+where the password is changed each say what their fields are, in the
+words browsers and password managers read: a password that is chosen is
+a new one, one that is asked is the current one. A server has one owner
+and asks for no user name, and a manager saves a login under one: the
+three pages carry a field for it that is not shown, with the word
+`owner`, which the server reads nowhere. So a manager can make the
+password and keep it, and whoever chooses it need not think of one.
+That the pages carry these marks is held by a test; nobody tried them
+with a password manager.
+
+## What stays open, and is said
+
+- **A first start from another machine in a browser is in the clear.**
+  The word is used up by then, and the password is not: whoever listened
+  has it. The ways without it are a browser on the server's own machine,
+  that machine's page reached through SSH from another
+  ([installing](../server/installing.md)), and an app ("From an app").
+- **Somebody on the home's network can spend the ten tries**, at the
+  page or by asking as an app does. The server is started again, and
+  they gained nothing.
+- **To an app, another word and another machine answering in the
+  server's place look the same.** That is the proof's making: neither
+  shows the proof that is due.

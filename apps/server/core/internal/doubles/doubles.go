@@ -236,6 +236,20 @@ func NewDevice(code string) *Device {
 	return d
 }
 
+// NewDeviceWithWord is an app that was typed a first start's word and is
+// ready to ask with it.
+func NewDeviceWithWord(word string) *Device {
+	d := &Device{Session: make([]byte, cpace.SessionBytes), scalar: make([]byte, cpace.ScalarBytes)}
+	rand.Read(d.Session)
+	rand.Read(d.scalar)
+	asked, err := cpace.AskFirstStart(domain.HeldOfWord(word), d.Session, d.scalar)
+	if err != nil {
+		panic(err)
+	}
+	d.Asked = asked
+	return d
+}
+
 // Hear takes the server's answer, and says whether the server's proof is
 // the one due: whether the server holds the code this device shows.
 func (d *Device) Hear(message, proof []byte) bool {

@@ -149,6 +149,21 @@ For Debian and what is built on it. Which of the two files:
 
 Then [name your films' folders](#name-your-films-folders).
 
+- **A machine with no screen, and nothing in the clear**: opened from
+  another computer at the machine's address, the word and the password
+  you choose cross your home's network as you type them, and whoever
+  listens there at that moment reads both. To keep them from it, run
+  this on the other computer, with your own account on the machine and
+  the machine's address:
+
+  ```
+  ssh -L 32726:localhost:32726 you@192.0.2.10
+  ```
+
+  Leave it open, and open `http://localhost:32726/` in that computer's
+  browser: it is then the machine's own page, reached through SSH, and
+  what you type crosses the network inside it. Nobody followed this
+  line.
 - **The words again**: `sudo journalctl -u ecran-server`. Each line
   stands there behind its date and the service's name, among the
   service's other lines, the newest last.
@@ -227,7 +242,9 @@ line here has `sudo` before it.
    computer. At "Make this server yours" type the word into
    its field, "The word from the log", choose a password of twelve
    characters or more, type it twice, and press "Make this server
-   mine".
+   mine". From another computer the word and the password cross your
+   home's network as you type them: the line of SSH under
+   [On Linux](#on-linux) keeps them from it here too.
 
 Then [name your films' folders](#name-your-films-folders). **The list
 of folders there is the container's own**, and not the machine's: your
@@ -430,6 +447,9 @@ as its script builds one.
 - **On Windows**: the setup was installed, started, installed over
   itself and taken away on test machines, a processor each, and by no
   person. Nobody followed that section.
+- **The line of SSH for a machine with no screen**: followed by
+  nobody. It is SSH's own way of reaching a machine's port from
+  another, and the server then sees a browser on its own machine.
 - **Seen by nobody on any system**: a device finding an installed
   server on a home's network; a second computer opening it; a machine
   started again, to see the server come back by itself; a release that

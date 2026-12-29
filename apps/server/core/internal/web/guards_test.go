@@ -5,6 +5,8 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -302,4 +304,71 @@ func TestTheCookie(t *testing.T) {
 			t.Fatalf("signing out over HTTPS by the origin: %d", out.Code)
 		}
 	})
+}
+
+// A password manager finds the fields: one where a password is chosen says
+// that it is new, one where it is asked says that it is the current one,
+// and the three pages where the owner's password is chosen or signs in
+// carry a user name for the login to be saved under. Nothing but the
+// catalogue's key, which is no password of the owner's, is kept from one.
+func TestAPasswordManagerFindsThePasswordFields(t *testing.T) {
+	names, err := filepath.Glob("templates/*.html")
+	if err != nil || len(names) < 10 {
+		t.Fatalf("the pages: %d, %v", len(names), err)
+	}
+	input := regexp.MustCompile(`<input[^>]*>`)
+	passwords, named := 0, []string{}
+	for _, name := range names {
+		text, err := os.ReadFile(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		carries, before := false, true
+		for _, field := range input.FindAllString(string(text), -1) {
+			switch {
+			case strings.Contains(field, `autocomplete="username"`):
+				// A field of text, not one of the kind "hidden", which a
+				// manager passes over; before the password it belongs to.
+				if field != `<input name="username" type="text" value="owner" autocomplete="username" hidden>` || !before || carries {
+					t.Errorf("%s: the user name is %s", name, field)
+				}
+				carries = true
+			case strings.Contains(field, `type="password"`):
+				passwords++
+				before = false
+				kept := strings.Contains(field, `name="key"`) && strings.Contains(field, `autocomplete="off"`)
+				if !kept && !strings.Contains(field, `autocomplete="new-password"`) && !strings.Contains(field, `autocomplete="current-password"`) {
+					t.Errorf("%s: a password's field says nothing to a manager: %s", name, field)
+				}
+				if strings.Contains(field, `autocomplete="new-password"`) && !carries {
+					t.Errorf("%s: a password is chosen with no user name to save it under", name)
+				}
+			}
+		}
+		if carries {
+			named = append(named, filepath.Base(name))
+		}
+	}
+	if want := []string{"claim.html", "password.html", "sign-in.html"}; !slices.Equal(named, want) || passwords < 10 {
+		t.Fatalf("a user name on %v, want %v; %d fields of a password", named, want, passwords)
+	}
+	// The pages as they are drawn carry it, and the server reads nothing of
+	// it: any user name makes the owner and signs in.
+	b := unclaimed(t)
+	const field = `autocomplete="username"`
+	if !strings.Contains(b.get("/", nil).Body.String(), field) {
+		t.Fatal("the first start's page carries no user name")
+	}
+	form := claimForm(b.word, password)
+	form.Set("username", "somebody else")
+	claimed := b.post("/claim", form)
+	if claimed.Code != http.StatusSeeOther {
+		t.Fatalf("a claim with a user name: %d", claimed.Code)
+	}
+	if !strings.Contains(b.get("/", nil).Body.String(), field) || !strings.Contains(b.get("/password", cookieOf(t, claimed)).Body.String(), field) {
+		t.Fatal("the sign-in's page or the password's carries no user name")
+	}
+	if answer := b.post("/sign-in", url.Values{"password": {password}, "username": {"somebody else"}}); answer.Code != http.StatusSeeOther {
+		t.Fatalf("a sign-in with a user name: %d", answer.Code)
+	}
 }

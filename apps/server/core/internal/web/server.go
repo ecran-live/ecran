@@ -73,6 +73,9 @@ func (s *Server) Routes() []Route {
 		{http.MethodGet, "/v1/server", Nobody, s.serverInfo},
 		{http.MethodPost, "/v1/pairing", AnyDevice, s.pairingAsk},
 		{http.MethodPost, "/v1/pairing/proof", AnyDevice, s.pairingProof},
+		{http.MethodGet, firstStartPath, AnyDevice, s.firstStart},
+		{http.MethodPost, firstStartPath, AnyDevice, s.firstStartAsk},
+		{http.MethodPost, firstStartPath + "/proof", AnyDevice, s.firstStartProof},
 		{http.MethodGet, "/v1/device", ADevice, s.deviceInfo},
 		{http.MethodPost, "/v1/versions", ADevice, s.versions},
 		{http.MethodPost, "/v1/skip", ADevice, s.skip},
@@ -180,10 +183,14 @@ const stylePath = "/static/style.css"
 
 // AtHomeAlone says whether a route is answered only to who asks from the
 // home's network, or from where the operator said beside it: the owner's
-// pages, and the two acts that make an owner or a sign-in. The contract's
-// routes, a guest's link and the style sheet its page is drawn with are
-// answered wherever they are asked from.
+// pages, the two acts that make an owner or a sign-in, and a first start
+// from an app, which is the first of those two by another way. The
+// contract's other routes, a guest's link and the style sheet its page is
+// drawn with are answered wherever they are asked from.
 func (r Route) AtHomeAlone() bool {
+	if strings.HasPrefix(r.Path, firstStartPath) {
+		return true
+	}
 	return !strings.HasPrefix(r.Path, contractPath) && r.Door != ALink && r.Path != stylePath
 }
 

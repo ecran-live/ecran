@@ -63,7 +63,7 @@ from having what is there for several.
 |---|---|---|
 | The contract's routes: what the server is, a pairing, a device's questions, a play | answered | answered |
 | A guest's link, and the style sheet its page is drawn with | answered | answered |
-| **The owner's pages, the sign-in, the first start's word** | answered | **refused (`403`)**, before a cookie, a password or a word is read |
+| **The owner's pages, the sign-in, the first start's word, and a first start from an app** (the three routes of the contract's that are not answered everywhere) | answered | **refused (`403`)**, before a cookie, a password or a word is read |
 
 So a server that has no owner yet is nobody's to take from the internet,
 and nobody there spends the word's ten tries

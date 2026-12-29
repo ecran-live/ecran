@@ -2,6 +2,7 @@
 // passes its schema and every bad one fails it, and the document names
 // only files that are there.
 
+import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { Ajv2020 } from 'ajv/dist/2020.js';
@@ -53,7 +54,7 @@ describe('the schemas and their examples', () => {
 describe('the vectors', () => {
   const files = list('vectors');
   // What a vector says in words; every other value is hex.
-  const words = new Set(['what', 'from', 'suite', 'code', 'label', 'plain']);
+  const words = new Set(['what', 'from', 'suite', 'code', 'word', 'label', 'plain']);
   const notHex = (node: unknown, name = ''): string[] => {
     if (typeof node === 'string') return words.has(name) || /^([0-9a-f]{2})*$/.test(node) ? [] : [`${name}: ${node}`];
     if (Array.isArray(node)) return node.flatMap((item) => notHex(item, name));
@@ -61,8 +62,8 @@ describe('the vectors', () => {
     return Object.entries(node).flatMap(([key, value]) => notHex(value, key));
   };
 
-  it("are the draft's and one whole pairing", () => {
-    expect(files).toEqual(['cpace-x25519-sha512.json', 'pairing.json']);
+  it("are the draft's, one whole pairing and one whole first start from an app", () => {
+    expect(files).toEqual(['cpace-x25519-sha512.json', 'first-start.json', 'pairing.json']);
   });
 
   for (const file of files) {
@@ -84,6 +85,21 @@ describe('the vectors', () => {
     expect((read('examples/pairing-ask/good/a-device-asks.json') as { session: string }).session).toBe(
       base64url(pairing.session),
     );
+  });
+
+  it('starts with a word as a server makes one, held as its SHA-256, and says what the examples say', () => {
+    const first = read('vectors/first-start.json') as {
+      word: string;
+      held: string;
+      channel: string;
+      sealed: { by_the_device: { plain: string }; by_the_server: { plain: string } };
+    };
+    const pairing = read('vectors/pairing.json') as { channel: string };
+    expect(first.word).toMatch(/^([A-Z2-7]{4}-){7}[A-Z2-7]{4}$/);
+    expect(first.held).toBe(createHash('sha256').update(first.word.replaceAll('-', ''), 'ascii').digest('hex'));
+    expect(first.channel).not.toBe(pairing.channel);
+    expect(validators.get('introduction')?.(JSON.parse(first.sealed.by_the_device.plain))).toBe(true);
+    expect(validators.get('handover')?.(JSON.parse(first.sealed.by_the_server.plain))).toBe(true);
   });
 });
 

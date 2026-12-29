@@ -10,7 +10,7 @@
 // then on types a pairing's code for whoever asks it to, as the owner
 // would at the server's own page.
 //
-//	ecran-stage [-server ecran-server] [-standin ecran-standin] [-until-input-ends] <a folder>
+//	ecran-stage [-server ecran-server] [-standin ecran-standin] [-until-input-ends] [-no-owner] <a folder>
 //
 // The two programs are looked for beside this one unless they are named.
 // Everything listens on this machine alone, on ports the system gives,
@@ -26,6 +26,14 @@
 //	/pair?code=12345678    the owner types a device's code; the answer is the server's status
 //	/people                the owner opens the page that names who is kept; the answer is that page
 //	/end                   the stage ends
+//
+// With -no-owner it makes no owner and turns nothing on: the server is
+// left at its first start, for whoever tries an app's way of making a
+// server theirs. Its first line then says the first start's word in the
+// password's place, which is taken for the server's own ten minutes, and
+// the one control is /end:
+//
+//	{"server":"127.0.0.1:50123","control":"127.0.0.1:50125","word":"…"}
 //
 // It ends when it is told to, when the server ends, on an interrupt,
 // and with -until-input-ends when its input closes: a spec that starts
@@ -124,9 +132,12 @@ func main() {
 
 // Where a stage is, as its first line says it.
 type where struct {
-	Server   string `json:"server"`
-	Control  string `json:"control"`
-	Password string `json:"password"`
+	Server  string `json:"server"`
+	Control string `json:"control"`
+	// Password is the owner's, where the stage made one.
+	Password string `json:"password,omitempty"`
+	// Word is the first start's, where the stage made no owner.
+	Word string `json:"word,omitempty"`
 }
 
 func run(args []string, input io.Reader, output io.Writer) error {
@@ -134,6 +145,7 @@ func run(args []string, input io.Reader, output io.Writer) error {
 	server := flags.String("server", beside("ecran-server"), "the server's program")
 	standin := flags.String("standin", beside("ecran-standin"), "the stand-in plugin's program")
 	untilInputEnds := flags.Bool("until-input-ends", false, "end when the input closes")
+	noOwner := flags.Bool("no-owner", false, "make no owner: the server is left at its first start, and the first line says its word")
 	if err := flags.Parse(args); err != nil {
 		return err
 	}
@@ -258,43 +270,17 @@ func run(args []string, input io.Reader, output io.Writer) error {
 		return nil
 	}
 
-	owner, err := newOwner(at.Server, password)
-	if err != nil {
-		return err
-	}
-	if status, err := owner.form("/claim", url.Values{"word": {word}, "password": {password}, "again": {password}}); err != nil || status != http.StatusSeeOther {
-		return fmt.Errorf("making the owner: status %d, %v", status, err)
-	}
-	if status, err := owner.sure("/plugins/on?name=media", "/plugins/on", url.Values{"name": {"media"}}); err != nil || status != http.StatusSeeOther {
-		return fmt.Errorf("turning the plugin on: status %d, %v", status, err)
-	}
-	if standIn.Load() {
-		if status, err := owner.form("/catalogue/key", url.Values{"key": {catalogueKey}, "password": {password}}); err != nil || status != http.StatusSeeOther {
-			return fmt.Errorf("giving the stand-in catalogue a key: status %d, %v", status, err)
-		}
-	}
-
 	listener, err := net.Listen("tcp", at.Control)
 	if err != nil {
 		return err
 	}
 	controls := http.NewServeMux()
-	controls.HandleFunc("GET /pair", func(w http.ResponseWriter, r *http.Request) {
-		status, err := owner.sure("/devices/pair", "/devices/pair", url.Values{"code": {r.URL.Query().Get("code")}, "guest": {"mine"}})
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusBadGateway)
-			return
-		}
-		fmt.Fprintln(w, status)
-	})
-	controls.HandleFunc("GET /people", func(w http.ResponseWriter, _ *http.Request) {
-		page, err := owner.page("/people")
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusBadGateway)
-			return
-		}
-		fmt.Fprint(w, page)
-	})
+	if *noOwner {
+		at.Password, at.Word = "", word
+	} else if err := owned(controls, at, word, standIn.Load); err != nil {
+		listener.Close()
+		return err
+	}
 	controls.HandleFunc("GET /end", func(w http.ResponseWriter, _ *http.Request) {
 		fmt.Fprintln(w, "so")
 		end()
@@ -318,6 +304,46 @@ func run(args []string, input io.Reader, output io.Writer) error {
 	case <-ctx.Done():
 		return nil
 	}
+}
+
+// owned makes the server's owner with the first start's word, turns the
+// plugin on, gives a stand-in catalogue its key, and adds the controls
+// that are the owner's doing.
+func owned(controls *http.ServeMux, at where, word string, standIn func() bool) error {
+	password := at.Password
+	owner, err := newOwner(at.Server, password)
+	if err != nil {
+		return err
+	}
+	if status, err := owner.form("/claim", url.Values{"word": {word}, "password": {password}, "again": {password}}); err != nil || status != http.StatusSeeOther {
+		return fmt.Errorf("making the owner: status %d, %v", status, err)
+	}
+	if status, err := owner.sure("/plugins/on?name=media", "/plugins/on", url.Values{"name": {"media"}}); err != nil || status != http.StatusSeeOther {
+		return fmt.Errorf("turning the plugin on: status %d, %v", status, err)
+	}
+	if standIn() {
+		if status, err := owner.form("/catalogue/key", url.Values{"key": {catalogueKey}, "password": {password}}); err != nil || status != http.StatusSeeOther {
+			return fmt.Errorf("giving the stand-in catalogue a key: status %d, %v", status, err)
+		}
+	}
+
+	controls.HandleFunc("GET /pair", func(w http.ResponseWriter, r *http.Request) {
+		status, err := owner.sure("/devices/pair", "/devices/pair", url.Values{"code": {r.URL.Query().Get("code")}, "guest": {"mine"}})
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusBadGateway)
+			return
+		}
+		fmt.Fprintln(w, status)
+	})
+	controls.HandleFunc("GET /people", func(w http.ResponseWriter, _ *http.Request) {
+		page, err := owner.page("/people")
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusBadGateway)
+			return
+		}
+		fmt.Fprint(w, page)
+	})
+	return nil
 }
 
 // The owner at the server's own page, as a browser on this machine is:

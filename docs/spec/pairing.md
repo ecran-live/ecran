@@ -161,6 +161,12 @@ by HKDF with SHA-512:
 - **The server hands over its public key and the device's
   credential** ([devices.md](devices.md)).
 
+**The first device may be paired by the first start's word in a code's
+place**: an app that was typed the word of a server with no owner yet is
+paired by the same proof, over a channel of its own, before there is an
+owner to type a code ([first-start.md](first-start.md), "From an app").
+It is handed the same two things.
+
 **The server's key** is ECDSA on P-256, made when the first device is
 paired and kept in the records. It is that kind because every
 system's own TLS takes it as a certificate's key, and takes few

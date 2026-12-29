@@ -28,6 +28,13 @@ var open = []string{
 	// answers four askers, each of whom gets one proof.
 	"POST /v1/pairing",
 	"POST /v1/pairing/proof",
+	// A first start from an app, at home alone: where it stands, which the
+	// page says there to any browser; and its two steps, over the word that
+	// the page's form takes, within the same ten tries and ten minutes,
+	// for one device and no owner.
+	"GET /v1/first-start",
+	"POST /v1/first-start",
+	"POST /v1/first-start/proof",
 	// A play: the reference in its address is the server's own, sealed for
 	// one device and looked up at every request (still paired, within its
 	// day, its plugin on); it plays one version, two at once a device, and

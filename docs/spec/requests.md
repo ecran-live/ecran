@@ -17,6 +17,9 @@ not found.
 | `GET /v1/server` | nobody | The contract: what this is, and which versions it speaks |
 | `POST /v1/pairing` | any device | The contract: a device asks to be paired |
 | `POST /v1/pairing/proof` | any device | The contract: a device proves it holds the code |
+| `GET /v1/first-start` | any device, at home alone | The contract: where the server stands with its owner, as its page says it |
+| `POST /v1/first-start` | any device, at home alone | The contract: an app asks with the first start's word |
+| `POST /v1/first-start/proof` | any device, at home alone | The contract: an app proves it holds the word, and is the first device |
 | `GET /v1/device` | a device | The contract: who this device is to the server |
 | `POST /v1/versions` | a device | The contract: what there is to play of a title ([asking.md](asking.md)) |
 | `POST /v1/skip` | a device | The contract: where a version's parts are |
@@ -96,6 +99,7 @@ not found.
   else they are refused (`403`) before a cookie, a password or a word
   is read ([outside.md](outside.md)). What the server is
   (`GET /v1/server`) and the style sheet are answered everywhere.
+  A first start from an app, below, is at home alone as they are.
 - **The owner, just asked**: a sign-in in which the password was given
   within the last ten minutes. Three acts that widen the server stand
   behind the owner's door instead, and take the password in their own
@@ -110,7 +114,11 @@ not found.
   stand only the two steps of a pairing ([pairing.md](pairing.md)),
   the third act that makes a credential: 4 KiB a message, nothing kept
   of a device that asks, and a code the owner typed that stands for a
-  minute and answers four.
+  minute and answers four. **And a first start from an app**
+  ([first-start.md](first-start.md), "From an app"): what the server's
+  page says of its owner, and the same two steps over the first start's
+  word, within its ten tries and ten minutes, at home alone, for one
+  device and no owner.
 - **A device**: a device that was paired, by the credential in its
   `Authorization` header ([devices.md](devices.md)). Without it the
   answer is `401` and the word `not-paired`. Over plain HTTP the answer
@@ -170,7 +178,8 @@ alone.
 An app is no page: it names no origin, and the rule above would turn
 every app away. An app's route is held instead by the device's
 credential; for the two steps of a pairing, by the pairing's own
-bounds; for a play, by the reference in its address.
+bounds; for a first start from an app, by the first start's; for a
+play, by the reference in its address.
 
 A page in the owner's browser still cannot use these routes:
 

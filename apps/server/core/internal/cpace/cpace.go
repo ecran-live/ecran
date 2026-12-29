@@ -23,6 +23,12 @@ const (
 // nothing here.
 var channel = []byte("ecran pairing 1: a device asks, a server answers")
 
+// firstStart is the channel of a first start made from an app: the same
+// proof over what the server kept of its word. It is another channel, so
+// that a message made for a pairing by a code proves nothing of a word, and
+// the other way round.
+var firstStart = []byte("ecran first start 1: a device asks, a server answers")
+
 // ErrMessage: not a message of the pairing's. A point of low order is one:
 // the draft's abort.
 var ErrMessage = errors.New("that is not a message of the pairing's")
@@ -38,6 +44,26 @@ func Ask(code string, sid, scalar []byte) ([]byte, error) {
 // is ScalarBytes of random, used for this one answer.
 func Answer(code string, sid, asked, scalar []byte) (answer []byte, session *Session, err error) {
 	if answer, err = share([]byte(code), channel, sid, scalar); err != nil {
+		return nil, nil, err
+	}
+	k, err := multiply(scalar, asked)
+	if err != nil {
+		return nil, nil, err
+	}
+	return answer, newSession(sid, k, asked, nil, answer, nil), nil
+}
+
+// AskFirstStart is the device's message of a first start: made from what
+// the word hashes to, which is what the server kept of it.
+func AskFirstStart(held, sid, scalar []byte) ([]byte, error) {
+	return share(held, firstStart, sid, scalar)
+}
+
+// AnswerFirstStart is the server's side of a first start, whole: its
+// message, and the session it shares with the device if the device was
+// typed the word.
+func AnswerFirstStart(held, sid, asked, scalar []byte) (answer []byte, session *Session, err error) {
+	if answer, err = share(held, firstStart, sid, scalar); err != nil {
 		return nil, nil, err
 	}
 	k, err := multiply(scalar, asked)

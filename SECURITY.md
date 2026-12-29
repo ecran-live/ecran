@@ -132,7 +132,8 @@ What the server stands against is judged from here.
   sign-in; or, from one network, taking every answer of a code that
   was typed on another.
 - A device paired without the owner, or a guest at a link that stands,
-  typing the code it shows; or
+  typing the code it shows, or, at a server with no owner yet, without
+  the first start's word; a second device paired by that word; or
   anything learned from a pairing, by listening to it or by standing
   in it, that lets codes be tried faster than one a pairing.
 - With a device's credential, anything but what a device may do; or

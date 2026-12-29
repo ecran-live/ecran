@@ -20,7 +20,7 @@ server that answers.
 ```
  the port 32726
    a browser at home      plain HTTP   the owner's page (not a guest's link)
-   a device, unpaired     plain HTTP   what the server is; the pairing
+   a device, unpaired     plain HTTP   what the server is; the pairing; a first start from an app
    a device, paired       TLS          everything else
    the operator's proxy   plain HTTP   as it passes on what came over HTTPS,
                                        from the address the operator named
@@ -76,8 +76,11 @@ said by anybody else is refused**, a device's route before its credential
 is looked at ([outside.md](outside.md)).
 
 What stays on plain HTTP opens nothing: what the server is
-(`GET /v1/server`), and the two steps of a pairing, which give a listener
-nothing by their own making.
+(`GET /v1/server`), the two steps of a pairing, which give a listener
+nothing by their own making, and a first start from an app, which is the
+same two steps over the first start's word and, before them, what the
+server's page says of its owner to anybody at home
+([first-start.md](first-start.md), "From an app").
 
 ## What an app does
 

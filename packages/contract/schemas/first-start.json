@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "First start",
+  "description": "Where a server stands with its owner, as it tells an app on its home's network: what its own page says there to any browser, and no more. It proves nothing: whoever answers at an address may say any of it. The word does.",
+  "type": "object",
+  "required": ["state"],
+  "properties": {
+    "state": {
+      "description": "\"open\": the server has no owner, and the word it said as it started is taken. \"closed\": it has no owner and takes no word until it is started again, which makes a new one. \"owned\": it has its owner, and a device is paired by a code.",
+      "enum": ["open", "closed", "owned"]
+    }
+  }
+}

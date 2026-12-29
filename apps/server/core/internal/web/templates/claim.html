@@ -5,6 +5,7 @@
 <input id="word" name="word" type="text" value="{{.Word}}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="word-help" required{{if not .Handed}} autofocus{{end}}>{{if .Handed}}
 <input name="handed" type="hidden" value="1">{{end}}
 <p class="help" id="word-help">The word is taken for {{.Minutes}} minutes after the start. After that, start the server again for a new one.</p>
+<input name="username" type="text" value="owner" autocomplete="username" hidden>
 <label for="password">A password, {{.MinPass}} characters or more</label>
 <input id="password" name="password" type="password" autocomplete="new-password" minlength="{{.MinPass}}" required{{if .Handed}} autofocus{{end}}>
 <label for="again">The password again</label>

@@ -23,6 +23,19 @@ import Testing
         return (n, n > 0 ? Data(bytes: buffer, count: n) : Data())
     }
 
+    /// A read that may wait, made as the player makes it: on a thread of its
+    /// own. One made in a task holds a thread of Swift's own for as long as
+    /// it waits, and on a machine of few cores the tests that wait together
+    /// then leave none for what would end their waiting.
+    private func waitingRead(_ store: ByteStore, at offset: Int64, count: Int,
+                             isCancelled: @escaping @Sendable () -> Bool = { false }) async -> (n: Int, data: Data) {
+        await withCheckedContinuation { continuation in
+            Thread.detachNewThread {
+                continuation.resume(returning: self.read(store, at: offset, count: count, isCancelled: isCancelled))
+            }
+        }
+    }
+
     @Test func piecesThatTouchBecomeOneStretchAndTheGapsAreNamed() throws {
         let store = try makeStore(size: 1000)
         defer { discard(store) }
@@ -72,7 +85,7 @@ import Testing
         let blocked = Blocked()
         store.onBlocked = { blocked.add($0) }
         let bytes = testBytes(100)
-        async let waiting: (n: Int, data: Data) = Task.detached { self.read(store, at: 500, count: 100) }.value
+        async let waiting: (n: Int, data: Data) = waitingRead(store, at: 500, count: 100)
         while !store.readBlocked { try await Task.sleep(nanoseconds: 5_000_000) }
         #expect(store.reading().blockedAt == 500)
         _ = store.write(bytes, at: 500)
@@ -86,7 +99,7 @@ import Testing
     @Test func aSeekFailsTheReadsThatWaitAndOnlyThose() async throws {
         let store = try makeStore(size: 1000)
         defer { discard(store) }
-        async let waiting: Int = Task.detached { self.read(store, at: 500, count: 10).n }.value
+        async let waiting: Int = waitingRead(store, at: 500, count: 10).n
         while !store.readBlocked { try await Task.sleep(nanoseconds: 5_000_000) }
         let stuck = try #require(store.blockedRead)
         #expect(store.interruptBlocked(ifStill: stuck))
@@ -101,14 +114,14 @@ import Testing
         let store = try makeStore(size: 1000)
         defer { discard(store) }
         // A read waits when the seek is ordered,
-        async let first: Int = Task.detached { self.read(store, at: 500, count: 10).n }.value
+        async let first: Int = waitingRead(store, at: 500, count: 10).n
         while !store.readBlocked { try await Task.sleep(nanoseconds: 5_000_000) }
         let stuck = try #require(store.blockedRead)
         // gets its bytes before anything is interrupted,
         _ = store.write(Data(repeating: 7, count: 10), at: 500)
         #expect(await first == 10)
         // and the read that waits by then is the player's first at the new place.
-        async let second: Int = Task.detached { self.read(store, at: 800, count: 10).n }.value
+        async let second: Int = waitingRead(store, at: 800, count: 10).n
         while !store.readBlocked { try await Task.sleep(nanoseconds: 5_000_000) }
         #expect(store.blockedRead != stuck)
         #expect(!store.interruptBlocked(ifStill: stuck), "that one is not the seek's to fail")
@@ -122,7 +135,7 @@ import Testing
         let store = try makeStore(size: 1000)
         defer { discard(store) }
         _ = store.write(Data(repeating: 7, count: 10), at: 0)
-        async let waiting: Int = Task.detached { self.read(store, at: 500, count: 10).n }.value
+        async let waiting: Int = waitingRead(store, at: 500, count: 10).n
         while !store.readBlocked { try await Task.sleep(nanoseconds: 5_000_000) }
         store.giveUp()
         #expect(await waiting == -1)
@@ -134,7 +147,7 @@ import Testing
         let store = try makeStore(size: 1000)
         defer { discard(store) }
         let flag = Flag()
-        async let waiting: Int = Task.detached { self.read(store, at: 500, count: 10) { flag.isSet }.n }.value
+        async let waiting: Int = waitingRead(store, at: 500, count: 10) { flag.isSet }.n
         while !store.readBlocked { try await Task.sleep(nanoseconds: 5_000_000) }
         store.signal { flag.set() }
         #expect(await waiting == -1)

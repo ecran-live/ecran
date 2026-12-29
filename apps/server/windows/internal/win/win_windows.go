@@ -594,6 +594,15 @@ var (
 
 // method calls the nth method of an object of Windows' own, as the object's
 // table of them has it.
+//
+// An argument may be an address written as a number, and Go keeps nothing
+// where it is for a number's sake: a goroutine's stack is moved when it
+// grows, and what an address named is then somewhere else, so that Windows
+// writes where nothing reads. The line below has the compiler keep what such
+// an argument names off the stack, and alive, for the length of the call, as
+// Go's own calls of a system do.
+//
+//go:uintptrescapes
 func method(object unsafe.Pointer, n int, args ...uintptr) error {
 	table := *(*unsafe.Pointer)(object)
 	call := *(*uintptr)(unsafe.Add(table, uintptr(n)*unsafe.Sizeof(uintptr(0))))

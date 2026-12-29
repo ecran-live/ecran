@@ -111,7 +111,15 @@ Held "Windows' list of what is installed names it, with its version, for this pe
 }
 Held "Windows' own tool lists it" { (Get-Package -ProviderName Programs -Name $name).Version -eq $version }
 Held "it opens at sign-in" { (AtSignIn) -eq "`"$app`"" }
-Held "the Start menu has its line, which names the app" { (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut).TargetPath -eq $app }
+# An install goes on where the line could not be written, and says nothing of
+# it: what is read here is said, so that a line that is absent is told from
+# one that names something else.
+Held "the Start menu has its line, which names the app" {
+  $there = Test-Path $shortcut
+  $names = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut).TargetPath
+  Write-Host "    it is there: $there; it names: $names"
+  $there -and $names -eq $app
+}
 Held "the firewall has one rule that names the server: let in, on every kind of network, from the local subnet alone" {
   $rules = @(Rules); $rules | ForEach-Object { Write-Host "    $_" }
   $rules.Count -eq 1 -and $rules[0] -eq $theRule

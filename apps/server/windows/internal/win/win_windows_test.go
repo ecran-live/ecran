@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"syscall"
 	"testing"
+	"unsafe"
 )
 
 // These run where Windows is: on the CI's machines, and on nobody's own.
@@ -95,6 +96,48 @@ func TestAStartMenusLineIsWritten(t *testing.T) {
 	// and its own number for such a file.
 	if err != nil || len(written) < 76 || written[0] != 0x4C || written[4] != 0x01 || written[5] != 0x14 || written[6] != 0x02 {
 		t.Fatalf("the line: %d bytes, %v", len(written), err)
+	}
+}
+
+// stretch takes so much of a stack that a goroutine which began on a small
+// one has its stack moved.
+//
+//go:noinline
+func stretch(n int) byte {
+	var pad [512]byte
+	pad[n%len(pad)] = byte(n)
+	if n == 0 {
+		return pad[0]
+	}
+	return stretch(n-1) + pad[n%len(pad)]
+}
+
+// The object is the test's own. Its one method has Go move the stack it was
+// called on, and then has Windows write a one where the method was told to:
+// an address handed on as a bare number names, by then, a place that nothing
+// reads, and what was to be written stays as it was.
+func TestAMethodWritesWhereItWasTold(t *testing.T) {
+	copyMemory := kernel32.NewProc("RtlMoveMemory")
+	writes := syscall.NewCallback(func(this, at uintptr) uintptr {
+		stretch(2000)
+		one := uintptr(1)
+		copyMemory.Call(at, uintptr(unsafe.Pointer(&one)), unsafe.Sizeof(one))
+		return 0
+	})
+	methods := [1]uintptr{writes}
+	its := unsafe.Pointer(&methods)
+	object := unsafe.Pointer(&its)
+	// A goroutine of its own begins on the smallest stack.
+	told := make(chan uintptr)
+	go func() {
+		var written uintptr
+		if err := method(object, 0, uintptr(unsafe.Pointer(&written))); err != nil {
+			t.Error(err)
+		}
+		told <- written
+	}()
+	if written := <-told; written != 1 {
+		t.Fatalf("what the method was to write reads %d: Windows wrote where the stack was", written)
 	}
 }
 

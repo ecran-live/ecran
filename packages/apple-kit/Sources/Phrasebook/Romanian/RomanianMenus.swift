@@ -15,4 +15,5 @@ struct RomanianMenus: MenuPhrases {
     let volumeUp = "Volum mai tare"
     let volumeDown = "Volum mai încet"
     let acknowledgements = "Mențiuni"
+    let manageThisServer = "Administrează acest server…"
 }

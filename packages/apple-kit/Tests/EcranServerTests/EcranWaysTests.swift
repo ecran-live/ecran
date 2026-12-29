@@ -1,3 +1,4 @@
+import CryptoKit
 import Domain
 @testable import EcranServer
 import Foundation
@@ -38,6 +39,40 @@ import TestSupport
         let there = StubHTTPExchange(["POST https://ecran.example.com/v1/versions": [.status(200, try versions())]])
         let theirs = try await EcranWays(http: there).streams(on: named.serverLink).rows(for: film)
         #expect(there.heldTo.isEmpty && theirs.count == 2 && theirs.allSatisfy { $0.heldTo == nil })
+    }
+
+    /// The server's own pages: at home over TLS and held to the pairing's
+    /// key, at a name the system's to judge, and in a store that is the
+    /// server's own, whatever its address.
+    @Test func theServersPagesAreHeldAsEverythingElseAndKeptApart() throws {
+        let ways = EcranWays(http: StubHTTPExchange([:])), key = try #require(WireBytes(PairingServer.key)).bytes
+        let atHome = try #require(ways.pages(on: kept.serverLink))
+        #expect(atHome.address.absoluteString == "https://10.0.0.2:32726/" && atHome.heldTo == key && atHome.name == "Ecran")
+
+        let named = EcranLink(address: try ServerAddress(typed: "https://ecran.example.com"), name: nil, key: kept.key, credential: Self.credential)
+        let there = try #require(ways.pages(on: named.serverLink))
+        #expect(there.address.absoluteString == "https://ecran.example.com/" && there.heldTo == nil && there.name == "ecran.example.com")
+        // One server, wherever it answers, has one store.
+        #expect(there.store == atHome.store)
+
+        // Another server at the same address has another.
+        let another = Array(P256.Signing.PrivateKey().publicKey.derRepresentation)
+        let other = EcranLink(address: kept.address, name: "Ecran", key: WireBytes(another), credential: Self.credential)
+        let theirs = try #require(ways.pages(on: other.serverLink))
+        #expect(theirs.address == atHome.address && theirs.store != atHome.store)
+        // The store's name is made of the key and is not the key.
+        #expect(!key.starts(with: withUnsafeBytes(of: atHome.store.uuid) { Array($0) }))
+    }
+
+    /// A device that is paired no longer, a key that is none, and what
+    /// this target did not write: each is handed no pages.
+    @Test func whatOpensNothingHasNoPages() throws {
+        let ways = EcranWays(http: StubHTTPExchange([:]))
+        #expect(ways.pages(on: kept.parted.serverLink) == nil)
+        let noKey = EcranLink(address: kept.address, name: nil, key: WireBytes([UInt8](repeating: 7, count: 91)), credential: Self.credential)
+        #expect(ways.pages(on: noKey.serverLink) == nil)
+        #expect(ways.pages(on: ServerLink(host: "10.0.0.2", kept: "{}", isParted: false)) == nil)
+        #expect(NoServer().pages(on: kept.serverLink) == nil)
     }
 
     /// What no server of this contract hands over as its key: nothing is

@@ -237,11 +237,13 @@ import TestSupport
         let server = MemoryProfileKeeping(ofAGuest: true)
         let parts = parts([.everyone])
         let model = model(parts)
-        #expect(!model.tellsAGuest)
+        #expect(!model.tellsAGuest && !model.isAGuests)
         await model.look(at: server)
-        #expect(model.tellsAGuest)
+        #expect(model.tellsAGuest && model.isAGuests)
         // Until it was read it is said at every start; the server is asked whose the device is once.
         let again = self.model(parts)
+        // Whose the device is, is known at the next start before the server answers: what is the owner's alone is not offered meanwhile.
+        #expect(again.isAGuests)
         await again.look(at: server)
         #expect(again.tellsAGuest && server.asked.filter { $0 == "whose" }.count == 1)
         again.guestWasTold()
@@ -261,7 +263,7 @@ import TestSupport
         let parts = parts([.everyone])
         let model = model(parts)
         await model.look(at: server)
-        #expect(!model.tellsAGuest && parts.telling.load().standingOf == "a-server")
+        #expect(!model.tellsAGuest && !model.isAGuests && parts.telling.load().standingOf == "a-server")
         model.guestWasTold()
         #expect(parts.telling.load().guestWasTold == false)
     }

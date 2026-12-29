@@ -260,6 +260,31 @@ struct StageTests {
         #expect(said.link == elsewhere)
     }
 
+    // MARK: the server's own pages
+
+    /// What an app's page of them rests on: the server answers its own
+    /// pages over its own TLS at its address, to whoever holds it to its
+    /// key. Nobody signs in here: the owner's password is no test's to type.
+    @Test func theServersOwnPagesAnswerOverAConnectionHeldToItsKey() async throws {
+        let pages = try #require(ways.pages(on: try await Self.joined.value))
+        let held = try #require(pages.heldTo.flatMap(HeldKey.init))
+        #expect(pages.address.scheme == "https")
+        let first = try await Self.http.held(to: held).send("GET", pages.address, headers: [:], body: nil, timeout: 10)
+        #expect(first.status == 200)
+        let page = String(decoding: first.body, as: UTF8.self)
+        #expect(page.contains("<form method=\"post\" action=\"/sign-in\">"))
+        // No script from anywhere: what a page that shows them may turn off.
+        #expect(first.header("Content-Security-Policy")?.contains("default-src 'none'") == true)
+    }
+
+    @Test func theServersOwnPagesAreNotTakenFromWhoShowsAnotherKey() async throws {
+        let pages = try #require(ways.pages(on: try await Self.joined.value))
+        let another = try #require(HeldKey(Array(P256.Signing.PrivateKey().publicKey.derRepresentation)))
+        await #expect(throws: HTTPError.anotherKey) {
+            _ = try await Self.http.held(to: another).send("GET", pages.address, headers: [:], body: nil, timeout: 10)
+        }
+    }
+
     // MARK: what the tests share
 
     /// The stage's own file among a film's versions: the stand-in plugin lists made-up ones beside it.

@@ -63,6 +63,11 @@ public protocol ServerWays: Sendable {
     /// answer, as they did before.
     func next(on link: ServerLink, in language: AppLanguage) -> (any NextKeeping)?
 
+    /// This server's own pages, which its owner manages it by, for an app
+    /// that can show a page; nil for a server that has none, and on a
+    /// link that opens nothing.
+    func pages(on link: ServerLink) -> ServerPages?
+
     /// What this server has words of its own for, in a language the
     /// app speaks; nil: nothing, and the app's own words stand.
     func phrases(in language: AppLanguage) -> (any ServerPhrases)?
@@ -101,6 +106,7 @@ public extension ServerWays {
     func choices(on link: ServerLink) -> (any ChoiceKeeping)? { nil }
     func titles(on link: ServerLink, in language: AppLanguage) -> (any TitleKeeping)? { nil }
     func next(on link: ServerLink, in language: AppLanguage) -> (any NextKeeping)? { nil }
+    func pages(on link: ServerLink) -> ServerPages? { nil }
     var playWords: (@Sendable (_ status: Int, _ body: Data) -> PlayWord?)? { nil }
     func whenParted(_ tell: @escaping @Sendable (_ from: ServerLink, _ left: ServerLink) -> Void) {}
     func whenAnotherAnswers(_ tell: @escaping @Sendable (_ on: ServerLink) -> Void) {}

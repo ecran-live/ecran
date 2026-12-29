@@ -15,6 +15,12 @@ struct RomanianSettings: SettingsPhrases {
     let forgetThisServerQuestion = "Uiți acest server?"
     let forget = "Uită"
     var serverIsForgotten: String { "\(device.acestFirst) uită serverul. Va trebui conectat din nou la el." }
+    let manageThisServer = "Administrează acest server…"
+    let managedFromOtherDevices = "Acest server se administrează din Ecran pe un Mac, un iPhone sau un iPad."
+    let pagesAreEncrypted = "Criptat, legat de cheia acestui server"
+    let serverDoesNotAnswer = "Serverul nu răspunde."
+    let reloadThePage = "Reîncarcă"
+    let doneWithThePages = "Gata"
 
     let subtitles = "Subtitrare"
     func subtitles(for viewer: String) -> String { "Subtitrare, pentru \(viewer)" }

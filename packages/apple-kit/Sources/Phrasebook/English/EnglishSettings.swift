@@ -15,6 +15,12 @@ struct EnglishSettings: SettingsPhrases {
     let forgetThisServerQuestion = "Forget this server?"
     let forget = "Forget"
     var serverIsForgotten: String { "\(device.thisFirst) forgets the server. It will have to be connected to it again." }
+    let manageThisServer = "Manage this server…"
+    let managedFromOtherDevices = "This server is managed from Ecran on a Mac, an iPhone or an iPad."
+    let pagesAreEncrypted = "Encrypted, held to this server's key"
+    let serverDoesNotAnswer = "The server does not answer."
+    let reloadThePage = "Reload"
+    let doneWithThePages = "Done"
 
     let subtitles = "Subtitles"
     func subtitles(for viewer: String) -> String { "Subtitles, for \(viewer)" }

@@ -26,6 +26,10 @@ public final class ProfilesModel {
     /// what the server keeps of a guest: a page says so, once
     /// (`guestWasTold`).
     public private(set) var tellsAGuest = false
+    /// This device is a guest's, as far as a server was asked: what is
+    /// the owner's alone (the way to the server's own pages) is not
+    /// offered on it. As it was last known until the server is asked.
+    public private(set) var isAGuests = false
 
     private let store: any ProfileStore
     private let memory: any ProfileMemory
@@ -61,7 +65,9 @@ public final class ProfilesModel {
         self.store = store
         self.memory = memory
         self.telling = telling
-        told = telling?.load() ?? ProfileTelling()
+        let kept = telling?.load() ?? ProfileTelling()
+        told = kept
+        isAGuests = kept.isAGuests
         self.log = log
         self.newID = newID
         let roster = store.load() ?? .initial
@@ -352,6 +358,7 @@ public final class ProfilesModel {
                 telling.save(told)
             }
             tellsAGuest = told.standingOf == people.server && told.isAGuests && !told.guestWasTold
+            isAGuests = told.standingOf == people.server && told.isAGuests
         } catch {
             telling.save(told)
             log.note("profiles: the server was not asked who watches: \((error as? Failure)?.message ?? "\(error)")")

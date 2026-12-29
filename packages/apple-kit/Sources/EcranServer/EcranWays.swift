@@ -1,3 +1,4 @@
+import CryptoKit
 import Domain
 import Foundation
 import Networking
@@ -69,6 +70,34 @@ public struct EcranWays: ServerWays {
 
     public func next(on link: ServerLink, in language: AppLanguage) -> (any NextKeeping)? {
         ask(on: link).map { EcranNext(ask: $0, pictures: EcranTitles(ask: $0, language: language)) }
+    }
+
+    /// The owner's pages, at the address this device was paired at: over
+    /// TLS and held to the pairing's key at an address of the home's, and
+    /// the system's to judge at a name with a certificate. A device that
+    /// is paired no longer is handed none.
+    public func pages(on link: ServerLink) -> ServerPages? {
+        guard let kept = EcranLink(link), kept.credential != nil else { return nil }
+        let store = Self.store(ofKey: kept.key.bytes), name = kept.name ?? kept.address.shown
+        guard kept.address.isPlain else {
+            return kept.address.url("/").map { ServerPages(name: name, address: $0, heldTo: nil, store: store) }
+        }
+        // What is no such key was handed over by no server of this contract's.
+        guard HeldKey(kept.key.bytes) != nil, let first = kept.address.encrypted.url("/") else { return nil }
+        return ServerPages(name: name, address: first, heldTo: kept.key.bytes, store: store)
+    }
+
+    /// The name of the store a server's pages keep their sign-in in: of its
+    /// key, which every device paired with it holds, and nothing that
+    /// opens it. The same for one server whatever its address, and another
+    /// for every other.
+    static func store(ofKey key: [UInt8]) -> UUID {
+        var bytes = Array(SHA256.hash(data: Data("ecran pages ".utf8) + Data(key)).prefix(16))
+        // The marks of a name its maker made its own way (RFC 9562, version 8).
+        bytes[6] = bytes[6] & 0x0f | 0x80
+        bytes[8] = bytes[8] & 0x3f | 0x80
+        return UUID(uuid: (bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7],
+                           bytes[8], bytes[9], bytes[10], bytes[11], bytes[12], bytes[13], bytes[14], bytes[15]))
     }
 
     public func trailers(on link: ServerLink) -> any TrailerSource { NoServer().trailers(on: link) }

@@ -23,6 +23,20 @@ public protocol SettingsPhrases: Sendable {
     var forgetThisServerQuestion: String { get }
     var forget: String { get }
     var serverIsForgotten: String { get }
+    /// The way to the server's own pages, which its owner manages it by,
+    /// where the app can show a page: a button's words.
+    var manageThisServer: String { get }
+    /// In that button's place on a device whose app can show no page:
+    /// where the server is managed from. Said by that app alone.
+    var managedFromOtherDevices: String { get }
+    /// Beside the server's name over its pages: how they came.
+    var pagesAreEncrypted: String { get }
+    /// In the pages' place when none came.
+    var serverDoesNotAnswer: String { get }
+    /// The button that asks for the page again.
+    var reloadThePage: String { get }
+    /// The button that leaves the pages, where they have the screen whole.
+    var doneWithThePages: String { get }
 
     // The subtitles.
     var subtitles: String { get }

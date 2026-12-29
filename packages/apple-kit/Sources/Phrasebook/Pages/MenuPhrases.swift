@@ -35,4 +35,6 @@ public protocol MenuPhrases: Sendable {
     /// What the app contains that others wrote, and under which
     /// licences: the item of the app's own menu, and its window's name.
     var acknowledgements: String { get }
+    /// The way to the server's own pages, which its owner manages it by.
+    var manageThisServer: String { get }
 }

@@ -23,7 +23,7 @@ struct EcranApp: App {
         // The window's bar says no name: the side bar has the brand's
         // word, and a play its film's.
         .windowToolbarStyle(.unified(showsTitle: false))
-        .commands { EcranCommands(language: dependencies.language) }
+        .commands { EcranCommands(language: dependencies.language, managesAServer: dependencies.managedServer != nil) }
         // The settings, in a window of their own, as a Mac's are: the
         // system puts them under the app's own menu, with ⌘,.
         Settings {
@@ -36,6 +36,15 @@ struct EcranApp: App {
             AcknowledgementsView()
         }
         .defaultSize(width: 900, height: 620)
+        // The server's own pages, which its owner manages it by: a window
+        // of its own, opened from the settings and from the app's menu,
+        // and by nothing else: it is not put back at the next start.
+        Window(dependencies.language.phrasebook.settings.server, id: ThisApp.serverPages) {
+            ServerPagesWindow()
+                .environment(dependencies)
+        }
+        .defaultSize(width: 1100, height: 760)
+        .restorationBehavior(.disabled)
     }
 }
 

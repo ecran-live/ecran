@@ -256,6 +256,46 @@ final class WhoWatchesTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["My collection"].waitForExistence(timeout: 15), "the library is not under the settings")
     }
 
+    /// The server's own pages, over the whole screen: opened from the settings, drawn by the server,
+    /// signed in to at the server's own page, and there without a sign-in when they are opened again.
+    func testTheServersOwnPagesOpenOverTheSettings() throws {
+        try pairAndOpenTheLibrary()
+        try XCTSkipIf(stage.password.isEmpty, "the spec was told no password of the stage's owner: UITests/run.sh hands it on")
+
+        // The way in: a button of the settings.
+        let who = app.buttons["who.menu"]
+        XCTAssertTrue(who.waitForExistence(timeout: 10), "nothing says who is watching")
+        who.tap()
+        XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5), "the menu of who is watching has no way to the settings")
+        app.buttons["Settings"].tap()
+        let manage = app.buttons["settings.server.manage"]
+        XCTAssertTrue(manage.waitForExistence(timeout: 10), "the settings have no way to the server's own pages")
+        XCTAssertTrue(manage.isEnabled, "the way to the server's own pages is dimmed on a device that is paired with one")
+        manage.tap()
+
+        // The server's own sign-in, drawn by the server, under the server's name and the way out.
+        let pages = app.webViews["server.pages.web"]
+        XCTAssertTrue(pages.waitForExistence(timeout: 10), "\"Manage this server…\" opened nothing")
+        XCTAssertTrue(app.navigationBars["Ecran on a stage"].exists, "the page is not called as the server is")
+        let word = pages.secureTextFields.firstMatch
+        XCTAssertTrue(word.waitForExistence(timeout: 20), "the server's sign-in did not come: the pages are not shown over a connection held to its key")
+        keep("the server's sign-in, in the app")
+        word.tap()
+        word.typeText(stage.password + "\n")
+        let overview = pages.staticTexts["Make it play"]
+        XCTAssertTrue(overview.waitForExistence(timeout: 20), "the owner's password did not sign in: a form of the server's own page was not taken")
+        keep("the server's overview, in the app")
+
+        // Left by its one button, and opened again: the sign-in was kept, in the store that is this server's.
+        app.buttons["server.pages.done"].tap()
+        XCTAssertTrue(manage.waitForExistence(timeout: 10), "\"Done\" did not leave the server's pages for the settings")
+        manage.tap()
+        XCTAssertTrue(overview.waitForExistence(timeout: 20), "the sign-in was not kept: the server asks for the password again")
+        XCTAssertFalse(pages.secureTextFields.firstMatch.exists, "the sign-in was not kept: the server asks for the password again")
+        keep("the server's pages, opened again without a sign-in")
+        app.buttons["server.pages.done"].tap()
+    }
+
     // MARK: what the tests share
 
     /// From the page with the code to the library: the code on the page, typed by the owner at the server.

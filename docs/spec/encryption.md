@@ -93,14 +93,27 @@ nothing by their own making.
 - **It follows no redirect** of a server it holds to a key.
 - **Another server at the address is said to whoever is watching**, and
   nothing is forgotten: it may be another network's, and pass.
+- **It shows the owner's pages encrypted, where it can show a page.**
+  The apps for a Mac, an iPhone and an iPad open the server's own pages
+  in the system's web view, over this same TLS and held to this same
+  key: the owner's password and sign-in then cross the home's network
+  encrypted, to nobody but the server. The server does nothing for it
+  that it does not do for a browser: over its own TLS it answers its
+  pages as over plain HTTP, and names the sign-in so that it is sent
+  encrypted alone. What the web view is held to is the app's
+  ([the Mac's app](../../apps/client/mac/README.md), "The server's own
+  pages"): only `https://` at the paired address, never plain HTTP, a
+  store of its own for each server's sign-in, and no script.
 
 ## What stays open, and is said
 
-- **The owner's page is on plain HTTP at home.** A browser holds to no
-  key: it would show a page-wide warning of a certificate nobody vouches
-  for, and teach its reader to press on. Whoever listens on the home's
-  network while the owner signs in reads the password. A name with a
-  certificate, by a proxy, is what stands against it
+- **The owner's page is on plain HTTP at home, in a browser.** A browser
+  holds to no key: it would show a page-wide warning of a certificate
+  nobody vouches for, and teach its reader to press on. Whoever listens
+  on the home's network while the owner signs in there reads the
+  password. Two things stand against it: the same pages opened in an app
+  that is paired with the server, which holds to its key ("What an app
+  does", above), and a name with a certificate, by a proxy
   ([running](../server/running.md)).
 - **What a device is told is hidden, and that it is told is not**: whoever
   listens sees how much goes to which device, and when.

@@ -14,6 +14,7 @@ import SwiftUI
 /// not changed while something plays, and says so.
 struct SettingsView: View {
     @Environment(Dependencies.self) private var dependencies
+    @Environment(\.openWindow) private var openWindow
     /// What whoever is watching reads, and how it looks: made when the
     /// window shows, and anew for another profile or language.
     @State private var subtitles: SubtitleStyleModel?
@@ -32,6 +33,13 @@ struct SettingsView: View {
                 Text(dependencies.session.link?.host ?? phrases.settings.notConnected)
                     .font(.headline)
                     .accessibilityIdentifier("settings.server")
+                // The server's own pages, in a window of their own. A
+                // guest's Mac has no way to them, and is shown none.
+                if !dependencies.profiles.isAGuests {
+                    Button(phrases.settings.manageThisServer) { openWindow(id: ThisApp.serverPages) }
+                        .disabled(dependencies.managedServer == nil)
+                        .accessibilityIdentifier("settings.server.manage")
+                }
                 HStack {
                     Button(phrases.settings.useAnotherServer) { isReplacing = true }
                     Button(phrases.settings.forgetThisServer, role: .destructive) { isConfirmingForget = true }

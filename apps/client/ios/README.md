@@ -59,6 +59,7 @@ what an iPhone and an iPad do differently, and why.
 | **Who is watching** | A menu behind the picture in Home's corner on an iPhone, behind the foot of the side bar on an iPad: the profiles of the device to choose from, the one that watches ticked; "Add profile"; "Change picture or name"; "Remove", where there is more than one, asked again first; and "Settings". **Whoever is chosen has the library made anew for them.** |
 | **A profile's sheet** | A new profile, or one that is changed: its picture and its name as they will be, the pictures to pick from, the names offered, and a field for another name. Nobody has to type: a new profile comes with a picture and that picture's name. "Cancel" and "Save" at its top. |
 | **The settings** | **A page on an iPhone**, pushed over Home from the menu of who is watching; **a sheet on an iPad**, with "Done". The server (its address, "Use another server", "Forget this server"); the language, each under its own name; the subtitles of whoever watches (which are on by themselves, their size, a dark box behind them); whether intros are skipped by themselves; whether a long sitting is asked about; **"Play over mobile data"**; the history shared with Trakt, in a build that names an app of its builder's there and in no other; "Clear what was watched", asked again first; the version, and whose data the app uses. Each part says under it what it does as it stands. **A language or a server chosen there makes every page anew, and the settings stay open.** |
+| **The server's own pages** | "Manage this server…", in the settings under the server's address: **the pages the server's owner manages it by** (its devices, its guests, who is kept, its collection, its catalogue, its plugins, its name, the password), drawn by the server as a browser is shown them, and here encrypted. They come over the whole screen, under the server's name, with "Done" at the head's left and a button that asks for the page again at its right; the pages lay themselves out for the room they have, a phone's or an iPad's, and have their own ways about. The first time, and whenever the server's sign-in has run out, the server's own sign-in comes first: **the password is typed into the server's page, and the app reads and keeps none of it**. A link that leads to somebody else's site opens in the device's own browser. Where the server does not answer, a sentence says so with "Try again"; where another server answers at its address, the pages go and the app says so on its own page. **A guest's device is shown no such button.** |
 | **Before a film is played over mobile data** | A play that would begin on what iOS calls an expensive way to the network (the device's own mobile data, or another phone's hotspot) asks first: "Play over mobile data?", with "Not now" and "Play". **"Play" is kept**: the settings' switch goes on, and nothing is asked again. **"Not now" keeps nothing** and plays nothing: the next play asks again. A play that loses its Wi-Fi goes on, and so does the episode that follows one by itself. |
 | **A server that took this device back** | The page that says so, with "Pair again". The same where another server answers at the address: nothing was sent to it. Nothing happens by itself. |
 | **A guest's device** | A guest is told once, in an alert over the library, what the server keeps of them: the sentence the page their link opened said. |
@@ -295,7 +296,8 @@ app's ("How it is built").
   the library, each with its stack of pages), `MyList`, `History` and
   `Watched` (a person's pages), `Profiles` (the menu of who is
   watching, and a profile's sheet), `Settings` (the page, and the sheet
-  around it),
+  around it), `ServerPages` (the server's own pages over the whole
+  screen, and the system's web view under them),
   `Player` (from the tap to the picture, `PlayPage`; the play's page,
   its bar and line, the sheet of the sound and the subtitles, what the
   corner offers and what the page says over the picture).
@@ -308,15 +310,18 @@ app's ("How it is built").
   headset that is gone and the app's leaving the front. `TheScreen`
   says which way round the app may be shown, and asks iOS for the turn.
   `PlayKeys` has a keyboard's held arrow and Esc, and hides the pointer
-  while a film plays with nothing over it.
+  while a film plays with nothing over it. `PagesStores` takes away
+  what the pages of a server the device left kept here.
   That there is no TV set to ask is the kit's (`NoDisplay`). The engine
   itself is the player's package, and the page is handed its surface as
   a view controller and no more: it never learns which engine draws.
 - **UIKit is for what SwiftUI has no way to do**: the engine's surface
   shown as it is (`SurfaceHost`), the screen's turn (`TheScreen`, and
   the app's delegate that answers iOS for it), what iOS is told of
-  a play (`SystemPlaybackHost`), and a key that is let go and a pointer
-  that is hidden (`PlayKeys`).
+  a play (`SystemPlaybackHost`), a key that is let go and a pointer
+  that is hidden (`PlayKeys`), and the system's web view under the
+  server's own pages (`ServerPagesWeb`, WebKit's `WKWebView`: SwiftUI's
+  own is of a newer system than the oldest the app runs on).
 - **`iOS/Assets.xcassets` is written whole by
   `Config/make-icons.swift`** from the brand's file, never by hand:
   the icon (the brand's tile filling the square, since iOS rounds an
@@ -443,6 +448,46 @@ theirs, by rules written once.
   whose card to go on with says so has the tag on its poster wherever
   it is drawn, on every page, as the row was last said.
 
+## The server's own pages
+
+The server draws the pages its owner manages it by, and a browser on
+the home's network is shown them over plain HTTP: whoever listens there
+while the owner signs in reads the password
+([encryption.md](../../../docs/spec/encryption.md), "What stays open").
+**The app shows the same pages encrypted, and sure of who answers**,
+since it holds the server's key from its pairing. Nothing of the server
+is changed for it, and the app reads nothing of a page. It is built as
+on the Mac, whose README has the whole of it ("The server's own
+pages"); in short:
+
+- **What the app is handed is the kit's `ServerPages`**
+  (`ServerWays.pages(on:)`), and everything the web view is asked is
+  put to the kit's rule (`PagesRule`, through `ServerPagesModel`): who
+  answers, before anything is sent, and every address a page or a link
+  asks for. The server's own pages over `https://` are opened; plain
+  HTTP is opened nowhere; an address of somebody else's goes to the
+  device's browser when it was tapped, and nowhere otherwise.
+- **The owner's sign-in is kept in a store that is that server's
+  alone** (named of the server's key), for as long as the server lets a
+  sign-in last, and goes with a server that is forgotten or replaced,
+  or that took the device back (`iOS/Engine/PagesStores`).
+- **The web view runs no script, says what the app says it is to a
+  server, and asks nobody whether an address is a harmful one**
+  (`ServerPagesWeb`). Nobody but the server is asked anything.
+- **The pages are a cover of the settings' own** (`SettingsPage`):
+  "Done" leaves them for the settings, as they were. There is no item
+  of a menu for them: an iPad's menus are its keys', and the pages have
+  none.
+
+**What was run, and what was not.** What a web view does with the
+server's pages was run before any of this was written, by a bare app
+with the same settings, in an iPhone's simulator on iOS 18.6 against
+the stage: the pages and their forms over a connection held to the key,
+another key refused before a request, the sign-in kept over a start,
+and the pages laid out for a phone. **The page itself was seen by
+nobody**: its part of the spec is written and was not run, on an
+iPhone or an iPad, and nobody typed a password into it.
+
 ## What the app may do on a device
 
 - **The local network**: it looks for `_ecran._tcp` there, and speaks
@@ -456,6 +501,9 @@ theirs, by rules written once.
   pictures are HTTPS with real certificates.
 - **The Keychain**: the server that was joined and the device's
   credential, in an item that stays on the device.
+- **The owner's sign-in at the server's own pages**: kept by the
+  system's web view in the app's own container, a store a server. The
+  owner's password is kept nowhere.
 - **The clipboard, to write**: the pairing's code, when its button is
   tapped. Nothing is read from it.
 - **The screen kept awake** while a film plays, and no longer.
@@ -623,7 +671,12 @@ not find finished.
    and turned back; Romanian is chosen and the settings are still
    open, in Romanian, and English again; what was watched is cleared,
    once that was asked again, and the settings say that nothing is
-   remembered; left, the library is under them.
+   remembered; left, the library is under them;
+4. the settings have "Manage this server…", which opens the server's
+   own sign-in over the whole screen, under the server's name; the
+   password the stage made up for its owner signs in, and the server's
+   overview comes; "Done" leaves for the settings, and the pages opened
+   again come with no sign-in.
 
 `WidthsTests.swift`, the library at the sizes a place is made (named
 to run after the classes above, as `WithAKeyboardTests` is):
@@ -722,8 +775,9 @@ narrowest), and a window on an iPadOS before 26.
 
 **What was run, and what was not.** The spec, in simulators: an iPhone
 on iOS 18.6 and an iPad on iPadOS 26.2. **Its parts for the rows the
-server's catalogue names, for the search by a series' letters and for
-TMDB's logo were written and run by nobody**: the rows were read in the
+server's catalogue names, for the search by a series' letters, for
+TMDB's logo and for the server's own pages were written and run by
+nobody**: the rows were read in the
 app's own log of one start in a simulator (iOS 18.6) against the stage
 ("the catalogue names 2 row(s)", then the first row's titles), and the
 logo was looked at as the built app's own images draw it. **Of a keyboard and the

@@ -89,6 +89,14 @@ struct SettingsView: View {
                         .foregroundStyle(.secondary)
                     Text(dependencies.session.link?.host ?? phrases.settings.notConnected)
                         .font(.system(size: 34, weight: .semibold))
+                    // The server's own pages are shown by the apps that can
+                    // show a page: here it is said where.
+                    if dependencies.serverIsManagedElsewhere {
+                        Text(phrases.settings.managedFromOtherDevices)
+                            .font(.system(size: 23))
+                            .foregroundStyle(.secondary)
+                            .accessibilityIdentifier("settings.server.managed")
+                    }
                 }
                 // Side by side: the page has four things to say and one screen.
                 HStack(spacing: 18) {

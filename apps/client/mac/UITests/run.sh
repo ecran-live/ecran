@@ -19,6 +19,7 @@ here=$(cd "$(dirname "$0")/.." && pwd)
 
 # xcodebuild hands what begins with TEST_RUNNER_ to the spec, without it.
 TEST_RUNNER_ECRAN_STAGE_SERVER=$stage_server TEST_RUNNER_ECRAN_STAGE_CONTROL=$stage_control \
+    TEST_RUNNER_ECRAN_STAGE_PASSWORD=$stage_password \
     TEST_RUNNER_ECRAN_APP=${ECRAN_APP:-} \
     xcodebuild -project "$here/Ecran.xcodeproj" -scheme Ecran-macOS -destination 'platform=macOS' \
     -derivedDataPath "$here/build/DerivedData" test "$@"

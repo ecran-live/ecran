@@ -33,6 +33,9 @@ struct RootView: View {
             // for is looked for once more.
             if now == .active, before != .active { dependencies.session.lookAgain() }
         }
+        // At the start, and whenever the server is another or none: what
+        // the pages of a server that was left kept here goes with it.
+        .task(id: dependencies.pagesStore) { await dependencies.keepOnlyThePagesOfThisServer() }
         .tint(Brand.accent)
         .preferredColorScheme(.dark)
     }

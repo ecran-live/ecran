@@ -41,6 +41,7 @@ what a Mac does differently, and why.
 | **The settings** | A window of their own, as a Mac's are (⌘,, the app's own menu, and the gear at the side bar's foot): the server (use another, forget this one); the language the app speaks, each under its own name; the subtitles of whoever is watching (the language that is on by itself, their size, a dark box behind them); whether intros are gone past by themselves; whether a long sitting is asked about; the history shared with other devices; what this Mac remembers of what was watched, to clear. What a setting does stands under it in small print. |
 | **The versions** | A sheet over the window: every version the server has of the film or the episode, how sharp, how big, where from, the app's own choice first. A click plays that one. Over a play (Playback, "Versions…") the one that plays is marked, and another that is chosen takes its place from where it was. |
 | **A play** | The picture has the window whole, and the library is under it as it was left. While the app finds a version and the file starts: the title's artwork, its name and one sentence of what is waited for. Nothing is over the picture while it plays. **The bar comes when the pointer moves, and on a pause, and goes by itself**: at its top the way back and what plays; at its foot the line of the file, with what of it is already on this Mac in a lighter shade, where the play is and what is left, and a button for each thing the player can do now (pause or play, past the intro, the next episode, the subtitles, which sound of the file's), and at their end how loud: a button that silences, and the level to drag. **The pointer over the line is shown the scene at that place, with its time; pressed, it has the line's knob, which goes with it until it is let go; a click on the line goes there; a click on the picture, or Space, pauses and plays; left and right go ten seconds back and forward, said at the picture's side for a moment, and held down they run the line's knob; up and down are the sound, and M silences it; F, or a double click, is full screen; S goes past an intro; Esc leaves full screen, else takes the bar away, then leaves.** Everything a play can do is in the menu bar too, each with its key. The corner offers "Skip intro" and the next episode as buttons, and an episode's end the next one, as on the Apple TV. |
+| **The server's own pages** | "Manage this server…", in the settings under the server's address and in the app's own menu under the settings: **a window of its own with the pages the server's owner manages it by** (its devices, its guests, who is kept, its collection, its catalogue, its plugins, its name, the password), drawn by the server as a browser is shown them, and here encrypted. The window is called as the server is, and says under its name that it is encrypted and held to the server's key; its one button asks for the page again (⌘R). The first time, and whenever the server's sign-in has run out, the server's own sign-in comes first: **the password is typed into the server's page, and the app reads and keeps none of it**. The window stays open beside the library and beside a play. A link that leads to somebody else's site opens in the Mac's own browser. Where the server does not answer, a sentence says so with "Try again"; where another server answers at its address, the window closes and the app says so on its own page. **A guest's Mac is shown no such button**, and the menu's item is dimmed there. |
 | **Acknowledgements** | A window of its own, from the app's own menu, under "About Ecran": what the app contains that others wrote. Down its left the pieces, the app itself first, then the typeface the word is drawn from, then the player and each library beside it, each with its licence's name; beside them the one that is chosen: what it does here, its version, its licence, where its source is, and the licence's own text, to select and copy. The first says which of them are under the GNU Lesser General Public License, where their source is as built, and the commit a release's app was built from. **Its words are the files' own, in English whatever the app speaks**, as a licence is; the window asks nobody. The system lists the window under its own Window menu too, by the same name. |
 | **A server that took this Mac back** | The page that says so, with "Pair again". The same where another server answers at the address: nothing was sent to it. Nothing happens by itself. |
 
@@ -100,7 +101,9 @@ what a Mac does differently, and why.
   made way for the bar then would move from under the pointer, and the
   click would fall on the bar's button that came there.
 - **The menu bar says what the app can do.** The app's own menu has
-  "Acknowledgements" under "About Ecran". View has the library's
+  "Acknowledgements" under "About Ecran", and "Manage This Server…"
+  under the settings, dimmed where there is no server or the Mac is a
+  guest's. View has the library's
   sections, My List, History and the search, as the side bar has them
   (⌘1 to ⌘6, ⌘F; "History" dimmed where the server keeps none), over the system's own items for the side bar and full screen,
   with "Back" (⌘[) from a page that is open over the side bar's own; Playback has everything a play
@@ -210,13 +213,13 @@ playback engine, shared likewise; it alone names libmpv.
 | folder | what is in it |
 |---|---|
 | `App/` | `EcranApp` (the entry point: the one window, and the one place that says which server the app speaks to, by the `ServerJoining` it hands on), `Dependencies` (the composition root: the one place that names an adapter, the server's excepted, which it is handed), `RootView` (the page that joins a server until there is one, the app after), `MainView` (the side bar and the open section's page, the pages opened over it, and a play over all), `Route` (those pages, how one is asked for, and how a film's or an episode's versions are), `StartPlay` (how a page asks for a play), `PosterVerbs` (what a poster's menu does with its title), `ThisApp` (what the build says of itself: its version, what it tells a server it is, the Mac's name), the stderr log |
-| `Features/<page>/` | the views of one page each: `Setup` (finding a server, the code that pairs, the page of a server that took this Mac back), `SideBar` (with what it opens, `SideBarEntry`), `Browse` (the large picture, a row and its arrows, a poster and what a click and a right-click on it do, what continues, the tile of what was finished), `Search` (the side bar's field, and what was found), `MyList`, `Watched`, `History` (the plays of whoever is watching, as the server keeps them, and a line of them), `Profiles` (who is watching, and the sheet that adds or changes a profile), `Settings` (the window, the subtitles, the history shared with other devices and its sign-in), `Title` (a title's page, a season's episodes, a film's facts), `Versions` (the sheet that lists them), `Player` (from the click to the picture, the player, its bar, what it says over the picture, the corner's offers, the tracks to choose from), `Acknowledgements` (the window that says what others wrote, and `AcknowledgedFiles`, which reads the folder it is said from) |
-| `Engine/` | the Mac's own side of a play: `SystemPlaybackHost` (the screen kept awake, Now Playing, the keyboard's play and pause key); that there is no TV set to ask is the kit's `NoDisplay` |
+| `Features/<page>/` | the views of one page each: `Setup` (finding a server, the code that pairs, the page of a server that took this Mac back), `SideBar` (with what it opens, `SideBarEntry`), `Browse` (the large picture, a row and its arrows, a poster and what a click and a right-click on it do, what continues, the tile of what was finished), `Search` (the side bar's field, and what was found), `MyList`, `Watched`, `History` (the plays of whoever is watching, as the server keeps them, and a line of them), `Profiles` (who is watching, and the sheet that adds or changes a profile), `Settings` (the window, the subtitles, the history shared with other devices and its sign-in), `Title` (a title's page, a season's episodes, a film's facts), `Versions` (the sheet that lists them), `Player` (from the click to the picture, the player, its bar, what it says over the picture, the corner's offers, the tracks to choose from), `Acknowledgements` (the window that says what others wrote, and `AcknowledgedFiles`, which reads the folder it is said from), `ServerPages` (the window of the server's own pages, and the system's web view under it) |
+| `Engine/` | the Mac's own side of a play: `SystemPlaybackHost` (the screen kept awake, Now Playing, the keyboard's play and pause key); that there is no TV set to ask is the kit's `NoDisplay`; and `PagesStores`, which takes away what the pages of a server the Mac left kept here |
 | `DesignSystem/` | what the pages share: the brand (below), the sizes, a picture from the catalogue and where pictures are kept, a title's logo, its wide picture and the line of facts under its name, a thin line for how much has played, a profile's picture, an address as a picture for a phone's camera, the note a page shows in place of content it could not have |
 | `Assets.xcassets` | the app's icon and the accent colour, written whole by `Config/make-icons.swift` from the brand's file (`pnpm --filter @ecran/mac icons`), never by hand |
 
 - **Every page is SwiftUI.** AppKit is for what SwiftUI has no way to
-  do, each use named here when it is made. There are three. Two are
+  do, each use named here when it is made. There are four. Two are
   the surface mpv draws into: `MPVSurface` of the player's package (a
   view controller with the Metal layer mpv is handed, which it scales
   and places in its view), and `SurfaceHost`, which shows it in the
@@ -229,7 +232,10 @@ playback engine, shared likewise; it alone names libmpv.
   brings it back at its first move, so the app cannot leave it hidden.
   SwiftUI's own word for a hidden pointer is not used: under it the
   pointer stays hidden outside the window too, over every other app's,
-  for as long as this app is in front.
+  for as long as this app is in front. The fourth is the system's web
+  view under the server's own pages (`ServerPagesWeb`, WebKit's
+  `WKWebView`): SwiftUI's own is of a newer system than the oldest the
+  app runs on.
 - **The brand is read, not written again.** The app carries two files
   of [packages/brand](../../../packages/brand): `brand.json` (the colours
   and the mark's numbers) and `wordmark.json` (the word's outlines).
@@ -375,6 +381,72 @@ theirs, by rules written once.
   whose card to go on with says so has the tag on its poster wherever
   it is drawn, on every page, as the row was last said.
 
+## The server's own pages
+
+The server draws the pages its owner manages it by, and a browser on
+the home's network is shown them over plain HTTP: whoever listens there
+while the owner signs in reads the password
+([encryption.md](../../../docs/spec/encryption.md), "What stays open").
+**The app shows the same pages encrypted, and sure of who answers**,
+since it holds the server's key from its pairing. Nothing of the server
+is changed for it, and the app reads nothing of a page.
+
+- **What an app is handed is the kit's `ServerPages`**
+  (`ServerWays.pages(on:)`): where the first page is (`https://` and the
+  address the Mac was paired at), the key whoever answers is held to,
+  the server's name, and the name of a store. A link that opens nothing
+  has none, and neither has a guest's Mac (`Dependencies.managedServer`,
+  by `ProfilesModel.isAGuests`).
+- **Everything the web view is asked is put to the kit's rule**
+  (`PagesRule`, through `ServerPagesModel`), and nothing is opened that
+  it did not take:
+  - **who answers**, before anything is sent, at every connection the
+    web view makes: the certificate is taken only where its key is the
+    pairing's. Another is sent nothing, and the app is told as it is
+    told for a play (`SessionModel.anotherAnswers`). At a name with a
+    certificate, which a Mac paired through a proxy holds, the system
+    judges the certificate as a browser does;
+  - **every address a page, a link or an answer asks for**: the
+    server's own, over `https://`, is opened in the window. Plain HTTP
+    is opened nowhere, the server's own least of all: nothing of the
+    system's refuses it in a web view at an address of the home's. An
+    address of somebody else's is no page of the server's: it is handed
+    to the Mac's browser when it was clicked, and goes nowhere when a
+    page asked for it by itself.
+- **What the pages keep on the Mac is the owner's sign-in, in a store
+  that is that server's alone** (`WKWebsiteDataStore`, named by
+  `ServerPages.store`, which is made of the server's key). A cookie is
+  kept by a host without its port: in one store for all, a server's
+  sign-in would be sent to the next server paired at the same address.
+  It lasts as long as the server lets a sign-in last, as in a browser,
+  and "Sign out" on the page ends it. **A server that is forgotten or
+  replaced, or that took this Mac back, leaves none behind**: every
+  store but that of the server the Mac is paired with is taken away as
+  the app starts and whenever the server is another (`PagesStores`, by
+  `PagesRule.left`). The store of a server another answers for
+  meanwhile is kept, since nothing of that server is forgotten. A run
+  apart takes none away: the stores are the app's, not a run's.
+- **The web view is set up for what the pages are** (`ServerPagesWeb`):
+  the pages run no script, so the web view runs none; it says what the
+  app says it is to a server (`Ecran-macOS/<version>`); and the
+  system's check of an address against a list of harmful sites, the one
+  thing a web view asks of somebody else by itself, is off, since the
+  one address it opens is held to the server's key.
+- **Nobody but the server is asked anything.** The pages fetch nothing
+  from elsewhere, which their own policy forbids. What crosses the
+  home's network is encrypted: whoever listens there sees that this Mac
+  speaks to the server, when and how much, and nothing of what.
+
+**What was run, and what was not.** What a web view does with the
+server's pages was run before any of this was written, by a bare app
+with the same settings, on a Mac in the sandbox and in the hardened
+runtime, against the stage: the pages and their forms over a connection
+held to the key, another key refused before a request, the sign-in kept
+over a start, and a cookie of one server sent to another on the same
+host where the two shared a store. **The window itself was seen by
+nobody**: its part of the spec is written and was not run, and nobody
+typed a password into it or clicked a link that leads elsewhere.
+
 ## What the app may do on a Mac
 
 It runs in Apple's sandbox from its first build
@@ -401,6 +473,9 @@ An entitlement is added with what it is for.
   profile's films and episodes stand to a server that keeps that**: the
   title's id, the second it stands at and its length, how long ago, and
   no name of anything.
+- **The owner's sign-in at the server's own pages** is kept by the
+  system's web view in the app's container, a store a server ("The
+  server's own pages", above). The owner's password is kept nowhere.
 - **What it can fetch again** (the catalogue's answers, pictures, the
   file of a play, its log) is in its container's caches. A play's file
   is the downloader's, as on the Apple TV: mpv reads it from there and
@@ -694,11 +769,24 @@ finds, in an eleventh:
 4. the first letters of the series' name, typed into the search, find
    the series and not the film.
 
-**That eleventh was written and run by nobody**, and neither was the
-line of the sixth that holds the settings to TMDB's logo. What they
-say was held without a screen: the kit's ways to a server against the
-stage, the page's model in the package's tests, and the logo drawn
-from the built app's own images.
+And of the server's own pages, in a twelfth, with the password the
+stage made up for its owner at that start:
+
+1. the settings have "Manage this server…", and the app's own menu
+   the same; it opens a window called as the server is, with the
+   server's own sign-in;
+2. the password typed there signs in, and the server's overview comes;
+   a way of the pages' own opens the page that names who is kept, in
+   the same window;
+3. the window is closed and opened again: the overview comes with no
+   sign-in.
+
+**That eleventh and the twelfth were written and run by nobody**, and
+neither was the line of the sixth that holds the settings to TMDB's
+logo. What they say was held without a screen: the kit's ways to a
+server against the stage (its own pages among them, over a connection
+held to its key), the pages' models in the package's tests, and the
+logo drawn from the built app's own images.
 
 ```bash
 pnpm --filter @ecran/mac e2e        # or apps/client/mac/UITests/run.sh
@@ -798,7 +886,9 @@ pnpm --filter @ecran/mac e2e:kit    # or apps/client/mac/UITests/kit.sh
    told back by a mark: what is said late takes nothing newer away, a
    title taken out is said to be so, a mark the server does not know
    is answered with everything, the owner's page says how many and
-   never which, and a profile that goes takes its places.
+   never which, and a profile that goes takes its places;
+9. the server's own pages answer over a connection held to its key,
+   and are not taken from whoever shows another.
 
 They take seconds, and neither the pointer nor the keyboard. The
 package itself starts no server: its tests are told where one is, in

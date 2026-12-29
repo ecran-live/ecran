@@ -4,8 +4,9 @@
 # server's owner; waits until it says where it is; and ends it when the
 # script that read this ends, whatever that found.
 #
-# It leaves two values: `stage_server`, where the server listens, and
-# `stage_control`, where the stage is told what its owner does.
+# It leaves three values: `stage_server`, where the server listens,
+# `stage_control`, where the stage is told what its owner does, and
+# `stage_password`, the owner's, made up by the stage for that start.
 
 # With ECRAN_STAGE_KEYLESS=1 the server is built as a release is, without
 # the stand-in for the catalogue: the stage then gives it no key, and it
@@ -36,3 +37,6 @@ done
 value() { sed -n "s/.*\"$1\":\"\\([^\"]*\\)\".*/\\1/p" "$work/where"; }
 stage_server=$(value server)
 stage_control=$(value control)
+# The owner's password, which the stage makes up anew at each start for
+# whoever signs in at its server's page: a spec does.
+stage_password=$(value password)

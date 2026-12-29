@@ -7,7 +7,8 @@ import SwiftUI
 /// dimmed where it cannot be used now and never hidden.
 ///
 /// - **The app's own menu**: under "About", what the app contains that
-///   others wrote, in a window of its own.
+///   others wrote, in a window of its own; under the settings, the
+///   server's own pages, in theirs.
 /// - **View**: the sections of the library, the list and the search,
 ///   as the side bar has them. Then the way back from a page that is
 ///   open over the side bar's own. Under them the system's own: the
@@ -20,6 +21,9 @@ import SwiftUI
 /// window's that is there only while it has a use.
 struct EcranCommands: Commands {
     let language: LanguageModel
+    /// Whether there is a way to the server's own pages now: the app is
+    /// connected to a server, and this Mac is no guest's.
+    let managesAServer: Bool
     @FocusedValue(\.libraryEntry) private var entry
     @FocusedValue(\.asksForSearch) private var asksForSearch
     @FocusedValue(\.player) private var player
@@ -32,6 +36,10 @@ struct EcranCommands: Commands {
         let phrases = language.phrasebook
         CommandGroup(after: .appInfo) {
             Button(phrases.menus.acknowledgements) { openWindow(id: ThisApp.acknowledgements) }
+        }
+        CommandGroup(after: .appSettings) {
+            Button(phrases.menus.manageThisServer) { openWindow(id: ThisApp.serverPages) }
+                .disabled(!managesAServer)
         }
         SidebarCommands()
         CommandGroup(before: .sidebar) {

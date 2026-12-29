@@ -271,6 +271,44 @@ final class Dependencies {
         joining.page(onCancel, onJoined)
     }
 
+    /// The server whose own pages the app has a way to now: the pages of
+    /// the server it is connected to, unless this device is a guest's,
+    /// who has none. Nil where there is no way.
+    var managedServer: ServerPages? {
+        guard !profiles.isAGuests, let link = session.link else { return nil }
+        return server.pages(on: link)
+    }
+
+    /// The page of the server's own pages; nil where there is no way to
+    /// them. `openOutside` hands an address that is no page of the
+    /// server's to the system's own browser.
+    func serverPagesModel(openOutside: @escaping @MainActor (URL) -> Void) -> ServerPagesModel? {
+        guard let link = session.link, let pages = managedServer else { return nil }
+        let session = session
+        return ServerPagesModel(pages: pages, phrases: language.phrasebook.settings, log: log,
+                                shows: { key, shown in HeldKey(key)?.isShown(by: shown) ?? false },
+                                anotherAnswers: { session.anotherAnswers(on: link) }, openOutside: openOutside)
+    }
+
+    /// The store of what the pages of the server this device is paired
+    /// with keep here: of the one it is connected to, and of the one
+    /// another answers for meanwhile, of which nothing is forgotten.
+    /// Every other store is taken away (`PagesStores`).
+    var pagesStore: UUID? {
+        (session.link ?? session.strange).flatMap { server.pages(on: $0) }?.store
+    }
+
+    /// What the pages of a server that is this device's no longer kept
+    /// here is taken away.
+    ///
+    /// **A run apart takes nothing away**: the stores are the app's, not
+    /// a run's, and those of the app as it is used are not a spec's to
+    /// touch. What a run apart left goes at the app's own next start.
+    func keepOnlyThePagesOfThisServer() async {
+        guard ThisApp.apart == nil else { return }
+        await PagesStores.keepOnly(pagesStore, log: log)
+    }
+
     /// The page of a server that no longer takes this device, or at whose
     /// address another answers; nil where this build's kind of server
     /// has none, and is joined as any other.

@@ -891,6 +891,21 @@ a number is what it is. Until each has a change of its own:
   under one** (`SessionModel.isPlaying`: the app's language, the
   server), and says so. Who is watching is a menu at the side bar's
   foot; whoever is chosen has the library made anew.
+- **The server's own pages are shown and never drawn again, and
+  everything the web view is asked is put to the kit's rule**
+  (`PagesRule`, through `ServerPagesModel`; each README's "The server's
+  own pages"): only `https://` at the address the device was paired at,
+  the certificate taken only where its key is the pairing's (at a name
+  with a certificate the system judges), plain HTTP opened nowhere, and
+  somebody else's address handed to the system's browser on a press
+  alone. **The owner's sign-in is in a store that is that server's
+  alone** (`ServerPages.store`, made of its key: a cookie is kept by a
+  host without its port), taken away with a server that is left
+  (`PagesStores`); the app reads and keeps no password. The web view
+  runs no script and asks nobody but the server anything
+  (`ServerPagesWeb`, which decides nothing). **A guest's device has no
+  way in, and an Apple TV says one sentence in the button's place.** A
+  run apart takes no store away.
 - **The sound's level is the Mac's player's own** (`Sound`, kept by a
   `SoundStore` for the app): the player's model is handed where it is
   kept only on a device whose app has a say in the sound, and has no
@@ -1056,6 +1071,10 @@ built yet"), and of its own:
   under a play, so nothing in them waits for one. Who is watching is a
   menu behind a picture (`WhoIsWatching`), the way to the settings its
   last button.
+- **The server's own pages are a cover of the settings' own**
+  (`SettingsPage`, `ServerPagesCover`), over the whole screen, with
+  "Done" for the settings; no menu has an item for them, since an
+  iPad's menus are its keys'.
 - **Sharing with Trakt has its part of the settings only in a build
   that names an app of its builder's there** (`TRAKT_CLIENT_ID` in
   `Config/Local.xcconfig`, as on the Mac); a build that names none asks
@@ -1170,6 +1189,7 @@ built yet"), and of its own:
 | The catalogue's stand-in | `internal/standin.Catalogue`, in a server built with the tag `stage`: no part of a release |
 | What the server's ask of TMDB says it is | `Ecran-server (https://ecran.live)`, as its ask of the project's site |
 | The mark of another that an app must show | `packages/brand/others/<whose>.svg`: its owner's own file, unchanged, and no drawing of Ecran's. The first is `tmdb.svg`, TMDB's logo ("Primary short (blue)" of its own page of logos); in an app's images it is `TMDB`, copied there by the app's `Config/make-icons.swift` |
+| A server's own pages, in an app | what an app that can show a page shows of the pages a server's owner manages it by: the settings' button "Manage this server…" (the Mac's menu, "Manage This Server…"), in Romanian as that language writes it. In Swift `ServerPages` (what an app is handed, by `ServerWays.pages(on:)`), `PagesRule` (who may answer and which addresses are opened), `ServerPagesModel` (the page), and in each app `ServerPagesWeb` (the system's web view) and `PagesStores` (what takes a left server's store away); the Mac's window `server-pages`. An Apple TV, which can show no page, says where a server is managed from |
 | The link scheme | `ecran://` |
 | The User-Agent | `Ecran-<platform>/<version>`: `Ecran-tvOS/1.0`; the server's, to a plugin, is `Ecran-server/<version>`; a tool's says what it is, `EcranRig-dltest` |
 | What the server's own ask of the project's site says it is | `Ecran-server (https://ecran.live)`: that a server asks, and never its version |

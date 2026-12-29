@@ -14,6 +14,10 @@ import XCTest
 struct Stage {
     /// Where the server listens, as an app is pointed at it: `127.0.0.1:50123`.
     let server: String
+    /// The owner's password, which the stage made up for this start: what
+    /// is typed at the server's own sign-in. Empty where the spec was
+    /// told none.
+    let password: String
     private let control: String
 
     init() throws {
@@ -24,6 +28,7 @@ struct Stage {
         }
         self.server = server
         self.control = control
+        password = environment["ECRAN_STAGE_PASSWORD"] ?? ""
     }
 
     /// The owner types the code a device shows, at the server's own page:

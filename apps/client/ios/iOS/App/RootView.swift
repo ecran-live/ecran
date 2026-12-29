@@ -49,6 +49,9 @@ struct RootView: View {
         .onChange(of: dependencies.session.link == nil) { _, none in
             if none { settings = false }
         }
+        // At the start, and whenever the server is another or none: what
+        // the pages of a server that was left kept here goes with it.
+        .task(id: dependencies.pagesStore) { await dependencies.keepOnlyThePagesOfThisServer() }
         .onChange(of: phase) { before, now in
             // The app is in front again: a server another one answered
             // for is looked for once more.

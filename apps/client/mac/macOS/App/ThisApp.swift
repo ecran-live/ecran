@@ -36,6 +36,8 @@ enum ThisApp {
     /// The name of the window that says what the app contains that
     /// others wrote.
     static let acknowledgements = "acknowledgements"
+    /// The window of the server's own pages.
+    static let serverPages = "server-pages"
 
     /// What the system kept of a run apart's window is forgotten as the
     /// next one begins: before the window is made.

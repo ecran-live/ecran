@@ -317,6 +317,15 @@ final class Dependencies {
         joining.page(onCancel, onJoined)
     }
 
+    /// Whether the server the app is connected to has pages of its own,
+    /// which its owner manages it by, and this Apple TV is no guest's. An
+    /// Apple TV can show no such page: its settings say where one is
+    /// shown.
+    var serverIsManagedElsewhere: Bool {
+        guard !profiles.isAGuests, let link = session.link else { return false }
+        return server.pages(on: link) != nil
+    }
+
     /// The page of a server that no longer takes this Apple TV, or at whose
     /// address another answers; nil where
     /// this build's kind of server has none, and is joined as any other.

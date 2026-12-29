@@ -16,6 +16,9 @@ import SwiftUI
 /// has to wait for one to be over.
 struct SettingsPage: View {
     @Environment(Dependencies.self) private var dependencies
+    @Environment(\.openURL) private var openURL
+    /// The server's own pages, while they have the screen.
+    @State private var managing: ServerPagesModel?
     /// What whoever is watching reads, and how it looks: made when the
     /// page shows, and anew for another language.
     @State private var subtitles: SubtitleStyleModel?
@@ -34,6 +37,13 @@ struct SettingsPage: View {
                 Text(dependencies.session.link?.host ?? phrases.settings.notConnected)
                     .font(.headline)
                     .accessibilityIdentifier("settings.server")
+                // The server's own pages, over the whole screen. A guest's
+                // device has no way to them, and is shown none.
+                if !dependencies.profiles.isAGuests {
+                    Button(phrases.settings.manageThisServer) { managing = dependencies.serverPagesModel { openURL($0) } }
+                        .disabled(dependencies.managedServer == nil)
+                        .accessibilityIdentifier("settings.server.manage")
+                }
                 Button(phrases.settings.useAnotherServer) { isReplacing = true }
                     .accessibilityIdentifier("settings.server.another")
                 Button(phrases.settings.forgetThisServer, role: .destructive) { isConfirmingForget = true }
@@ -122,6 +132,16 @@ struct SettingsPage: View {
         .onAppear(perform: make)
         // Another language says all of it in other words.
         .onChange(of: dependencies.language.language) { make() }
+        .fullScreenCover(isPresented: Binding(get: { managing != nil }, set: { if !$0 { managing = nil } })) {
+            if let managing {
+                ServerPagesCover(model: managing) { self.managing = nil }
+                    .environment(\.phrases, phrases)
+                    .tint(Brand.accent)
+                    .preferredColorScheme(.dark)
+            }
+        }
+        // A server that is another, or none, has other pages or none.
+        .onChange(of: dependencies.managedServer) { managing = nil }
         .sheet(isPresented: $isReplacing) {
             dependencies.joiningPage(onCancel: { isReplacing = false }, onJoined: { isReplacing = false })
                 .environment(\.phrases, phrases)

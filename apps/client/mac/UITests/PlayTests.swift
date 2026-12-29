@@ -433,6 +433,47 @@ final class PlayTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Home"].waitForExistence(timeout: 10), "the library did not go back to English")
     }
 
+    /// The server's own pages, in a window of their own: opened from the settings, drawn by the server,
+    /// signed in to at the server's own page, and there without a sign-in when the window is opened again.
+    func testTheServersOwnPagesAreManagedInAWindowOfTheirOwn() throws {
+        try pairAndOpenTheLibrary()
+        try XCTSkipIf(stage.password.isEmpty, "the spec was told no password of the stage's owner: UITests/run.sh hands it on")
+
+        // The way in: a button of the settings, and the same in the app's own menu.
+        app.typeKey(",", modifierFlags: .command)
+        let manage = app.buttons["settings.server.manage"]
+        XCTAssertTrue(manage.waitForExistence(timeout: 5), "the settings have no way to the server's own pages")
+        XCTAssertTrue(manage.isEnabled, "the way to the server's own pages is dimmed on a Mac that is paired with one")
+        XCTAssertTrue(app.menuBars.menuItems["Manage This Server…"].exists, "the app's menu has no way to the server's own pages")
+        manage.click()
+
+        // The server's own sign-in, drawn by the server: nothing of it is the app's.
+        let pages = app.windows.containing(.any, identifier: "server.pages.web").firstMatch
+        XCTAssertTrue(pages.waitForExistence(timeout: 10), "\"Manage this server…\" opened no window")
+        let word = pages.webViews.secureTextFields.firstMatch
+        XCTAssertTrue(word.waitForExistence(timeout: 20), "the server's sign-in did not come: the pages are not shown over a connection held to its key")
+        XCTAssertEqual(pages.title, "Ecran on a stage", "the window is not called as the server is")
+        keep("the server's sign-in, in a window of the app's", of: pages)
+        word.click()
+        word.typeText(stage.password + "\n")
+        let overview = pages.webViews.staticTexts["Make it play"]
+        XCTAssertTrue(overview.waitForExistence(timeout: 20), "the owner's password did not sign in: a form of the server's own page was not taken")
+        keep("the server's overview, in a window of the app's", of: pages)
+
+        // A way of the pages' own goes where it leads, in the same window.
+        pages.webViews.links["People"].firstMatch.click()
+        XCTAssertTrue(pages.webViews.staticTexts["Everyone"].waitForExistence(timeout: 20), "the page that names who is kept did not come")
+        keep("the server's page of who is kept, in a window of the app's", of: pages)
+
+        // Closed and opened again: the sign-in was kept, in the store that is this server's.
+        pages.buttons[XCUIIdentifierCloseWindow].click()
+        XCTAssertTrue(pages.waitForNonExistence(timeout: 5), "the window of the server's pages did not close")
+        manage.click()
+        XCTAssertTrue(overview.waitForExistence(timeout: 20), "the sign-in was not kept: the server asks for the password again")
+        XCTAssertFalse(pages.webViews.secureTextFields.firstMatch.exists, "the sign-in was not kept: the server asks for the password again")
+        pages.buttons[XCUIIdentifierCloseWindow].click()
+    }
+
     /// What the app contains that others wrote: the app's own menu opens a window that lists the
     /// pieces, the app itself first, and shows the licence of the one that is chosen.
     /// A film left on one Mac is taken up on another of the same home, at

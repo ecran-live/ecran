@@ -4,8 +4,9 @@
 # server's owner; waits until it says where it is; and ends it when the
 # script that read this ends, whatever that found.
 #
-# It leaves two values: `stage_server`, where the server listens, and
-# `stage_control`, where the stage is told what its owner does.
+# It leaves three values: `stage_server`, where the server listens,
+# `stage_control`, where the stage is told what its owner does, and
+# `stage_password`, the owner's, made up by the stage for that start.
 
 programs="$here/build/stage"
 (cd "$here/../../server/core" && go build -tags stage -o "$programs/" ./cmd/ecran-server ./cmd/ecran-standin ./cmd/ecran-stage)
@@ -28,3 +29,6 @@ done
 value() { sed -n "s/.*\"$1\":\"\\([^\"]*\\)\".*/\\1/p" "$work/where"; }
 stage_server=$(value server)
 stage_control=$(value control)
+# The owner's password, which the stage makes up anew at each start for
+# whoever signs in at its server's page: a spec does.
+stage_password=$(value password)

@@ -15,9 +15,9 @@
 #      are comments), in ../ecran-ops/private-list.txt or wherever
 #      ECRAN_PRIVATE_LIST points. An entry is found wherever it stands in
 #      a line, in either case; one written `word: …` only as whole words.
-#      One written `now: …` (also `now: word: …`) is held to from now on:
-#      it is looked for in the files, in what is staged and in a message,
-#      and not in the history, which is older than the rule it stands for.
+#      One written `now: …` (also `now: word: …`) is an entry like any
+#      other, held to in the history too: the mark is for a repository
+#      whose history is older than the entry, which this one's is not.
 #      Where the list is absent the check is skipped, and the scan says so.
 #   3. The product's former name, which does not cross into this
 #      repository.
@@ -59,17 +59,14 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 found=0
 
-# The list, in four files: what is held to always and what from now on,
-# each as entries found anywhere in a line and as whole words.
+# The list, in two files: the entries found anywhere in a line, and those
+# found as whole words. The mark `now: ` before an entry is read past.
 if [ -f "$list" ]; then
-  grep -v -E '^[[:space:]]*(#|$)' "$list" >"$work/listed" || true
-  grep -v '^now: ' "$work/listed" >"$work/always" || true
-  sed -n 's/^now: //p' "$work/listed" >"$work/now"
-  for part in always now; do
-    grep -v '^word: ' "$work/$part" >"$work/$part-entries" || true
-    sed -n 's/^word: //p' "$work/$part" >"$work/$part-words"
-  done
-  if [ ! -s "$work/always" ] && [ ! -s "$work/now" ]; then
+  grep -v -E '^[[:space:]]*(#|$)' "$list" >"$work/marked" || true
+  sed 's/^now: //' "$work/marked" >"$work/listed"
+  grep -v '^word: ' "$work/listed" >"$work/entries" || true
+  sed -n 's/^word: //p' "$work/listed" >"$work/words"
+  if [ ! -s "$work/listed" ]; then
     echo "scan: the private list at $list is empty; that check is skipped" >&2
   fi
 else
@@ -86,21 +83,14 @@ report() {
   fi
 }
 
-# Checks 2 and 3 over one file of text: search <the file> <what it is>
-# [history]. The history is not held to the entries marked `now: `.
+# Checks 2 and 3 over one file of text: search <the file> <what it is>.
 search() {
-  local parts='always now' part
-  if [ "${3:-}" = history ]; then
-    parts=always
+  if [ -s "$work/entries" ] && grep -n -i -F -f "$work/entries" "$1" >"$work/hits"; then
+    report "an entry of the private list, in $2" "$work/hits"
   fi
-  for part in $parts; do
-    if [ -s "$work/$part-entries" ] && grep -n -i -F -f "$work/$part-entries" "$1" >"$work/hits"; then
-      report "an entry of the private list, in $2" "$work/hits"
-    fi
-    if [ -s "$work/$part-words" ] && grep -n -i -w -F -f "$work/$part-words" "$1" >"$work/hits"; then
-      report "an entry of the private list, in $2" "$work/hits"
-    fi
-  done
+  if [ -s "$work/words" ] && grep -n -i -w -F -f "$work/words" "$1" >"$work/hits"; then
+    report "an entry of the private list, in $2" "$work/hits"
+  fi
   if grep -n -i -E "$former_name" "$1" >"$work/hits"; then
     report "the former name, in $2" "$work/hits"
   fi
@@ -159,7 +149,7 @@ case "$mode" in
     if git rev-parse --verify -q HEAD >/dev/null; then
       leaks git .
       git log --all -p --format='commit %H%nAuthor: %an <%ae>%nCommitter: %cn <%ce>%n%n%B' >"$work/history"
-      search "$work/history" 'the history' history
+      search "$work/history" 'the history'
     fi
     ;;
 esac

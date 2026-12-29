@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Ecran: a server run at home for watching films and series, and the apps
 that play from it. A pnpm and Turborepo monorepo under the Apache
-License 2.0, to be public.
+License 2.0, and public.
 
 **The server has begun, and the Apple TV app speaks to it.** What the
 repository holds is the beginning of the server in Go (`apps/server/core`:

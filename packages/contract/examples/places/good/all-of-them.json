@@ -1,0 +1,8 @@
+{
+  "places": [
+    { "title": { "kind": "movie", "ids": { "imdb": "tt0063350" } }, "state": "forgotten", "ago": 600 },
+    { "title": { "kind": "series", "ids": { "imdb": "tt0108778" }, "season": 2, "episode": 5 }, "state": "left", "position": 700, "duration": 1320, "ago": 12 }
+  ],
+  "mark": "3f9a1c0b7d2e4f60-7",
+  "whole": true
+}

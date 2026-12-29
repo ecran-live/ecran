@@ -1,0 +1,1195 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Ecran's contract",
+    "summary": "What an app asks an Ecran server",
+    "description": "Every path here begins with the contract's version. Within a version the contract only grows: an answer may gain a member and a failure may be a new word, so an app passes over a member it does not know and shows a word it does not know as a failure. A server says which versions it speaks at /v1/server. A device is paired by a code it shows and the server's owner types (the two steps under /v1/pairing); from then on it sends its credential with every request, and speaks to the server encrypted, on the same port: the server shows a certificate it made for itself, and the device holds it to the key it was handed when it was paired, and to nothing else in it. A server reached by a name that has a certificate of its own is held to that. Over plain HTTP a device's question and a play are refused (403, \"not-encrypted\"); what the server is and the pairing's two steps are answered either way. A paired device asks what there is to play, where a version's parts are, and the rows of its first screen; the server answers each from the plugins its owner turned on, copying what they said member by member, and a failure of theirs is a word of the server's. A version is then played from an address that carries its reference and no credential (/v1/play), so that every player can fetch it.",
+    "version": "1",
+    "license": { "name": "Apache License 2.0", "identifier": "Apache-2.0" }
+  },
+  "security": [{ "device": [] }],
+  "paths": {
+    "/v1/server": {
+      "get": {
+        "operationId": "server",
+        "summary": "What this is, and which contract it speaks",
+        "description": "The one question anybody may ask, with no credential: an app asks it of an address to find out whether an Ecran server answers there. It says nothing of who owns the server or whether anybody does, nor of which version of the server it is.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "An Ecran server, and the versions of the contract it speaks.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "schemas/server.json" },
+                "examples": { "a-server": { "externalValue": "examples/server/good/a-server.json" } }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/failure" }
+        }
+      }
+    },
+    "/v1/pairing": {
+      "post": {
+        "operationId": "pairingAsk",
+        "summary": "A device asks to be paired",
+        "description": "The first step of a pairing, which anybody may take with no credential. The device shows a code of eight digits and sends this every few seconds. The server keeps nothing of a device that asks and answers \"waiting\", until its owner types a code at the server's own page, or a guest types one on the page their invitation opens; a typed code stands for one minute and answers at most four askers, at most two of them elsewhere than on the network it was typed from, one to a network. The proof is CPace (CPACE-X25519-SHA512, the device asking and the server answering, the code as its password); vectors/ has the values to hold an implementation to.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "schemas/pairing-ask.json" },
+              "examples": { "a-device-asks": { "externalValue": "examples/pairing-ask/good/a-device-asks.json" } }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Waiting, or the server's message and proof.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "schemas/pairing-answer.json" },
+                "examples": {
+                  "waiting": { "externalValue": "examples/pairing-answer/good/waiting.json" },
+                  "answered": { "externalValue": "examples/pairing-answer/good/answered.json" }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/failure" }
+        }
+      }
+    },
+    "/v1/pairing/proof": {
+      "post": {
+        "operationId": "pairingProof",
+        "summary": "A device proves it holds the code",
+        "description": "The second step, taken once after the server's proof was the right one. The device sends its own proof and, sealed in the session the two now share, what it is called. The server answers, sealed, with its public key and the device's credential. Whatever is wrong (no pairing stands, the proof is not the one due, what is sealed cannot be opened) the answer is \"refused\", the pairing is over, and the device starts again with a new code.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "schemas/pairing-proof.json" },
+              "examples": { "a-device-proves": { "externalValue": "examples/pairing-proof/good/a-device-proves.json" } }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The device is paired.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "schemas/pairing-done.json" },
+                "examples": {
+                  "a-device-is-paired": { "externalValue": "examples/pairing-done/good/a-device-is-paired.json" }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/failure" }
+        }
+      }
+    },
+    "/v1/device": {
+      "get": {
+        "operationId": "device",
+        "summary": "Who this device is to the server",
+        "description": "Asked with a device's credential. An app asks it to learn whether its credential still stands: a device that was taken back is answered \"not-paired\" (401), and is paired again. A guest's, once their last day has ended, is answered \"guest-over\" (403), here and to every other question, and keeps its credential.",
+        "responses": {
+          "200": {
+            "description": "The device, as the server knows it.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "schemas/device.json" },
+                "examples": {
+                  "a-television": { "externalValue": "examples/device/good/a-television.json" },
+                  "a-guests": { "externalValue": "examples/device/good/a-guests.json" }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/failure" }
+        }
+      }
+    },
+    "/v1/versions": {
+      "post": {
+        "operationId": "versions",
+        "summary": "What there is to play of a film or an episode",
+        "description": "Asked with a device's credential. The server answers with its collection's files of the title first, then asks every plugin that is on for versions at once, and answers with what each gave, in the order their operator named them. Where a plugin did not answer, \"partial\" is true; where none did and the collection holds nothing of the title, the answer is the word \"unavailable\" (503). Each version carries its reference, sealed for this device and for a day. Nothing of the answer is kept: asked again, the plugins are asked again. A plugin is given 50 seconds, so a device waits at least a minute for this answer. A guest's device is answered from what its owner chose for them, and is \"busy\" (429, Retry-After) past 30 of these questions in a row, one of which is given back every 20 seconds, or with four questions of the guest's waiting at once.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "schemas/versions-ask.json" },
+              "examples": {
+                "a-film": { "externalValue": "examples/versions-ask/good/a-film.json" },
+                "an-episode": { "externalValue": "examples/versions-ask/good/an-episode.json" }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What there is to play.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "schemas/versions.json" },
+                "examples": {
+                  "two-versions": { "externalValue": "examples/versions/good/two-versions.json" },
+                  "one-plugin-silent": { "externalValue": "examples/versions/good/one-plugin-silent.json" },
+                  "nothing": { "externalValue": "examples/versions/good/nothing.json" }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/failure" }
+        }
+      }
+    },
+    "/v1/skip": {
+      "post": {
+        "operationId": "skip",
+        "summary": "Where a version's parts are",
+        "description": "Asked of a version by its reference. The plugin the version is of is asked; one that is not on for skip knows nothing, and the answer says nothing is in the file. A reference that is not this device's, or that was changed, is \"refused\"; one past its day, or whose plugin was taken out, is \"ended\", and the device asks what there is to play again. What is still being looked for is in \"pending\": the device asks again later.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "schemas/reference.json" },
+              "examples": { "a-version": { "externalValue": "examples/reference/good/a-version.json" } }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What is known now of the file's parts.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "schemas/skip.json" },
+                "examples": {
+                  "an-intro-and-the-credits": { "externalValue": "examples/skip/good/an-intro-and-the-credits.json" },
+                  "nothing-known-yet": { "externalValue": "examples/skip/good/nothing-known-yet.json" }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/failure" }
+        }
+      }
+    },
+    "/v1/started": {
+      "post": {
+        "operationId": "started",
+        "summary": "A version began to play",
+        "description": "Told of a version by its reference, once its file began to play. The plugin the version is of is told, and no other plugin. Nothing of it is kept by the server.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "schemas/reference.json" },
+              "examples": { "a-version": { "externalValue": "examples/reference/good/a-version.json" } }
+            }
+          }
+        },
+        "responses": { "204": { "description": "Told." }, "default": { "$ref": "#/components/responses/failure" } }
+      }
+    },
+    "/v1/rows": {
+      "get": {
+        "operationId": "rows",
+        "summary": "Rows for the device's first screen",
+        "description": "Asked with a device's credential. The collection's row comes first, collection/new; then every plugin that is on for rows is asked at once, and a row's id is its plugin's name, a slash, and the plugin's own id. A row holds no address: the app takes pictures from its catalogue, by the titles' ids.",
+        "responses": {
+          "200": {
+            "description": "The rows.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "schemas/rows.json" },
+                "examples": {
+                  "a-row": { "externalValue": "examples/rows/good/a-row.json" },
+                  "no-rows": { "externalValue": "examples/rows/good/no-rows.json" }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/failure" }
+        }
+      }
+    },
+    "/v1/profiles": {
+      "get": {
+        "operationId": "profiles",
+        "summary": "Who watches on the devices of this home, or of this guest",
+        "description": "Asked with a device's credential. The profiles of whose the device is: the home's for a device of the home's own, those under its guest for a guest's, the first kept first, and never anybody else's. A profile made on one device is so on every device of the same home or guest. None yet is an empty list: a device then says its own, each with PUT. A device keeps a copy to draw at once, and asks again when it starts: a profile that is no longer in the answer was removed on another device or forgotten by the server's owner. The owner's page names the profiles, a guest's among them, and an app says so to a guest.",
+        "responses": {
+          "200": {
+            "description": "The profiles.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "schemas/profiles.json" },
+                "examples": {
+                  "a-home": { "externalValue": "examples/profiles/good/a-home.json" },
+                  "nobody-yet": { "externalValue": "examples/profiles/good/nobody-yet.json" }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/failure" }
+        }
+      }
+    },
+    "/v1/profiles/{profile}": {
+      "parameters": [
+        {
+          "name": "profile",
+          "in": "path",
+          "required": true,
+          "description": "The profile's id, as the device that made it wrote it.",
+          "schema": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,36}$" }
+        }
+      ],
+      "put": {
+        "operationId": "keepProfile",
+        "summary": "Make a profile, or say anew what one is called and how it is drawn",
+        "description": "Asked with a device's credential. The profile is kept among those of whose the device is: in the place of the one with its id, or as one more. Its id is the one in the address, or the request is \"refused\" (400), as is a profile that is not as its schema says. Said twice it is kept once. Another profile with the name, capitals not told apart, is \"taken\" (409): two of one name are one person, and the device goes on with the one that is there. Past six of them it is \"full\" (409). A guest's device is \"busy\" (429, Retry-After) past 30 changes to their profiles in a row, one of which is given back every 20 seconds.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "schemas/profile.json" },
+              "examples": {
+                "the-first": { "externalValue": "examples/profile/good/the-first.json" },
+                "with-a-picture": { "externalValue": "examples/profile/good/with-a-picture.json" }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": { "description": "It is kept." },
+          "429": { "$ref": "#/components/responses/later" },
+          "default": { "$ref": "#/components/responses/failure" }
+        }
+      },
+      "delete": {
+        "operationId": "removeProfile",
+        "summary": "Take a profile out",
+        "description": "Asked with a device's credential. The profile goes from those of whose the device is, and so from every device of the same home or guest, when each next asks who there is. One that is not there is no failure: what was asked for is so. A guest's device is \"busy\" (429, Retry-After) as for a change.",
+        "responses": {
+          "204": { "description": "It is not there." },
+          "429": { "$ref": "#/components/responses/later" },
+          "default": { "$ref": "#/components/responses/failure" }
+        }
+      }
+    },
+    "/v1/profiles/{profile}/places": {
+      "parameters": [
+        {
+          "name": "profile",
+          "in": "path",
+          "required": true,
+          "description": "The profile's id, as the device that made it wrote it.",
+          "schema": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,36}$" }
+        }
+      ],
+      "get": {
+        "operationId": "placesSince",
+        "summary": "What changed of where a profile's films and episodes stand",
+        "description": "Asked with a device's credential, of a profile of whose the device is. The places of that profile that changed since the mark the device says in \"since\", the first changed first, and the mark to say next time: a look where nothing changed is answered with no place. With no mark, or one the server does not know (it began anew, or its records were put back from an older copy), the answer is every place there is and says \"whole\": the device then tells what it has that is later, so that a server learns from its devices what it lost. A place that is absent says nothing: only one that is \"forgotten\" takes a place out of a device, and a server says so for 30 days. Each place says how long ago it was so, and no moment of a clock. Nothing is changed by asking. A profile that is none of whose the device is, is \"not-found\" (404): the device asks who there is again. A mark that has not the shape of one is \"refused\" (400). The title is in no address: the address names a profile and a mark.",
+        "parameters": [
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "description": "The mark the device was handed with its last answer, as it came. Without it the answer is every place there is.",
+            "schema": { "type": "string", "pattern": "^[a-z0-9-]{1,64}$" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The places that changed, and the mark to say next time.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "schemas/places.json" },
+                "examples": {
+                  "what-changed": { "externalValue": "examples/places/good/what-changed.json" },
+                  "nothing-changed": { "externalValue": "examples/places/good/nothing-changed.json" },
+                  "all-of-them": { "externalValue": "examples/places/good/all-of-them.json" },
+                  "nothing-kept-yet": { "externalValue": "examples/places/good/nothing-kept-yet.json" }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/failure" }
+        }
+      },
+      "post": {
+        "operationId": "placesTold",
+        "summary": "Say where films and episodes stand for a profile",
+        "description": "Asked with a device's credential, of a profile of whose the device is. The device says where films and episodes stand: when a play is paused, left or closed, now and again while it plays, and once for what it knew before the server did; and that one was forgotten. Of a place its own play left it says \"here\", and the server makes a line of the profile's history of it; of what it knew before, or was told from elsewhere, it does not. Each is kept unless what the server has of the same film or episode is as late or later: the later moment stands, so what is said late or twice takes nothing newer away. The device says how long ago each was so, and the server writes the moment by its own clock. The server judges nothing of a play: whether it is far enough in to matter, or near enough its end to be watched, is the device's to say, which knows the file. A place that stands outside its length, a title that is none, or more than 20 at once are \"refused\" (400), and then nothing of the request is kept. A profile that is none of whose the device is, is \"not-found\" (404). A guest's device is \"busy\" (429, Retry-After) past 60 tells in a row, one of which is given back every 10 seconds: it tells later, the newest of each film or episode. The server keeps the newest 500 places a profile, ids and numbers and no name of anything; its owner's page says how many, and never which.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "schemas/places-told.json" },
+              "examples": {
+                "as-a-play-goes": { "externalValue": "examples/places-told/good/as-a-play-goes.json" },
+                "what-a-device-knew-before": { "externalValue": "examples/places-told/good/what-a-device-knew-before.json" },
+                "one-forgotten": { "externalValue": "examples/places-told/good/one-forgotten.json" }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": { "description": "They are kept, each unless the server has as late or later." },
+          "429": { "$ref": "#/components/responses/later" },
+          "default": { "$ref": "#/components/responses/failure" }
+        }
+      }
+    },
+    "/v1/profiles/{profile}/history": {
+      "parameters": [
+        {
+          "name": "profile",
+          "in": "path",
+          "required": true,
+          "description": "The profile's id, as the device that made it wrote it.",
+          "schema": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,36}$" }
+        }
+      ],
+      "get": {
+        "operationId": "history",
+        "summary": "A profile's plays, the newest first",
+        "description": "Asked with a device's credential, of a profile of whose the device is. The plays of that profile, a line a play, the one that began last first, 50 at the most; where there are more, the mark to say in \"before\" for the ones before them. A line is made by the server of what the device that plays tells of the play (a place that says \"here\"): the same film or episode on the same device goes on in its line while it is heard of within 4 hours of its last word, and after that is another line. What a device knew before the server kept a history is no line. A line says what played by its id, how far it went, how long ago it began and no moment of a clock, and the device it was on by the name that device has today; of a device that is no longer paired it says none. The server keeps the newest 2,000 lines a profile until they are forgotten; its owner's page says how many, and never which. A device keeps none of this and asks when its page is opened. Nothing is changed by asking. A profile that is none of whose the device is, is \"not-found\" (404). A mark that is none is \"refused\" (400). A mark says where a page ended and not which line was there, so a line that is forgotten in between moves nothing. The title is in no address: the address names a profile and a mark.",
+        "parameters": [
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "description": "The mark an answer handed over in \"more\", as it came. Without it the answer begins at the newest line.",
+            "schema": { "type": "string", "pattern": "^[a-z0-9-]{1,64}$" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The lines, the newest first, and the mark for the ones before them where there are any.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "schemas/history.json" },
+                "examples": {
+                  "the-newest": { "externalValue": "examples/history/good/the-newest.json" },
+                  "one-play": { "externalValue": "examples/history/good/one-play.json" },
+                  "the-last-of-them": { "externalValue": "examples/history/good/the-last-of-them.json" },
+                  "nothing-played-yet": { "externalValue": "examples/history/good/nothing-played-yet.json" }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/failure" }
+        }
+      },
+      "delete": {
+        "operationId": "forgetHistory",
+        "summary": "Forget every line of a profile's history",
+        "description": "Asked with a device's credential, of a profile of whose the device is. Every line of the profile's history goes, at once and for every device of the same home or guest: no device kept a copy, so nothing is left to take out anywhere. Where its films and episodes stand is another thing, and stays: a place is forgotten by saying so (a place that is \"forgotten\"). A play that goes on after it begins a line anew. None there is no failure. A guest's device is \"busy\" (429, Retry-After) as for telling a place: a forgetting is counted with a guest's tells.",
+        "responses": {
+          "204": { "description": "The profile has no history." },
+          "429": { "$ref": "#/components/responses/later" },
+          "default": { "$ref": "#/components/responses/failure" }
+        }
+      }
+    },
+    "/v1/profiles/{profile}/history/{line}": {
+      "parameters": [
+        {
+          "name": "profile",
+          "in": "path",
+          "required": true,
+          "description": "The profile's id, as the device that made it wrote it.",
+          "schema": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,36}$" }
+        },
+        {
+          "name": "line",
+          "in": "path",
+          "required": true,
+          "description": "The line's id, as the server said it.",
+          "schema": { "type": "string", "pattern": "^[0-9a-f]{16}$" }
+        }
+      ],
+      "delete": {
+        "operationId": "forgetHistoryLine",
+        "summary": "Forget one line of a profile's history",
+        "description": "Asked with a device's credential, of a profile of whose the device is. That one play goes from the profile's history, at once and for every device of the same home or guest. Where the film or the episode stands is not changed by it, and its other lines stay. One that is not there is no failure: what was asked for is so. An id that has not the shape of one is \"refused\" (400). A guest's device is \"busy\" (429, Retry-After) as for telling a place.",
+        "responses": {
+          "204": { "description": "It is not there." },
+          "429": { "$ref": "#/components/responses/later" },
+          "default": { "$ref": "#/components/responses/failure" }
+        }
+      }
+    },
+    "/v1/profiles/{profile}/list": {
+      "parameters": [
+        {
+          "name": "profile",
+          "in": "path",
+          "required": true,
+          "description": "The profile's id, as the device that made it wrote it.",
+          "schema": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,36}$" }
+        }
+      ],
+      "get": {
+        "operationId": "listSince",
+        "summary": "What changed of a profile's list",
+        "description": "Asked with a device's credential, of a profile of whose the device is. The lines of that profile's list (\"My List\") that changed since the mark the device says in \"since\", the first changed first, and the mark to say next time: a look where nothing changed is answered with no line. With no mark, or one the server does not know (it began anew, or its records were put back from an older copy), the answer is every line there is and says \"whole\": the device then tells what it has that is later, so that a server learns from its devices what it lost. A title that is absent says nothing: only a line that says \"off\" takes a title off a device's list, and a server says so for 30 days. Each line says how long ago it was so, and no moment of a clock; the one put on last is first on the list. A line names a title by its id and never by a name: a device asks the catalogue what it is. Nothing is changed by asking. A profile that is none of whose the device is, is \"not-found\" (404): the device asks who there is again. A mark that has not the shape of one is \"refused\" (400). The title is in no address: the address names a profile and a mark.",
+        "parameters": [
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "description": "The mark the device was handed with its last answer, as it came. Without it the answer is every line there is.",
+            "schema": { "type": "string", "pattern": "^[a-z0-9-]{1,64}$" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The lines that changed, and the mark to say next time.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "schemas/list.json" },
+                "examples": {
+                  "what-changed": { "externalValue": "examples/list/good/what-changed.json" },
+                  "nothing-changed": { "externalValue": "examples/list/good/nothing-changed.json" },
+                  "all-of-them": { "externalValue": "examples/list/good/all-of-them.json" },
+                  "nothing-kept-yet": { "externalValue": "examples/list/good/nothing-kept-yet.json" }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/failure" }
+        }
+      },
+      "post": {
+        "operationId": "listTold",
+        "summary": "Say what was put on a profile's list, or taken off it",
+        "description": "Asked with a device's credential, of a profile of whose the device is. The device says which films and series were put on the profile's list (\"My List\") and which were taken off, each with how long ago; and once what it had on its list before the server kept one. Each is kept unless what the server has of the same title is as late or later: the later moment stands, so what is said late or twice takes nothing newer away. The server writes the moment by its own clock. A list holds a film or a series whole, never an episode. A line that is none, a title that is none, or more than 20 at once are \"refused\" (400), and then nothing of the request is kept. A profile that is none of whose the device is, is \"not-found\" (404). A guest's device is \"busy\" (429, Retry-After) as for telling a place, and tells later. The server keeps 100 titles on a profile's list, the ones put on last, by their ids and with no name of anything; its owner's page says how many, and never which.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "schemas/list-told.json" },
+              "examples": {
+                "one-put-on": { "externalValue": "examples/list-told/good/one-put-on.json" },
+                "one-taken-off": { "externalValue": "examples/list-told/good/one-taken-off.json" },
+                "what-a-device-had-before": { "externalValue": "examples/list-told/good/what-a-device-had-before.json" }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": { "description": "They are kept, each unless the server has as late or later." },
+          "429": { "$ref": "#/components/responses/later" },
+          "default": { "$ref": "#/components/responses/failure" }
+        }
+      }
+    },
+    "/v1/profiles/{profile}/choices": {
+      "parameters": [
+        {
+          "name": "profile",
+          "in": "path",
+          "required": true,
+          "description": "The profile's id, as the device that made it wrote it.",
+          "schema": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,36}$" }
+        }
+      ],
+      "get": {
+        "operationId": "choicesSince",
+        "summary": "What changed of what a profile chose",
+        "description": "Asked with a device's credential, of a profile of whose the device is. What that profile chose once and for every device of theirs, as far as it changed since the mark the device says in \"since\": which subtitles are on by themselves, how they are drawn, whether intros are gone past by themselves, each said where it changed; the sound and the subtitles chosen for a film or a series, the first changed first; and the mark to say next time. With no mark, or one the server does not know, the answer is everything there is and says \"whole\": the device then tells what it has that is later. What is absent says nothing: only \"cleared\" takes what was chosen for a title out of a device, and it names no title. A track is said in words that find its like in another file, a language and the track's own name, never a track's number. Nothing is changed by asking. A profile that is none of whose the device is, is \"not-found\" (404). A mark that has not the shape of one is \"refused\" (400). The title is in no address.",
+        "parameters": [
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "description": "The mark the device was handed with its last answer, as it came. Without it the answer is everything there is.",
+            "schema": { "type": "string", "pattern": "^[a-z0-9-]{1,64}$" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What changed, and the mark to say next time.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "schemas/choices.json" },
+                "examples": {
+                  "what-changed": { "externalValue": "examples/choices/good/what-changed.json" },
+                  "nothing-changed": { "externalValue": "examples/choices/good/nothing-changed.json" },
+                  "all-of-them": { "externalValue": "examples/choices/good/all-of-them.json" },
+                  "nothing-kept-yet": { "externalValue": "examples/choices/good/nothing-kept-yet.json" }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/failure" }
+        }
+      },
+      "post": {
+        "operationId": "choicesTold",
+        "summary": "Say what a profile chose",
+        "description": "Asked with a device's credential, of a profile of whose the device is. The device says what somebody chose there: which subtitles are on by themselves, how they are drawn, whether intros are gone past by themselves, the sound and the subtitles of a film or a series, or that what was chosen for their titles was cleared; and once what it had of these before the server kept any. Each is kept unless what the server has of the same is as late or later, and each of the first three has a moment of its own: a size chosen on one device does not undo a language chosen on another. What is cleared takes every track chosen before then, and says of no title that it was. A track's own name is somebody else's text: 64 characters at the most and no control character, kept as it came and drawn nowhere by the server. A choice that is none, a title that is none, nothing said at all, or more than 4 titles' tracks at once are \"refused\" (400), and then nothing of the request is kept. A profile that is none of whose the device is, is \"not-found\" (404). A guest's device is \"busy\" (429, Retry-After) as for telling a place, and tells later. The server keeps the tracks of the 300 titles chosen for last; its owner's pages say nothing of what was chosen.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "schemas/choices-told.json" },
+              "examples": {
+                "the-subtitles-language": { "externalValue": "examples/choices-told/good/the-subtitles-language.json" },
+                "the-look-and-the-intros": { "externalValue": "examples/choices-told/good/the-look-and-the-intros.json" },
+                "tracks-of-a-series": { "externalValue": "examples/choices-told/good/tracks-of-a-series.json" },
+                "subtitles-off-for-a-film": { "externalValue": "examples/choices-told/good/subtitles-off-for-a-film.json" },
+                "cleared": { "externalValue": "examples/choices-told/good/cleared.json" },
+                "what-a-device-had-before": { "externalValue": "examples/choices-told/good/what-a-device-had-before.json" }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": { "description": "They are kept, each unless the server has as late or later." },
+          "429": { "$ref": "#/components/responses/later" },
+          "default": { "$ref": "#/components/responses/failure" }
+        }
+      }
+    },
+    "/v1/profiles/{profile}/continuing": {
+      "parameters": [
+        {
+          "name": "profile",
+          "in": "path",
+          "required": true,
+          "description": "The profile's id, as the device that made it wrote it.",
+          "schema": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,36}$" }
+        }
+      ],
+      "get": {
+        "operationId": "continuing",
+        "summary": "What a profile has to go on with",
+        "description": "Asked with a device's credential, of a profile of whose the device is. What that profile has to go on with, twelve lines at the most, in the order they are drawn in: of each film or series its last play alone is looked at; one that was left is gone on with at its second; after an episode that was played to its credits comes the one that follows it in the catalogue's order, once its day has come, and it is \"new\", and leads the lines, where it was first shown after the day the one before it was finished. A finished film is not here, and neither is a series after whose last episode nothing was shown yet: they are what was watched. The server reads all of it from the places it keeps of the profile and from its catalogue, of the thirty films and series played last: an app works none of it out and words every line itself. A line has a name and says which pictures there are, in the language asked for; of a title the catalogue knows nothing of, or could not be asked of in time, a line that was left is told without them, and one that would follow an episode is not told. An app asks whenever the page that shows it is shown, and after a play was left and told. Nothing is kept for it and nothing is changed by asking. A profile that is none of whose the device is, is \"not-found\" (404): the device asks who there is again. A server that has no catalogue (its owner gave it no key, or switched it off) reads, in the catalogue's place, the episodes there are files of in its own folders: the episode that follows one is the next there is a file of, none is \"new\", and a line has the name and the year read from the files' names and no picture; of a series its folders hold nothing of, a line that would follow an episode is not told. A guest's device that made the server ask its catalogue's source more than a guest may is \"busy\" (429, with Retry-After). The address names a profile, and no title.",
+        "parameters": [
+          {
+            "name": "language",
+            "in": "query",
+            "required": false,
+            "description": "The language the app speaks, two small letters. Without it, English.",
+            "schema": { "type": "string", "pattern": "^[a-z]{2}$" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The lines, in their order.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "schemas/continuing.json" },
+                "examples": {
+                  "a-film-and-two-episodes": { "externalValue": "examples/continuing/good/a-film-and-two-episodes.json" },
+                  "a-new-episode-first": { "externalValue": "examples/continuing/good/a-new-episode-first.json" },
+                  "an-episode-left": { "externalValue": "examples/continuing/good/an-episode-left.json" },
+                  "an-episode-with-no-picture-of-its-own": {
+                    "externalValue": "examples/continuing/good/an-episode-with-no-picture-of-its-own.json"
+                  },
+                  "the-episode-after-one-that-was-finished": {
+                    "externalValue": "examples/continuing/good/the-episode-after-one-that-was-finished.json"
+                  },
+                  "a-film-the-catalogue-knows-nothing-of": {
+                    "externalValue": "examples/continuing/good/a-film-the-catalogue-knows-nothing-of.json"
+                  },
+                  "an-episode-the-catalogue-knows-nothing-of": {
+                    "externalValue": "examples/continuing/good/an-episode-the-catalogue-knows-nothing-of.json"
+                  },
+                  "a-film-of-the-servers-own-files": {
+                    "externalValue": "examples/continuing/good/a-film-of-the-servers-own-files.json"
+                  },
+                  "the-next-episode-there-is-a-file-of": {
+                    "externalValue": "examples/continuing/good/the-next-episode-there-is-a-file-of.json"
+                  },
+                  "nothing-to-go-on-with": { "externalValue": "examples/continuing/good/nothing-to-go-on-with.json" }
+                }
+              }
+            }
+          },
+          "429": { "$ref": "#/components/responses/later" },
+          "default": { "$ref": "#/components/responses/failure" }
+        }
+      }
+    },
+    "/v1/profiles/{profile}/next": {
+      "parameters": [
+        {
+          "name": "profile",
+          "in": "path",
+          "required": true,
+          "description": "The profile's id, as the device that made it wrote it.",
+          "schema": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,36}$" }
+        }
+      ],
+      "post": {
+        "operationId": "next",
+        "summary": "What a title's Play means for a profile, or what follows an episode",
+        "description": "Asked with a device's credential, of a profile of whose the device is, with the title in the body and never in the address: an address is what a proxy in front of a server writes down, and it would say what somebody watches. Asked of a film: whether it was left at a second, was watched (\"again\"), or neither (\"first\"). Asked of a series: of the episode played last, the one that was left where it was left; after one that was played to its credits the episode that follows it in the catalogue's order, once its day has come (\"next\"), and where nothing follows, the first episode (\"again\"); with nothing played, or an episode the catalogue does not list, the first episode (\"first\"). Asked with \"after\": the episode that follows that one, once its day has come, whatever the profile played; nothing follows the last episode or a special, and the answer then has no member. The first episode is the first of the first season that is no season of specials. An episode with no day is taken as shown. The answer is numbers and one word: an app words it, picks which version plays, and says itself when a play is finished. Nothing is kept for it and nothing is changed by asking. A title that is none, an episode in the title, or \"after\" said of a film, is \"refused\" (400). A profile that is none of whose the device is, and a series the catalogue knows nothing of, are \"not-found\" (404). A server that has no catalogue (its owner gave it no key, or switched it off) answers of a film as any other does, and of a series by the episodes there are files of in its own folders, the one that follows being the next there is a file of; of a series its folders hold nothing of it answers \"no-catalogue\" (404), since it knows no order of its episodes. A catalogue that cannot be asked now is \"unavailable\" (503, with Retry-After); a guest's device that made the server ask its catalogue's source more than a guest may is \"busy\" (429, with Retry-After).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "schemas/next-ask.json" },
+              "examples": {
+                "a-film": { "externalValue": "examples/next-ask/good/a-film.json" },
+                "a-series": { "externalValue": "examples/next-ask/good/a-series.json" },
+                "after-an-episode": { "externalValue": "examples/next-ask/good/after-an-episode.json" },
+                "after-a-special": { "externalValue": "examples/next-ask/good/after-a-special.json" },
+                "in-a-language": { "externalValue": "examples/next-ask/good/in-a-language.json" }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What plays, and why; or nothing.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "schemas/next.json" },
+                "examples": {
+                  "an-episode-left": { "externalValue": "examples/next/good/an-episode-left.json" },
+                  "a-film-left": { "externalValue": "examples/next/good/a-film-left.json" },
+                  "the-next-episode": { "externalValue": "examples/next/good/the-next-episode.json" },
+                  "the-first-episode": { "externalValue": "examples/next/good/the-first-episode.json" },
+                  "the-first-episode-again": { "externalValue": "examples/next/good/the-first-episode-again.json" },
+                  "a-special-left": { "externalValue": "examples/next/good/a-special-left.json" },
+                  "a-film-from-its-beginning": { "externalValue": "examples/next/good/a-film-from-its-beginning.json" },
+                  "a-film-again": { "externalValue": "examples/next/good/a-film-again.json" },
+                  "nothing-plays": { "externalValue": "examples/next/good/nothing-plays.json" }
+                }
+              }
+            }
+          },
+          "429": { "$ref": "#/components/responses/later" },
+          "503": { "$ref": "#/components/responses/later" },
+          "default": { "$ref": "#/components/responses/failure" }
+        }
+      }
+    },
+    "/v1/profiles/{profile}/watched": {
+      "parameters": [
+        {
+          "name": "profile",
+          "in": "path",
+          "required": true,
+          "description": "The profile's id, as the device that made it wrote it.",
+          "schema": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,36}$" }
+        }
+      ],
+      "get": {
+        "operationId": "watched",
+        "summary": "What a profile has finished",
+        "description": "Asked with a device's credential, of a profile of whose the device is. The films that profile played to their credits, and the series whose last play was an episode played to its credits after which the catalogue lists nothing that was shown yet; the one finished last first, the hundred finished last at the most. Of each film or series its last play alone is looked at, so that a film begun again, and a series with an episode left in the middle or with one shown since, are not here: they are what there is to go on with. A special is nobody's last episode. A series the catalogue knows nothing of, or could not be asked of in time, is not told, since whether it is finished cannot be known; a film is told, without a name where the catalogue has none. The server reads all of it from the places it keeps of the profile and from its catalogue: an app works none of it out. Nothing is kept for it and nothing is changed by asking. A profile that is none of whose the device is, is \"not-found\" (404). A server that has no catalogue (its owner gave it no key, or switched it off) reads, in the catalogue's place, the episodes there are files of in its own folders: a series is told once the last episode there is a file of was played to its credits, and a series its folders hold nothing of is not told. A guest's device that made the server ask its catalogue's source more than a guest may is \"busy\" (429, with Retry-After). The address names a profile, and no title.",
+        "parameters": [
+          {
+            "name": "language",
+            "in": "query",
+            "required": false,
+            "description": "The language the app speaks, two small letters. Without it, English.",
+            "schema": { "type": "string", "pattern": "^[a-z]{2}$" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The titles, the one finished last first.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "schemas/watched.json" },
+                "examples": {
+                  "films-and-a-series": { "externalValue": "examples/watched/good/films-and-a-series.json" },
+                  "a-series-alone": { "externalValue": "examples/watched/good/a-series-alone.json" },
+                  "a-film-the-catalogue-knows-nothing-of": {
+                    "externalValue": "examples/watched/good/a-film-the-catalogue-knows-nothing-of.json"
+                  },
+                  "nothing-watched": { "externalValue": "examples/watched/good/nothing-watched.json" }
+                }
+              }
+            }
+          },
+          "429": { "$ref": "#/components/responses/later" },
+          "default": { "$ref": "#/components/responses/failure" }
+        }
+      }
+    },
+    "/v1/titles/{title}": {
+      "parameters": [
+        {
+          "description": "The title's IMDb id.",
+          "in": "path",
+          "name": "title",
+          "required": true,
+          "schema": { "pattern": "^tt[0-9]{7,10}$", "type": "string" }
+        }
+      ],
+      "get": {
+        "operationId": "title",
+        "summary": "What the catalogue says of a title",
+        "description": "Asked with a device's credential. Everything the server's catalogue says of a film or a series, in the language the app speaks: its name, what it is about, who is in it, which pictures there are, and for a series its seasons and episodes. The server answers from the copy it keeps: where it has none it asks the catalogue's source, with its owner's key, and where the copy has stood a day it answers at once and asks anew behind the answer. A title of any id may be asked of, also one the server has nothing to play of, and by a guest's device as by one of the home's, for as long as the guest is let in. A server that has no catalogue (its owner gave it no key, or switched it off) asks nobody: of a title there are files of in its own folders it says the name and the year read from the files' names, and of a series the episodes there are files of, by their numbers, with no words, no picture and no day, to a device of the home's and to a guest's who is let see the collection; of any other title it answers \"no-catalogue\" (404), and an app then draws the title by the name and the year it has, without pictures. An id the catalogue knows no title of, or none of that kind, is \"not-found\" (404). A catalogue that cannot be asked now is \"unavailable\" (503, with Retry-After); a guest's device that made the server ask its source more than a guest may is \"busy\" (429, with Retry-After). Nothing is changed by asking, and nothing of the answer says where the catalogue comes from.",
+        "parameters": [
+          {
+            "description": "Whether the title is a film or a series.",
+            "in": "query",
+            "name": "kind",
+            "required": true,
+            "schema": { "enum": ["movie", "series"] }
+          },
+          {
+            "description": "The language the app speaks, two small letters. Without it, English.",
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": { "pattern": "^[a-z]{2}$", "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The title.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "schemas/title.json" },
+                "examples": {
+                  "a-film": { "externalValue": "examples/title/good/a-film.json" },
+                  "a-series-with-its-episodes": {
+                    "externalValue": "examples/title/good/a-series-with-its-episodes.json"
+                  },
+                  "a-series-with-everything-said": {
+                    "externalValue": "examples/title/good/a-series-with-everything-said.json"
+                  },
+                  "a-name-and-nothing-else": { "externalValue": "examples/title/good/a-name-and-nothing-else.json" },
+                  "a-film-of-the-servers-own-files": {
+                    "externalValue": "examples/title/good/a-film-of-the-servers-own-files.json"
+                  },
+                  "a-series-of-the-servers-own-files": {
+                    "externalValue": "examples/title/good/a-series-of-the-servers-own-files.json"
+                  },
+                  "words-in-another-language": { "externalValue": "examples/title/good/words-in-another-language.json" }
+                }
+              }
+            }
+          },
+          "429": { "$ref": "#/components/responses/later" },
+          "503": { "$ref": "#/components/responses/later" },
+          "default": { "$ref": "#/components/responses/failure" }
+        }
+      }
+    },
+    "/v1/pictures/{title}/{picture}": {
+      "parameters": [
+        {
+          "description": "The title's IMDb id.",
+          "in": "path",
+          "name": "title",
+          "required": true,
+          "schema": { "pattern": "^tt[0-9]{7,10}$", "type": "string" }
+        },
+        {
+          "description": "Which picture: the poster, the wide picture behind the title's page, or its name as artwork.",
+          "in": "path",
+          "name": "picture",
+          "required": true,
+          "schema": { "enum": ["poster", "wide", "logo"] }
+        }
+      ],
+      "get": {
+        "operationId": "picture",
+        "summary": "A picture of a title",
+        "description": "Asked with a device's credential: a picture is no address a device opens by itself, and is asked for as everything else is. The picture of a title of any id: its poster, its wide picture, or its name as artwork, which is looked for in the language named. The bytes are a JPEG, a PNG or a WebP, and the server says which from the bytes themselves; a device keeps the picture for as long as Cache-Control says. A device is handed no address of anybody else's: the server fetched the picture, with its owner's key to the catalogue's source, and keeps a copy for 90 days. A server that has no catalogue answers \"no-catalogue\" (404); a title, or a picture of it, that the catalogue has none of is \"not-found\" (404); a catalogue that cannot be asked now is \"unavailable\" (503, with Retry-After), and a guest's device that made the server ask its source more than a guest may is \"busy\" (429, with Retry-After). A device of a guest's is answered as a device of the home's, for as long as the guest is let in. Nothing is changed by asking.",
+        "parameters": [
+          {
+            "description": "The language the app speaks, two small letters. Without it, English.",
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": { "pattern": "^[a-z]{2}$", "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The picture's bytes.",
+            "content": { "image/jpeg": {}, "image/png": {}, "image/webp": {} },
+            "headers": {
+              "Content-Length": { "$ref": "#/components/headers/Content-Length" },
+              "Content-Type": { "$ref": "#/components/headers/Content-Type" }
+            }
+          },
+          "429": { "$ref": "#/components/responses/later" },
+          "503": { "$ref": "#/components/responses/later" },
+          "default": { "$ref": "#/components/responses/failure" }
+        }
+      }
+    },
+    "/v1/pictures/{title}/{season}/{episode}": {
+      "parameters": [
+        {
+          "description": "The title's IMDb id.",
+          "in": "path",
+          "name": "title",
+          "required": true,
+          "schema": { "pattern": "^tt[0-9]{7,10}$", "type": "string" }
+        },
+        {
+          "description": "The season, in the catalogue's numbering; 0 holds the specials.",
+          "in": "path",
+          "name": "season",
+          "required": true,
+          "schema": { "type": "integer", "minimum": 0, "maximum": 9999 }
+        },
+        {
+          "description": "The episode.",
+          "in": "path",
+          "name": "episode",
+          "required": true,
+          "schema": { "type": "integer", "minimum": 1, "maximum": 99999 }
+        }
+      ],
+      "get": {
+        "operationId": "episodePicture",
+        "summary": "The picture of an episode",
+        "description": "Asked with a device's credential. The picture of one episode of a series, by the series' id and the episode's two numbers. The bytes are a JPEG, a PNG or a WebP, and the server says which from the bytes themselves; a device keeps the picture for as long as Cache-Control says. A device is handed no address of anybody else's: the server fetched the picture, with its owner's key to the catalogue's source, and keeps a copy for 90 days. A server that has no catalogue answers \"no-catalogue\" (404); a title, or a picture of it, that the catalogue has none of is \"not-found\" (404); a catalogue that cannot be asked now is \"unavailable\" (503, with Retry-After), and a guest's device that made the server ask its source more than a guest may is \"busy\" (429, with Retry-After). A device of a guest's is answered as a device of the home's, for as long as the guest is let in. Nothing is changed by asking.",
+        "parameters": [
+          {
+            "description": "The language the app speaks, two small letters. Without it, English.",
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": { "pattern": "^[a-z]{2}$", "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The picture's bytes.",
+            "content": { "image/jpeg": {}, "image/png": {}, "image/webp": {} },
+            "headers": {
+              "Content-Length": { "$ref": "#/components/headers/Content-Length" },
+              "Content-Type": { "$ref": "#/components/headers/Content-Type" }
+            }
+          },
+          "429": { "$ref": "#/components/responses/later" },
+          "503": { "$ref": "#/components/responses/later" },
+          "default": { "$ref": "#/components/responses/failure" }
+        }
+      }
+    },
+    "/v1/shelves": {
+      "get": {
+        "operationId": "shelves",
+        "summary": "The shelves of a page",
+        "description": "Asked with a device's credential. Which shelves a page of an app has, top to bottom, and what each is: a shelf is a row of the catalogue's to browse, what is popular, new, best rated or trending, of films or of series, of one genre or of anime. The server names the shelves and an app words their headings: an app leaves out a shelf whose order or genre it has no words for. A shelf's titles are asked for at /v1/shelves/{shelf}, when the shelf is about to be shown. A shelf is not a row: the rows of /v1/rows are the server's own, of its collection and of its plugins, and stand beside these. The server asks nobody for this answer. A server that has no catalogue (its owner gave it no key, or switched it off) answers \"no-catalogue\" (404): it has no shelves. A page the server knows no shelves of is \"not-found\" (404). A device of a guest's is answered as a device of the home's, for as long as the guest is let in. Nothing is changed by asking.",
+        "parameters": [
+          {
+            "description": "The page: the first one, the series', the films' or the anime's.",
+            "in": "query",
+            "name": "page",
+            "required": true,
+            "schema": { "enum": ["home", "series", "movies", "anime"] }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The page's shelves.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "schemas/shelves.json" },
+                "examples": {
+                  "the-home-page": { "externalValue": "examples/shelves/good/the-home-page.json" },
+                  "a-page-of-one-kind": { "externalValue": "examples/shelves/good/a-page-of-one-kind.json" },
+                  "the-anime-page": { "externalValue": "examples/shelves/good/the-anime-page.json" },
+                  "no-shelves": { "externalValue": "examples/shelves/good/no-shelves.json" }
+                }
+              }
+            }
+          },
+          "default": { "$ref": "#/components/responses/failure" }
+        }
+      }
+    },
+    "/v1/shelves/{shelf}": {
+      "parameters": [
+        {
+          "description": "The shelf's id, as /v1/shelves said it.",
+          "in": "path",
+          "name": "shelf",
+          "required": true,
+          "schema": { "pattern": "^[a-z][a-z0-9-]{1,63}$", "type": "string" }
+        }
+      ],
+      "get": {
+        "operationId": "shelf",
+        "summary": "A shelf's titles",
+        "description": "Asked with a device's credential. The titles of one shelf, in its order, in the language the app speaks: each with its ids, its name, its year, what it is about, its rating where enough people voted, and which pictures there are. The server answers from the copy it keeps: where it has none it asks the catalogue's source for the list, with its owner's key, and where the copy has stood a day it answers at once and asks anew behind the answer. The source lists a title by a word of its own: the server asks it once for the id of IMDb's of each title it has not met, and keeps that, so a shelf that is shown for the first time takes longer than one that was shown before. A title the source has no id of IMDb's for is not on the shelf. A server that has no catalogue answers \"no-catalogue\" (404); a shelf the server does not name, or one its source has nothing to fill with, is \"not-found\" (404), and an app leaves it out. A catalogue that cannot be asked now is \"unavailable\" (503, with Retry-After); a guest's device that made the server ask its source more than a guest may is \"busy\" (429, with Retry-After). A device of a guest's is answered as a device of the home's, for as long as the guest is let in. Nothing is changed by asking, and nothing of the answer says where the catalogue comes from.",
+        "parameters": [
+          {
+            "description": "The language the app speaks, two small letters. Without it, English.",
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": { "pattern": "^[a-z]{2}$", "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The shelf's titles.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "schemas/shelf.json" },
+                "examples": {
+                  "a-shelf": { "externalValue": "examples/shelf/good/a-shelf.json" },
+                  "a-shelf-of-series": { "externalValue": "examples/shelf/good/a-shelf-of-series.json" },
+                  "words-in-another-language": {
+                    "externalValue": "examples/shelf/good/words-in-another-language.json"
+                  },
+                  "nothing-on-it": { "externalValue": "examples/shelf/good/nothing-on-it.json" }
+                }
+              }
+            }
+          },
+          "429": { "$ref": "#/components/responses/later" },
+          "503": { "$ref": "#/components/responses/later" },
+          "default": { "$ref": "#/components/responses/failure" }
+        }
+      }
+    },
+    "/v1/search": {
+      "post": {
+        "operationId": "search",
+        "summary": "What the catalogue finds for what was typed",
+        "description": "Asked with a device's credential, what was typed in the body and never in the address: an address is what a proxy in front of a server writes down. The series and the films the catalogue finds, each in the catalogue's order, in the language the app speaks. The server sends the words on to the catalogue's source, with its owner's key, from the home's address, and says nothing there of the device or of who typed. It holds the answer in memory for an hour, so that the same letters typed again ask the source nothing, and writes neither the words nor the answer anywhere: not to its records, not to the copy of its catalogue, not to its log, and no page of its owner's says what anybody typed. A title the source has no id of IMDb's for is not in the answer. Fewer than two characters, more than a hundred, or more than one line, are \"refused\" (400), and sent to nobody. A server that has no catalogue answers \"no-catalogue\" (404). A catalogue that cannot be asked now is \"unavailable\" (503, with Retry-After); a guest's device that made the server ask its source more than a guest may is \"busy\" (429, with Retry-After). A device of a guest's is answered as a device of the home's, for as long as the guest is let in. Nothing of the server's is changed by asking.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "schemas/search-ask.json" },
+              "examples": {
+                "a-few-letters": { "externalValue": "examples/search-ask/good/a-few-letters.json" },
+                "in-a-language": { "externalValue": "examples/search-ask/good/in-a-language.json" }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What was found.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "schemas/search.json" },
+                "examples": {
+                  "series-and-films": { "externalValue": "examples/search/good/series-and-films.json" },
+                  "films-alone": { "externalValue": "examples/search/good/films-alone.json" },
+                  "series-alone": { "externalValue": "examples/search/good/series-alone.json" },
+                  "nothing-found": { "externalValue": "examples/search/good/nothing-found.json" }
+                }
+              }
+            }
+          },
+          "429": { "$ref": "#/components/responses/later" },
+          "503": { "$ref": "#/components/responses/later" },
+          "default": { "$ref": "#/components/responses/failure" }
+        }
+      }
+    },
+    "/v1/play/{play}": {
+      "parameters": [
+        {
+          "name": "play",
+          "in": "path",
+          "required": true,
+          "description": "A version's reference, as versions handed it: base64 with the alphabet that is safe in an address, and no padding.",
+          "schema": { "type": "string", "minLength": 1, "maxLength": 4096, "pattern": "^[A-Za-z0-9_-]+$" }
+        }
+      ],
+      "get": {
+        "operationId": "play",
+        "summary": "A version's bytes",
+        "description": "A version's bytes, from the plugin it is of, passed on as they come, or from the server's own collection, sent as the file's first bytes say it is. The address carries the version's reference, as versions handed it to one device, and no credential is sent: every player can fetch an address, and not every player can send a header. The reference is looked up at every request: its device still paired, its day not over, its plugin on. Changed, or no device's, it is refused (403); past its day, or of a plugin taken out, or gone at the plugin or from the collection, it is ended (410). A device has at most two versions playing at once, and a guest at most two over all their devices, a version at most eight connections; a third is busy until one ends. A minute in which the device takes nothing, or the plugin sends nothing, ends the connection; a play that flows has no end. Taking the device or its guest back, or its plugin out, ends its plays at once. The answer is the server's own short list: a status of 200, 206 or 416, a length, a range, a type from a fixed set, and no redirect, cookie or header of the plugin's. Once bytes have begun, a failure is the connection's end short of the length the answer named: the device asks for the rest with a range. Whoever reads the address can play that one version until its day ends or the device is taken back; an address a proxy writes into its log is such a reader.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "Range",
+            "in": "header",
+            "required": false,
+            "description": "One range of bytes: bytes=0-, bytes=100-199 or bytes=-500. Without it, the whole file. Anything else is refused (400).",
+            "schema": { "type": "string", "maxLength": 64, "pattern": "^bytes=([0-9]+-[0-9]*|-[0-9]+)$" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The whole file, where no range was asked for, or the plugin sent the whole.",
+            "headers": {
+              "Content-Length": { "$ref": "#/components/headers/Content-Length" },
+              "Content-Type": { "$ref": "#/components/headers/Content-Type" },
+              "Accept-Ranges": { "$ref": "#/components/headers/Accept-Ranges" }
+            },
+            "content": {
+              "video/mp4": {},
+              "video/x-matroska": {},
+              "video/webm": {},
+              "video/quicktime": {},
+              "video/mp2t": {},
+              "video/x-msvideo": {},
+              "application/octet-stream": {}
+            }
+          },
+          "206": {
+            "description": "The range asked for.",
+            "headers": {
+              "Content-Length": { "$ref": "#/components/headers/Content-Length" },
+              "Content-Type": { "$ref": "#/components/headers/Content-Type" },
+              "Accept-Ranges": { "$ref": "#/components/headers/Accept-Ranges" },
+              "Content-Range": { "$ref": "#/components/headers/Content-Range" }
+            },
+            "content": {
+              "video/mp4": {},
+              "video/x-matroska": {},
+              "video/webm": {},
+              "video/quicktime": {},
+              "video/mp2t": {},
+              "video/x-msvideo": {},
+              "application/octet-stream": {}
+            }
+          },
+          "416": {
+            "description": "The range begins past the file's end. Content-Range names the file's size.",
+            "headers": { "Content-Range": { "$ref": "#/components/headers/Content-Range" } }
+          },
+          "429": { "$ref": "#/components/responses/later" },
+          "503": { "$ref": "#/components/responses/later" },
+          "default": { "$ref": "#/components/responses/failure" }
+        }
+      },
+      "head": {
+        "operationId": "playHead",
+        "summary": "What a version's bytes would be",
+        "description": "What GET would answer, without the bytes: the status, the length, the range, the type. The plugin is asked the same way.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "Range",
+            "in": "header",
+            "required": false,
+            "description": "One range of bytes: bytes=0-, bytes=100-199 or bytes=-500. Without it, the whole file. Anything else is refused (400).",
+            "schema": { "type": "string", "maxLength": 64, "pattern": "^bytes=([0-9]+-[0-9]*|-[0-9]+)$" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The whole file, where no range was asked for, or the plugin sent the whole.",
+            "headers": {
+              "Content-Length": { "$ref": "#/components/headers/Content-Length" },
+              "Content-Type": { "$ref": "#/components/headers/Content-Type" },
+              "Accept-Ranges": { "$ref": "#/components/headers/Accept-Ranges" }
+            }
+          },
+          "206": {
+            "description": "The range asked for.",
+            "headers": {
+              "Content-Length": { "$ref": "#/components/headers/Content-Length" },
+              "Content-Type": { "$ref": "#/components/headers/Content-Type" },
+              "Accept-Ranges": { "$ref": "#/components/headers/Accept-Ranges" },
+              "Content-Range": { "$ref": "#/components/headers/Content-Range" }
+            }
+          },
+          "416": {
+            "description": "The range begins past the file's end. Content-Range names the file's size.",
+            "headers": { "Content-Range": { "$ref": "#/components/headers/Content-Range" } }
+          },
+          "429": { "$ref": "#/components/responses/later" },
+          "503": { "$ref": "#/components/responses/later" },
+          "default": { "$ref": "#/components/responses/failure" }
+        }
+      }
+    }
+  },
+  "components": {
+    "responses": {
+      "failure": {
+        "description": "Every answer that is not the one asked for: a word an app can tell from the others.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "schemas/failure.json" },
+            "examples": {
+              "not-found": { "externalValue": "examples/failure/good/not-found.json" },
+              "refused": { "externalValue": "examples/failure/good/refused.json" },
+              "not-paired": { "externalValue": "examples/failure/good/not-paired.json" },
+              "not-encrypted": { "externalValue": "examples/failure/good/not-encrypted.json" },
+              "guest-over": { "externalValue": "examples/failure/good/guest-over.json" },
+              "unavailable": { "externalValue": "examples/failure/good/unavailable.json" },
+              "ended": { "externalValue": "examples/failure/good/ended.json" },
+              "not-yet": { "externalValue": "examples/failure/good/not-yet.json" },
+              "busy": { "externalValue": "examples/failure/good/busy.json" },
+              "taken": { "externalValue": "examples/failure/good/taken.json" },
+              "full": { "externalValue": "examples/failure/good/full.json" },
+              "no-catalogue": { "externalValue": "examples/failure/good/no-catalogue.json" }
+            }
+          }
+        }
+      },
+      "later": {
+        "description": "A failure to ask again after the seconds Retry-After names: busy (429) is a device, or a guest, with two versions playing already, or a guest who changed their profiles, or told where films stand, a list or what was chosen, more often than a guest may; not-yet (503) is a plugin that does not have the bytes yet; unavailable (503) is a plugin that did not answer, or not as a play must, or the catalogue's source that did not; busy (429) is also a guest's device that made the server ask the catalogue's source more than a guest may.",
+        "headers": { "Retry-After": { "$ref": "#/components/headers/Retry-After" } },
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "schemas/failure.json" },
+            "examples": {
+              "busy": { "externalValue": "examples/failure/good/busy.json" },
+              "not-yet": { "externalValue": "examples/failure/good/not-yet.json" },
+              "unavailable": { "externalValue": "examples/failure/good/unavailable.json" }
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "device": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "A device's credential, as it was handed over when the device was paired. In the header and never in an address."
+      }
+    },
+    "schemas": {
+      "introduction": { "$ref": "schemas/introduction.json" },
+      "handover": { "$ref": "schemas/handover.json" },
+      "place": { "$ref": "schemas/place.json" },
+      "history-line": { "$ref": "schemas/history-line.json" },
+      "list-line": { "$ref": "schemas/list-line.json" }
+    },
+    "headers": {
+      "Content-Length": { "description": "How many bytes follow.", "schema": { "type": "integer", "minimum": 0 } },
+      "Content-Range": {
+        "description": "For a 206, the range the bytes are and the file's size: bytes 100-199/1000. For a 416, the file's size: bytes */1000.",
+        "schema": { "type": "string", "pattern": "^bytes ([0-9]+-[0-9]+|\\*)/[0-9]+$" }
+      },
+      "Content-Type": {
+        "description": "What the bytes are, from a fixed set: video/mp4, video/x-matroska, video/webm, video/quicktime, video/mp2t, video/x-msvideo, application/octet-stream. With it comes X-Content-Type-Options: nosniff.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "video/mp4",
+            "video/x-matroska",
+            "video/webm",
+            "video/quicktime",
+            "video/mp2t",
+            "video/x-msvideo",
+            "application/octet-stream"
+          ]
+        }
+      },
+      "Accept-Ranges": { "description": "A play is asked for in ranges of bytes.", "schema": { "const": "bytes" } },
+      "Retry-After": {
+        "description": "The seconds to wait before asking again.",
+        "schema": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{{define "body"}}
+<p>This server has no owner yet. When it started it wrote a long word, where only whoever started it can read. {{if .Handed}}That word is in the field below: it came with this page's address, from what started the server. Choose a password, and the server is yours.{{else}}Type that word here and choose a password, and the server is yours.{{end}}</p>
+<form method="post" action="/claim">
+<label for="word">{{if .Handed}}The word{{else}}The word from the log{{end}}</label>
+<input id="word" name="word" type="text" value="{{.Word}}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="word-help" required{{if not .Handed}} autofocus{{end}}>{{if .Handed}}
+<input name="handed" type="hidden" value="1">{{end}}
+<p class="help" id="word-help">The word is taken for {{.Minutes}} minutes after the start. After that, start the server again for a new one.</p>
+<label for="password">A password, {{.MinPass}} characters or more</label>
+<input id="password" name="password" type="password" autocomplete="new-password" minlength="{{.MinPass}}" required{{if .Handed}} autofocus{{end}}>
+<label for="again">The password again</label>
+<input id="again" name="again" type="password" autocomplete="new-password" minlength="{{.MinPass}}" required>
+<button type="submit">Make this server mine</button>
+</form>
+{{end}}

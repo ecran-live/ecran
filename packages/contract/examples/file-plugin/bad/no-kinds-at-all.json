@@ -1,0 +1,8 @@
+{
+  "name": "winners",
+  "version": "1",
+  "kinds": [],
+  "hosts": [
+    "lists.example.org"
+  ]
+}

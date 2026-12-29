@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A device asks what there is to play",
+  "description": "The film, or the series and one of its episodes. It is sent in the request's body, so that no address that a proxy writes down holds what somebody looked for.",
+  "type": "object",
+  "required": ["title"],
+  "properties": { "title": { "$ref": "#/$defs/title" } },
+  "$defs": {
+    "title": {
+      "description": "A film, or a series and one of its episodes.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind", "ids"],
+          "properties": {
+            "kind": { "const": "movie" },
+            "ids": { "$ref": "#/$defs/ids" },
+            "season": false,
+            "episode": false
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "ids", "season", "episode"],
+          "properties": {
+            "kind": { "const": "series" },
+            "ids": { "$ref": "#/$defs/ids" },
+            "season": {
+              "description": "The season, in the catalogue's numbering; 0 holds the specials.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9999
+            },
+            "episode": {
+              "description": "The episode, in the catalogue's numbering.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 99999
+            }
+          }
+        }
+      ]
+    },
+    "ids": {
+      "description": "The ids the title is known by. Version 1 knows IMDb's; an id of another kind is a member that may come.",
+      "type": "object",
+      "required": ["imdb"],
+      "properties": {
+        "imdb": {
+          "description": "IMDb's id: tt and seven to ten digits.",
+          "type": "string",
+          "pattern": "^tt[0-9]{7,10}$"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The server's last word of a pairing",
+  "description": "What the server hands a device it paired.",
+  "type": "object",
+  "required": ["sealed"],
+  "properties": {
+    "sealed": {
+      "description": "A handover (schemas/handover.json), sealed in the session. Base64 in the alphabet that is safe in an address, without padding.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "minLength": 22,
+      "maxLength": 4096
+    }
+  }
+}

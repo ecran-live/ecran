@@ -1,0 +1,253 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Ecran's contract with a service plugin",
+    "summary": "What an Ecran server asks a service plugin",
+    "description": "A service plugin is a program that whoever runs an Ecran server runs beside it, on the same machine or the home's network. The server asks it; it never asks the server. Every question carries the key the two share, in the Authorization header: a plugin answers nothing without it, compares it in the same time whatever was sent, and listens where nothing but the server reaches it (the loopback, or a container's network with no port published). The plugin is told the question, a mark for the device that is its own, the address the device's request came from and the device's player, and never the device's credential, its name or anything of the server's owner. The server reads an answer within a time and a size, takes a status of 200 (204 for \"started\") and JSON, follows no redirect, and copies the answer member by member into its own: a member it did not ask for goes nowhere, an item that is not as the schema says is left out, and an answer that is not of its kind is taken for no answer. The plugin's own words never reach a device as anything but text. A version's bytes are asked for at the path the plugin gave it (components/pathItems/version), on connections of their own. Within a version this contract only grows: the server passes over a member it does not know, and so does a plugin.",
+    "version": "1",
+    "license": { "name": "Apache License 2.0", "identifier": "Apache-2.0" }
+  },
+  "security": [{ "key": [] }],
+  "paths": {
+    "/v1/plugin": {
+      "get": {
+        "operationId": "plugin",
+        "summary": "What the plugin is, and what it answers",
+        "description": "Asked when the server's owner opens the page that turns plugins on, and when they turn this one on: from then on, the plugin is asked only the kinds it said then. The server gives it 5 seconds.",
+        "responses": {
+          "200": {
+            "description": "What the plugin is.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "schemas/plugin.json" },
+                "examples": {
+                  "the-stand-in": { "externalValue": "examples/plugin/good/the-stand-in.json" },
+                  "rows-alone": { "externalValue": "examples/plugin/good/rows-alone.json" }
+                }
+              }
+            }
+          },
+          "default": { "description": "Anything else is taken for no answer, and the plugin cannot be turned on." }
+        }
+      }
+    },
+    "/v1/versions": {
+      "post": {
+        "operationId": "pluginVersions",
+        "summary": "What there is to play of a film or an episode",
+        "description": "The plugin is given 50 seconds. Each version names a path on the plugin itself, which the server seals into the version's reference: a device never sees it, and the plugin is told it again when the version is asked about. Nothing of the answer is kept by the server.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "schemas/plugin-versions-ask.json" },
+              "examples": {
+                "a-film": { "externalValue": "examples/plugin-versions-ask/good/a-film.json" },
+                "an-episode": { "externalValue": "examples/plugin-versions-ask/good/an-episode.json" },
+                "a-guest-s": { "externalValue": "examples/plugin-versions-ask/good/a-guest-s.json" }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What there is to play.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "schemas/plugin-versions.json" },
+                "examples": {
+                  "two-versions": { "externalValue": "examples/plugin-versions/good/two-versions.json" },
+                  "nothing": { "externalValue": "examples/plugin-versions/good/nothing.json" }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Anything else is taken for no answer: the device is told the word \"unavailable\", or that the answer is partial."
+          }
+        }
+      }
+    },
+    "/v1/skip": {
+      "post": {
+        "operationId": "pluginSkip",
+        "summary": "Where the parts of one of its versions are",
+        "description": "Asked only of a plugin that said it answers \"skip\", about one of its own versions, by the path it gave. The plugin is given 10 seconds.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "schemas/plugin-play-ask.json" },
+              "examples": {
+                "about-an-episode": { "externalValue": "examples/plugin-play-ask/good/about-an-episode.json" }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What is known now of the file's parts.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "schemas/skip.json" },
+                "examples": {
+                  "an-intro-and-the-credits": { "externalValue": "examples/skip/good/an-intro-and-the-credits.json" },
+                  "nothing-there": { "externalValue": "examples/skip/good/nothing-there.json" }
+                }
+              }
+            }
+          },
+          "default": { "description": "Anything else is taken for no answer." }
+        }
+      }
+    },
+    "/v1/started": {
+      "post": {
+        "operationId": "pluginStarted",
+        "summary": "One of its versions began to play",
+        "description": "Told only to a plugin that said it answers \"started\", of one of its own versions, and to no other plugin. The plugin is given 10 seconds.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "schemas/plugin-play-ask.json" },
+              "examples": {
+                "about-an-episode": { "externalValue": "examples/plugin-play-ask/good/about-an-episode.json" }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": { "description": "Told." },
+          "default": { "description": "Anything but 204 or 200 is taken for no answer." }
+        }
+      }
+    },
+    "/v1/rows": {
+      "post": {
+        "operationId": "pluginRows",
+        "summary": "Its rows for a device's first screen",
+        "description": "The plugin is given 15 seconds. A row names titles by their ids, with words to draw them by, and holds no address.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "schemas/plugin-rows-ask.json" },
+              "examples": { "a-device": { "externalValue": "examples/plugin-rows-ask/good/a-device.json" } }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Its rows.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "schemas/plugin-rows.json" },
+                "examples": {
+                  "a-row": { "externalValue": "examples/plugin-rows/good/a-row.json" },
+                  "no-rows": { "externalValue": "examples/plugin-rows/good/no-rows.json" }
+                }
+              }
+            }
+          },
+          "default": { "description": "Anything else is taken for no answer." }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "key": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "The key whoever runs the server made for it and this plugin, from a file each reads. A plugin answers 401 without it."
+      }
+    },
+    "pathItems": {
+      "version": {
+        "summary": "A version's bytes, at the path the plugin gave it",
+        "description": "Not a path of the contract's own: the path the plugin gave a version in its answer to versions, which the server sealed into the version's reference. The server asks it with GET or HEAD for a device that hands the reference back, with the key, the device's range, and what every question tells of the device, in headers of the contract's own. The plugin may hold its answer's head for up to a minute while it fetches the bytes, and may stop sending them for up to a minute; past either, the server ends the request. The server takes a status of 200, 206 or 416, a length with every 200 and 206 (a 206 with a Content-Range whose span is its length; a 416 with the size, bytes */size), a Content-Type from a fixed set, and nothing compressed; it sends on nothing else of the answer. A plugin says what went wrong with 403 (it refuses), 404 or 410 (the version is gone) or 503 (it does not have the bytes yet); anything else, a redirect among them, is taken for no answer. A play's bytes are not counted among the questions a plugin is asked at once.",
+        "parameters": [
+          {
+            "name": "Range",
+            "in": "header",
+            "required": false,
+            "description": "The one range the device asked for, written again by the server: bytes=0-, bytes=100-199 or bytes=-500. Without it, the whole file.",
+            "schema": { "type": "string", "maxLength": 64, "pattern": "^bytes=([0-9]+-[0-9]*|-[0-9]+)$" }
+          },
+          {
+            "name": "Ecran-Device-Mark",
+            "in": "header",
+            "required": true,
+            "description": "The device's mark, made for this plugin alone, as every question tells it.",
+            "schema": { "type": "string", "maxLength": 22, "pattern": "^[A-Za-z0-9_-]{22}$" }
+          },
+          {
+            "name": "Ecran-Device-Address",
+            "in": "header",
+            "required": true,
+            "description": "The address the device's request came from. Behind a proxy the server's operator named to it, the address that proxy says; the proxy's own where it says none.",
+            "schema": { "type": "string", "maxLength": 45, "pattern": "^[0-9A-Fa-f:.]+$" }
+          },
+          {
+            "name": "Ecran-Device-Player",
+            "in": "header",
+            "required": true,
+            "description": "The word for what the device runs.",
+            "schema": { "type": "string", "maxLength": 16, "pattern": "^[a-z]{2,16}$" }
+          }
+        ],
+        "get": {
+          "operationId": "pluginPlay",
+          "summary": "A version's bytes",
+          "responses": {
+            "200": {
+              "description": "The whole file, with its length.",
+              "content": {
+                "video/mp4": {},
+                "video/x-matroska": {},
+                "video/webm": {},
+                "video/quicktime": {},
+                "video/mp2t": {},
+                "video/x-msvideo": {},
+                "application/octet-stream": {}
+              }
+            },
+            "206": {
+              "description": "The range asked for, with its Content-Range and its length.",
+              "content": {
+                "video/mp4": {},
+                "video/x-matroska": {},
+                "video/webm": {},
+                "video/quicktime": {},
+                "video/mp2t": {},
+                "video/x-msvideo": {},
+                "application/octet-stream": {}
+              }
+            },
+            "416": {
+              "description": "The range begins past the file's end: Content-Range names the size, bytes */size."
+            },
+            "403": { "description": "The plugin refuses to play the version. The device is told refused." },
+            "404": { "description": "The version is gone. The device is told ended; 410 says the same." },
+            "503": {
+              "description": "The plugin does not have the bytes yet. The device is told not-yet, and asks again."
+            },
+            "default": {
+              "description": "Anything else, a redirect among them, is taken for no answer: the device is told unavailable."
+            }
+          }
+        },
+        "head": {
+          "operationId": "pluginPlayHead",
+          "summary": "What a version's bytes would be",
+          "responses": {
+            "200": { "description": "What GET would answer, without the bytes." },
+            "206": { "description": "What GET would answer, without the bytes." },
+            "default": { "description": "As for GET." }
+          }
+        }
+      }
+    }
+  }
+}

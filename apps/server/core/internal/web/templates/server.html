@@ -1,0 +1,56 @@
+{{define "body"}}
+{{with .Self}}<section class="card">
+<header><h2>Its name</h2></header>
+<div class="inside">
+<p>This server is called <strong>{{.Name}}</strong>. {{if or .Finding.Off .Finding.Alone}}The page a guest's link opens says that name.{{else}}An app lists it under that name on your network, and a guest's link says it.{{end}}</p>
+{{if .Ruled}}<p class="problem" role="note">The name was given when the server was started (<code>ECRAN_NAME</code>). To give it here, start the server without that variable.{{if .Waiting}} The name given here before, <strong>{{.Waiting}}</strong>, is kept and is not used meanwhile.{{end}}</p>
+{{else}}<form method="post" action="/server/name">
+<label for="name">Its name, one line</label>
+<input id="name" name="name" value="{{$.Typed}}" maxlength="{{$.NameMost}}" autocomplete="off" required>
+<label for="password">Your password</label>
+<input id="password" name="password" type="password" autocomplete="current-password" required>
+<button type="submit">Call it so</button>
+</form>
+<p class="quiet">{{if not (or .Finding.Off .Finding.Alone)}}Your network is told the new name at once. {{end}}A device that is paired stays paired: it knows the server by its key, not by its name.</p>
+{{end}}</div>
+</section>
+<section class="card">
+<header><h2>Found on your network</h2>{{if .Finding.Alone}}<span class="label">This machine alone</span>{{else if .Finding.Off}}<span class="label">Not announced</span>{{else if .Found}}<span class="label good">{{template "icon-check"}}Found</span>{{else if .Hindered}}<span class="label heed">{{template "icon-heed"}}Not found</span>{{else}}<span class="label">Trying its name</span>{{end}}</header>
+<div class="inside">
+{{if .Finding.Alone}}<p>The server listens on its own machine alone, or at no address of a home's network. No other device reaches it there, and it is not announced.</p>
+{{else if .Finding.Off}}<p>The server is not announced: whoever started it switched that off (<code>ECRAN_ANNOUNCE=off</code>). An app is given the server's address by hand.</p>
+{{else if .Found}}<p>Devices on your network find this server by themselves, as <strong>{{.Finding.Name}}</strong>.{{if .Numbered}} Another server on the network is called {{.Name}}, so this one is listed with a number.{{end}}</p>
+{{else if .Hindered}}<p class="problem" role="alert">Devices on your network do not find this server by themselves now.</p>
+{{if .Finding.NamesTaken}}<p>Every name the server tried is taken by another machine on the network. It tries again every minute.</p>
+{{end}}{{if not .Networks}}<p>The machine it runs on is on no home's network now: it has no private IPv4 address on a network that is up. The server looks again every ten seconds.</p>
+{{end}}{{if .Refused}}{{if eq .System "darwin"}}<p>macOS has not let the server onto your network. On the Mac it runs on, open System Settings, then Privacy &amp; Security, then Local Network, and switch on the entry called Ecran or ecran-server. The server is announced within some ten seconds of that, without being started again.</p>
+{{else if eq .System "linux"}}<p>The system the server runs on does not let it send to your network: a firewall on that machine drops it. Let UDP port 5353 through, out and in, on the home's network. The server is announced within some ten seconds of that, without being started again.</p>
+{{else}}<p>The system the server runs on does not let it send to your network. Once it does, the server is announced within some ten seconds, without being started again.</p>
+{{end}}{{end}}{{else}}<p>The server is trying its name on your network. This takes a second or two.</p>
+{{end}}</div>
+{{if .Networks}}<ul class="rows whole">
+{{range .Networks}}<li><span class="badge quiet">{{template "icon-network"}}</span><span class="what"><strong>The network <code>{{.Network}}</code></strong><span>The server's address there: {{range $i, $at := .At}}{{if $i}}, {{end}}<code>{{$at}}</code>{{end}}</span></span><span class="end">{{if $.Self.Finding.Off}}{{else if .Announced}}<span class="label good">{{template "icon-check"}}Announced</span>{{else if eq .Why "refused"}}<span class="label fault">{{template "icon-heed"}}The system does not let it</span>{{else if eq .Why "trying"}}<span class="label">Not announced yet</span>{{else}}<span class="label fault">{{template "icon-heed"}}Not announced: the server's log says why</span>{{end}}</span></li>
+{{end}}</ul>
+{{if not .Found}}<footer>An app that does not list the server is given its address by hand: {{range $i, $at := .At}}{{if $i}} or {{end}}<code>{{$at}}</code>{{end}}.</footer>
+{{end}}{{end}}</section>
+<section class="card">
+<header><h2>Its version</h2>{{if .Updates.Newer}}<span class="label heed">{{template "icon-heed"}}{{.Updates.Newest}} is out</span>{{end}}</header>
+<div class="inside">
+{{if .Updates.NoRelease}}<p>This server is no release of the project's: it was built from the source, and says it is version <code>{{.Updates.Own}}</code>. It does not ask whether a newer version is out, since it could not tell one.</p>
+{{else}}<p>This server is version <strong>{{.Updates.Own}}</strong>.</p>
+{{if .Updates.Off}}<p>It does not ask whether a newer version is out: whoever started it switched that off (<code>ECRAN_UPDATES=off</code>).</p>
+{{else}}{{if .Updates.Newer}}<p class="problem" role="note">Version <strong>{{.Updates.Newest}}</strong> is out, of <time datetime="{{.Updates.Day.Format "2006-01-02"}}">{{.Updates.Day.Format "2 January 2006"}}</time>. The server installs nothing by itself: the newer version is installed as this one was.</p>
+{{else if and (not .Updates.Heard.IsZero) (not .NoNews)}}<p>No newer version is out.</p>
+{{end}}{{if .Updates.Asked.IsZero}}<p>It has not asked the project's site yet. It asks a little after it starts, and then once a day.</p>
+{{else if .NoNews}}<p>It asked the project's site, <code>{{.Site}}</code>, {{at $.Now .Updates.Asked}}, and learnt nothing: {{.NoNews}}. It asks again within the hour.{{if not .Updates.Heard.IsZero}} What it says above it learnt {{at $.Now .Updates.Heard}}.{{end}}</p>
+{{else}}<p>It asked the project's site, <code>{{.Site}}</code>, {{at $.Now .Updates.Asked}}, and was given the list of version {{.Updates.Newest}}, signed by a key of the project's. It asks once a day.</p>
+{{end}}<p class="quiet">The site is told nothing of this server: it sees the address your home asks from, and when. Started with <code>ECRAN_UPDATES=off</code>, the server does not ask it.</p>
+{{end}}{{end}}</div>
+</section>
+<section class="card">
+<header><h2>Its records</h2></header>
+<div class="inside">
+<p>The server keeps its records in <code>{{.Records}}</code>, on the machine it runs on: the hash of your password, its key, the devices and the guests, the plugins, the folders and the name given at these pages, and the catalogue's key; and beside them what your people watched, and the copy of the catalogue. A copy of that folder is a copy of the server.</p>
+</div>
+</section>
+{{end}}{{end}}

@@ -1,0 +1,10 @@
+{
+  "name": "@ecran/apple-player",
+  "version": "0.0.0",
+  "private": true,
+  "description": "EcranPlayer, the Swift package of the playback engine under Ecran's apps for Apple's devices: libmpv behind the kit's port",
+  "license": "Apache-2.0",
+  "devDependencies": {
+    "@ecran/apple-kit": "workspace:*"
+  }
+}

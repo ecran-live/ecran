@@ -1,0 +1,24 @@
+{
+  "name": "ecran",
+  "private": true,
+  "description": "Ecran monorepo: the server and the apps that play from it",
+  "license": "Apache-2.0",
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "format": "biome format --write .",
+    "clean": "turbo run clean",
+    "scan": "tools/scan.sh",
+    "prepare": "git config core.hooksPath tools/hooks || true"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.4.9",
+    "turbo": "^2.10.10",
+    "typescript": "^5.9.3"
+  },
+  "packageManager": "pnpm@10.34.5"
+}

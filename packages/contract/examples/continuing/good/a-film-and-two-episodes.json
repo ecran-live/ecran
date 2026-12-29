@@ -1,0 +1,30 @@
+{
+  "lines": [
+    {
+      "title": { "kind": "movie", "ids": { "imdb": "tt0063350" } },
+      "name": "Night of the Living Dead",
+      "year": 1968,
+      "pictures": ["poster", "wide"],
+      "why": "left",
+      "position": 3180,
+      "duration": 5760
+    },
+    {
+      "title": { "kind": "series", "ids": { "imdb": "tt0046642" }, "season": 2, "episode": 3 },
+      "name": "Sherlock Holmes",
+      "year": 1954,
+      "pictures": ["poster", "wide", "logo"],
+      "picture": true,
+      "why": "left",
+      "position": 780.5,
+      "duration": 1620
+    },
+    {
+      "title": { "kind": "series", "ids": { "imdb": "tt0000042" }, "season": 1, "episode": 2 },
+      "name": "A series",
+      "year": 1954,
+      "pictures": ["poster", "wide"],
+      "why": "next"
+    }
+  ]
+}

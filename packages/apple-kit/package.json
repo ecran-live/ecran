@@ -1,0 +1,13 @@
+{
+  "name": "@ecran/apple-kit",
+  "version": "0.0.0",
+  "private": true,
+  "description": "EcranKit, the Swift package under Ecran's apps for Apple's devices: everything of them that is not a view",
+  "license": "Apache-2.0",
+  "scripts": {
+    "test": "if [ \"$(uname)\" = Darwin ]; then swift test; else echo 'The Swift package is tested on a Mac: skipped here.'; fi"
+  },
+  "devDependencies": {
+    "@ecran/contract": "workspace:*"
+  }
+}

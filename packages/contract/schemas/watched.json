@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "What was watched",
+  "description": "The films and the series a profile has finished, as its server says it: a film that was played to its credits, and a series whose last play was an episode played to its credits after which nothing was shown yet. The one finished last is first. The server reads it from the places it keeps of the profile and from its catalogue, and keeps nothing more for it. A title is here or among what there is to go on with, never both. Every word here is the catalogue's, or on a server with no catalogue a name read from a file's name, held by the server to one line of what is drawn, of a length. Nothing here says where the catalogue comes from.",
+  "type": "object",
+  "required": ["titles"],
+  "properties": {
+    "titles": {
+      "description": "The titles, the one finished last first: the hundred finished last at the most.",
+      "type": "array",
+      "maxItems": 100,
+      "items": { "$ref": "#/$defs/title" }
+    }
+  },
+  "$defs": {
+    "title": {
+      "description": "One film or series that was finished: its ids, and a name and pictures to draw it by. It holds no address, and names no episode.",
+      "type": "object",
+      "required": ["kind", "ids", "pictures"],
+      "properties": {
+        "kind": { "enum": ["movie", "series"] },
+        "ids": {
+          "description": "The ids the title is known by. Version 1 knows IMDb's.",
+          "type": "object",
+          "required": ["imdb"],
+          "properties": {
+            "imdb": {
+              "description": "IMDb's id: tt and seven to ten digits.",
+              "type": "string",
+              "pattern": "^tt[0-9]{7,10}$"
+            }
+          }
+        },
+        "season": false,
+        "episode": false,
+        "name": {
+          "description": "Its name, in the language asked for where the catalogue has it so. Absent for a film the catalogue knows nothing of, or could not be asked of.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]+$"
+        },
+        "year": { "description": "The year it came out, or began.", "type": "integer", "minimum": 1870, "maximum": 2999 },
+        "pictures": {
+          "description": "The pictures the catalogue has of it, each asked for at /v1/pictures/<its id>/<the word>.",
+          "type": "array",
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": { "enum": ["poster", "wide", "logo"] }
+        }
+      }
+    }
+  }
+}

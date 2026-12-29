@@ -1,0 +1,103 @@
+package piece
+
+import (
+	"strings"
+	"testing"
+)
+
+func titles(items []Item) string {
+	var all []string
+	for _, item := range items {
+		switch {
+		case item.Between:
+			all = append(all, "-")
+		case item.Checked:
+			all = append(all, "["+item.Title+"]")
+		default:
+			all = append(all, item.Title)
+		}
+	}
+	return strings.Join(all, " | ")
+}
+
+func does(items []Item, title string) Does {
+	for _, item := range items {
+		if item.Title == title {
+			return item.Does
+		}
+	}
+	return -1
+}
+
+const always = " | - | Open at sign-in | Let devices reach this server | Show what the server wrote | - | Quit Ecran Server"
+
+func TestTheMenuSaysHowTheServerStands(t *testing.T) {
+	var s Standing
+	if got := titles(Face(s)); got != "The server is stopped | - | Start the server"+always {
+		t.Fatal(got)
+	}
+	s.Started()
+	if got := titles(Face(s)); got != "The server is starting | - | Stop the server"+always {
+		t.Fatal(got)
+	}
+	s.Heard(Said{Kind: Listens})
+	if got := titles(Face(s)); got != "The server is running | - | Open the server's page | Stop the server"+always {
+		t.Fatal(got)
+	}
+	s.Over(true)
+	if got := titles(Face(s)); got != "The server is stopped | - | Start the server"+always {
+		t.Fatal(got)
+	}
+}
+
+func TestAServerThatEndedByItselfSaysWhyInItsOwnWords(t *testing.T) {
+	var s Standing
+	s.Started()
+	s.Heard(Said{Refused, "another server is using the records' folder"})
+	s.Over(false)
+	if got := titles(Face(s)); got != "The server is not running | another server is using the records' folder | - | Start the server"+always {
+		t.Fatal(got)
+	}
+	// The reason is said and chosen by nobody: it is a server's words, and
+	// does nothing.
+	if does(Face(s), "another server is using the records' folder") != Says {
+		t.Fatal("a reason can be chosen")
+	}
+	// Started again, the old reason is gone.
+	s.Started()
+	s.Over(false)
+	if got := titles(Face(s)); got != "The server is not running | - | Start the server"+always {
+		t.Fatal(got)
+	}
+	// A long reason is cut for the menu.
+	s.Started()
+	s.Heard(Said{Refused, strings.Repeat("y", 200)})
+	s.Over(false)
+	if line := Face(s)[1].Title; len([]rune(line)) != 80 {
+		t.Fatalf("a reason of %d letters in the menu", len([]rune(line)))
+	}
+}
+
+func TestANewerVersionIsSaidAndOpensThePageOnlyWhileTheServerRuns(t *testing.T) {
+	var s Standing
+	s.Started()
+	s.Heard(Said{Newer, "0.2.0"})
+	if does(Face(s), "Version 0.2.0 is out") != Says {
+		t.Fatal("a server that does not listen yet has no page to open")
+	}
+	s.Heard(Said{Kind: Listens})
+	if does(Face(s), "Version 0.2.0 is out") != OpenVersion {
+		t.Fatal("the line does not open the server's page")
+	}
+	s.Started()
+	if does(Face(s), "Version 0.2.0 is out") != -1 {
+		t.Fatal("a version heard before the last start is still said")
+	}
+}
+
+func TestOpenAtSignInIsTickedWhileItIsSo(t *testing.T) {
+	s := Standing{AtSignIn: true}
+	if !strings.Contains(titles(Face(s)), "[Open at sign-in]") {
+		t.Fatal(titles(Face(s)))
+	}
+}

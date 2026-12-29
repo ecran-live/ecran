@@ -1,0 +1,3 @@
+#!/bin/sh
+# Stops a commit that holds something it must not (see tools/scan.sh).
+exec "$(git rev-parse --show-toplevel)/tools/scan.sh" --staged

@@ -1,0 +1,10 @@
+{
+  "name": "collection",
+  "version": "1",
+  "kinds": [
+    "rows"
+  ],
+  "hosts": [
+    "lists.example.org"
+  ]
+}

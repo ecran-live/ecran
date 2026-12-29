@@ -1,0 +1,98 @@
+name: Release
+
+# A release of the server: its programs, a system each, what a Linux
+# machine installs it from, and the list of them
+# (docs/spec/releases.md). Made from a tag, as a draft that holds no
+# signature: the list is signed by a person, on a machine that built the
+# same bytes, with a key that is not here. Run by hand it builds the same
+# and makes neither a tag nor a release.
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "A version to build by hand, as 0.1.0: no tag, no release"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The Go that go.mod names: the script builds with that one and no
+      # newer, so that every machine builds the same bytes.
+      - name: Setup Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: apps/server/core/go.mod
+          cache: false
+
+      # A tag is "v" and the version; by hand the version is typed. Either
+      # is held by the script before anything is built.
+      - name: The version
+        id: version
+        env:
+          EVENT: ${{ github.event_name }}
+          TAG: ${{ github.ref_name }}
+          TYPED: ${{ inputs.version }}
+        run: |
+          if [ "$EVENT" = push ]; then version=${TAG#v}; else version=$TYPED; fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      # Into a folder outside the checkout: a file in it would be a change,
+      # and Go writes into a program whether its source was changed.
+      - name: Build the programs and their list
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          tools/release.sh build "$VERSION" "$RUNNER_TEMP/release"
+          {
+            echo "The list of version $VERSION, built from $GITHUB_SHA:"
+            echo '```'
+            cat "$RUNNER_TEMP/release/ecran-$VERSION.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the files with the run
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: ${{ runner.temp }}/release
+          if-no-files-found: error
+          retention-days: 1
+
+  # The draft: the programs and the list, and no signature. Whoever signs
+  # adds the list's signature and publishes it.
+  draft:
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Fetch the files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+
+      - name: Make the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          gh release create "v$VERSION" --draft --verify-tag --title "Ecran $VERSION" \
+            --notes "The server's programs, a system each, a setup for Windows, a package and a container's image for Linux, and the list of them. The list is the project's when its signature holds: docs/spec/releases.md says how to hold it, and how to build the same bytes." \
+            release/*

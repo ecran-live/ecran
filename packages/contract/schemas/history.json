@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A page of a profile's history",
+  "description": "The plays of a profile, a line a play, the one that began last first: 50 at the most, and the mark to ask for the ones before them. A device keeps none of it: it asks when its page of the history is opened.",
+  "type": "object",
+  "required": ["lines"],
+  "properties": {
+    "lines": { "type": "array", "maxItems": 50, "items": { "$ref": "#/$defs/line" } },
+    "more": {
+      "description": "There are lines before these: the mark to say in \"before\" to be told them. The server's own word, said back as it came, and nothing in it is for a device to read. Not said where these are the last.",
+      "type": "string",
+      "pattern": "^[a-z0-9-]{1,64}$"
+    }
+  },
+  "$defs": {
+    "line": {
+      "description": "One play of a film or an episode by a profile: what it was, how far it went, how long ago it began, and which of its people's devices it was on. A server makes it of what the device that plays tells of the play, and tells it to the devices of the home, or of the guest, the profile is of. It carries ids and numbers and no name of a title; of a device it says the name the device gave itself.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["id", "title", "state", "position", "duration", "ago"],
+          "properties": {
+            "id": { "$ref": "#/$defs/id" },
+            "title": { "$ref": "#/$defs/title" },
+            "state": { "description": "The play was left at a second of the film's or the episode's length.", "const": "left" },
+            "position": { "description": "Where the play was left, in seconds: inside its length.", "$ref": "#/$defs/seconds" },
+            "duration": { "description": "How long it is, in seconds.", "$ref": "#/$defs/seconds" },
+            "ago": { "$ref": "#/$defs/ago" },
+            "device": { "$ref": "#/$defs/device" },
+            "here": { "$ref": "#/$defs/here" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["id", "title", "state", "ago"],
+          "properties": {
+            "id": { "$ref": "#/$defs/id" },
+            "title": { "$ref": "#/$defs/title" },
+            "state": { "description": "The play went to the credits, as the device that played it said. A line that says so goes on saying so.", "const": "watched" },
+            "position": false,
+            "duration": { "description": "How long it is, in seconds, where the device knew.", "$ref": "#/$defs/seconds" },
+            "ago": { "$ref": "#/$defs/ago" },
+            "device": { "$ref": "#/$defs/device" },
+            "here": { "$ref": "#/$defs/here" }
+          }
+        }
+      ]
+    },
+    "id": {
+      "description": "The server's own word for the line: said back to have it forgotten, and nothing in it is for a device to read.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$"
+    },
+    "title": {
+      "description": "A film, or a series and one of its episodes.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind", "ids"],
+          "properties": {
+            "kind": { "const": "movie" },
+            "ids": { "$ref": "#/$defs/ids" },
+            "season": false,
+            "episode": false
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "ids", "season", "episode"],
+          "properties": {
+            "kind": { "const": "series" },
+            "ids": { "$ref": "#/$defs/ids" },
+            "season": {
+              "description": "The season, in the catalogue's numbering; 0 holds the specials.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9999
+            },
+            "episode": {
+              "description": "The episode, in the catalogue's numbering.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 99999
+            }
+          }
+        }
+      ]
+    },
+    "ids": {
+      "description": "The ids the title is known by. Version 1 knows IMDb's; an id of another kind is a member that may come.",
+      "type": "object",
+      "required": ["imdb"],
+      "properties": {
+        "imdb": {
+          "description": "IMDb's id: tt and seven to ten digits.",
+          "type": "string",
+          "pattern": "^tt[0-9]{7,10}$"
+        }
+      }
+    },
+    "seconds": {
+      "description": "Seconds of a film or an episode, which is taken to be 48 hours at the longest.",
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 172800
+    },
+    "ago": {
+      "description": "How long ago the play began, as the server heard of it, in whole seconds: 0 for now. No moment of any clock is said: a device works out the day and the hour by its own.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "device": {
+      "description": "The device the play was on, as it is called today: the name is looked up when the line is told, so a device that changed its name has one name in every line. Not said of a device that is no longer paired: of one that is gone the server keeps nothing to say.",
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "description": "The name the device gave itself.", "type": "string", "minLength": 1, "maxLength": 64 },
+        "platform": { "description": "The word it gave for what it runs.", "type": "string", "pattern": "^[a-z]{2,16}$" }
+      }
+    },
+    "here": {
+      "description": "The play was on the device that asks. Not said otherwise.",
+      "const": true
+    }
+  }
+}

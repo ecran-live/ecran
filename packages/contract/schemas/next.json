@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "What plays next",
+  "description": "What a title's Play means for a profile, or what follows an episode, as the server says it: numbers and one word of why, and no name of anything. An app words it (\"Resume S2 · E3\", \"Next: S2 · E4\") in its own language. Which version of it plays is the device's to pick, and so is whether a play that is left counts as finished: the server says neither.",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": ["why", "position", "duration"],
+      "properties": {
+        "why": { "description": "It was left at a second of its length, and goes on from there.", "const": "left" },
+        "season": { "$ref": "#/$defs/season" },
+        "episode": { "$ref": "#/$defs/episode" },
+        "position": { "description": "Where it stands, in seconds: inside its length.", "$ref": "#/$defs/seconds" },
+        "duration": { "description": "How long it is, in seconds.", "$ref": "#/$defs/seconds" }
+      },
+      "dependentRequired": { "season": ["episode"], "episode": ["season"] }
+    },
+    {
+      "type": "object",
+      "required": ["why"],
+      "properties": {
+        "why": {
+          "description": "\"next\": the episode after the one that was played to its credits last, or after the one asked of. \"first\": nothing of it was played, or what was played is not in the catalogue: a film from its beginning, a series from its first episode. \"again\": it was watched to its end: the film, or the series' first episode, again.",
+          "enum": ["next", "first", "again"]
+        },
+        "season": { "$ref": "#/$defs/season" },
+        "episode": { "$ref": "#/$defs/episode" },
+        "position": false,
+        "duration": false
+      },
+      "dependentRequired": { "season": ["episode"], "episode": ["season"] }
+    },
+    {
+      "description": "Nothing plays: the catalogue lists no episode of the series, or nothing that was shown follows the episode asked of.",
+      "type": "object",
+      "properties": { "why": false, "season": false, "episode": false, "position": false, "duration": false }
+    }
+  ],
+  "$defs": {
+    "season": {
+      "description": "The season of the episode that plays, in the catalogue's numbering; 0 holds the specials. Absent for a film.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9999
+    },
+    "episode": {
+      "description": "The episode that plays, in the catalogue's numbering. Absent for a film.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 99999
+    },
+    "seconds": {
+      "description": "Seconds of a film or an episode, which is taken to be 48 hours at the longest.",
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 172800
+    }
+  }
+}

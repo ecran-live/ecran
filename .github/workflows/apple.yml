@@ -1,0 +1,48 @@
+name: Apple
+
+# The Swift packages' tests, on a Mac: everything of the apps for Apple's
+# devices that is not a view, of the app that starts the server on a Mac
+# everything that is not its menu, and the package's ways to a server
+# held against a real one.
+#
+# A Mac runner is only free of charge on a public repository. So the CI
+# runs this where the repository is public, and while it is private it
+# is started by hand, alone: nothing else of the CI runs with it.
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  apple:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Test
+        run: swift test --package-path packages/apple-kit
+
+      # As a release builds it: with the optimiser on, which a test's
+      # build is not. The optimiser has refused code a test's build took,
+      # and a release's build would be the first to find that.
+      - name: Build the package as a release does
+        run: swift build -c release --package-path packages/apple-kit
+
+      - name: Test the server's app for a Mac
+        run: swift test --package-path apps/server/macos
+
+      # The stage is the server's own Go, at the version its go.mod names.
+      - name: Setup Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: apps/server/core/go.mod
+          cache-dependency-path: apps/server/core/go.sum
+
+      # The package's ways to a server against the server itself, on a
+      # stage the script starts on the runner alone.
+      - name: Test the package against a real server
+        run: apps/client/mac/UITests/kit.sh

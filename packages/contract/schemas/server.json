@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Server",
+  "description": "What answers at this address, and which contract it speaks. Not which version of the server it is: that is told to nobody who has no credential, since servers that were not kept up are found by it.",
+  "type": "object",
+  "required": ["product", "contract"],
+  "properties": {
+    "product": {
+      "description": "Always \"ecran\": how an app tells an Ecran server from anything else that answers.",
+      "const": "ecran"
+    },
+    "contract": {
+      "description": "The versions of the contract the server speaks. An app uses the newest one it speaks too.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^v[1-9][0-9]{0,3}$"
+      }
+    }
+  }
+}

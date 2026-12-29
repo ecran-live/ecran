@@ -1,0 +1,1223 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+Ecran: a server run at home for watching films and series, and the apps
+that play from it. A pnpm and Turborepo monorepo under the Apache
+License 2.0, to be public.
+
+**The server has begun, and the Apple TV app speaks to it.** What the
+repository holds is the beginning of the server in Go (`apps/server/core`:
+the first start, the owner's sign-in, pairing a device by a code,
+letting a guest in by a link, keeping who watches (the profiles of the
+home's people and of a guest's), where their films and episodes
+stand, the history of their plays, their lists and what they chose,
+asking the service plugins its operator
+names what there is to play, passing a version's bytes on from them,
+playing by itself the folders its owner names at the page or its
+operator in a variable, telling the home's network that it is there and
+its owner whether it is found, the file plugins its owner pastes and approves, each run in a box and
+fetched for by the server, the text an assistant is given to write one
+from, asking the project's site whether a newer version of it is out,
+the catalogue (what an app shows of a title, asked of TMDB with a key
+its owner gives at the page, and kept), what a press does (what a
+profile has to go on with, what plays next, what it has finished, said
+from its places and the catalogue),
+and its owner's pages for all of it), a file plugin of the project's
+own (`plugins/prize-winners`),
+the contract it, the apps and a plugin speak (`packages/contract`: what
+a server is, a pairing, a device, versions, skip, started, rows, play,
+profiles, places, the history, a list, the choices, a title and its
+pictures, what a press does; and a plugin's side), the Apple TV app, which finds a server, pairs with
+it, shows its rows and plays from it, the Mac app
+(`apps/client/mac`: it finds a server, pairs with it, shows its library and
+plays from it, and is built for other Macs as a signed image), the app for iPhone and iPad
+(`apps/client/ios`: it finds a server, pairs with it, shows its library
+and plays from it), the Swift packages they are built over
+(`packages/apple-kit`, and the playback engine, `packages/apple-player`),
+a stage to try an app against (`apps/server/core/cmd/ecran-stage`), the
+brand, the scan, and how a
+release of the server is built and proved, the app that starts the
+server on a Mac (`apps/server/macos`), what a Linux machine installs
+the server from: a package that brings its service, and the image of a
+container (`apps/server/core/internal/linux`), and the app that starts the
+server on Windows, which is its own setup (`apps/server/windows`).
+
+The code is being carried in, piece by piece, from a private repository
+where the product grew under another name. Until a piece is carried,
+its folder does not exist here.
+
+## Commands
+
+```bash
+pnpm install          # needs pnpm 10 and Node 22 or newer; also sets core.hooksPath to tools/hooks
+pnpm turbo test       # the tests of every package
+pnpm turbo typecheck
+pnpm turbo lint       # each package's own lint: the server's gofmt and go vet
+pnpm turbo build
+pnpm biome check .    # lint and format, for what is not Go or Swift
+pnpm lint:fix
+tools/scan.sh         # the scan (below), over the files and the whole history
+tools/release.sh same 0.1.0 <a list>      # a release's programs, its setups for Windows and its packages and images for Linux, built again from a clean clone, their list held equal to the one given
+tools/release.sh held <a list> <its .sig> # a release's list held to the project's keys, by OpenSSH's own tool
+tools/release.sh mac 0.1.0 <a folder> <a Developer ID> <a profile>   # on a Mac: the app and its image, from a release built into the folder; `none` for the profile sends nothing to Apple
+tools/release.sh mac-app 0.1.0 <a folder> <a Developer ID> <a profile>   # on a Mac: Ecran itself, the app that plays, and its image, built from a clean clone of the commit that is checked out; `none` the same way
+packages/apple-player/licences.sh         # the licence texts of what the player's package links, fetched anew from each library's own source
+packages/apple-player/licences.sh held    # the same folder held to its list, asking nobody
+sudo tools/installed.sh package <a folder>   # on a Linux machine that is thrown away after, the CI's: a release's package installed by apt, removed, purged, each held; never where a server is kept
+tools/installed.sh image <a folder>          # where Docker is, on Linux: a release's image loaded, run and removed
+powershell -ExecutionPolicy Bypass -File tools/installed.ps1 <a folder>   # on a Windows machine that is thrown away after, the CI's: a release's setup installed, started and taken away, each held; never where a server is kept
+
+pnpm --filter @ecran/brand test         # one package's tests
+
+pnpm --filter @ecran/server test        # the server's tests: `go test -race ./...` in apps/server/core
+pnpm --filter @ecran/contract test      # the contract held to itself: schemas, examples, the document
+(cd apps/server/core && go test -race -run TestTheHostIsHeld ./internal/web)    # one test
+(cd apps/server/core && go build -o dist/ecran-server ./cmd/ecran-server)       # the program
+(cd apps/server/core && go build -o dist/ecran-standin ./cmd/ecran-standin)     # the stand-in plugin
+(cd apps/server/core && go test -tags budget -run TestBudgets -v -timeout 15m ./cmd/ecran-server)  # a play's budgets, measured; no test runs it
+(cd apps/server/core && go test ./internal/adapters/box)                        # the box without the race detector: its slowest attacks run only so
+(cd apps/server/core && go generate ./internal/adapters/box/qjs)                # the interpreter's Go source, made anew; the CI holds it equal
+
+pnpm --filter @ecran/server-macos test  # the tests of the app that starts the server on a Mac (`swift test` in apps/server/macos; on a Mac)
+
+pnpm --filter @ecran/server-windows test   # the tests of the app that starts the server on Windows: `go test -race ./...` in apps/server/windows, on any system; Windows' own calls are tested on Windows, which is the CI's
+(cd apps/server/windows && GOOS=windows go vet ./...)                       # that the rest of it builds
+(cd apps/server/windows && go run ./cmd/make-resource)                      # the app's picture and words as the linker takes them, made anew; a test holds the kept files equal
+
+pnpm --filter @ecran/apple-kit test     # the Swift package's tests (`swift test` in packages/apple-kit; on a Mac)
+pnpm --filter @ecran/apple-tv icons     # the app's images, drawn anew from packages/brand
+(cd apps/client/apple-tv && xcodegen)          # Ecran.xcodeproj, after a file was added or removed there
+xcodebuild -project apps/client/apple-tv/Ecran.xcodeproj -scheme Ecran-tvOS \
+  -destination 'platform=tvOS Simulator,name=Apple TV 4K (4th generation) (at 1080p)' \
+  -derivedDataPath apps/client/apple-tv/build/DerivedData build
+
+pnpm --filter @ecran/mac e2e            # the Mac app's end-to-end spec, against a stage it starts: takes the pointer and the keyboard for a minute (on a Mac)
+pnpm --filter @ecran/mac e2e:kit        # the Swift package's ways to a server, against a stage it starts: seconds, and no screen (on a Mac)
+pnpm --filter @ecran/mac icons          # the Mac app's images, drawn anew from packages/brand
+(cd apps/client/mac && xcodegen)               # the Mac app's Ecran.xcodeproj, after a file was added or removed there
+xcodebuild -project apps/client/mac/Ecran.xcodeproj -scheme Ecran-macOS \
+  -destination 'platform=macOS' -derivedDataPath apps/client/mac/build/DerivedData build
+
+pnpm --filter @ecran/ios e2e            # the iPhone's and iPad's end-to-end spec, in a simulator, against a stage it starts: takes nothing of the Mac's screen (on a Mac)
+pnpm --filter @ecran/ios icons          # that app's images, drawn anew from packages/brand
+(cd apps/client/ios && xcodegen)               # that app's Ecran.xcodeproj, after a file was added or removed there
+xcodebuild -project apps/client/ios/Ecran.xcodeproj -scheme Ecran-iOS \
+  -destination 'platform=iOS Simulator,name=iPhone 16,OS=18.6' \
+  -derivedDataPath apps/client/ios/build/DerivedData build
+```
+
+## Layout
+
+```
+ecran/
+├─ apps/
+│  ├─ client/                        the apps that play, a folder a device
+│  │  ├─ apple-tv/  @ecran/apple-tv  the Apple TV app: one Xcode project, over packages/apple-kit
+│  │  │  ├─ tvOS/                    the Apple TV's views and wiring
+│  │  │  ├─ TopShelf/                the row on the Apple TV's home screen
+│  │  │  ├─ UITests/                 the remote's tests of the app, in the simulator
+│  │  │  └─ Config/  project.yml     build settings; the project is made by xcodegen
+│  │  ├─ mac/       @ecran/mac       the Mac app: one Xcode project, over packages/apple-kit
+│  │  │  ├─ macOS/                   the Mac's views and wiring
+│  │  │  ├─ UITests/                 the app's end-to-end spec, and what starts a stage for it and for the package's tests against one
+│  │  │  └─ Config/  project.yml     build settings; the project is made by xcodegen
+│  │  ├─ ios/       @ecran/ios       the app for iPhone and iPad: one Xcode project, over packages/apple-kit
+│  │  │  ├─ iOS/                     the iPhone's and the iPad's views and wiring
+│  │  │  ├─ UITests/                 the app's end-to-end spec, in a simulator, and what starts a stage for it
+│  │  │  └─ Config/  project.yml     build settings; the project is made by xcodegen
+│  │  └─ android/  web/  desktop/  tizen/  webos/      later
+│  └─ server/                        the server, and what starts it on a system
+│     ├─ core/      @ecran/server    the server: a Go module, `ecran.live/server`
+│     │  ├─ cmd/ecran-server/        the composition root, and the one reader of the variables
+│     │  ├─ cmd/ecran-standin/       the stand-in plugin, to run beside a server
+│     │  ├─ cmd/ecran-linux/         what writes a release's package and container's image for Linux
+│     │  ├─ cmd/ecran-stage/         a server to try an app against, for an app's end-to-end spec
+│     │  └─ internal/                domain, acts, adapters, contract, web; cpace, the pairing's proof; signed, a release's; linux, a release's package and image, with the service's unit; standin (and the tests' doubles)
+│     ├─ macos/     @ecran/server-macos  the server on a Mac: the app in the menu bar that starts it, a Swift package
+│     │  ├─ Sources/Piece/           everything that is not the menu
+│     │  ├─ Sources/ServerApp/       the menu and the wiring
+│     │  └─ Config/                  the bundle's Info.plist; the icons, drawn from packages/brand at each build
+│     └─ windows/   @ecran/server-windows  the server on Windows: the app in the tray that starts it and installs itself, a Go module, `ecran.live/server-windows`
+│        ├─ cmd/ecran-server-windows/  the wiring, and the picture and words the linker takes in
+│        ├─ cmd/make-resource/       what writes those
+│        └─ internal/                piece, everything that is not a call of Windows'; child, the server as the app's child; win, Windows' own calls; inside, the server a setup carries; resource
+├─ packages/
+│  ├─ apple-kit/   @ecran/apple-kit EcranKit, the Swift package under the apps for Apple's devices: everything that is not a view
+│  ├─ apple-player/ @ecran/apple-player  EcranPlayer, the Swift package of the playback engine over libmpv
+│  ├─ brand/       @ecran/brand     the mark, the wordmark, the font, the colours; and the marks of others that an app must show
+│  ├─ contract/    @ecran/contract  what an app asks a server, and a server a plugin: two OpenAPI documents, schemas, examples, vectors
+│  ├─ i18n/  spec/  core/  ui/                         later
+│  ├─ plugin-sdk/  @ecran/plugin-sdk  for those who write a plugin; later
+├─ plugins/                          the plugins the project itself ships
+│  └─ prize-winners/                 a file plugin: its one file, and its page
+├─ tools/
+│  └─ scan.sh  hooks/  release.sh    the scan and the git hooks that run it; a release's programs and their list
+│     installed.sh  installed.ps1    a release's package and image, and its setup for Windows, installed on a machine the CI throws away
+├─ docs/                             how the repository is worked on
+│  ├─ server/                        how the server is installed and run, its variables, what it keeps, what it asks the project's site
+│  └─ spec/                          what the server does and against what, a subject a file
+├─ .github/                          the CI's workflow, the Mac's job of it, the release's, the two issue forms
+└─ package.json  pnpm-workspace.yaml  turbo.json  biome.json  tsconfig.base.json
+   LICENSE  NOTICE  THIRD-PARTY-NOTICES.md  README.md  CLAUDE.md
+   SECURITY.md  CODE_OF_CONDUCT.md
+```
+
+**A folder is made when its first file is, not before.** Of the above,
+`apps/client/apple-tv`, `apps/client/ios`, `apps/client/mac`, `apps/server/core`, `apps/server/macos`, `apps/server/windows`, `packages/apple-kit`, `packages/apple-player`, `packages/brand`, `packages/contract`,
+`plugins/prize-winners`, `tools/` (the scan, the hooks, the release's
+script and the one that installs what it built), `docs/`,
+`.github/` and the files at the root exist so far. The
+workspace (`pnpm-workspace.yaml`) names `apps/*/*` and `packages/*`: a
+package made under another folder adds that folder there.
+
+Dependencies run from `apps/` to `packages/`, never the other way;
+nothing depends on a tool. The Swift app and the Go server each have a
+thin `package.json` so that `pnpm turbo test` runs their tests with
+the others', and so have the Mac's app for the server and the one for Windows. The server's tests read the contract's files and the brand's, so
+`@ecran/server` names `@ecran/contract` and `@ecran/brand`; the app for Windows draws its picture from the brand's numbers, so `@ecran/server-windows` names `@ecran/brand`. The Swift package's tests read the contract's files too, so `@ecran/apple-kit` names `@ecran/contract`, and the Apple TV app is built over the package, so `@ecran/apple-tv` names `@ecran/apple-kit`; the Mac app is built over it too and draws the brand from its files, so `@ecran/mac` names `@ecran/apple-kit` and `@ecran/brand`. Both apps play through the player's package, so each names `@ecran/apple-player`, which names `@ecran/apple-kit`; and the Mac app's end-to-end spec starts the server's stage, so `@ecran/mac` names `@ecran/server`. The app for iPhone and iPad is built over the kit, draws the brand from its files and starts the stage for its spec, so `@ecran/ios` names `@ecran/apple-kit`, `@ecran/brand` and `@ecran/server`; and it plays through the player's package, so it names `@ecran/apple-player` as the other two.
+
+## The docs
+
+`docs/CONTRIBUTING.md` (issues are taken, pull requests are not, and
+how the repository is worked on) and the app's README
+(`apps/client/apple-tv/README.md`), which is the app's design record: a
+change to a screen changes its section there. The Mac app's README
+(`apps/client/mac/README.md`) is its design record the same way, and says what
+a Mac does differently and what is not built yet: a page that is made
+leaves "Not built yet" there. The README of the app for iPhone and iPad
+(`apps/client/ios/README.md`) is its design record the same way. What a build fetches
+that others wrote is in `THIRD-PARTY-NOTICES.md`, at the root: a
+dependency added or changed changes it, and where an app links it, the
+list and the texts a built app carries too
+(`packages/apple-player/Licences`). The server's docs change with
+the server, in the same commit: how it is installed from a release's
+one file (`docs/server/installing.md`: what an install shows or asks
+that changes, changes there), how it is run at a terminal
+(`docs/server/running.md`), every `ECRAN_…` variable in one table
+(`docs/server/configuration.md`), what it keeps and for how long
+(`docs/server/records.md`), and what it does and against what, a
+subject a file (`docs/spec`; how the owner's pages are drawn, `docs/spec/pages.md`: a page that is drawn anew changes it); `SECURITY.md` says how the server is
+meant to be run. A page for every outside service the server asks by
+itself is written when it asks one: today it asks two, the project's
+own site, whether a newer version is out
+(`docs/server/the-projects-site.md`), and TMDB, what a film or a series
+is, once its owner gave it a key (`docs/server/tmdb.md`). What the app that starts the
+server on a Mac does, and why, is a page of the spec
+(`docs/spec/on-a-mac.md`) and the app's own README
+(`apps/server/macos/README.md`); what a Linux machine installs, the
+service's unit line by line, and how a container of the server is run,
+is another (`docs/spec/on-linux.md`); and what a Windows machine
+installs, what the app there does and why, and what of it no person
+ran, a third (`docs/spec/on-windows.md`) and that app's own README
+(`apps/server/windows/README.md`). A service
+plugin is no outside service: it is the operator's own program
+(`docs/spec/plugins.md`); and the hosts a file plugin is fetched for
+are its owner's choice, approved one by one
+(`docs/spec/file-plugins.md`). A file plugin of the project's own has
+its page beside it (`plugins/prize-winners/README.md`): who it asks,
+and what they see of a home.
+**A doc and a comment say what is so
+and why**, never who, when or where: no date, no person, no machine of
+anybody's own.
+
+## The server
+
+`apps/server/core` is new code, not carried: rule 3 does not bind it. Its
+README (`apps/server/core/README.md`) has the layers and their rules;
+`docs/spec` has what each safeguard is there against.
+
+- **Go's standard library and `golang.org/x/crypto`, and nothing
+  else.** Another dependency is asked for, never added in passing.
+  (`golang.org/x/sys` comes with `x/crypto`; and
+  `golang.org/x/crypto/x509roots/fallback`, a module of its own in
+  `x/crypto`'s repository, was asked for and is the one more: the
+  authorities a host's certificate is held to where a system has none.)
+  One piece of Go's own,
+  which Go keeps to itself, is a copy: `internal/cpace/field`, held
+  equal to the building Go's by `TestTheCopyIsGosOwn`. When a newer Go
+  changes it, copy it anew as its README says; never edit it. **And one
+  piece of somebody else's is source a tool made**:
+  `internal/adapters/box/qjs/qjs.go`, QuickJS-NG's own build for
+  WebAssembly turned into Go, which imports the standard library alone.
+  No module is added for it, and its tool is in no `go.mod`. The CI
+  makes it again from the module beside it and fails when the two
+  differ; it is made anew as its README says, never edited. That file
+  is the whole of the exception.
+- **Four layers, inwards only**: `web` → `acts` → `domain` ← `adapters`.
+  `domain` is pure (the time is handed in); `web` decides nothing about
+  an owner or a password; `cmd/ecran-server/main.go` is the one place
+  that knows which adapter a port was given, and `config.go` beside it
+  the one reader of the environment.
+- **Every route is one line of `web.Server.Routes`**: a method, a
+  path, a door. A `GET` changes nothing. A route behind an open door
+  (`Nobody`, `AnyDevice`) fails `TestOnlyTheNamedRoutesAreOpen` until
+  it is named there with why it may be open.
+- **The owner's pages are drawn by the server, from one style sheet, and
+  nothing runs in the browser** (`docs/spec/pages.md`): no script, no
+  picture or font fetched, no style on an element, which the policy and
+  `TestThePagesHoldNoScript` hold. What a page draws is in its own text
+  (`templates/marks.html`): the brand's mark and word, held equal to
+  `packages/brand` by a test, the word as outlines; and icons drawn here,
+  never a set of somebody else's. **A page of the owner's has the ways
+  beside it; a page anybody is shown stands alone**, by its name in
+  `ways` (`page.go`), and a test holds that. A colour is said in
+  `static/style.css` once for light and once for dark, and a test holds
+  each pair that is read against another to WCAG's 4.5 and 3 to 1: the
+  brand's violet is under that for small words, and is not used for them;
+  a button's ground, a link and the three states' colours are
+  `packages/brand`'s, held equal by a test.
+  A front-end library, a font or a build step for the pages is a
+  dependency, asked for like any other. **The first page is the server at
+  a glance, and decides nothing**: each part of it is what an act answered
+  the signed-in owner (`overview_page.go`). **It says which devices play
+  now and from where, never what** (`acts.Devices.Playing`, read from the
+  count of plays): nothing of it is kept, and the records still hold of a
+  device's use the day and no more. **A list is rows in a card, the
+  devices under whose they are** (`groupsOf`): a device whose guest is
+  not there is listed apart, never among the owner's. **A time is said by
+  the domain, as a person says it, where the server is**
+  (`domain.SaidDay`, `SaidMoment`, the moment and the place handed in): no
+  page writes an hour by itself, and a test holds that. **Every page of
+  the owner's says which server it is and whether it is found**: `draw`
+  is given the call, and asks the act again at each page.
+- **A route is the page's or an app's, by its door.** The page's are
+  held by the origin and the owner's cookie; an app's (`AnyDevice`,
+  `ADevice`) by a device's credential or a pairing's own bounds, and
+  are read only as JSON. No cookie is read on an app's route, and no
+  credential on the page's.
+- **The pairing's arithmetic is held to the vectors** in
+  `packages/contract/vectors`, which an app's code is held to as
+  well. Those files change only when the pairing itself is meant to
+  change, which every paired app then has to follow.
+- **What is under `/v1` is in `packages/contract/openapi.json`, and
+  the other way round** (`TestTheDocumentAndTheRoutesAreEqual`); what
+  the server asks a plugin is `plugin-openapi.json`
+  (`TestThePluginsDocumentIsWhatTheServerAsks`). A new kind is a
+  schema, good and bad examples, a path in the document, a Go type in
+  `internal/contract` and a route, together.
+- **A guest is a person with devices under them**
+  (`docs/spec/guests.md`): what they see is looked up at every use, through
+  `acts.Guests.held`, and a new thing a device may ask is held the same
+  way. A device whose guest is not there is nobody's, never the owner's. A
+  link is looked at and used up in one step of the records
+  (`AddInvited`), and is taken over HTTPS alone.
+- **A profile is kept under whose it is, and a device reaches those of
+  whose it is alone** (`docs/spec/profiles.md`): the home's people for a
+  device of the home's own, those under its guest for a guest's, read
+  from the device's record at every use (`acts.Guests.held`) and never
+  from what a request says. What a device says of one is held by
+  `domain.ReadProfile` before it is kept or drawn; a guest's changes are
+  counted; a guest who is taken back takes theirs in the same step of the
+  records, and what is kept of a guest goes by itself 30 days after their
+  last day ended (`acts.Profiles.Sweep`). **The owner's page names who is
+  kept, and never what anybody watched.** **What the server keeps of a
+  guest is said on the page their link opens**: a sentence that changes
+  when what is kept does.
+- **Where a person's films and episodes stand is kept beside the
+  records, a file a profile, by `adapters/records.People` alone**
+  (`docs/spec/places.md`): written the records' way, read strictly, never
+  written larger than it is read, a guest's id and a profile's in hex,
+  since no word of a device's is a file's name. **A device tells and is
+  told those of a profile of whose it is** (`acts.Standings`: the guest
+  through `acts.Guests.held` and the profile from the records, at every
+  use), a guest's tells counted. **A device says how long ago, never a
+  moment, and the later moment stands** (`domain.Standings.Told`); the
+  server judges nothing of a play. **Only "forgotten" takes a place out
+  of a device, and that line goes after 30 days**; a place that is absent
+  says nothing, and a mark the server does not know is answered with
+  everything. **The owner's pages say how many, and never which**: no
+  page and no line of the log has a title's id. A profile or a guest
+  that goes takes its places in the same hold of the acts
+  (`Standings.without`), and a look by the server takes out what a stop
+  left. A file that cannot be read is set aside as it is, never written
+  over, and never by a `GET`. **In Go it is a `Standing`**: a `Place`
+  there is a folder of the machine's; the contract's kind is `place`.
+- **A profile's history is made by the server, of what the device that
+  plays tells, and of nothing else** (`docs/spec/history.md`): a place
+  that says `here` is a word of a play, and `domain.History.Heard` makes
+  a line of it or moves one, on that device, while the play is heard of
+  within `LineGoesOn`. What a device knew before, or was told, is a
+  place and no line. **A line holds the device's id, and its name is
+  looked up when the line is told** (`acts.Standings.History`), of a
+  device of the same people alone: one that is gone leaves no name. **A
+  play that goes on is not written for each word**: the file is written
+  when a line begins and when a play comes to its credits, and what is
+  held is written once it stands (`Rest`), and when the server ends
+  (`Settle`). **A device keeps no copy**, so a line that is forgotten is
+  gone at once and nothing is remembered as forgotten; a line and a
+  place are forgotten each by itself. It is kept beside the places, by
+  `records.People` and the same way, held at every use as a place is, a
+  guest's forgetting counted with their tells, and it goes with its
+  profile or its guest in the same hold (`Standings.without`). **The
+  owner's pages say how many plays, and never which, when or on what.**
+- **A profile's list and what it chose are kept as its places are, a
+  file each** (`docs/spec/list.md`, `docs/spec/choices.md`): a line with
+  its moment, the later stands, a mark for what changed, by the acts of
+  `acts.Standings` in `acts/chosen.go`, held and counted as a tell of
+  places is (`change`, `asking`). **A list is lines of films and series,
+  on or off**; a title taken off is said so for 30 days and then named
+  nowhere, as a place that was forgotten. **Four things follow a person
+  and no fifth**: which subtitles are on by themselves, how they are
+  drawn, whether intros are skipped, and the tracks chosen a title. Each
+  of the first three has a moment of its own, so that one device's
+  choice does not undo another's. **Clearing is one word that names no
+  title** (`Choices.Cleared`): every track chosen up to it goes, and one
+  told as chosen before it is not kept. **A track's own name is
+  somebody else's text**: held to `TrackNameMaxCharacters` and to
+  characters that are drawn (`domain.NewTrackChoice`, as it is told and
+  as it is read back from the file), handed to the devices of the same
+  people, and drawn nowhere by the server: no page, no line of the log,
+  no failure's own text. **The owner's pages say how many titles are on
+  a list, never which, and nothing of what was chosen.** In Go a list
+  is `MyList` and its lines `ListLine`: a list alone is a release's.
+- **A device speaks encrypted or is refused** (`docs/spec/encryption.md`):
+  one port takes plain HTTP and TLS, told apart by the first byte
+  (`web.BothWays`); the certificate is made from the pairing's key at each
+  start (`serverkey.Certificates`), and every connection shows it. A route
+  behind `ADevice` or `APlay` answers `not-encrypted` over plain HTTP,
+  before anything it carries is looked at; only a name of `ECRAN_ORIGINS`
+  with `https://`, from the proxy named in `ECRAN_PROXY`, is taken as
+  encrypted.
+- **Where a request came from is found once, by `web.Callers`**
+  (`docs/spec/outside.md`): the connection's address, or the last address
+  the named proxy wrote, and no header from anybody else. A route is
+  answered outside the home only when `TestOnlyTheNamedRoutesAreAnsweredOutside`
+  names it with why; the owner's pages and the first start are not. What
+  is counted a caller (a wrong password, a typed code's answers) is
+  counted by `domain.From`, never by an address read anywhere else.
+- **The server's version is told to nobody without a sign-in**: no
+  answer of the contract's, no header, no page that is open.
+- **A play is the one route of an app's with no credential**: the
+  version's reference in its address, looked up at every request. It
+  sends on a status, a length, a range and a type from short lists and
+  nothing else of the plugin's, counts two plays a device, and cuts
+  them when the device is taken back or the plugin taken out
+  (`docs/spec/play.md`). Its budgets are measured, not tested: run the
+  measurement after a change to a play's path.
+- **A plugin is reached on this machine or the home's network alone**,
+  held to the address dialled at every connection, with no proxy and no
+  redirect followed; it is named by the operator's variables, never
+  from the page. **Its answer is read by `adapters/plugins` alone** and
+  copied member by member into the domain's types, each through the
+  domain's bounds: nothing it sent reaches `acts` or `web` but those.
+  A plugin is told what its side of the contract says, and no more.
+- **The collection's folders are read by `adapters/folders` alone**,
+  each through `os.Root`: no path, link or name leads out, only a
+  regular file is taken, it is opened without waiting, and nothing is
+  written there. A file is known by the IMDb id in its name or an NFO,
+  or typed by the owner: nobody on the internet is asked what a file
+  is. What
+  a read finds is held in memory; the typed ids and the folders the
+  owner named are kept (`docs/spec/collection.md`).
+- **A folder is named at the page by `acts.Collection.AddFolder` alone,
+  and the server by `acts.Server.Rename` alone, each on the owner's
+  password given in that very form** (`docs/spec/collection.md`, "A
+  folder named at the page"; `docs/spec/finding.md`, "The name its owner
+  gives"): with a file plugin's approval, the three acts that widen the
+  server behind the door `TheOwner`. **A variable that is set rules**
+  (`ECRAN_COLLECTION`, `ECRAN_NAME`): the act refuses, the page has no
+  form and says so in the variable's name, and what was kept waits. A
+  folder is a whole path that is there, never the records' own or one
+  inside it, never one that is, holds or stands in a folder named
+  already, held by what the two are on the disk and not by how they are
+  spelled. Removing one narrows, and takes a sign-in.
+- **The machine's folders are listed by `adapters/folders.Places`
+  alone**, a folder at a time: folders' names and never a file's,
+  nothing hidden, no link, within bounds, a folder opened without
+  waiting. **The list is shown only on the password given a moment
+  ago** (`TheOwnerJustAsked`, and the act asks again); the folder walked
+  into is a query of the address, never part of its path. Where the
+  walk begins is the system's own variable for a home, which `config.go`
+  reads.
+- **A file plugin's text is run by `adapters/box` alone**, in a child
+  of the server's own program (`ecran-server box`), one an ask
+  (`docs/spec/file-plugins.md`). Everything the interpreter can ask of
+  a system is one of 21 refusals written by hand; its memory, the
+  child's Go stack and its time each have a most; a child is given no
+  environment and no descriptor of the server's, and is killed after
+  one ask. `main.go` makes the program the child at its first word,
+  before anything else is read. **Nothing a child says is taken at its
+  word**: a bound the child holds, the server holds again. Nothing that
+  crosses the pipe is run but the file's own text, and what was fetched
+  never is. What a file said as it failed is in no error's own text.
+  A stand-in for a child that does what a child must not is a word of
+  the tests' own program (`standins_test.go`).
+- **The internet is asked by `adapters/fetch` alone**, for what a file
+  plugin wants fetched and for the two things the server asks by itself,
+  whether a newer version is out and what a title is
+  (`docs/spec/file-plugins.md`, "The fetch"). The address is held as it is written (`https://`, a host
+  the file was approved for by its exact name, no user, port 443) by
+  `domain.ReadFetchAddress`, and **every address a connection is about
+  to be made to is held again** to `domain.OnTheInternet`, a list of the
+  server's own and not Go's words for an address. No proxy, no redirect
+  followed, a connection each fetch, nothing unpacked. **What a fetch
+  says as it fails is one of the domain's `ErrFetch…` sentences, that
+  very error**: an error of Go's carries addresses and the host's bytes,
+  and none leaves the package. No test asks the internet: a test's host
+  is on the loopback, behind a name server of the test's own.
+- **A file plugin's head is read before the file is kept, and nothing
+  of the file is run to read it**: its lines by `domain.ManifestText`
+  (the first line of the file, `//` lines, plain ASCII, 4 KiB, once),
+  its object by `adapters/plugins.ReadManifest`, strictly, against the
+  contract's `file-plugin.json` and its examples. **The hosts it names
+  are a request**: the owner is shown them and the fetch holds the file
+  to them. Its schema is the one kind no path of a document carries.
+- **A file plugin is kept by `acts.Files` alone, on the owner's password,
+  given with the approval itself** (`docs/spec/file-plugins.md`, "A
+  file's life"). Nothing of a file is run before it; what is kept is the
+  text whose hosts were shown, by its hash; **a file is fetched for from
+  the hosts that are kept, never from its head read again**. A device's
+  question starts no file: it is answered from what the files last said,
+  a guest's through what the guest sees. What a file said as it failed
+  is its owner's alone, never the log's. A service plugin is not turned
+  on under a kept file's name. **The records are never written larger
+  than they are read.**
+- **A file plugin's pages are the owner's, at home alone, and the
+  approval's form carries the password**: an act that widens the
+  server behind the door `TheOwner`, since the act itself asks for it.
+  A file's text, and what it says, are drawn as text. The two routes
+  that take a text read a larger form (`Route.formMost`), and no other
+  route does; "Try it" is given longer than any other answer of the
+  page's (`Limits.Trying`), and is ended before that.
+  `ECRAN_FILE_PLUGINS=off` and no file is taken, asked or shown.
+- **What an assistant is told of a file plugin is true, and what an
+  owner is told of one can be carried back** (`docs/spec/file-plugins.md`,
+  "At the page"). The brief (`internal/web/brief.md`) is shown at the
+  page; `cmd/ecran-server`'s tests hold every number and name in it to
+  the domain's own, run its files in a box, and hold its file that
+  works equal to `plugins/prize-winners/prize-winners.js`: **a change
+  to either is copied to the other, and a bound that changes changes
+  the brief**. A pasted reply's one block of code is the file
+  (`domain.FileOfReply`): its inside alone is shown, hashed and kept.
+  What was left out of a file's answer is said in the server's own
+  lines (`domain.LeftOut`), numbers and nothing of the file's. **What a
+  file itself said is somebody else's text in a text an assistant will
+  read**: held to lines that are drawn (`domain.SaidLines`), each behind a
+  mark, with whose they are said before them; the brief names the mark,
+  and a test holds the two together. A reply that could be drawn as
+  another file than its one block is refused. **A file copied as a
+  screen drew it (every line set in) is refused as that, and nothing is
+  put together to make it a file**: its text to paste back asks for the
+  file saved, and for no other file.
+- **The network is told of the server by `adapters/announce` alone**:
+  everything it sends goes to multicast DNS's group address, and its
+  connection has no way to send to anybody alone; it hears its own
+  subnet only, and says a name, an address and a port
+  (`docs/spec/finding.md`). **What the owner's page says of being found
+  is what is so when it is asked** (`domain.Finding`, which the
+  announcer writes down each time it does anything): a network that
+  takes nothing is begun on again every ten seconds, and the log has
+  one line a network for a failure and one for its end, so that it does
+  not fill. Which of a system's answers is its refusal is a file with a
+  build tag (`refused_darwin.go`). Its tests run on a network and in a time
+  (`testing/synctest`) of their own: no test sends on the network of the
+  machine it runs on, so a server a test starts listens on
+  `127.0.0.1`.
+- **Every safeguard has a test that fails without it.** After changing
+  one, take it out, see the test fail, and put it back.
+- **The tests run with `-race`**, and Go's HTTP server is given every
+  limit (`web.DefaultLimits`): both are Go's own traps. Under it the
+  interpreter is some ninety times slower: a test of the box keeps its
+  file small, and what cannot be small is in a file built without it
+  (`attacks_slow_test.go`), which the CI runs once.
+- **A system's own call is a file with a build tag**
+  (`records/replace_windows.go`, `lock_unix.go`). The CI runs the
+  tests on Linux and on Windows; before a push,
+  `GOOS=windows go vet ./...` shows at least that the other side
+  builds.
+- **A release's list is the project's when its signature holds, and
+  nothing else makes it so** (`docs/spec/releases.md`). It is held by
+  `internal/signed` alone, as OpenSSH's own tool writes a signature:
+  Ed25519, one of the keys of `internal/signed/keys`, the namespace
+  `ecran-release`, and every way it is not held is one answer. That
+  file is the one list of keys: the build carries it and
+  `tools/release.sh held` hands it to OpenSSH. **A key's secret half is
+  in no repository, no CI and no session**: a key is made, and a list
+  signed, by a person's own hand.
+- **The server asks the internet two things by itself, and the first
+  is whether a newer version is out** (`acts.Updates`): one address of the project's
+  site, through `adapters/fetch` and all it holds, saying nothing of
+  the server, its version least of all. The signature is held first,
+  and nothing of an answer that is not signed is read as a list. **It
+  tells, and installs nothing**: nothing a list names is fetched. A
+  server that is no release (`0.0.0`), or was built with no key, does
+  not ask it, so no test's server does; `ECRAN_UPDATES=off` does not
+  either.
+- **The second is what a title is: the catalogue**
+  (`docs/spec/catalogue.md`). A device asks its server for a title's
+  words and its pictures, and nobody else; the server asks TMDB, behind
+  one seam (`domain.CatalogueSource`), with a key that is its owner's.
+  **`adapters/tmdb` alone names TMDB's hosts, paths and shapes**, asks
+  through `adapters/fetch`, and copies every answer member by member
+  through the domain's bounds: no error of its own carries a byte of
+  TMDB's. **The key is kept by `acts.Catalogue.KeepKey` alone, on the
+  owner's password given in that very form**: the fourth act that widens
+  the server behind the door `TheOwner`. It is said to one host, in a
+  header (`fetch.FetchWithKey`), and is in no address, no page, no
+  answer, no error and no line of the log; no variable carries one, and
+  `ECRAN_CATALOGUE=off` asks TMDB nothing. **A device is answered from
+  the copy** (`adapters/records.Catalogue`, a folder beside the
+  records): the source is asked for what is not there, once for all who
+  ask at once, a few at once, and not for a minute after it failed; a
+  guest's asks that reach it are counted. **A picture is a JPEG, a PNG
+  or a WebP by its own bytes** (`domain.PictureType`), and a word of the
+  source's is never an address or a file's name. Words stand a day,
+  nothing is kept past 90 days from its fetch, the whole takes 2 GB, and
+  the key that goes takes the copy with it. **The owner's page says how
+  many titles and pictures, never which; a device is told nothing of the
+  source, and of a failure only that the catalogue cannot be asked.**
+  A test's source is a double or the stand-in; **no test asks TMDB**,
+  and the docs say that nobody asked it with a key. **A build for a stage
+  (`-tags stage`) has the stand-in in the source's place and says so as
+  it starts; a release is built without the tag**, and nothing tells it
+  of another source.
+- **The shelves an app browses are the server's to name, and a search
+  is written nowhere** (`docs/spec/catalogue.md`, "The shelves", "A
+  search"; `acts/shelves.go`). **The server says which shelves a page
+  has and what each is, and an app words and draws them**
+  (`domain.CataloguePage`): a shelf that is added is a change to the
+  server alone. A device's word for a shelf is one of those ids or
+  nothing (`domain.ReadCatalogueShelf`). **A shelf is not a row**: a row
+  is the server's own, of its collection and its plugins. **The source
+  lists a title by a word of its own, and a device is told of it by
+  IMDb's id alone**: the id is asked for once a title and kept
+  (`acts.Catalogue.imdb`), held as an id by the adapter and again by the
+  act; a title that has none is left out, and a list one of whose ids
+  could not be asked for is neither told nor kept. A genre's number is
+  read from the source's own list by its name, and none is written in
+  the code; every list and every search is asked for without what is for
+  adults alone, in so many words. **What somebody typed is sent to the
+  source, in a body to the server and never in an address, and is held
+  with its answer in memory for an hour** (`CatalogueSearchHeld`): no
+  file, no page, no error and no line of the log has it, and the owner's
+  page and `docs/server/tmdb.md` say that it is sent. A guest's searches
+  are counted with their other asks.
+- **What a press does is the server's to say, and an app draws it and
+  words it** (`docs/spec/next.md`; `domain/next.go`, `acts/next.go`):
+  what a profile has to go on with, what a title's Play means for it,
+  what follows an episode, and what it has finished. **It is read, when
+  it is asked for, from the profile's places and from what the catalogue
+  says of a series' episodes, and nothing is kept for it**: asking
+  writes nothing. **Of a title its last play alone says where its viewer
+  is** (`Standings.Latest`), and a title is to go on with or watched,
+  never both. A device asks of a profile of whose it is, held as a place
+  is; a title somebody watches is in a body or an answer, never in an
+  address. **The server judges nothing of a play and picks no version**:
+  "left" and "watched" are what the device that played said. **A server
+  with no catalogue reads, in its place, what its own folders hold**
+  (`domain.HeldTitle`, `acts.Catalogue.held`): a title's name and year
+  from its files' names and of a series the episodes there are files of,
+  said to a device that is answered from the collection and to no other;
+  what follows an episode is the next there is a file of. Of a series its
+  folders hold nothing of it guesses no order, and answers
+  `no-catalogue`, as to every picture, shelf and search; a source that fails takes no line that was left
+  away; a guest's asks are counted where one reaches the source. The
+  rules are pure, the moment handed in, and a day is one where the
+  server is. **The owner's pages say nothing of it.**
+- **A release's bytes are the same whoever builds them**
+  (`tools/release.sh build`): no cgo, `-trimpath`, the Go that `go.mod`
+  names and no newer, a checkout without changes, and a CI that
+  restores no cache. A list is signed only after a second machine
+  wrote the same (`same`). A list is written one way, and a test holds
+  the script that writes it to `domain.ReadRelease`.
+- **On a Mac the server is started by an app, as its child**
+  (`apps/server/macos`, `docs/spec/on-a-mac.md`): the system's questions
+  then carry the app's name, and the first start's word is read from a
+  pipe. **The word goes from the pipe into the one address handed to the
+  browser, and into nothing the app keeps**; the only address taken from
+  the server's lines is held to `http://localhost:<port>/`; the app asks
+  the server nothing and holds no password. The server is told its
+  records' folder and a home, and nothing the app was started with.
+  **The lines the app reads are files beside the server's code**
+  (`cmd/ecran-server/testdata/said`), held by the server's tests to what
+  it writes and read by the app's tests: a sentence that changes changes
+  the file, and then the reader. **A word that came with the first
+  start's address fills a field and is tried by nothing**
+  (`domain.WordToShow`). The app has no dependency, and no Xcode project:
+  `tools/release.sh mac` builds, signs and notarizes it, with a
+  Developer ID and a notary's credential that are in a keychain and in
+  no file here. The image's line is the one line of a release's list
+  that no second machine wrote.
+- **On Linux the server is a service under an account of its own, or a
+  container on the machine's own network** (`docs/spec/on-linux.md`).
+  The unit (`internal/linux/files/ecran-server.service`) gives the
+  service one folder to write and no way to more rights, and hides
+  nobody's home; `TestTheUnitGivesTheServiceTheLeast` holds its lines
+  one by one, and a line that goes changes the doc. **A release's
+  package and image are written by `internal/linux` alone**, with the
+  standard library and by no tool of a system's: every time the
+  commit's, every owner a number, nothing packed but by Go, so that a
+  second machine writes the same bytes and both are lines `same` holds.
+  A written package is held to dpkg's own tool by a test, and
+  `tools/installed.sh` installs both on the CI's own machine: **it
+  changes the machine it runs on, and is run nowhere a server is
+  kept.** The package's scripts are after the lines Debian's own helper
+  writes; the install says a first start's words out of the service's
+  journal, and knows them by sentences a test holds to
+  `cmd/ecran-server/testdata/said`. **A container's image holds the
+  program and nothing of a system**, runs it as a number that is no
+  account, and is one file a processor, read both ways an engine reads
+  one. **On a network of a container's engine the server cannot tell
+  the home from outside**: the docs give the machine's own network as
+  the one way, and nothing here says otherwise.
+- **On Windows the server is started by an app that is its own setup,
+  for one person and as no service** (`apps/server/windows`,
+  `docs/spec/on-windows.md`): a Go module of its own **that requires no
+  other** (`TestTheModuleAsksForNothing`), Windows' own calls written by
+  hand in `internal/win` and nowhere else. The server is its child, in a
+  job that ends with the app, told its records' folder and a home;
+  **the word goes from the pipe into the one address handed to the
+  browser, and into nothing the app keeps**; the only address taken from
+  the server's lines is held to `http://localhost:<port>/`; the lines it
+  reads are the same files the Mac's app reads (`testdata/said`).
+  **Everything of it that is not a call of Windows' is `internal/piece`,
+  tested on every system**: what an install writes and what takes it
+  away are values there. **As an administrator the app does one thing
+  and takes no word for it**: the firewall's rule for the server beside
+  that very program, with Windows' own tool found by Windows' own word.
+  **An uninstall removes its two programs and no folder with what is in
+  it.** A setup is a line of a release's list that `same` holds; its
+  picture and words are a kept file that a program of the repository's
+  own writes (`cmd/make-resource`) and a test holds equal.
+  `tools/installed.ps1` installs a setup on the CI's machines: **it
+  changes the machine it runs on, and is run nowhere a server is kept.**
+  **Nobody ran any of it by hand, and the docs say so**: a line that
+  says a thing was seen names a job that saw it.
+- **Where a system has no certificate authorities, the server's own are
+  used** (`adapters/fetch/authorities.go`): told to Go before the first
+  fetcher is made, and not as the program starts, since a box's child is
+  the same program. The fetch's tests run as on a system that has none.
+- **The page a person installs by says what was run, and who followed
+  it** (`docs/server/installing.md`): it begins at one file in hand and
+  names no step that nobody ran without saying so. Its file of Docker
+  Compose is `on-linux.md`'s and the words it shows of an install are
+  the install's, each held by a test (`cmd/ecran-server/guide_test.go`):
+  **a change to one is copied to the other.** A section that changes is
+  followed again by a reader who did not write it.
+- **The Go version** is the `go` and `toolchain` lines of
+  `apps/server/core/go.mod`, which the CI reads; an older Go fetches it by
+  itself.
+- **What is added to a server is a "plugin"**, in code, docs and
+  messages: a service plugin, a file plugin.
+
+## The app, as it was carried
+
+`apps/client/apple-tv` came in as it was but for its
+names (rule 3), for what the layout asked, and for the face, which is
+now drawn from `packages/brand`. Its README (`apps/client/apple-tv/README.md`) is
+the app's design record: what each screen does, how it is built, and why
+a number is what it is. Until each has a change of its own:
+
+- **Two layers.** `packages/apple-kit` is a Swift package whose targets are the
+  boundaries (`Domain` and its ports, the adapters, `Presentation`);
+  `tvOS/` is views and wiring. A view holds no logic and a screen model
+  sees no adapter; the README's "How it is built" has the rules.
+- **The package is tested on a Mac**: `swift test` in `packages/apple-kit`.
+  The package's `test` script does nothing anywhere else, so the CI's
+  jobs on Linux do not run these tests. A job on a Mac does
+  (`.github/workflows/apple.yml`): by the CI where the repository is
+  public, and started by hand, alone, while it is private.
+- **`Ecran.xcodeproj` is made by `xcodegen` from `project.yml`** and is
+  kept in git: run it after adding or removing a file under `tvOS/`,
+  `TopShelf/` or `UITests/`, or changing a key of `project.yml`.
+- **`tvOS/Assets.xcassets` is written whole by
+  `Config/make-icons.swift`** from the brand's files, never by hand.
+- **One machine's settings are in `Config/Local.xcconfig`**, which is
+  not kept in git: the signing team, the identifiers' prefix where the
+  team is not the project's own, the Trakt client id, the App
+  Group's entitlements for a build that goes onto a device, and, where
+  the build replaces an app installed under another bundle id, that
+  app's id and the entitlements that reach it (the README's "Replacing
+  another app").
+- **`packages/apple-kit/Tests/Tools/badlink.py`** imitates a bad link for the
+  downloader's tests.
+- **The app speaks to a server through one value, `ServerWays`**
+  (`packages/apple-kit/Sources/Domain`), which the entry point (`tvOS/App/EcranApp.swift`)
+  hands to the composition root inside a `ServerJoining` (`tvOS/App`):
+  the ways, the pages that join that server, where what was joined is
+  kept (a `ServerLink`, in a Keychain item), and a launch argument that
+  joins one. This one hands on Ecran's own, the package's target
+  `EcranServer`, which alone knows the contract's shapes and whose tests
+  read the contract's example files. A build that speaks to another
+  server replaces that one file and brings its own adapters and its own
+  page: nothing else in the app names a server's routes, its words or
+  how it is joined.
+- **At a home's address everything a paired device asks is held to the
+  server's key** (`HeldKey`; a version's row carries it, `heldTo`), over TLS
+  alone; the player itself is never on the network. A new way to ask the
+  server, or to fetch from it, is held the same way.
+- **The device's credential is in the Keychain item and in one header**:
+  in no log line, no address, no preference, no row of the app's.
+  `not-paired` with its 401, and nothing else, forgets it.
+- **The playback engine is a package of its own,
+  `packages/apple-player`**, which alone names MPVKit: an app links it
+  and never imports mpv. It was moved there as it was, with the words
+  that open it to an app and a surface for a Mac beside the Apple TV's
+  (`MPVSurface`, a file a system). **Both packages name iOS 18 too, and
+  an iPhone's and an iPad's surface is the Mac's way**
+  (`MPVSurfaceOnAnIPhone`: drawn once at the screen's size on its side,
+  fitted by `PictureFit`, or made to fill by it), run in the simulator
+  alone (the player's README, "On an iPhone and an iPad"). What is the
+  Apple TV's own of a play stays in `tvOS/Engine`.
+- **The kit's `Playback` and two files of the player**
+  (`MPVBridge.swift` and `MPVLimits.swift` of `packages/apple-player`)
+  are written to be built into a tool that measures a play as well:
+  they depend on nothing else of the apps.
+
+## The Mac app
+
+`apps/client/mac` is new code, not carried: rule 3 does not bind it. Its README
+(`apps/client/mac/README.md`) is its design record.
+
+- **Two layers, as the Apple TV's app**: `packages/apple-kit` is
+  everything that is not a view, and `macOS/` is views and wiring. A
+  view holds no logic and a screen model sees no adapter.
+- **What the two apps share is in the package, and is moved there
+  before it is changed**: a rule, a model or a sentence that a second
+  app needs is never written a second time in an app's folder. A view
+  is each app's own.
+- **Each app has a composition root of its own**
+  (`macOS/App/Dependencies.swift`): the one place that names an adapter,
+  the server's excepted, which the entry point hands it inside a
+  `ServerJoining`, as on the Apple TV.
+- **The catalogue a page is handed is the one that asks the server**
+  (each root's `catalogue`, the kit's `CatalogueTogether`): where the
+  server keeps a catalogue, a title's page, every picture, the rows of a
+  page and a search are the server's, and nothing of them is asked of
+  anybody else. **Which rows a page has is the server's to say**
+  (`BrowseModel.lookForShelves`, once a page): a page lists none of the
+  catalogue's rows before the server answered, and **words a row by
+  what the server says it is, never by the server's word for it**; one
+  the app has no words for is left out (`BrowseLayout.heading(of:on:)`,
+  and the words the contract's reader knows, `ShelvesWire`). **What was
+  typed into a search goes in a request's body** (`EcranTitles.search`),
+  held to the contract's bounds before it is sent. **The app asks
+  nobody else, and lists no row of its own**: on a server that says it
+  has no catalogue (`NoCatalogue`) the Series, Films and Anime pages,
+  the search and a series the server says nothing of each say one
+  sentence (`FailurePhrases.noCatalogueYet`), and Home has the server's
+  own rows.
+- **The history a page or a play is handed is the one that tells the
+  server** (each root's `history`, which is `StandingsTogether.told`
+  where the server keeps where its people's films stand): what is
+  recorded or taken out through it is so on the device at once and told
+  behind it, and a play never waits. **The list and the choices are
+  handed the same way** (each root's `myList`, `trackChoices`,
+  `subtitleLook`, `subtitleLanguage` and `introSkipping`, which are
+  `ListTogether.told` and `ChoicesTogether`'s four stores where the
+  server keeps them): a page or a play is never handed `profiles.myList`
+  or a store of `profiles` itself. A device keeps its copy of both, with
+  a moment for each title and each choice, since every page reads them
+  without asking; **only "off" takes a title off a device's list, and
+  only "cleared" the tracks chosen**. The device's own
+  (`profiles.history`) is handed only to what must not tell: what reads
+  another service's plays into it, and a profile's own removal. **Only
+  "forgotten" takes a title out of a device's history**, never its
+  absence from an answer; the package's rule for a play elsewhere
+  (`ElsewhereRule`) judges what a server says as it judges Trakt's.
+- **What a press does is asked of the server, through the kit's
+  `NextTogether`** (each root's `next`): where the server says it, the
+  row to go on with, a title's button, what follows an episode and what
+  was finished are its answers, worded by the app and never worked out
+  beside them; until an answer comes a page shows what the server said
+  last, and one that fails changes nothing. **The device tells its
+  places first and asks right after** (`StandingsTogether.tellNow`).
+  **The kit has no rule of its own for any of it**: where a server says
+  none of it (`NoCatalogue`), or has no such ways, a page draws nothing
+  of it. **A poster says "new episode" where the server's row does**
+  (`BrowseModel.hasNewEpisode`), in all three apps.
+- **The page of a profile's plays is the server's list, asked for
+  whenever it shows, and no device keeps a copy** (`HistoryModel`, over
+  `HistoryKeeping`; each root's `historyModel`): a line forgotten on one
+  device is then gone from every one, and nothing is remembered as
+  forgotten. **A play says that it is this device's own**
+  (`Standing.here`): what the player records through the history that
+  tells, and nothing else, so no device is named on a line of what it
+  only knew of. A line is forgotten by a button of its own, and
+  "Clear" in the settings takes the places and every line. The page is
+  there where the server keeps a history (`ServerWays.history`), and
+  nowhere else.
+- **Every page is SwiftUI; AppKit is for what SwiftUI has no way to
+  do**, and each use of it is named in the README when it is made.
+- **The words name the device** (`Phrasebook.of(_:on:)`, `Device`): a
+  page that says "this Apple TV" there says "this Mac" here, and "this
+  iPhone" or "this iPad" in the app for those, in every language. A
+  sentence about what one device alone has names it in so many words,
+  and no other device's app shows it.
+- **The brand is read from `packages/brand`, never written again**:
+  the app carries `brand.json` and `wordmark.json`
+  (`macOS/DesignSystem/BrandFiles.swift`) and draws the mark and the
+  word from them. The word is never set in a font (rule 5).
+- **TMDB's logo is TMDB's own file, never drawn here**
+  (`packages/brand/others/tmdb.svg`, copied into each app's images by
+  its `Config/make-icons.swift`): shown in the settings over the
+  sentence TMDB's terms ask for, smaller than the app's own mark.
+- **The app is sandboxed from its first build**
+  (`Config/Ecran.entitlements`, written by `project.yml`): an
+  entitlement is added with what it is for, in the README.
+- **A build is signed to run on the Mac that built it**
+  (`Config/App.xcconfig`); a team's own settings are in
+  `Config/Local.xcconfig`, which is not kept in git, and so is the
+  client id of the builder's own Trakt app, without which nothing of
+  the watch history is shared.
+- **`Ecran.xcodeproj` is made by `xcodegen` from `project.yml`** and is
+  kept in git, with `Config/Info.plist` and the entitlements it writes:
+  run it after adding or removing a file under `macOS/`, or changing a
+  key of `project.yml`.
+- **What is not made yet stands in its place, dimmed, and is listed
+  under "Not built yet"**: nothing on a page moves when it comes.
+- **The menu bar says what the app can do** (`EcranCommands`): the
+  library's sections under View, everything a play can do under
+  Playback, each with the key the page takes it by. **An item that
+  cannot be used now is dimmed, never hidden**, and a key is never the
+  only way to a thing. A menu acts on what the window shows, through a
+  value the page that shows it hands on while it has a use
+  (`FocusedValues`); **that value stays the same while nothing changed**
+  (a binding, a model), never a closure, which is another at every
+  drawing; its words are the phrasebook's `menus`, written
+  as each language writes a menu's item. **Which item of a play's menu
+  is dimmed, and what it says, is the kit's** (`PlayMenu`), which the
+  iPad's menu reads too: a menu's view draws it and decides nothing.
+- **A page opens in the library's place, over the section's own**
+  (`Route`, by `openPage`), with the window's own way back, and goes
+  when another section is chosen; what is chosen from a short list (a
+  title's versions) is a sheet over the window. A page asks for either
+  through the environment, and names no other page.
+- **The settings are a window of their own** (`Settings`, ⌘,) and stay
+  open beside a play: **what would take the play away is not changed
+  under one** (`SessionModel.isPlaying`: the app's language, the
+  server), and says so. Who is watching is a menu at the side bar's
+  foot; whoever is chosen has the library made anew.
+- **The sound's level is the Mac's player's own** (`Sound`, kept by a
+  `SoundStore` for the app): the player's model is handed where it is
+  kept only on a device whose app has a say in the sound, and has no
+  notion of it on one whose remote has it. The Apple TV's app hands it
+  none, and shows nothing of it.
+- **On a Mac the film's picture is drawn once, at the screen's size,
+  and fitted to the window** (`MPVSurface`, by the kit's `PictureFit`):
+  the output mpv draws a Metal layer by is never told of a size that
+  changed. The layer keeps its bounds and is scaled by a transform; a
+  layer sized with its view is drawn into at the wrong size. The
+  player's README, "On a Mac", has why.
+- **The Mac's own side of a play is `macOS/Engine`**: what keeps the
+  screen awake and tells the Mac what plays (`SystemPlaybackHost`). That
+  there is no TV set to ask is the kit's (`NoDisplay`), which an
+  iPhone's and an iPad's app is handed too. The engine itself is the
+  player's package.
+- **A play that is left writes where it stopped before the window is
+  the library's again** (`PlayerPage.end`): the library is kept under a
+  play and looks again the moment it has the window, not when the
+  player's page is gone.
+- **The app is driven end to end, against a real server, by its spec**
+  (`UITests`, run by `UITests/run.sh`: `pnpm --filter @ecran/mac e2e`).
+  The script starts the server's stage and then the spec, since what
+  Xcode runs a Mac's UI tests in is sandboxed and nothing started from
+  inside it may listen. **A page that is made comes with its part of
+  the spec. The spec is not run for each step, but whole when the apps
+  are made, before they are handed on**: it takes the Mac's screen whole, and what needs no screen
+  (the Swift package's tests, and its ways to a server against the
+  stage) is what is run with every change. A view is found by a name of its own
+  (`accessibilityIdentifier`), and says what it shows in its label:
+  macOS hands on no value of an element that is neither words nor a
+  control. **The spec runs the app apart** (`-apart spec`,
+  `ThisApp.apart`): what a run keeps, and what the system keeps of its
+  window, is under the spec's own name and begins with nothing, so
+  that a run changes nothing of the app as it is used on that Mac, and
+  opens as no earlier run left it. **A run needs the Mac to itself**:
+  its keys go to whatever is in front. **It keeps a picture of the window at each
+  step, and what a run found is looked at there** (the run's results,
+  and of a failed test Xcode's recording beside them) before it is run
+  again; a test that failed is run again alone (`-only-testing:`).
+- **What needs no screen is held without one**: the package's
+  `StageTests` run the ways to a server against the same stage
+  (`UITests/kit.sh`: `pnpm --filter @ecran/mac e2e:kit`), in seconds.
+  The package starts no server: its tests are told where one is, and
+  are not run where they are told of none; the script that starts the
+  stage is an app's, since a package names no app. **A way to the
+  server that is added or changed comes with its test there.**
+- **`macOS/Assets.xcassets` is written whole by
+  `Config/make-icons.swift`** from the brand's file, never by hand.
+- **A build for other Macs is made by `tools/release.sh mac-app`
+  alone** (the README's "A build for other Macs"): Xcode's Release
+  build for both processors, from a clean clone of the commit, so that
+  no machine's `Config/Local.xcconfig` is in it; held before Apple's
+  signature is put on it and again after (both processors, the one
+  program, the identifier, the version, the licences; then the sandbox
+  with the entitlements the repository keeps and no other, in the
+  hardened runtime). The Developer ID and the notary's credential are
+  in a keychain and named on the command line; the app it is to Trakt
+  is named by whoever runs the word (`TRAKT_CLIENT_ID`), and the
+  repository names none. **No second machine wrote any part of that
+  image**, and the docs say so.
+- **A build for other Macs is driven by the spec as it is signed**
+  (`ECRAN_APP=<an Ecran.app> UITests/run.sh`): the hardened runtime
+  ends what a build for the Mac it is made on lets pass. It ended the
+  app at its first play, for mpv's own Lua scripts, which make machine
+  code as they run: **the player starts none of mpv's scripts**
+  (`MPVPreset.noScripts`), and no exception of the runtime is asked for
+  what the app has no use for. A change to how mpv is set up, or to
+  what is linked, is run that way before it is handed on.
+- **A built app carries the licences of what it links**
+  (`Acknowledgements`, in its resources, shown by the app's own menu):
+  the app's own words and list (`apps/client/mac/Acknowledgements`), Ecran's
+  licence and notice, and the folder `packages/apple-player/Licences`
+  whole. **Its texts are fetched by `packages/apple-player/licences.sh`
+  from each library's own source at the version MPVKit builds, and
+  never edited**: a pin that changes changes the script's versions,
+  `libraries.json`, the texts and `THIRD-PARTY-NOTICES.md` together.
+  What the page says is the files' own words, in English whatever the
+  app speaks, as a licence is.
+
+## The app for iPhone and iPad
+
+`apps/client/ios` is new code, not carried: rule 3 does not bind it. Its README
+(`apps/client/ios/README.md`) is its design record. What binds the Mac's app
+binds it (two layers; what the apps share is in the package, moved
+there before it is changed; a composition root of its own; the history
+and the list a page is handed are the ones that tell the server; the
+brand read from `packages/brand`; the project made by `xcodegen`; what
+is not made yet stands in its place, dimmed, and is listed under "Not
+built yet"), and of its own:
+
+- **One app for the two devices, laid out by the room it has**
+  (`MainView`, by `Layout.hasASideBar`): the Mac's side bar where the
+  place is wide and not low, a bar of tabs elsewhere, so also on a
+  large iPhone on its side, which is wide to iOS. **A view asks how
+  much room its place has, never which device it is on**: the sizes
+  come down the environment (`Layout`, `\.layout`), and what the
+  library has open is kept over both ways about (`LibraryEntry`).
+  **Beside the side bar a page is drawn by its own width**
+  (`Layout.beside`), a phone's sizes where it has a phone's room, and
+  in a low place the large pictures are lower (`fitted(toHeight:)`),
+  so that the first row is in sight. The words alone are told the
+  device (`ThisApp.kind`), since they name it.
+- **Every action is a button**: nothing is reached by a gesture alone.
+  **A play has two gestures and no more** (a double tap at a side, a
+  pinch), each beside a button of the bar that does the same. **A hold
+  on a poster offers only what its title's page has as a button**
+  (`PosterTile`), and what a Mac has behind a right-click alone is a
+  button here (an episode's own versions, at its row's end; "Forget"
+  on a line of the history, which no swipe does).
+- **A keyboard's keys are a menu's commands** (`EcranCommands`), the
+  Mac's own keys: iPadOS lists them while ⌘ is held and has them as
+  its menu bar's menus. An item that cannot be used now is dimmed,
+  never hidden; a menu acts through a value a page hands on (a
+  binding, a model), as on the Mac, **kept by the root** (`OnTheScreen`:
+  the app has one window): a change there is counted, and the app's
+  own body reads the count, since a menu's items are not drawn again
+  by themselves. **The settings' command stands in
+  the system's own place for one**: ⌘, reaches no other. **A held
+  arrow and Esc are UIKit's** (`iOS/Engine/PlayKeys`, a view controller
+  under the play's page): a command is told of no key that is let go,
+  and a view's own keys (`onKeyPress`) are not relied on with a
+  keyboard on an iPad. **No key is the sound's**: the model is handed
+  no level here. A key is never the only way to a thing. **The keys
+  are an iPad's**: iOS makes menus of an app's commands on an iPad
+  alone, and nothing is built for an iPhone's keyboard.
+- **A pointer shows nothing that a finger cannot reach**
+  (`DesignSystem/UnderThePointer`): a poster rises under it and a row
+  lightens, and each takes a tap as it did. Under a play the bar comes
+  when the pointer moves and the pointer goes with the bar (UIKit's,
+  in `PlayKeys`: SwiftUI has no word for it on these devices); **a
+  click is a tap**, as everywhere on an iPad.
+- **A page is pushed over the one it was opened from** (`Route`, by
+  `openPage`), with iOS's own way back, and goes when another entry of
+  the library is chosen; **one stack of pages for the library, kept in
+  `MainView` over both ways about it**, which a tab reads only while it
+  shows. A title's versions are a sheet from the foot (`openVersions`).
+  A page asks for either through the environment, and names no other
+  page. **Which film or episode a poster's Play means is the kit's**
+  (`TitleModel.intentOnceKnown`, `versionsOnceKnown`), as on the Mac.
+- **The device's own side of a play is `iOS/Engine`**: what keeps the
+  screen awake, tells iOS what plays and passes on a call, a headset
+  that is gone and the app's leaving (`SystemPlaybackHost`), and which
+  way round the app is shown (`TheScreen`). **An iPhone's play is on
+  its side, asked for by the app; an iPad is not turned.** A play that
+  is left behind the app's front is paused by the kit's model, and the
+  app asks iOS for no background mode: nothing sounds under a lock.
+- **The player's model is handed no level of sound**, as on the Apple
+  TV: the bar has none, and the sound is the device's own buttons'.
+- **Every play somebody asks for begins in `MainView.begin`**, which
+  puts it to the kit's rule for mobile data first (`MobileDataModel`):
+  on what iOS calls an expensive way to the network (`iOS/Engine/ThePath`,
+  asked of nothing else) the play waits for an answer. **"Play" is
+  kept, "Not now" keeps nothing**; the episode that follows one by
+  itself is no new play. The switch is the device's own, never told to
+  a server: four things follow a person and no fifth. A simulator has
+  no mobile data: the rule is held by the kit's tests, and the README
+  says that nobody's play put the question.
+- **The settings are a page where the library is narrow and a sheet
+  where it is wide, and whether they are open is kept over the
+  library** (`RootView`): a language or a server chosen in them makes
+  the library anew, and the settings stay open. They are never reached
+  under a play, so nothing in them waits for one. Who is watching is a
+  menu behind a picture (`WhoIsWatching`), the way to the settings its
+  last button.
+- **Sharing with Trakt has its part of the settings only in a build
+  that names an app of its builder's there** (`TRAKT_CLIENT_ID` in
+  `Config/Local.xcconfig`, as on the Mac); a build that names none asks
+  Trakt nothing.
+- **The play's page is handed the engine's surface as a view
+  controller, and a word to fill the screen or fit the film**
+  (`PlayerParts`): it imports no player. What the bar's tap takes away
+  is the model's (`PlayerModel.hideControls`), and lets no credits play.
+- **On these devices the server's page opens over the app**, so the
+  pairing's page copies the code (`CodeCopy`): on that device alone,
+  never handed to the person's other devices, gone after five minutes.
+  Nothing is read from the clipboard, and nothing else is written to it.
+- **The device's name is iOS's own word for it** ("iPhone", "iPad"):
+  the app asks Apple for no grant, so it is handed no name of its
+  owner's.
+- **The app is driven end to end, in a simulator, by its spec**
+  (`UITests`, run by `UITests/run.sh`: `pnpm --filter @ecran/ios e2e`),
+  against the server's stage on the Mac, which a simulator reaches at
+  the Mac's own `127.0.0.1`. **It takes nothing of the Mac's screen or
+  keys.** A page that is made comes with its part of the spec, written
+  with it. **The spec is not run for each step**: it is run whole when
+  the apps are made, before they are handed on, a test that failed
+  again alone. With each change the apps it reaches are built and the
+  package's tests run; while a step is built a page is looked at in a
+  simulator booted without its window, by its own pictures. The spec asks the
+  stage over a plain socket, since the program a spec runs in may load
+  no `http://` address. **A spec presses a keyboard's keys, turns the
+  device and sizes an iPad's window** (a double tap on a window's top,
+  its corner dragged in; where iPadOS has windows of any size). **It
+  holds no key down, its Esc reaches the app by no way, and it moves
+  no pointer that the app hears of**: what those do is written, and
+  the README says that nobody ran it. A class that changes what the
+  stage remembers for the others is named to run after them
+  (`WhoWatchesTests`, then `WidthsTests` and `WithAKeyboardTests`).
+- **`iOS/Assets.xcassets` is written whole by
+  `Config/make-icons.swift`** from the brand's file, never by hand: an
+  icon that fills its square, which iOS rounds itself.
+- **The oldest system is iOS 18.0**: what a newer one alone has is
+  asked for by `#available`, with what an older one does said beside it.
+
+## Names
+
+| Thing | Convention |
+|---|---|
+| The product, in text | Ecran |
+| The wordmark | `ecran`, lowercase, Comfortaa Bold |
+| The domain | ecran.live |
+| npm | the scope `@ecran/<name>`; every package private |
+| The root of identifiers | `live.ecran` (the domain, turned round) |
+| Apple apps, every platform | `live.ecran.app`; `live.ecran.app.topshelf`; `live.ecran.app.uitests`; the group `group.live.ecran.app`. The root is a build setting, `BUNDLE_ID_PREFIX`: a build signed by another team sets its own in `Config/Local.xcconfig`, and nothing in the code names an identifier whole |
+| An app's folder | `apps/client/<device>` for an app that plays; `apps/server/<piece>` for the server itself (`core`) and for what starts it on a system (`macos`, `windows`). The group says which side a folder is on, and a package keeps its own name whole (`@ecran/mac`, `@ecran/server`, `@ecran/server-macos`) |
+| The Apple TV app, its folder and its package | `apps/client/apple-tv`, `@ecran/apple-tv`: the device by its name. The Mac's app has a folder of its own, and the iPhone and the iPad one between them |
+| The Swift package, the Xcode project | `EcranKit`, `Ecran.xcodeproj`; targets named by platform, `Ecran-tvOS`, and its tests `Ecran-tvOSUITests`; the app itself is `Ecran.app` on every platform |
+| The Mac app, its folder and its package | `apps/client/mac`, `@ecran/mac`: the device by its name, as the Apple TV's. Its target `Ecran-macOS`; the app `Ecran.app` and its identifier `live.ecran.app`, as on every platform; to a server it is `Ecran-macOS/<version>` |
+| The app for iPhone and iPad, its folder and its package | `apps/client/ios`, `@ecran/ios`: one app for the two devices, named for the system they share, the one app's folder that is not a device's name. Its target `Ecran-iOS`, its tests `Ecran-iOSUITests`, its views in `iOS/`; the app `Ecran.app` and its identifier `live.ecran.app`, as on every platform; to a server it is `Ecran-iOS/<version>`. Its words say "this iPhone" or "this iPad" by what it runs on |
+| The player's Swift package, its folder and its package | `EcranPlayer`; `packages/apple-player`, `@ecran/apple-player`: the playback engine over libmpv, which the apps for Apple's devices share. It alone names MPVKit |
+| The Swift package's folder and its package | `packages/apple-kit`, `@ecran/apple-kit`: what the apps for Apple's devices share. The Swift package in it keeps its name, `EcranKit`; to Swift's own package manager it is known by its folder, `apple-kit` |
+| The app that starts the server on a Mac | `Ecran Server.app`, its identifier `live.ecran.server` (the root from `BUNDLE_ID_PREFIX`, which `tools/release.sh mac` reads), the servers inside it `ecran-server-arm64` and `ecran-server-amd64`, signed as `live.ecran.server.program`; its folder and package `apps/server/macos`, `@ecran/server-macos`; the Swift package `EcranServerMac` |
+| Where that app keeps the server's records, and its lines | `~/Library/Application Support/Ecran Server/records`; `~/Library/Logs/Ecran Server/server.log` |
+| The app that starts the server on Windows | `Ecran Server` (`Ecran Server.exe`), to Windows' list of what is installed `live.ecran.server`, the server beside it `ecran-server.exe`; its folder and package `apps/server/windows`, `@ecran/server-windows`; the Go module `ecran.live/server-windows`, its program there `cmd/ecran-server-windows` |
+| Where that app is, and keeps the server's records and its lines | `%LOCALAPPDATA%\Programs\Ecran Server`; `%LOCALAPPDATA%\Ecran Server\records`; `%LOCALAPPDATA%\Ecran Server\server.log` |
+| That app's own words | `install`, `uninstall`, `rule`, `unrule`: the first word it is started with, each said by one caller alone (its README has who) |
+| The firewall's rule on Windows | `Ecran Server`: the server's program, from the local subnet |
+| Android, later | `live.ecran.app` |
+| The desktop app, later | `live.ecran.desktop` |
+| The Go module | `ecran.live/server`, in `apps/server/core`: the domain as Go writes it, bound to no host of code or folder |
+| The server's program | `ecran-server` |
+| The server's program as a box's child | `ecran-server box`: the program started again by itself, to run a file plugin's text; nobody else says the word |
+| The server's port | 32726 |
+| The service announced | `_ecran._tcp`, in `local`: how a server is found on the home's network |
+| The name a server announces | `Ecran`, unless its owner gave it another at the page ("This server"), or `ECRAN_NAME` says one, which then rules; `Ecran (2)` where the name is taken; `ECRAN_ANNOUNCE=off` announces nothing |
+| The contract's paths | `/v1/…`: the contract's version first; a plugin's side of it too (a version's own path, which the plugin gives, aside) |
+| A header of the contract's own | `Ecran-…`, each word capitalised, a dash between two: `Ecran-Device-Mark` |
+| The contract's documents | `openapi.json`, what an app asks a server; `plugin-openapi.json`, what a server asks a service plugin; its kinds' schemas `plugin-…` |
+| A plugin's name | what the operator calls it in `ECRAN_PLUGINS`: 2 to 32 small letters, digits and dashes; the file of its key in the folder `ECRAN_PLUGIN_KEYS` names; a row's id is told after it, `media/new` |
+| The collection | the films and episodes in the folders the owner names at the page ("Collection", "Add a folder"), or the operator in `ECRAN_COLLECTION`, which then rules; the server plays them by itself; `collection` where a plugin's name would be, which no plugin may take; its row `collection/new` |
+| A file plugin's name | what its head says it is called: the same letters as a service plugin's name, and never the collection's |
+| A file plugin of the project's own | `plugins/<name>/<name>.js`, the name its head says, and `README.md` beside it; the first is `prize-winners`. A row's id is told after it, `prize-winners/best-picture` |
+| The brief | the text an assistant is given to write a file plugin from, the same on every server: `apps/server/core/internal/web/brief.md` |
+| A file plugin's head | the file's first lines, each a line comment: `// ==ecran-plugin==`, then one JSON object in lines that begin with `//` (`name`, `version`, `kinds`, `hosts`), then `// ==/ecran-plugin==`; its schema `file-plugin.json` |
+| A plugin's key | one line of 32 visible characters or more, in its file; sent as `Authorization: Bearer …`, to the plugin alone |
+| The stand-in plugin | `ecran-standin`, on `127.0.0.1:32727` unless told; its source `internal/standin` |
+| The owner's cookie | `__Host-ecran` over HTTPS, `ecran` over plain HTTP |
+| A device's credential | `<id>.<secret>`, in the header `Authorization: Bearer …`; never in an address |
+| A pairing's code | eight digits, shown `1234 5678` |
+| A guest | somebody the owner lets in, until a last day; their device is a guest's device |
+| A guest's link | `https://<a name of the server's>/invite/<secret>`; a page, no part of the contract |
+| A profile | somebody who watches: one of the home's people, or one under a guest. Its id is the making of the device that made it, `everyone` for the first profile of every device; in the contract `GET /v1/profiles`, and `PUT` and `DELETE /v1/profiles/<id>`; on the owner's pages "People", `/people` |
+| A place | where a film or an episode stands for a profile: left at a second of its length, watched, or forgotten, and how long ago. In the contract `POST /v1/profiles/<id>/places` (a device tells) and `GET /v1/profiles/<id>/places?since=<mark>` (what changed); the kinds `place`, `places`, `places-told` |
+| A mark | what a server hands a device with its places, and the device says back to be told what changed since: the server's own word, nothing in it for a device to read. A page of the history ends with one too (`more`), said back in `before` for the lines before it |
+| The history | a profile's plays, a line a play, the one that began last first; the newest 2,000. In the contract `GET /v1/profiles/<id>/history?before=<mark>` (a page of 50), `DELETE /v1/profiles/<id>/history` (all of it) and `DELETE /v1/profiles/<id>/history/<line>` (one line); the kinds `history`, `history-line`; in the apps the page "History" |
+| A list | the films and series a profile put aside to watch, which the apps call "My List": 100 titles, the one put on last first, the same on every device of the home or of the guest. In the contract `POST /v1/profiles/<id>/list` (a device tells what was put on and taken off) and `GET /v1/profiles/<id>/list?since=<mark>` (what changed); the kinds `list`, `list-line`, `list-told`. In Go `MyList` and `ListLine`, since a list alone is a release's; in Swift the device's own is `MyList`, the server's way `ListKeeping`, and what keeps the two together `ListTogether` |
+| A line of a list | one film or series, `on` the list or taken `off` it, and how long ago: an id and no name. A line that says `off` goes after 30 days |
+| The choices | what a profile chose once for every device of theirs: which subtitles are on by themselves, how they are drawn, whether intros are skipped, and the tracks chosen a title. In the contract `POST` and `GET /v1/profiles/<id>/choices`, as a list's; the kinds `choices`, `choices-told`. In Go `Choices`; in Swift `Choices`, `ChoiceKeeping`, `ChoicesTogether` |
+| What a choice's members are called | `subtitles` (a `language`, or `off`), `look` (`size`, `background`), `intros` (`skip`), `cleared`, `tracks` (each `ids`, `audio`, `subtitles`); of a track `language`, `name`, `channels`, `forced`, `sounds` (with the sounds written out, for the hard of hearing), `off`: one word each, as every member of the contract |
+| A track's own name | what a file calls one of its tracks ("Commentary"): somebody else's text, 64 characters at the most, kept with a choice and drawn nowhere by the server |
+| A line | one play of a film or an episode by a profile: what, how far it went, when it began, and the device it was on. Its id is the server's own word, 16 small hex digits. In Go and in Swift a `HistoryLine` |
+| What a device says of a place it plays itself | `here`, true, in a `place` it tells: the one word a line of the history is made of. Never said of what a device knew before or was told, and never by a server |
+| Where the server keeps what a person watched | the folder `people` in the records' folder: a folder for the home (`home`) and one for each guest, up to four files a profile, `<profile>.places.json` (where its films stand), `<profile>.history.json` (its plays), `<profile>.list.json` (its list) and `<profile>.choices.json` (what it chose), a guest's id and a profile's written in hex |
+| The catalogue | what an app shows of a film or a series: its name, what it is about, who is in it, a series' episodes, its pictures. The server asks its source for it with the owner's key and keeps a copy. On the owner's pages "Catalogue", `/catalogue`; never "the collection", which is the home's own files |
+| A title, in the contract | `GET /v1/titles/<imdb id>?kind=<movie or series>&language=<two letters>`; the kind `title`. In Go `CatalogueTitle` (a `Title` there is an id and a kind); in Swift a `TitleDetail`, from a `TitleKeeping` |
+| A picture, in the contract | `GET /v1/pictures/<imdb id>/poster`, `/wide` (the wide picture behind a title's page), `/logo` (its name as artwork), and `/<season>/<episode>` for an episode's: bytes, no kind of the contract's. Its words in a `title`: `pictures` (which there are), and `picture` on an episode |
+| The catalogue's source | TMDB (The Movie Database), by the name it asks for: "TMDB", never another spelling. In Go `domain.CatalogueSource`, its one adapter `adapters/tmdb`; its hosts `api.themoviedb.org` and `image.tmdb.org` |
+| The catalogue's key | what TMDB calls the "API Read Access Token", pasted at the page; "the key" in every sentence of the server's |
+| The catalogue's copy | the folder `catalogue` in the records' folder: `found`, `titles`, `pictures`, `shelves`, `ids`; a file's name ends in the day it was fetched |
+| A shelf | a row of the catalogue's to browse: what is popular, new, best rated or trending, of films or of series, of one genre or of anime. Never a "row", which is the server's own (its collection, its plugins). In the contract `GET /v1/shelves?page=<home, series, movies or anime>` (which shelves a page has: the kind `shelves`) and `GET /v1/shelves/<id>?language=<two letters>` (a shelf's titles: the kind `shelf`). In Go `CatalogueShelf`, its titles `ShelfTitle`, what the source lists `CatalogueListed`; in Swift a row that the server named: a `ShelfQuery` that carries the server's word for it (`named`), and under its heading a `Shelf`, as every row of a page; the page it is asked of a `ShelfPage` |
+| A shelf's id | the server's own word, small letters, digits and dashes: `series-popular`, `movies-new`, `series-top-rated`, `movies-trending`, `movies-genre-comedy`, `anime-series-popular`. Nothing in it is for an app to read: a shelf says its `kind`, its `order` (`popular`, `top-rated`, `new`, `trending`), its `genre`, whether it is `anime`, and its `year` |
+| A genre, in the contract | the server's own word for it, small letters and dashes: `comedy`, `science-fiction`, and of a series `action-adventure`, `scifi-fantasy`; an app has the words for it in each language |
+| A search | what the catalogue finds for what somebody typed. In the contract `POST /v1/search`, asked with the kind `search-ask` (`words`, `language`) and answered with the kind `search` (`series`, `movies`); the words are in a body, never in an address. In Go `CatalogueSearch` |
+| What a press does | what the server says and an app words: what a profile has to go on with, what plays next, what it has finished. In the contract `GET /v1/profiles/<id>/continuing` (the kind `continuing`: twelve lines at the most, in the order they are drawn in), `POST /v1/profiles/<id>/next` (asked with the kind `next-ask`: a title, and `after` an episode; answered with the kind `next`) and `GET /v1/profiles/<id>/watched` (the kind `watched`). In Go `domain.Continuing`, `ContinuingLine`, `NextPlay`, `WatchedTitle`, and the acts `acts.Next`; in Swift the server's way `NextKeeping`, its lines `ContinuingLine` and `NextPlay`, and what the pages are handed `NextTogether`; in the apps the pages keep their names ("Continue watching", "Watched") |
+| Why a film or an episode is what plays | one word of the contract's: `left` (it goes on at its second), `next` (it follows the episode finished last, or the one asked after), `new` (the same, first shown after the day that one was finished: of what there is to go on with alone), `first` (nothing of the title was played), `again` (it was watched to its end) |
+| The catalogue's stand-in | `internal/standin.Catalogue`, in a server built with the tag `stage`: no part of a release |
+| What the server's ask of TMDB says it is | `Ecran-server (https://ecran.live)`, as its ask of the project's site |
+| The mark of another that an app must show | `packages/brand/others/<whose>.svg`: its owner's own file, unchanged, and no drawing of Ecran's. The first is `tmdb.svg`, TMDB's logo ("Primary short (blue)" of its own page of logos); in an app's images it is `TMDB`, copied there by the app's `Config/make-icons.swift` |
+| The link scheme | `ecran://` |
+| The User-Agent | `Ecran-<platform>/<version>`: `Ecran-tvOS/1.0`; the server's, to a plugin, is `Ecran-server/<version>`; a tool's says what it is, `EcranRig-dltest` |
+| What the server's own ask of the project's site says it is | `Ecran-server (https://ecran.live)`: that a server asks, and never its version |
+| A release's tag | `v0.1.0`: `v` and the version, three numbers; `0.0.0` is the version of no release |
+| A release's programs | `ecran-server-<version>-<system>-<arch>`: `macos`, `linux`, `windows`; `arm64`, `amd64`; `.exe` after it for Windows |
+| A release's setup for Windows | `ecran-server-<version>-windows-<arch>-setup.exe`, a processor each |
+| A release's package for Linux | `ecran-server-<version>-linux-<arch>.deb`, a processor each; to the system's own list of what is installed it is `ecran-server` |
+| A release's image of a container | `ecran-server-<version>-linux-<arch>-image.tar`, a processor each; loaded, it is `ecran-server:<version>` |
+| The service on Linux, and its account | `ecran-server.service`; the account and its group `ecran-server`, with no home |
+| Where the server keeps its records on Linux | `/var/lib/ecran-server` as the package's service; `/records` in a container, a volume |
+| What the server runs as in a container | the number `65532`, for the person and the group: no account of any system, and not root |
+| The stage | `ecran-stage` (`apps/server/core/cmd/ecran-stage`): the server and the stand-in plugin started on this machine alone, the owner made, a code typed for whoever asks; run by an app's end-to-end spec, and no part of the server |
+| The program that writes a release's files for Linux | `ecran-linux` (`apps/server/core/cmd/ecran-linux`): `deb` and `image`; run by `tools/release.sh`, and no part of the server |
+| A release's image for a Mac | `ecran-server-<version>-macos.dmg`, one for both processors, the volume "Ecran Server"; `not-notarized-….dmg` for one that was not sent to Apple, which is in no list |
+| A release's file of an app | `ecran-<version>-<system>…`: the product by its bare name, where the server's files say `server` |
+| A release's image of the app for a Mac | `ecran-<version>-macos.dmg`, one for both processors, the volume "Ecran", made by `tools/release.sh mac-app`; `not-notarized-….dmg` for one that was not sent to Apple, which is in no list |
+| What a built app carries of what others wrote | the folder `Acknowledgements` in its resources, and beside the app in its image; the libraries' own part of it `Licences` (`libraries.json`, `texts/`), kept in `packages/apple-player` |
+| A release's list | `ecran-<version>.txt`, its signature `ecran-<version>.txt.sig`; the newest at the project's site, the signature's lines after it, `https://ecran.live/releases/newest.txt` |
+| What a release's signature is made for | the namespace `ecran-release`; its signer is `releases@ecran.live` in the file of keys |
+| What a fetch for a file plugin says it is | `Ecran-plugin/1 (https://ecran.live)`: the contract's version of what a file is, never the server's own version |
+| Kinds of content (in the API and in a plugin's manifest) | `movie`, `series`, and room for `channel` |
+| Platform words (folders, CI, logs) | `tvos` `ios` `macos` `android` `androidtv` `web` `desktop` `tizen` `webos` |
+| Environment variables | `ECRAN_…`, flat, one underscore between words: `ECRAN_DATA_DIR`, `ECRAN_PRIVATE_LIST`; a unit ends the name (`_GB`, `_S`); a feature's switch is the feature's name, `off` to turn it off. A variable that other software reads or sets keeps that software's name (`TZ`, `NODE_ENV`; `HOME`, on Windows `USERPROFILE`, where the owner's list of the machine's folders begins). What `tools/release.sh` is told of an app's build is the build setting's own name (`BUNDLE_ID_PREFIX`, `TRAKT_CLIENT_ID`) |
+| Launch agents, log subsystems | `live.ecran.<service>` |
+
+## Rules
+
+1. **Nothing private enters this repository, in any commit.** Its
+   history is public, so a leak in one commit is a leak for good: no
+   key or token, and no address, user name, device name or person of
+   anybody's own setup, in a file, a file's name, a commit message or a
+   commit's author. `tools/scan.sh` checks for it (gitleaks, the
+   maintainers' private list where it is present beside this
+   repository, and the former name), and the hooks in `tools/hooks` run
+   it on what is staged and on the message before every commit. Do not
+   commit past it (`--no-verify`); where it is wrong, mend the scan
+   (what gitleaks misreads as a key is allowed, narrowly, in
+   `.gitleaks.toml`). Examples and fixtures use made-up values:
+   `server.example.com`, `192.0.2.10`, `user@example.com`.
+2. **Names come from the table above.** A new kind of name is added to
+   the table first, then used.
+3. **Carry first, improve after.** A change that carries code in from
+   the old repository changes its names and nothing else. Reformatting,
+   another test runner, a shared package cut out of an app: each is a
+   change of its own, after the carried code is shown to behave as it
+   did.
+4. **The former name does not cross.**
+   `git grep -i -E 'open[-_ ]?indexing'` finds nothing here, and the
+   scan fails on it.
+5. **The wordmark is never a fallback font**: Comfortaa Bold from the
+   file in the repository, or outlines made from it.

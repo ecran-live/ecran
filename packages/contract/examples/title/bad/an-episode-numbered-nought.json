@@ -1,0 +1,12 @@
+{
+  "kind": "series",
+  "ids": { "imdb": "tt0046642" },
+  "name": "Sherlock Holmes",
+  "year": 1954,
+  "until": 1955,
+  "words": "The detective and his friend take cases in London.",
+  "minutes": 27,
+  "genres": ["Mystery"],
+  "pictures": ["poster"],
+  "seasons": [{ "number": 1, "episodes": [{ "number": 0, "picture": false }] }]
+}

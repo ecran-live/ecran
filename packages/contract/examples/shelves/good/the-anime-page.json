@@ -1,0 +1,6 @@
+{
+  "shelves": [
+    { "id": "anime-series-popular", "kind": "series", "order": "popular", "anime": true },
+    { "id": "anime-series-genre-comedy", "kind": "series", "order": "popular", "genre": "comedy", "anime": true }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "@ecran/server",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Ecran's server: a Go module, with this file so that the workspace runs its tests with the others",
+  "license": "Apache-2.0",
+  "scripts": {
+    "build": "go build -trimpath -o dist/ecran-server ./cmd/ecran-server",
+    "test": "go test -race ./...",
+    "lint": "unformatted=$(gofmt -l .); if [ -n \"$unformatted\" ]; then echo \"gofmt would change: $unformatted\"; exit 1; fi; go vet ./...",
+    "clean": "rm -rf dist"
+  },
+  "devDependencies": {
+    "@ecran/brand": "workspace:*",
+    "@ecran/contract": "workspace:*"
+  }
+}

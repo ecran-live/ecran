@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A device proves it holds the code",
+  "description": "The second step, sent once, after the server's proof was the right one.",
+  "type": "object",
+  "required": ["session", "proof", "sealed"],
+  "properties": {
+    "session": {
+      "description": "The session's id, as in the first step. Base64 in the alphabet that is safe in an address, without padding.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{22}$"
+    },
+    "proof": {
+      "description": "The device's proof that it holds the code: 64 bytes. Base64 in the alphabet that is safe in an address, without padding.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{86}$"
+    },
+    "sealed": {
+      "description": "An introduction (schemas/introduction.json), sealed in the session. Base64 in the alphabet that is safe in an address, without padding.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "minLength": 22,
+      "maxLength": 1024
+    }
+  }
+}

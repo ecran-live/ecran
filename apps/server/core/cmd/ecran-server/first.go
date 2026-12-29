@@ -1,0 +1,74 @@
+package main
+
+import (
+	"fmt"
+	"net"
+	"net/netip"
+	"strings"
+	"time"
+
+	"ecran.live/server/internal/adapters/announce"
+	"ecran.live/server/internal/domain"
+)
+
+// firstWords is what a server without an owner writes when it starts: the
+// word, where a browser opens the server to type it, and for how long it is
+// taken.
+func firstWords(word string, life time.Duration, here string, at []string) string {
+	var where strings.Builder
+	switch {
+	case here != "":
+		fmt.Fprintf(&where, "On this machine, open it at %s\n", here)
+		if len(at) > 0 {
+			fmt.Fprintf(&where, "From another machine of your home, at %s\n", strings.Join(at, " or "))
+		}
+	case len(at) > 0:
+		fmt.Fprintf(&where, "Open it at %s\n", strings.Join(at, " or "))
+	}
+	if where.Len() > 0 {
+		where.WriteString("\n")
+	}
+	return fmt.Sprintf("\nThis server has no owner yet. To make it yours, open it in a browser and type this word:\n\n    %s\n\n"+
+		"%sThe word is taken for %d minutes. After that, start the server again for a new one.\n\n",
+		word, where.String(), int(life.Minutes()))
+}
+
+// openedAt is where a browser opens the server for its first start. Where
+// the server listens on every address: `localhost` here, on its own machine,
+// and each address of the home's network it listens on. Where it listens on
+// one address: that one.
+//
+// Only an address the word is taken from is named. One that is not of the
+// home is none: a browser that opens it is refused before the word is read.
+func openedAt(listens net.Addr, networks func() ([]announce.Network, error)) (here string, at []string) {
+	listening, err := netip.ParseAddrPort(listens.String())
+	if err != nil {
+		return "", nil
+	}
+	address, port := listening.Addr().Unmap(), listening.Port()
+	url := func(a netip.Addr) string { return "http://" + netip.AddrPortFrom(a, port).String() + "/" }
+	if !address.IsUnspecified() {
+		if !domain.CameFrom(address).Home {
+			return "", nil
+		}
+		return "", []string{url(address)}
+	}
+	here = fmt.Sprintf("http://localhost:%d/", port)
+	found, err := networks()
+	if err != nil {
+		return here, nil
+	}
+	for _, network := range found {
+		for _, prefix := range network.Addresses {
+			if len(at) == addressesSaid {
+				return here, at
+			}
+			at = append(at, url(prefix.Addr()))
+		}
+	}
+	return here, at
+}
+
+// addressesSaid bounds the home's addresses the first start names: a machine
+// with many networks is not a page of them.
+const addressesSaid = 4

@@ -1,0 +1,14 @@
+{
+  "name": "winners",
+  "version": "1",
+  "kinds": [
+    "rows"
+  ],
+  "hosts": [
+    "a.example.org",
+    "b.example.org",
+    "c.example.org",
+    "d.example.org",
+    "e.example.org"
+  ]
+}

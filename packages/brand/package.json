@@ -1,0 +1,30 @@
+{
+  "name": "@ecran/brand",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Ecran's face: the mark, the wordmark, the font and the colours, for every platform to draw from",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./brand.json": "./brand.json",
+    "./wordmark.json": "./wordmark.json",
+    "./svg/*": "./svg/*",
+    "./fonts/*": "./fonts/*"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "make:wordmark": "node --experimental-strip-types scripts/make-wordmark.ts",
+    "make:svg": "node --experimental-strip-types scripts/write-svg.ts",
+    "render": "node --experimental-strip-types scripts/render-png.ts",
+    "clean": "rm -rf dist"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.15",
+    "fast-xml-parser": "^5.2.5",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  }
+}

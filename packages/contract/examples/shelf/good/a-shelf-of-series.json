@@ -1,0 +1,13 @@
+{
+  "id": "series-trending",
+  "titles": [
+    {
+      "kind": "series",
+      "ids": { "imdb": "tt0046642" },
+      "name": "Sherlock Holmes",
+      "year": 1954,
+      "words": "A detective and a doctor share rooms in London.",
+      "pictures": ["poster"]
+    }
+  ]
+}

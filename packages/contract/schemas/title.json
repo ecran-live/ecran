@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A title, as the catalogue says it",
+  "description": "Everything the server's catalogue says of a film or a series: its name, what it is about, who is in it, and for a series its episodes. The server asked a source on the internet for it, with a key of its owner's, and keeps a copy; a device asks its server and nobody else. A server with no catalogue to ask says of a title there are files of in its own folders the name and the year read from the files' names, and of a series the episodes there are files of, each by its number alone: \"pictures\" is then empty and nothing else is said. Every word here is somebody else's text, held by the server to one line of what is drawn, of a length. The title holds no address: a picture is asked for at /v1/pictures by the title's id and the picture's word, and \"pictures\" says which there are. Nothing here says where the catalogue comes from.",
+  "type": "object",
+  "required": ["kind", "ids", "name", "pictures"],
+  "properties": {
+    "kind": { "enum": ["movie", "series"] },
+    "ids": { "$ref": "#/$defs/ids" },
+    "name": {
+      "description": "Its name, in the language asked for where the catalogue has it so.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]+$"
+    },
+    "year": { "description": "The year it came out, or began.", "type": "integer", "minimum": 1870, "maximum": 2999 },
+    "until": {
+      "description": "The year a series ended. Absent for a film, and for a series that goes on.",
+      "type": "integer",
+      "minimum": 1870,
+      "maximum": 2999
+    },
+    "words": {
+      "description": "What it is about: one paragraph, in the language asked for, or in English where the catalogue has none in that one.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]+$"
+    },
+    "minutes": {
+      "description": "How long a film is, or an episode of the series usually.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 6000
+    },
+    "rating": {
+      "description": "The catalogue's own rating, from 0 to 10 with one decimal. Absent where too few people voted for the number to say anything.",
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 10
+    },
+    "genres": {
+      "description": "Its genres, as the catalogue words them.",
+      "type": "array",
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]+$"
+      }
+    },
+    "cast": {
+      "description": "The first few of its cast, in the catalogue's order.",
+      "type": "array",
+      "maxItems": 12,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]+$"
+      }
+    },
+    "directors": {
+      "description": "Who directed it.",
+      "type": "array",
+      "maxItems": 12,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]+$"
+      }
+    },
+    "writers": {
+      "description": "Who wrote it; of a series, who made it first.",
+      "type": "array",
+      "maxItems": 12,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]+$"
+      }
+    },
+    "released": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "description": "The day it was first shown."
+    },
+    "countries": {
+      "description": "Where it was made.",
+      "type": "array",
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]+$"
+      }
+    },
+    "pictures": {
+      "description": "The pictures the catalogue has of it, each asked for at /v1/pictures/<its id>/<the word>: its poster, the wide picture behind its page, its name as artwork.",
+      "type": "array",
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": { "enum": ["poster", "wide", "logo"] }
+    },
+    "seasons": {
+      "description": "A series' seasons, in order; season 0 holds the specials. Absent for a film.",
+      "type": "array",
+      "maxItems": 200,
+      "items": { "$ref": "#/$defs/season" }
+    }
+  },
+  "$defs": {
+    "ids": {
+      "description": "The ids the title is known by. Version 1 knows IMDb's.",
+      "type": "object",
+      "required": ["imdb"],
+      "properties": {
+        "imdb": {
+          "description": "IMDb's id: tt and seven to ten digits.",
+          "type": "string",
+          "pattern": "^tt[0-9]{7,10}$"
+        }
+      }
+    },
+    "season": {
+      "type": "object",
+      "required": ["number", "episodes"],
+      "properties": {
+        "number": { "type": "integer", "minimum": 0, "maximum": 9999 },
+        "episodes": {
+          "description": "Its episodes, in order. The server tells 5,000 episodes of a series at the most.",
+          "type": "array",
+          "maxItems": 5000,
+          "items": { "$ref": "#/$defs/episode" }
+        }
+      }
+    },
+    "episode": {
+      "type": "object",
+      "required": ["number", "picture"],
+      "properties": {
+        "number": { "type": "integer", "minimum": 1, "maximum": 99999 },
+        "name": {
+          "description": "Its name.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]+$"
+        },
+        "words": {
+          "description": "What it is about.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]+$"
+        },
+        "aired": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "The day it was first shown. An episode with none is taken as shown."
+        },
+        "minutes": { "type": "integer", "minimum": 1, "maximum": 6000 },
+        "picture": {
+          "description": "Whether the catalogue has a picture of it, asked for at /v1/pictures/<the series' id>/<season>/<episode>.",
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

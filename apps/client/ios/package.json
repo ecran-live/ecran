@@ -1,0 +1,17 @@
+{
+  "name": "@ecran/ios",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Ecran's app for iPhone and iPad",
+  "license": "Apache-2.0",
+  "scripts": {
+    "icons": "swift Config/make-icons.swift",
+    "e2e": "UITests/run.sh"
+  },
+  "devDependencies": {
+    "@ecran/apple-kit": "workspace:*",
+    "@ecran/apple-player": "workspace:*",
+    "@ecran/brand": "workspace:*",
+    "@ecran/server": "workspace:*"
+  }
+}

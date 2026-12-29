@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The server asks a plugin about one of its versions",
+  "description": "Where the version's parts are, or that it began to play: the title, the path the plugin gave for the version, and what the plugin is told of the device.",
+  "type": "object",
+  "required": ["title", "path", "device"],
+  "properties": {
+    "title": { "$ref": "#/$defs/title" },
+    "path": {
+      "description": "Where on the plugin the version plays from: a path on the plugin itself, beginning with one slash. The server seals it into the version's reference and never shows it to a device.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024,
+      "pattern": "^/(?!/)[!-\\[\\]-~]*$"
+    },
+    "device": {
+      "description": "What the plugin is told of the device that asks, and nothing more.",
+      "type": "object",
+      "required": ["mark", "address"],
+      "properties": {
+        "mark": {
+          "description": "The device's mark, made for this plugin alone: the same device is always the same mark to it, and two plugins' marks for one device cannot be matched.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{22}$"
+        },
+        "address": {
+          "description": "The address the device's request came from. Behind a proxy the server's operator named to it, the address that proxy says; the proxy's own where it says none.",
+          "type": "string",
+          "maxLength": 45,
+          "pattern": "^[0-9A-Fa-f:.]+$"
+        },
+        "player": { "description": "The word for what the device runs.", "type": "string", "pattern": "^[a-z]{2,16}$" }
+      }
+    }
+  },
+  "$defs": {
+    "title": {
+      "description": "A film, or a series and one of its episodes.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind", "ids"],
+          "properties": {
+            "kind": { "const": "movie" },
+            "ids": { "$ref": "#/$defs/ids" },
+            "season": false,
+            "episode": false
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "ids", "season", "episode"],
+          "properties": {
+            "kind": { "const": "series" },
+            "ids": { "$ref": "#/$defs/ids" },
+            "season": {
+              "description": "The season, in the catalogue's numbering; 0 holds the specials.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9999
+            },
+            "episode": {
+              "description": "The episode, in the catalogue's numbering.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 99999
+            }
+          }
+        }
+      ]
+    },
+    "ids": {
+      "description": "The ids the title is known by. Version 1 knows IMDb's; an id of another kind is a member that may come.",
+      "type": "object",
+      "required": ["imdb"],
+      "properties": {
+        "imdb": {
+          "description": "IMDb's id: tt and seven to ten digits.",
+          "type": "string",
+          "pattern": "^tt[0-9]{7,10}$"
+        }
+      }
+    }
+  }
+}

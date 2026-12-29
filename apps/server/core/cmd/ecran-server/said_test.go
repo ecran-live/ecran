@@ -1,0 +1,102 @@
+package main
+
+import (
+	"bytes"
+	"context"
+	"log"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"testing"
+	"time"
+
+	"ecran.live/server/internal/acts"
+	"ecran.live/server/internal/adapters/records"
+	"ecran.live/server/internal/domain"
+	"ecran.live/server/internal/doubles"
+)
+
+// What starts the server on a machine of somebody's own reads what the
+// server writes: a first start's word and where it is opened, that it
+// listens, that a newer version is out, and why it did not start. The files
+// of testdata/said are those lines as the server writes them, and the tests
+// of what reads them (apps/server/macos) read the same files. A sentence
+// that changes here fails this test until the file is changed, and the
+// reader's tests then.
+
+func said(t *testing.T, name string) string {
+	t.Helper()
+	text, err := os.ReadFile(filepath.Join("testdata", "said", name))
+	if err != nil {
+		t.Fatal(err)
+	}
+	// A checkout may end a line its own way.
+	return strings.ReplaceAll(string(text), "\r\n", "\n")
+}
+
+// stamped is a line of the server's log: the day, the time, and what is said.
+var stamped = regexp.MustCompile(`^\d{4}/\d\d/\d\d \d\d:\d\d:\d\d (.*)\n$`)
+
+func unstamped(t *testing.T, line string) string {
+	t.Helper()
+	parts := stamped.FindStringSubmatch(line)
+	if parts == nil {
+		t.Fatalf("no line of the log: %q", line)
+	}
+	return parts[1]
+}
+
+func TestAFirstStartsWordsAreTheFilesOwn(t *testing.T) {
+	written := firstWords("ABCD-EFGH-2345-6723-ABCD-EFGH-2345-6723", domain.FirstStartLife, "http://localhost:32726/", []string{"http://192.0.2.10:32726/"})
+	if kept := said(t, "first-start.txt"); written != kept {
+		t.Fatalf("the server writes:\n%q\nand testdata/said/first-start.txt has:\n%q\nChange the file, and then what reads it.", written, kept)
+	}
+}
+
+func TestThatItListensIsSaidAsTheFileHasIt(t *testing.T) {
+	_, out := started(t, t.TempDir())
+	var line string
+	for _, l := range strings.SplitAfter(out.String(), "\n") {
+		// Another line of the log may hold the two words: the one that
+		// says it begins with the program's name.
+		if strings.Contains(l, " ecran-server ") && strings.Contains(l, " listens on ") {
+			line = l
+		}
+	}
+	shape := regexp.MustCompile(`^ecran-server \d+\.\d+\.\d+ listens on \S+:\d+$`)
+	if is := unstamped(t, line); !shape.MatchString(is) {
+		t.Fatalf("the server writes %q", is)
+	}
+	if kept := unstamped(t, said(t, "listens.txt")); !shape.MatchString(kept) {
+		t.Fatalf("testdata/said/listens.txt has %q", kept)
+	}
+}
+
+func TestANewerVersionIsSaidAsTheFileHasIt(t *testing.T) {
+	signer, internet, clock := doubles.NewSigner(), &doubles.Internet{}, doubles.NewClock()
+	internet.Answer = func([]string, string) (domain.Fetched, error) {
+		return domain.Fetched{Status: 200, Body: signer.Newest(domain.ReleaseNamespace, "0.2.0")}, nil
+	}
+	var out bytes.Buffer
+	updates := acts.NewUpdates(true, "0.1.0", signer.Keys(), internet, clock, log.New(&out, "", log.LstdFlags).Printf)
+	clock.Advance(domain.UpdatesFirst)
+	updates.Tick(context.Background())
+	if is, kept := unstamped(t, out.String()), unstamped(t, said(t, "newer.txt")); is != kept {
+		t.Fatalf("the server writes %q and testdata/said/newer.txt has %q", is, kept)
+	}
+}
+
+func TestWhyItDidNotStartIsSaidAsTheFileHasIt(t *testing.T) {
+	dir := t.TempDir()
+	started(t, dir)
+	ctx, end := context.WithTimeout(context.Background(), 10*time.Second)
+	defer end()
+	err := run(ctx, env(map[string]string{"ECRAN_DATA_DIR": dir, "ECRAN_LISTEN": "127.0.0.1:0", "ECRAN_ANNOUNCE": "off"}), &safe{}, nil)
+	if err == nil || err != records.ErrInUse && !strings.Contains(err.Error(), records.ErrInUse.Error()) {
+		t.Fatalf("a second server on the same records: %v", err)
+	}
+	if is, kept := refusal(err)+"\n", said(t, "refused.txt"); is != kept {
+		t.Fatalf("the server writes %q and testdata/said/refused.txt has %q", is, kept)
+	}
+}

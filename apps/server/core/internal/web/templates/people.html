@@ -1,0 +1,15 @@
+{{define "body"}}
+<div class="lead"><p>The people who watch from this server, as their devices named them. A profile made on one device is on every device of the same home, or of the same guest. This page says who they are, how many films and episodes each left or watched, how many plays its history has and how many titles are on its list, and never which. What each chose to hear and to read is kept for their devices, and is said nowhere here.</p></div>
+{{range .People}}<section class="group">
+<h2>{{if .Guest}}Under <a href="/guests/{{.Guest.ID}}">{{.Guest.Name}}</a>, your guest{{else}}At home{{end}} <span class="count">{{len .Profiles}}</span>{{if .Until}}<span class="until">their last day is over: kept until {{onDay $.Now .Until}}</span>{{end}}</h2>
+<div class="card"><ul class="rows">
+{{range .Profiles}}<li><span class="badge quiet">{{template "icon-guests"}}</span><span class="what"><strong>{{.Name}}</strong><span>kept since {{on $.Now .Since}}{{if .Stands}} · {{.Stands}}{{end}}{{if .Plays}} · {{.Plays}}{{end}}{{if .Listed}} · {{.Listed}}{{end}}</span></span><span class="end"><form method="post" action="/people/forget"><input name="guest" type="hidden" value="{{.Guest}}"><input name="id" type="hidden" value="{{.ID}}"><button type="submit">Forget</button></form></span></li>
+{{end}}</ul></div>
+</section>
+{{else}}<section class="card"><div class="empty">
+<span class="badge">{{template "icon-people"}}</span>
+<h3>Nobody is kept yet.</h3>
+<p>A device that is paired with this server tells it who watches on it: the names of its profiles, at most {{.ProfilesMost}} a home and as many under a guest. They are listed here.</p>
+</div></section>
+{{end}}{{if .People}}<p class="quiet note">A profile that is forgotten goes with where its films and episodes stand, with the history of its plays, with its list and with what it chose, here and on every device it was on, when each next asks the server who there is. Once nobody is left, the next device to ask says its own again.</p>
+{{end}}{{end}}

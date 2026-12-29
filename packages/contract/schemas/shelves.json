@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The shelves of a page",
+  "description": "Which shelves a page of an app has, top to bottom. A shelf is a row of the catalogue's to browse: what is popular, new, best rated or trending, of films or of series, of one genre or of anime. The server says which there are and what each is; an app words a shelf's heading in its own language and asks for the shelf's titles when it is about to show them. A shelf is not a row: a row is the server's own, of its collection and of its plugins, and is asked for at /v1/rows. An app leaves out a shelf whose order or genre it has no words for.",
+  "type": "object",
+  "required": ["shelves"],
+  "properties": { "shelves": { "type": "array", "maxItems": 40, "items": { "$ref": "#/$defs/shelf" } } },
+  "$defs": {
+    "shelf": {
+      "type": "object",
+      "required": ["id", "kind", "order"],
+      "properties": {
+        "id": {
+          "description": "The shelf's id: the server's own word, which the shelf's titles are asked for by at /v1/shelves/<id>. Nothing in it is for an app to read.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{1,63}$"
+        },
+        "kind": { "description": "What the shelf's titles are: films or series.", "enum": ["movie", "series"] },
+        "order": {
+          "description": "How its titles are ranked: what people look at (popular), the best rated (top-rated), what was first shown in the year named (new), what people looked at this week (trending). A word that is none of these may come: an app leaves that shelf out.",
+          "type": "string",
+          "pattern": "^[a-z][a-z-]{1,31}$"
+        },
+        "genre": {
+          "description": "The one genre the shelf is of, in the server's own word for it. Version 1 says: action, adventure, animation, comedy, crime, documentary, drama, family, horror, mystery, romance, science-fiction, thriller, and of a series action-adventure and scifi-fantasy. A word that is none of these may come: an app leaves that shelf out. Absent for a shelf of every genre.",
+          "type": "string",
+          "pattern": "^[a-z][a-z-]{1,31}$"
+        },
+        "anime": {
+          "description": "The shelf holds anime alone: animation made in Japan. Absent otherwise.",
+          "type": "boolean"
+        },
+        "year": {
+          "description": "The year of a shelf of what is new. Absent otherwise.",
+          "type": "integer",
+          "minimum": 1870,
+          "maximum": 2999
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{{define "body"}}
+<p>The collection is the films and episodes in the folders this server is given. A file is known by the IMDb id in its name or in its folder's, or in an NFO file beside it; the server asks nothing on the internet. A file that carries none is listed below, for you to give it its id.</p>
+{{with .Collection}}{{if .Ruled}}<p class="problem" role="note">These folders were named when the server was started (<code>ECRAN_COLLECTION</code>). To name them here, start the server without that variable.{{if .Waiting}} {{if eq .Waiting 1}}One folder named here before is kept, and is{{else}}{{.Waiting}} folders named here before are kept, and are{{end}} not read meanwhile.{{end}}</p>
+{{end}}<section class="card">
+<header><h2>Its folders</h2>{{if and .Named (not .Ruled) .Room}}<a class="button" href="/collection/folders/add">Add a folder</a>{{end}}</header>
+{{if .Named}}<ul class="rows whole">
+{{range .Folders}}<li><span class="badge quiet">{{template "icon-collection"}}</span><span class="what"><strong><code>{{.Folder}}</code></strong><span>{{.Films}} film{{if ne .Films 1}}s{{end}}, {{.Series}} series, {{.Episodes}} episode{{if ne .Episodes 1}}s{{end}}</span>{{if .Why}}<span class="problem-line">{{.Why}} ({{at $.Now .WhyAt}}){{if not .At.IsZero}}; what was found before stands{{end}}</span>{{end}}{{if .NotText}}<span>{{.NotText}} passed over: a name that is not text</span>{{end}}</span><span class="end">{{if .Why}}<span class="label fault">{{template "icon-heed"}}Could not be read</span>{{else if .At.IsZero}}<span class="label">Not read yet</span>{{else}}<span>read {{at $.Now .At}}</span>{{end}}{{if not $.Collection.Ruled}}<form method="post" action="/collection/folders/remove"><input name="folder" type="hidden" value="{{.Folder}}"><button type="submit">Remove</button></form>{{end}}</span></li>
+{{end}}</ul>
+<footer>
+{{if .Reading}}<p>The folders are being read.</p>{{end}}
+<form method="post" action="/collection/read"><button type="submit">Read the folders again</button></form>
+<p>The folders are read when the server starts, every hour unless whoever started it says otherwise, when one is added, and when you ask.{{if not .Ruled}} A folder that is removed is shown to no device from that moment; nothing in it is touched.{{end}}</p>
+{{if and (not .Ruled) (not .Room)}}<p>The collection has its {{$.FoldersMost}} folders: remove one to add another.</p>
+{{end}}</footer>
+{{else}}<div class="empty">
+<span class="badge">{{template "icon-collection"}}</span>
+<h3>The collection has no folder yet.</h3>
+<p>Name the folder your films or series are in, on the machine this server runs on. The server reads there and writes nothing.</p>
+{{if not .Ruled}}<a class="button main" href="/collection/folders/add">Add a folder</a>
+{{end}}</div>
+{{end}}</section>
+{{if .Named}}<section class="card">
+<header><h2>Without an id</h2>{{if .Unknown}}<span class="label heed">{{template "icon-heed"}}Shown to no device</span>{{else}}<span class="label good">{{template "icon-check"}}None</span>{{end}}</header>
+{{if .Unknown}}<ul class="rows whole">
+{{range .Unknown}}<li><span class="badge quiet">{{template "icon-file"}}</span><span class="what"><strong>{{if .Name}}{{.Name}}{{else}}A title{{end}}{{if .Year}} ({{.Year}}){{end}}</strong><span><code>{{.Key}}</code>{{if eq .Kind "series"}} a series, {{.Files}} episode{{if ne .Files 1}}s{{end}}{{end}}</span><span><a href="https://www.imdb.com/find/?s=tt&amp;q={{.Name}}{{if .Year}}%20{{.Year}}{{end}}" rel="noreferrer noopener" target="_blank">Look it up on IMDb</a></span></span><span class="end"><form method="post" action="/collection/match"><input name="folder" type="hidden" value="{{.Folder}}"><input name="key" type="hidden" value="{{.Key}}"><input name="id" aria-label="Its IMDb id or address" placeholder="tt0063350" autocomplete="off" required> <button type="submit">Keep</button></form></span></li>
+{{end}}</ul>
+<footer>
+{{if .More}}<p>And {{.More}} more, listed once these have their ids.</p>{{end}}
+<p>Paste the id, or the title's address on IMDb. A series' id is typed once, for all its episodes. An id in the file's or the folder's name does the same, and needs no typing: <code>Night of the Living Dead (1968) [imdbid-tt0063350]</code>.</p>
+</footer>
+{{else}}<p class="none">Every file has its id.</p>
+{{end}}</section>
+{{end}}{{if .Matches}}<section class="card">
+<header><h2>Ids you typed</h2></header>
+<ul class="rows whole">
+{{range .Matches}}<li><span class="badge quiet">{{template "icon-file"}}</span><span class="what"><strong><code>{{.Path}}</code></strong><span>{{.Folder}}</span></span><span class="end"><span>{{.IMDb}}</span><form method="post" action="/collection/forget"><input name="folder" type="hidden" value="{{.Folder}}"><input name="key" type="hidden" value="{{.Path}}"><button type="submit">Forget</button></form></span></li>
+{{end}}</ul>
+</section>
+{{end}}{{end}}{{end}}

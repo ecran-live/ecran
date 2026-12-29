@@ -1,0 +1,11 @@
+{
+  "profiles": [
+    { "id": "everyone", "name": "Everyone", "colour": 0 },
+    { "id": "a", "name": "Ana", "colour": 1 },
+    { "id": "b", "name": "Bogdan", "colour": 2 },
+    { "id": "c", "name": "Clara", "colour": 3 },
+    { "id": "d", "name": "Dan", "colour": 4 },
+    { "id": "e", "name": "Elena", "colour": 5 },
+    { "id": "f", "name": "Florin", "colour": 0 }
+  ]
+}

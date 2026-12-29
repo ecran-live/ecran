@@ -1,0 +1,175 @@
+# On a Mac
+
+How the server is installed on a Mac without a terminal, what the app
+that comes with it does, and what it is kept from doing.
+
+```
+ one disk image, for both processors
+     │  dragged to Applications, opened
+     ▼
+ "Ecran Server": a mark in the menu bar, no window
+     │  makes the records' folder, starts the server that is inside it,
+     │  and reads what the server writes
+     ├─ a first start's word ──▶ the browser, at localhost, with the word
+     │                           in the address: "Make this server yours",
+     │                           the word in its field
+     ├─ "listens"            ──▶ the menu: The server is running
+     ├─ a newer version      ──▶ the menu: Version 0.2.0 is out
+     └─ why it did not start ──▶ the menu, in the server's own words
+ at sign-in it opens again; quit, and the server is stopped
+```
+
+## What is feared
+
+- **A first start's word where somebody else reads it**: in a file, in
+  a log, in a list of what runs.
+- **An app that widens the server**: one that holds the owner's
+  password or a sign-in, or tells the server something its owner did
+  not.
+- **A browser sent somewhere by what the server wrote**: the server's
+  log names folders, and a folder is named by whoever made it.
+- **Two servers on one set of records**, or a server that runs on with
+  nothing left to stop it.
+- **Questions of the system's that name a program nobody knows**: a
+  person asked whether "ecran-server" may find devices on their
+  network has no reason to say yes.
+- **An image that is not the project's, taken for it.**
+
+## What comes in the image
+
+`ecran-server-<version>-macos.dmg` holds one app, `Ecran Server.app`,
+for both of a Mac's processors. Inside it:
+
+- **The app's own program**, some hundreds of lines of Swift
+  ([`apps/server/macos`](../../apps/server/macos)): the menu, and what
+  starts the server and reads it.
+- **The server, twice**: the release's two macOS programs
+  (`ecran-server-<version>-macos-arm64` and `-amd64`), each the very
+  program the release's list names, under Apple's signature.
+
+The app, the two servers and the image are signed with a Developer ID,
+with the hardened runtime, and notarized; the app and the image each
+carry their ticket, so that either opens on a Mac that reaches nobody.
+The app asks for no entitlement, and is not sandboxed: the server reads
+the folders its owner names, wherever they are.
+
+## What the app does
+
+1. **It makes the records' folder**,
+   `~/Library/Application Support/Ecran Server/records`, for its person
+   alone. The server makes no folder itself
+   ([first-start.md](first-start.md)).
+2. **It starts the server as its own child**, told two things: where
+   the records are (`ECRAN_DATA_DIR`), and the home its owner's list of
+   folders begins at (`HOME`). Nothing the app was itself started with
+   is handed on. Everything else the server is told at its page.
+3. **It reads what the server writes**, from a pipe, a line at a time.
+4. **A first start's word goes to the browser and nowhere else.** The
+   app takes the word from the lines that carry it, opens
+   `http://localhost:32726/?word=…` in the person's browser, and has the
+   word no more. The page shows it in its field; its person chooses a
+   password.
+5. **It says how the server stands** in its menu: starting, running,
+   stopped, or not running and why, in the server's own last words; and
+   that a newer version is out, where the server said so.
+6. **It opens at sign-in**: set so the first time it is opened, shown
+   and switched in its menu, and under the system's Login Items.
+7. **Quit ends the server**: asked first, and ended where it is still
+   there ten seconds later.
+8. **It keeps what the server wrote since its last start** in
+   `~/Library/Logs/Ecran Server/server.log`, for its person to read:
+   the app has no window. Not the word; at most 1 MiB.
+
+## Why each part
+
+- **The server is the app's child, and not a job the system starts.**
+  The system has a way to start a program from inside an app's bundle
+  by itself, and to keep it running. Run both ways, it is the child
+  whose questions carry the app's name: asked as the system's own job,
+  the server's question for the home's network named the program
+  inside, `ecran-server`. And a job of the system's is told its
+  variables and where its output goes by fixed lines inside the signed
+  app, which have no word for a person's home: the server would have to
+  find its own records and write its own log, and its word would be in
+  a file.
+- **The word in a pipe.** Whoever can read the pipe started the server.
+  A file can be read later, by anything that runs as the same person.
+- **The word in the address.** The app cannot type into a browser. An
+  address with a query is what a browser is handed; the page takes it
+  as what stands in a field and as nothing else, tries no word that
+  came so, and writes only what could be a word into the page
+  ([first-start.md](first-start.md)). The word is in the browser's
+  history afterwards: it is taken once, for ten minutes, by a server
+  that had no owner.
+- **Only `localhost` is opened.** The one address the app takes from
+  the server's lines is the one the server writes for its own machine,
+  and it is held to `http://localhost:<a port>/` exactly. Every other
+  address the app opens is that one with a path of the app's own.
+- **What a line means is held strictly, and means little.** A line is
+  the server's sentence whole (its day and time first, where the log
+  writes them) or it is nothing. The most a made-up line can do is put
+  a sentence into the menu: the app never acts on one but to open the
+  server's own page.
+- **No password, no cookie, no request.** The app asks the server
+  nothing: it knows that the server runs from the line that says it
+  listens. What needs the owner is done at the page, by the owner.
+- **A server left behind is ended first.** An app that was ended by
+  force leaves its server running, and a second server beside it is
+  refused by the first one's hold on the records. So before the app
+  starts its server it ends whatever still runs from its own server's
+  file, and nothing else. One app runs at a time: a second one that is
+  opened ends itself before it looks.
+- **One file of the server's sentences.** The lines the app reads are
+  files beside the server's code
+  (`apps/server/core/cmd/ecran-server/testdata/said`). The server's tests
+  hold each to what the server writes, and the app's tests read the
+  same files: a sentence cannot change on one side alone.
+
+## The system's questions
+
+A Mac asks its person before a program may do some things, once, and
+remembers the answer for the app.
+
+| Asked | When | Without it |
+|---|---|---|
+| To find devices on the local network | at the first start | no device finds the server by itself: "This server", at the page, says so, and the address is typed on a device ([finding.md](finding.md)). The server tries again every ten seconds, so an answer given later is enough |
+| A folder in Downloads, Documents or the Desktop, on a drive, on a share | when such a folder is named as the collection's, or walked to in the list | the server is refused the folder, and reads nothing of it |
+| A login item was added | told, not asked | |
+
+A folder under Movies is asked about by no question.
+
+## The image and the release's list
+
+`tools/release.sh mac` makes the image, on a Mac, from a release that
+was built into a folder. It holds each of the two macOS programs to its
+line of the list before it signs it, builds the app from the same
+commit, and writes the image's line into the list, which is then signed
+([releases.md](releases.md)).
+
+**The image is the one line of a list that no second machine wrote.**
+Apple's signature carries the moment it was made, and the key that
+makes it is one person's: the image cannot be built twice to the same
+bytes. So:
+
+- **That the image is the project's** is what the list's signature
+  says, as of every file of a release.
+- **That it is the source** is shown for the six bare programs, by a
+  second machine. Of the image it is not shown: the server inside
+  differs from the list's own program by Apple's signature and by a few
+  bytes at its head that say where the signature is, and nothing here
+  compares the two for a stranger; the app's own program is built by
+  one machine.
+
+## What this does not answer
+
+- **Nothing starts the server before somebody signs in.** A Mac that
+  restarts and waits at its sign-in window runs no server.
+- **A server that ends by itself stays ended** until it is started from
+  the menu, or the app is opened again.
+- **A newer version is installed by hand**: the app is quit, the new
+  one dragged over it, and opened. The records are not in the app.
+- **The records and the lines stay when the app is put in the Trash.**
+- **A second person of the same Mac** who opens the app has a server of
+  their own, on their own records, and the port is the first one's.
+- **The system's firewall**, where it is switched on, may ask whether
+  the app takes connections. Not seen here.

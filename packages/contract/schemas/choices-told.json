@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A device tells choices",
+  "description": "What somebody chose on a device: which subtitles are on by themselves, how they are drawn, whether intros are gone past by themselves, the sound and the subtitles of a film or a series, or that what was chosen for their titles was cleared; and once what the device had of these before the server kept any. Each is kept unless what the server has of the same is as late or later. Something is said: a message with none of these is none.",
+  "type": "object",
+  "anyOf": [
+    {
+      "required": ["subtitles"],
+      "properties": { "subtitles": true }
+    },
+    {
+      "required": ["look"],
+      "properties": { "look": true }
+    },
+    {
+      "required": ["intros"],
+      "properties": { "intros": true }
+    },
+    {
+      "required": ["cleared"],
+      "properties": { "cleared": true }
+    },
+    {
+      "required": ["tracks"],
+      "properties": { "tracks": true }
+    }
+  ],
+  "properties": {
+    "subtitles": { "$ref": "#/$defs/subtitles" },
+    "look": { "$ref": "#/$defs/look" },
+    "intros": { "$ref": "#/$defs/intros" },
+    "cleared": { "$ref": "#/$defs/cleared" },
+    "tracks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": { "$ref": "#/$defs/chosen" }
+    }
+  },
+  "$defs": {
+    "subtitles": {
+      "description": "Which subtitles are on by themselves in a film or a series for which nothing was chosen: those of a language, or none.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["language", "ago"],
+          "properties": {
+            "language": {
+              "description": "The language, without a region: \"en\", \"ro\".",
+              "type": "string",
+              "pattern": "^[a-z]{2,3}$"
+            },
+            "off": false,
+            "ago": { "$ref": "#/$defs/ago" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["off", "ago"],
+          "properties": {
+            "off": { "description": "None: a file plays with its subtitles off.", "const": true },
+            "language": false,
+            "ago": { "$ref": "#/$defs/ago" }
+          }
+        }
+      ]
+    },
+    "look": {
+      "description": "How the subtitles are drawn over the picture.",
+      "type": "object",
+      "required": ["size", "background", "ago"],
+      "properties": {
+        "size": { "description": "How tall the words are.", "enum": ["small", "medium", "large"] },
+        "background": { "description": "A dark box behind the words, for a bright picture.", "type": "boolean" },
+        "ago": { "$ref": "#/$defs/ago" }
+      }
+    },
+    "intros": {
+      "description": "Whether intros are gone past by themselves, with no press.",
+      "type": "object",
+      "required": ["skip", "ago"],
+      "properties": {
+        "skip": { "type": "boolean" },
+        "ago": { "$ref": "#/$defs/ago" }
+      }
+    },
+    "cleared": {
+      "description": "Somebody cleared what was chosen for their titles: the tracks chosen before then are forgotten, on every device. It names no title.",
+      "type": "object",
+      "required": ["ago"],
+      "properties": {
+        "ago": { "$ref": "#/$defs/ago" }
+      }
+    },
+    "chosen": {
+      "description": "What somebody chose to hear and to read for one film, or for a series and so for each of its episodes: a wish for the sound, one for the subtitles, or both. A wish is said in words that find the track's like in another file: a language and a name, never a track's number.",
+      "type": "object",
+      "required": ["ids", "ago"],
+      "anyOf": [
+        {
+          "required": ["audio"],
+          "properties": { "audio": true }
+        },
+        {
+          "required": ["subtitles"],
+          "properties": { "subtitles": true }
+        }
+      ],
+      "properties": {
+        "ids": { "$ref": "#/$defs/ids" },
+        "audio": { "$ref": "#/$defs/sound" },
+        "subtitles": { "$ref": "#/$defs/words" },
+        "ago": { "$ref": "#/$defs/ago" }
+      }
+    },
+    "sound": {
+      "description": "The sound somebody chose.",
+      "type": "object",
+      "properties": {
+        "language": {
+          "description": "The track's language, as a file's tag is brought to one spelling: \"en\", \"ro\", \"pt-br\". Not said where the file did not say.",
+          "type": "string",
+          "pattern": "^[a-z]{2,3}(-[a-z0-9]{1,8}){0,3}$"
+        },
+        "name": {
+          "description": "The track's own name, as the file says it: \"Commentary\", \"Signs & Songs\". It tells two tracks of one language apart. Somebody else's text: a server keeps it as it came, hands it to the devices of the same home or guest, and draws it nowhere. 64 characters at the most, none of them a control character.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]+$"
+        },
+        "channels": {
+          "description": "Sound: how many channels the track has.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "forced": false,
+        "sounds": false,
+        "off": false
+      }
+    },
+    "words": {
+      "description": "The subtitles somebody chose, or that they chose none.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "language": { "$ref": "#/$defs/sound/properties/language" },
+            "name": { "$ref": "#/$defs/sound/properties/name" },
+            "forced": { "description": "Subtitles: only the lines the picture needs, where a foreign language is spoken. Said where it is so.", "const": true },
+            "sounds": { "description": "Subtitles: with the sounds written out, for the hard of hearing. Said where it is so.", "const": true },
+            "channels": false,
+            "off": false
+          }
+        },
+        {
+          "type": "object",
+          "required": ["off"],
+          "properties": {
+            "off": { "description": "The subtitles were chosen away.", "const": true },
+            "language": false,
+            "name": false,
+            "forced": false,
+            "sounds": false,
+            "channels": false
+          }
+        }
+      ]
+    },
+    "ids": {
+      "description": "The ids the title is known by. Version 1 knows IMDb's; an id of another kind is a member that may come.",
+      "type": "object",
+      "required": ["imdb"],
+      "properties": {
+        "imdb": {
+          "description": "IMDb's id: tt and seven to ten digits.",
+          "type": "string",
+          "pattern": "^tt[0-9]{7,10}$"
+        }
+      }
+    },
+    "ago": {
+      "description": "How long ago it was chosen, in whole seconds: 0 for now, ten years at the most. No moment of any clock is said. A server writes when it was by its own clock and a device by its own, so that a clock that is wrong puts no choice before another's.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 315360000
+    }
+  }
+}

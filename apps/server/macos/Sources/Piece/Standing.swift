@@ -1,0 +1,93 @@
+import Foundation
+
+/// How the server stands, as the app knows it from having started it and
+/// from what it wrote.
+public struct Standing: Equatable, Sendable {
+    public enum Server: Equatable, Sendable {
+        case starting
+        case running
+        case stopped
+        /// It did not start, or ended by itself, and why where it said.
+        case ended(String?)
+    }
+
+    public var server: Server = .stopped
+    /// The version that is out, where the server said one is.
+    public var newer: String?
+    /// Whether the app opens when its person signs in.
+    public var atSignIn = false
+    private var why: String?
+
+    public init() {}
+
+    public mutating func started() {
+        server = .starting
+        why = nil
+        newer = nil
+    }
+
+    public mutating func heard(_ said: Said) {
+        switch said {
+        case .listens: server = .running
+        case .newer(let version): newer = version
+        case .refused(let reason): why = reason
+        case .word, .opensAt, .line: break
+        }
+    }
+
+    /// The server's program is over: stopped from the menu, or by itself.
+    public mutating func over(stopped: Bool) {
+        server = stopped ? .stopped : .ended(why)
+    }
+}
+
+/// What the menu says and offers.
+public struct Face: Equatable, Sendable {
+    public enum Does: Equatable, Sendable {
+        case openPage, openVersion, start, stop, atSignIn, showWritten, quit
+    }
+
+    public struct Item: Equatable, Sendable {
+        public let title: String
+        /// Nothing: a line that says something and does nothing.
+        public let does: Does?
+        public var checked = false
+    }
+
+    /// The items in their order; nothing is a line between two groups.
+    public let items: [Item?]
+
+    public init(_ standing: Standing) {
+        var items: [Item?] = []
+        switch standing.server {
+        case .starting: items.append(Item(title: "The server is starting", does: nil))
+        case .running: items.append(Item(title: "The server is running", does: nil))
+        case .stopped: items.append(Item(title: "The server is stopped", does: nil))
+        case .ended(let why):
+            items.append(Item(title: "The server is not running", does: nil))
+            if let why { items.append(Item(title: Self.short(why), does: nil)) }
+        }
+        if let newer = standing.newer {
+            items.append(Item(title: "Version \(newer) is out", does: standing.server == .running ? .openVersion : nil))
+        }
+        items.append(nil)
+        if standing.server == .running {
+            items.append(Item(title: "Open the server's page", does: .openPage))
+        }
+        switch standing.server {
+        case .starting, .running: items.append(Item(title: "Stop the server", does: .stop))
+        case .stopped, .ended: items.append(Item(title: "Start the server", does: .start))
+        }
+        items.append(nil)
+        items.append(Item(title: "Open at sign-in", does: .atSignIn, checked: standing.atSignIn))
+        items.append(Item(title: "Show what the server wrote", does: .showWritten))
+        items.append(nil)
+        items.append(Item(title: "Quit Ecran Server", does: .quit))
+        self.items = items
+    }
+
+    /// A menu's line is short: a long reason is cut, and the file has it whole.
+    static func short(_ text: String) -> String {
+        text.count <= 80 ? text : String(text.prefix(79)) + "\u{2026}"
+    }
+}

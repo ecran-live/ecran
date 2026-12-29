@@ -1,0 +1,34 @@
+{
+  "what": "One whole pairing with nothing left to chance, for the tests of a server's side and of an app's. Every value is hex but the code and the two plain texts.",
+  "suite": "CPACE-X25519-SHA512, the device asking and the server answering; the proofs as the draft's key confirmation; what is sealed, by ChaCha20-Poly1305 with a counter of twelve zero bytes and no added data, under a key made by HKDF-SHA-512 from the session's key, with the session's id as its salt.",
+  "code": "48291357",
+  "channel": "656372616e2070616972696e6720313a2061206465766963652061736b732c20612073657276657220616e7377657273",
+  "session": "000102030405060708090a0b0c0d0e0f",
+  "device": {
+    "scalar": "21b4f4bd9e64ed355c3eb676a28ebedaf6d8f17bdc365995b319097153044080",
+    "message": "30cb2e2aabcf99c5534817eb74d07557bad3a31ce4342b5b6abc150ef7379628"
+  },
+  "server": {
+    "scalar": "848b0779ff415f0af4ea14df9dd1d3c29ac41d836c7808896c4eba19c51ac40a",
+    "message": "fc39eb5dc726502487da786a8a1b4eefccf34e6a0acb024e41bec1a0af8d3023"
+  },
+  "key": "0a765f799726c1adb880008fed0fd2be64d5686b30760af325bd2cacc748d729071783c226ee05dec3cc880771ffaddcc1d324e66b68e15d1f9f1e8042dbdc0b",
+  "proofs": {
+    "server": "5d0b561d40cf4aff5701c92f91154e082816fcf76361d43f76005e5b0fe3990961841825bef8ea54b37cbb81244b342eb220315d7b660df825ca8b76e5f46518",
+    "device": "948c18e9eceaa1200998fc977dba21d2a974fd12cddb7a7f8e2de68c3f2602d9c9568aa60786bc707971070f9c7720643ed966857b0a85aeab1e38149d88c070"
+  },
+  "sealed": {
+    "by_the_device": {
+      "label": "ecran pairing 1: the device, sealed",
+      "key": "02e716438747c45a4b5d945b9eebad5dc8cceaa3f4798f6e3a3d6f7110b5b5f0",
+      "plain": "{\"name\":\"The television\",\"platform\":\"tvos\"}",
+      "sealed": "5045be7949c166f140b83eb17d91b58732ef54b255f9a23523c3bd9930ca692c71071eb4f0161558e365406348054772c17e63bc65b8f78cdbb24f"
+    },
+    "by_the_server": {
+      "label": "ecran pairing 1: the server, sealed",
+      "key": "e38b84f69c7002d62686cce61fdb24e6627280b1fdb895f70e4204fddee5dfab",
+      "plain": "{\"server\":{\"key\":\"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEk9iVDTblXOEkOUHkHMJT8L3sEyt2eLwr_HI95EGeZhDQUTcKXO4PiMK86vGZZ4M-crZREUjbbJagiSoML7NcbA\"},\"credential\":\"YS1tYWRlLXVwLWRldmljZQ.YSBtYWRlLXVwIHNlY3JldCwgb2Ygbm8gZGV2aWNlLi4\"}",
+      "sealed": "f12ab1a427ddf5f3a2b1a1dc14ca5a715a0814e99490fc24c19a88d15e3a0bf31c48740cd4faeb7590e0e964e5b1aa398aba98d4384dd2875edd0f2ec89a8b216c0d815accb2021f745e7f7580b6170228197398ec1382c98150f5e8a343f0265c95716595eff218a77dbb7f6552d9e20e765d984c5296452f491b4a70245ce27804a8059114f9ccf4691104e7bfa4e3c8024f63a75b434e929200be05e1adc4c67eb58eddb12050534cbdf1caa88944aca6853bec92c1cd64677278f869d57648168c5a03acfc8850373c4d98f569bbf4f5b2ca7a2471588bc0cb0864b4dac286a38bcdf8d352e0d4f3a39bc75a838d07"
+    }
+  }
+}

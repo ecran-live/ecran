@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "What there is to go on with",
+  "description": "What a profile has to go on with, as its server says it: the films and episodes left at a second of their length, and of a series whose last play went to its credits the episode after it. The server reads it from the places it keeps of the profile and from its catalogue, and keeps nothing more for it; an app draws each line and words it, in its own language. The order is the server's: a new episode first, the one shown last first; then by the play that was last. A finished film is not here, and neither is a series after whose last play nothing was shown yet. Every word here that is not a number is the catalogue's, or on a server with no catalogue a name read from a file's name, held by the server to one line of what is drawn, of a length. Nothing here says where the catalogue comes from.",
+  "type": "object",
+  "required": ["lines"],
+  "properties": {
+    "lines": {
+      "description": "The lines, in the order they are drawn in: twelve at the most.",
+      "type": "array",
+      "maxItems": 12,
+      "items": { "$ref": "#/$defs/line" }
+    }
+  },
+  "$defs": {
+    "line": {
+      "description": "One film or episode to go on with: what plays, a name and pictures to draw it by, and why it is here.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["title", "pictures", "why", "position", "duration"],
+          "properties": {
+            "title": { "$ref": "#/$defs/title" },
+            "name": { "$ref": "#/$defs/name" },
+            "year": { "$ref": "#/$defs/year" },
+            "pictures": { "$ref": "#/$defs/pictures" },
+            "picture": { "$ref": "#/$defs/picture" },
+            "why": { "description": "It was left at a second of its length, and goes on from there.", "const": "left" },
+            "position": { "description": "Where it stands, in seconds: inside its length.", "$ref": "#/$defs/seconds" },
+            "duration": { "description": "How long it is, in seconds.", "$ref": "#/$defs/seconds" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["title", "pictures", "why"],
+          "properties": {
+            "title": { "$ref": "#/$defs/episode" },
+            "name": { "$ref": "#/$defs/name" },
+            "year": { "$ref": "#/$defs/year" },
+            "pictures": { "$ref": "#/$defs/pictures" },
+            "picture": { "$ref": "#/$defs/picture" },
+            "why": {
+              "description": "\"next\": the episode after the one that was played to its credits last. \"new\": the same, and it was first shown after the day that one was finished: it leads the lines.",
+              "enum": ["next", "new"]
+            },
+            "position": false,
+            "duration": false
+          }
+        }
+      ]
+    },
+    "title": {
+      "description": "What plays: a film, or a series and one of its episodes.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind", "ids"],
+          "properties": {
+            "kind": { "const": "movie" },
+            "ids": { "$ref": "#/$defs/ids" },
+            "season": false,
+            "episode": false
+          }
+        },
+        { "$ref": "#/$defs/episode" }
+      ]
+    },
+    "episode": {
+      "description": "A series and one of its episodes.",
+      "type": "object",
+      "required": ["kind", "ids", "season", "episode"],
+      "properties": {
+        "kind": { "const": "series" },
+        "ids": { "$ref": "#/$defs/ids" },
+        "season": {
+          "description": "The season, in the catalogue's numbering; 0 holds the specials.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9999
+        },
+        "episode": {
+          "description": "The episode, in the catalogue's numbering.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 99999
+        }
+      }
+    },
+    "ids": {
+      "description": "The ids the title is known by. Version 1 knows IMDb's.",
+      "type": "object",
+      "required": ["imdb"],
+      "properties": {
+        "imdb": {
+          "description": "IMDb's id: tt and seven to ten digits.",
+          "type": "string",
+          "pattern": "^tt[0-9]{7,10}$"
+        }
+      }
+    },
+    "name": {
+      "description": "The film's name, or the series', in the language asked for where the catalogue has it so. Absent where the catalogue knows nothing of the title, or could not be asked.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]+$"
+    },
+    "year": { "description": "The year it came out, or began.", "type": "integer", "minimum": 1870, "maximum": 2999 },
+    "pictures": {
+      "description": "The pictures the catalogue has of the film or the series, each asked for at /v1/pictures/<its id>/<the word>. None where the catalogue knows nothing of it.",
+      "type": "array",
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": { "enum": ["poster", "wide", "logo"] }
+    },
+    "picture": {
+      "description": "The catalogue has a picture of the episode itself, asked for at /v1/pictures/<the series' id>/<season>/<episode>. Said where it is so, and not at all otherwise.",
+      "const": true
+    },
+    "seconds": {
+      "description": "Seconds of a film or an episode, which is taken to be 48 hours at the longest.",
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 172800
+    }
+  }
+}

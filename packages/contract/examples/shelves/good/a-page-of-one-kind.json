@@ -1,0 +1,8 @@
+{
+  "shelves": [
+    { "id": "movies-popular", "kind": "movie", "order": "popular" },
+    { "id": "movies-new", "kind": "movie", "order": "new", "year": 2031 },
+    { "id": "movies-top-rated", "kind": "movie", "order": "top-rated" },
+    { "id": "movies-genre-science-fiction", "kind": "movie", "order": "popular", "genre": "science-fiction" }
+  ]
+}

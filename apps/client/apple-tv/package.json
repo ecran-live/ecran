@@ -1,0 +1,15 @@
+{
+  "name": "@ecran/apple-tv",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Ecran's Apple TV app and its Top Shelf extension",
+  "license": "Apache-2.0",
+  "scripts": {
+    "icons": "swift Config/make-icons.swift"
+  },
+  "devDependencies": {
+    "@ecran/apple-kit": "workspace:*",
+    "@ecran/apple-player": "workspace:*",
+    "@ecran/brand": "workspace:*"
+  }
+}

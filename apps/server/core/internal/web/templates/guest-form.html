@@ -1,0 +1,12 @@
+{{define "guest-form"}}
+<label for="name">Their name, as you call them</label>
+<input id="name" name="name" type="text" maxlength="64" autocomplete="off" required value="{{.Name}}">
+<fieldset>
+<legend>What they see</legend>
+<label class="choice"><input name="collection" type="checkbox" value="yes"{{if .Collection}} checked{{end}}> This server's own collection</label>
+{{range .Plugins}}<label class="choice"><input name="plugin" type="checkbox" value="{{.Name}}"{{if .Given}} checked{{end}}> The {{if .File}}file plugin{{else}}plugin{{end}} {{.Name}}</label>
+{{end}}</fieldset>
+<label for="until">Their last day</label>
+<input id="until" name="until" type="date" min="{{.First}}" max="{{.Last}}" aria-describedby="until-help" required value="{{.LastDay}}">
+<p class="help" id="until-help">It ends at four the next morning.</p>
+{{end}}

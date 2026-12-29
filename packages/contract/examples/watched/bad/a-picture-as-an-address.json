@@ -1,0 +1,11 @@
+{
+  "titles": [
+    {
+      "kind": "movie",
+      "ids": { "imdb": "tt0063350" },
+      "name": "Night of the Living Dead",
+      "year": 1968,
+      "pictures": ["https://pictures.example.com/tt0063350.jpg"]
+    }
+  ]
+}

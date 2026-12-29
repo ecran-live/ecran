@@ -1,0 +1,16 @@
+{
+  "kind": "movie",
+  "ids": { "imdb": "tt0063350" },
+  "name": "Night of the Living Dead",
+  "year": 1968,
+  "words": "A group of people hide from the living dead in a farmhouse.",
+  "minutes": 96,
+  "rating": 11,
+  "genres": ["Horror", "Thriller"],
+  "cast": ["Duane Jones", "Judith O'Dea"],
+  "directors": ["George A. Romero"],
+  "writers": ["John A. Russo", "George A. Romero"],
+  "released": "1968-10-04",
+  "countries": ["United States of America"],
+  "pictures": ["poster", "wide", "logo"]
+}

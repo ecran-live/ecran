@@ -1,0 +1,97 @@
+package cpace
+
+import (
+	"crypto/hkdf"
+	"crypto/sha512"
+	json "encoding/json/v2"
+	"os"
+	"testing"
+)
+
+// One whole pairing with nothing left to chance, as the contract's package
+// keeps it. An app's own code for the device's side is held to the same
+// file, so the two sides are held to each other without meeting.
+const pairingFile = "../../../../../packages/contract/vectors/pairing.json"
+
+type sealedVector struct {
+	Label  string `json:"label"`
+	Key    hexed  `json:"key"`
+	Plain  string `json:"plain"`
+	Sealed hexed  `json:"sealed"`
+}
+
+func TestAWholePairingIsTheContracts(t *testing.T) {
+	data, err := os.ReadFile(pairingFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var v struct {
+		Code    string `json:"code"`
+		Channel hexed  `json:"channel"`
+		Session hexed  `json:"session"`
+		Device  struct {
+			Scalar  hexed `json:"scalar"`
+			Message hexed `json:"message"`
+		} `json:"device"`
+		Server struct {
+			Scalar  hexed `json:"scalar"`
+			Message hexed `json:"message"`
+		} `json:"server"`
+		Key    hexed `json:"key"`
+		Proofs struct {
+			Server hexed `json:"server"`
+			Device hexed `json:"device"`
+		} `json:"proofs"`
+		Sealed struct {
+			ByTheDevice sealedVector `json:"by_the_device"`
+			ByTheServer sealedVector `json:"by_the_server"`
+		} `json:"sealed"`
+	}
+	if err := json.Unmarshal(data, &v, json.RejectUnknownMembers(false)); err != nil {
+		t.Fatal(err)
+	}
+	if len(v.Code) != 8 || len(v.Key) != sha512.Size || len(v.Sealed.ByTheServer.Sealed) == 0 {
+		t.Fatalf("the vector was not read whole: %+v", v)
+	}
+	same(t, "the channel", channel, v.Channel)
+
+	asked, err := Ask(v.Code, v.Session, v.Device.Scalar)
+	if err != nil {
+		t.Fatal(err)
+	}
+	same(t, "the device's message", asked, v.Device.Message)
+	answer, server, err := Answer(v.Code, v.Session, asked, v.Server.Scalar)
+	if err != nil {
+		t.Fatal(err)
+	}
+	same(t, "the server's message", answer, v.Server.Message)
+	device, err := Hear(v.Session, v.Device.Scalar, asked, answer)
+	if err != nil {
+		t.Fatal(err)
+	}
+	same(t, "the session's key, at the server", server.key[:], v.Key)
+	same(t, "the session's key, at the device", device.key[:], v.Key)
+	same(t, "the server's proof", server.ServerProof(), v.Proofs.Server)
+	same(t, "the device's proof", device.DeviceProof(), v.Proofs.Device)
+
+	for _, c := range []struct {
+		vector sealedVector
+		label  string
+		seal   func([]byte) []byte
+		open   func([]byte) ([]byte, error)
+	}{
+		{v.Sealed.ByTheDevice, fromDevice, device.SealByDevice, server.OpenFromDevice},
+		{v.Sealed.ByTheServer, fromServer, server.SealByServer, device.OpenFromServer},
+	} {
+		if c.vector.Label != c.label {
+			t.Errorf("the label %q, and the vector's %q", c.label, c.vector.Label)
+		}
+		key, _ := hkdf.Key(sha512.New, v.Key, v.Session, c.label, 32)
+		same(t, "the key of "+c.label, key, c.vector.Key)
+		same(t, "sealed, "+c.label, c.seal([]byte(c.vector.Plain)), c.vector.Sealed)
+		plain, err := c.open(c.vector.Sealed)
+		if err != nil || string(plain) != c.vector.Plain {
+			t.Errorf("opened, %s: %q %v", c.label, plain, err)
+		}
+	}
+}

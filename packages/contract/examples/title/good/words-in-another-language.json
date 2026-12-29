@@ -1,0 +1,10 @@
+{
+  "kind": "movie",
+  "ids": { "imdb": "tt0017136" },
+  "name": "Metropolis",
+  "year": 1927,
+  "words": "Într-un oraș al viitorului, fiul stăpânului coboară printre muncitori.",
+  "minutes": 153,
+  "rating": 8.1,
+  "pictures": ["poster", "wide"]
+}

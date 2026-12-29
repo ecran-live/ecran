@@ -1,0 +1,5 @@
+{
+  "title": { "kind": "movie", "ids": { "imdb": "tt0063350" } },
+  "device": { "address": "192.0.2.20" },
+  "mayDownload": true
+}

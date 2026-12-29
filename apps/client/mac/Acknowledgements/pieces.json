@@ -1,0 +1,25 @@
+{
+  "pieces": [
+    {
+      "name": "Ecran",
+      "does": "this app",
+      "licence": "Apache-2.0",
+      "source": "https://github.com/ecran-live/ecran",
+      "texts": ["ABOUT.txt", "REVISION", "Ecran/NOTICE", "Ecran/LICENSE"]
+    },
+    {
+      "name": "Comfortaa",
+      "does": "the typeface the word ecran is drawn from",
+      "licence": "SIL Open Font License 1.1",
+      "source": "https://github.com/alexeiva/comfortaa",
+      "texts": ["Comfortaa/OFL.txt"]
+    },
+    {
+      "name": "Go",
+      "does": "its arithmetic modulo 2^255 - 19, ported to Swift: under a pairing's proof",
+      "licence": "BSD-3-Clause",
+      "source": "https://go.dev",
+      "texts": ["Go/LICENSE"]
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A device tells lines of a list",
+  "description": "What was done to a profile's list (\"My List\") on a device: a title put on, a title taken off, and once what the device had on its list before the server kept one. Each is kept unless what the server has of the same title is as late or later.",
+  "type": "object",
+  "required": ["lines"],
+  "properties": {
+    "lines": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": { "$ref": "#/$defs/line" }
+    }
+  },
+  "$defs": {
+    "line": {
+      "description": "One film or series of a profile's list (\"My List\"): that it is on the list, or was taken off it, and how long ago. What a device says when somebody puts a title on or takes one off, and what it is told of what was done on the other devices of the same home, or of the same guest. It carries an id and no name of anything. Of two lines of one title the later stands.",
+      "type": "object",
+      "required": ["title", "state", "ago"],
+      "properties": {
+        "title": { "$ref": "#/$defs/title" },
+        "state": { "description": "\"on\": the title is on the list. \"off\": somebody took it off, and a device that still has it takes it off too. A server says so for 30 days, and then the line goes.", "enum": ["on", "off"] },
+        "ago": { "$ref": "#/$defs/ago" }
+      }
+    },
+    "title": {
+      "description": "A film or a series, whole: a list holds no episode.",
+      "type": "object",
+      "required": ["kind", "ids"],
+      "properties": {
+        "kind": { "enum": ["movie", "series"] },
+        "ids": { "$ref": "#/$defs/ids" },
+        "season": false,
+        "episode": false
+      }
+    },
+    "ids": {
+      "description": "The ids the title is known by. Version 1 knows IMDb's; an id of another kind is a member that may come.",
+      "type": "object",
+      "required": ["imdb"],
+      "properties": {
+        "imdb": {
+          "description": "IMDb's id: tt and seven to ten digits.",
+          "type": "string",
+          "pattern": "^tt[0-9]{7,10}$"
+        }
+      }
+    },
+    "ago": {
+      "description": "How long ago it was so, in whole seconds: 0 for now, ten years at the most. No moment of any clock is said. A server writes when it was by its own clock and a device by its own, so that a clock that is wrong puts no line before another's.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 315360000
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{{define "body"}}
+{{with .Catalogue}}<p>The catalogue is what an app shows of a film or a series: its name, what it is about, who is in it, a series' episodes, and its pictures; the shelves an app browses, and what its search finds. This server asks {{.Source}} (The Movie Database) for them, keeps a copy, and hands them to your devices. Your devices ask nobody but this server.</p>
+{{if .Off}}<section class="card">
+<header><h2>{{.Source}}'s key</h2><span class="label">Switched off</span></header>
+<div class="inside">
+<p class="problem" role="note">The catalogue was switched off when the server was started (<code>ECRAN_CATALOGUE=off</code>): the server asks {{.Source}} nothing, and an app shows a title by its name and its year, without pictures. To give a key here, start the server without that variable.{{if .HasKey}} The key given here before is kept and is not used meanwhile.{{end}}</p>
+</div>
+</section>
+{{else if not .HasKey}}<section class="card">
+<header><h2>{{.Source}}'s key</h2><span class="label heed">{{template "icon-heed"}}No key yet</span></header>
+<div class="inside">
+<p>Until the server has a key, an app shows a title by its name and its year, without pictures.</p>
+<p>A key is yours, from {{.Source}}, free for a use that is not commercial. {{.Source}}'s terms are between you and {{.Source}}.</p>
+<ol>
+<li>Make an account at <a href="https://www.themoviedb.org/signup" rel="noreferrer noopener" target="_blank">themoviedb.org</a>.</li>
+<li>In your account's settings, open <strong>API</strong> and ask for a key.</li>
+<li>Copy the <strong>API Read Access Token</strong>, the long one, and paste it here.</li>
+</ol>
+{{template "catalogue-key" $}}
+<p class="quiet">The key is kept in the server's records and sent to {{.Source}} alone. No page shows it again, and no line of the log has it.</p>
+</div>
+</section>
+{{else}}<section class="card">
+<header><h2>{{.Source}}'s key</h2>{{if .Refused}}<span class="label fault">{{template "icon-heed"}}{{.Source}} does not take the key</span>{{else if .Silent}}<span class="label heed">{{template "icon-heed"}}{{.Source}} did not answer</span>{{else if .Heard.IsZero}}<span class="label">Not asked yet</span>{{else}}<span class="label good">{{template "icon-check"}}{{.Source}} answers</span>{{end}}</header>
+<div class="inside">
+{{if .Refused}}<p class="problem" role="alert">{{.Source}} answered that the key is not one of its own, {{at $.Now .Asked}}. An app shows what the server kept before, and a title it has no copy of by its name and its year.</p>
+{{else if .Silent}}<p class="problem" role="alert">The server asked {{.Source}} {{at $.Now .Asked}} and had no answer it could read. It asks again when a device next shows a title, a minute later at the soonest. An app shows what the server kept before.</p>
+{{end}}<p>A key is kept, typed {{at $.Now .Since}}.{{if not .Heard.IsZero}} {{.Source}} last answered {{at $.Now .Heard}}.{{else if .Asked.IsZero}} The server asks {{.Source}} when a device first shows a title.{{end}}</p>
+<details>
+<summary>Type another key</summary>
+{{template "catalogue-key" $}}
+</details>
+</div>
+<footer class="actions"><form method="post" action="/catalogue/key/take-out"><button type="submit">Take the key out</button></form>
+<p>Taking the key out throws the copy away with it, as {{.Source}}'s terms ask.</p></footer>
+</section>
+<section class="card">
+<header><h2>The copy this server keeps</h2></header>
+<ul class="rows whole">
+<li><span class="badge quiet">{{template "icon-file"}}</span><span class="what"><strong>{{.Kept.Titles}} title{{if ne .Kept.Titles 1}}s{{end}}</strong><span>Their words, asked again when a device shows one a day later</span></span></li>
+<li><span class="badge quiet">{{template "icon-collection"}}</span><span class="what"><strong>{{.Kept.Shelves}} {{if eq .Kept.Shelves 1}}shelf{{else}}shelves{{end}}</strong><span>What is popular, new, best rated and trending, a list each language; asked again when a device shows one a day later</span></span></li>
+<li><span class="badge quiet">{{template "icon-catalogue"}}</span><span class="what"><strong>{{.Kept.Pictures}} picture{{if ne .Kept.Pictures 1}}s{{end}}</strong><span>{{.MB}} MB of the {{.MostGB}} GB the copy may take; the pictures shown longest ago go first</span></span></li>
+</ul>
+<footer><form method="post" action="/catalogue/throw-away"><button type="submit">Throw the copy away</button></form>
+<p>Nothing is kept longer than {{.Days}} days after it was fetched: {{.Source}}'s terms allow six months. What a search found is not in the copy: it is held in the server's memory for an hour, and written nowhere.{{if .Folder}} The copy is beside the server's records, in <code>{{.Folder}}</code>.{{end}}</p></footer>
+</section>
+{{end}}<section class="card">
+<header><h2>What {{.Source}} sees</h2></header>
+<div class="inside">
+<p>{{.Source}} is asked from the address your home asks from, with your key, and is told that an Ecran server asks. It is asked for a title by its id when a device of yours is about to show it, and for its pictures; for the lists an app browses, in the language the app speaks; and for the id of each title of a list.</p>
+<p><strong>What somebody types into an app's search is sent to {{.Source}}</strong>, as it is typed, once the typing rests: a search is the one thing of yours that {{.Source}} is told in words. No page of this server and no line of its log has what was typed.</p>
+<p class="quiet">Nothing of a device, a person or a guest is sent, and nothing of what anybody played. Started with <code>ECRAN_CATALOGUE=off</code>, the server asks {{.Source}} nothing.</p>
+</div>
+</section>
+{{end}}{{end}}
+{{define "catalogue-key"}}<form method="post" action="/catalogue/key">
+<label for="key">{{.Catalogue.Source}}'s API Read Access Token</label>
+<input id="key" name="key" type="password" autocomplete="off" maxlength="{{.KeyMost}}" required>
+<label for="password">Your password</label>
+<input id="password" name="password" type="password" autocomplete="current-password" required>
+<button type="submit">Keep the key</button>
+</form>
+{{end}}

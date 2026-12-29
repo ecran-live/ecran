@@ -1,0 +1,13 @@
+{
+  "id": "series-popular",
+  "titles": [
+    {
+      "kind": "series",
+      "ids": { "imdb": "tt0046642" },
+      "name": "Sherlock Holmes",
+      "year": 1954,
+      "words": "Un detectiv și un doctor împart o locuință la Londra.",
+      "pictures": ["poster"]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{{define "body"}}
+<section class="card">
+<header><h2>Service plugins</h2><a class="button" href="/plugins/on">Turn a plugin on</a></header>
+<div class="inside">
+<p>A plugin is a program that whoever runs this server runs beside it. The server asks it what there is to play and what to show on a device's first screen; it never asks the server anything.</p>
+{{if not .Plugins}}<p>No plugin is named. Whoever runs the server names one, with its address and the key the two share, in <code>ECRAN_PLUGINS</code> and <code>ECRAN_PLUGIN_KEYS</code>, and starts the server again.</p>
+{{end}}</div>
+{{if .Plugins}}<ul class="rows whole">
+{{range .Plugins}}<li><span class="badge quiet">{{template "icon-plugins"}}</span><span class="what"><strong>{{.Name}}</strong><span>{{if .Address}}{{.Address}}{{end}}{{if not .Named}} no longer named by whoever runs the server{{end}}{{with .On}}, asked for {{range $i, $kind := .Kinds}}{{if $i}}, {{end}}{{$kind}}{{end}}{{end}}</span>{{with .Failed}}<span class="problem-line">{{.Why}} ({{at $.Now .At}})</span>{{end}}</span><span class="end">{{if not .On}}<span class="label">Off</span>{{else if .Failed}}<span class="label fault">{{template "icon-heed"}}Did not answer</span>{{else}}<span class="label good">{{template "icon-check"}}On</span>{{end}}{{if .On}}<form method="post" action="/plugins/take-out"><input name="name" type="hidden" value="{{.Name}}"><button type="submit">Take out</button></form>{{end}}</span></li>
+{{end}}</ul>
+<footer>A plugin that is taken out is asked nothing from its next question on, and the versions it gave end.</footer>
+{{end}}</section>
+<div class="lead"><h2>File plugins</h2>{{if .FilesOn}}<a class="button" href="/plugins/file">Add a file plugin</a>{{end}}</div>
+<p>A file plugin is one file of JavaScript that gives rows for a device's first screen. Somebody else wrote it. The server runs it where it reaches no file and no network, and fetches for it only from the sites you approved it for.</p>
+{{if not .FilesOn}}<p class="problem" role="note">File plugins are switched off by whoever runs this server, in <code>ECRAN_FILE_PLUGINS</code>. None is taken, asked or shown.</p>
+{{end}}{{range .Files}}<section class="card" id="file-{{.Name}}">
+<header><h3>{{.Name}} <span class="quiet">version <code>{{.Version}}</code></span></h3>{{if not $.FilesOn}}<span class="label">Switched off</span>{{else if .Shadowed}}<span class="label">Not asked</span>{{else if .Why}}<span class="label fault">{{template "icon-heed"}}Did not answer</span>{{else if .Asked.At.IsZero}}<span class="label">Not asked yet</span>{{else}}<span class="label good">{{template "icon-check"}}Answers</span>{{end}}</header>
+<div class="inside">
+<dl>
+<dt>Fetches from</dt><dd>{{range $i, $host := .Hosts}}{{if $i}}, {{end}}<code>{{$host}}</code>{{else}}nowhere{{end}}</dd>
+<dt>Approved</dt><dd>{{at $.Now .Since}}</dd>
+<dt>Its rows</dt><dd>{{if .Shadowed}}not asked{{else if .Asked.At.IsZero}}not asked yet{{else}}{{range .Asked.Rows}}<details><summary>{{.Name}} <span class="quiet">{{len .Titles}} title{{if ne (len .Titles) 1}}s{{end}}</span></summary>{{range .Titles}}{{.IMDb}} <span class="quiet">{{.Kind}}{{if .Name}}, {{.Name}}{{end}}{{if .Year}} ({{.Year}}){{end}}</span><br>{{end}}</details>{{else}}none{{end}}<span class="quiet">as it answered {{at $.Now .Asked.At}}</span>{{end}}</dd>
+</dl>
+{{if .Shadowed}}<p class="problem-line">A plugin named {{.Name}} is named by whoever runs this server, so this file is neither asked nor shown. Take it out; the plugin cannot be turned on while it is kept.</p>
+{{else}}{{if .Why}}<p class="problem-line">{{.Why}} ({{at $.Now .Asked.WhyAt}}){{if .Asked.Rows}} What it answered before is still shown.{{end}}</p>
+{{end}}{{if .Left}}<p class="problem-line">The server left out some of what it answered:</p>
+<ul>
+{{range .Left}}<li>{{.}}</li>
+{{end}}</ul>
+{{end}}{{if .Back}}<div class="copy">
+<label for="back-{{.Name}}">To have it mended, paste this back to whoever wrote it</label>
+<textarea id="back-{{.Name}}" class="said" rows="8" spellcheck="false" readonly>{{.Back}}</textarea>
+</div>
+{{end}}{{if and $.FilesOn (not .Asked.Next.IsZero)}}<p class="quiet">The server asks it again {{at $.Now .Asked.Next}}.</p>
+{{end}}{{end}}</div>
+<footer class="actions">
+{{if and $.FilesOn (not .Shadowed)}}<form method="post" action="/plugins/file/try"><input name="name" type="hidden" value="{{.Name}}"><button type="submit">Try it</button></form>
+{{end}}<form method="post" action="/plugins/file/take-out"><input name="name" type="hidden" value="{{.Name}}"><button type="submit">Take out</button></form>
+</footer>
+</section>
+{{else}}<p>No file plugin is kept.</p>
+{{end}}{{if .Files}}<p class="quiet note">Trying a file asks it now, and may take a minute. The server asks each by itself too: a little after it starts, and every six hours. A file that is taken out is asked no more and shown to nobody, and its text is kept no longer.</p>
+{{end}}{{end}}

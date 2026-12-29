@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The profiles a device is shown",
+  "description": "The profiles of whose the device is: the home's, or those under its guest, the first kept first. None yet is an empty list: a device then says its own.",
+  "type": "object",
+  "required": ["profiles"],
+  "properties": {
+    "profiles": { "type": "array", "maxItems": 6, "items": { "$ref": "#/$defs/profile" } }
+  },
+  "$defs": {
+    "profile": {
+      "type": "object",
+      "required": ["id", "name", "colour"],
+      "properties": {
+        "id": {
+          "description": "What the profile is known by among those a device is shown. A device made it: the first profile of every device has the id everyone, so that it is one on all of them, and any other a random one.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,36}$"
+        },
+        "name": {
+          "description": "What its people call it: one line of text, with no space at either end, of at most 40 characters as this counts them. An app keeps a name to 20 as a person counts them: a letter with its marks, or a picture made of several parts, is more than one here. No other profile the device is shown has it, capitals not told apart.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]([^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]*[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029])?$"
+        },
+        "colour": {
+          "description": "Which of an app's colours its picture has, from 0.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "picture": {
+          "description": "Which of an app's pictures it has, by that picture's name. Without one, or with a name an app does not know, an app draws the first letter of the profile's name.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "rows": [{ "id": "library/new", "name": "New", "titles": [{ "kind": "movie", "name": "Nosferatu" }] }],
+  "partial": false
+}

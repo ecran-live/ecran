@@ -1,0 +1,3 @@
+# The release's own programs, put here for the moment a setup is built
+# (tools/release.sh), and in no commit.
+*.exe

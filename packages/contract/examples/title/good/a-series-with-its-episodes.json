@@ -1,0 +1,28 @@
+{
+  "kind": "series",
+  "ids": { "imdb": "tt0046642" },
+  "name": "Sherlock Holmes",
+  "year": 1954,
+  "until": 1955,
+  "words": "The detective and his friend take cases in London.",
+  "minutes": 27,
+  "genres": ["Mystery"],
+  "pictures": ["poster"],
+  "seasons": [
+    { "number": 0, "episodes": [{ "number": 1, "picture": false }] },
+    {
+      "number": 1,
+      "episodes": [
+        {
+          "number": 1,
+          "name": "The Case of the Cunningham Heritage",
+          "words": "The two meet, and take their first case.",
+          "aired": "1954-10-18",
+          "minutes": 27,
+          "picture": true
+        },
+        { "number": 2, "name": "The Case of Lady Beryl", "aired": "1954-10-25", "picture": false }
+      ]
+    }
+  ]
+}

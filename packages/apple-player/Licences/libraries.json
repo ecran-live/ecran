@@ -1,0 +1,182 @@
+{
+  "built": "MPVKit 1.1.0-n9.0.2",
+  "source": "https://github.com/mpvkit/MPVKit",
+  "libraries": [
+    {
+      "name": "MPVKit",
+      "does": "builds the libraries below for Apple's devices, with its patches to mpv",
+      "licence": "LGPL-3.0",
+      "version": "1.1.0-n9.0.2",
+      "source": "https://github.com/mpvkit/MPVKit",
+      "texts": ["LGPL-3.0.txt", "GPL-3.0.txt"]
+    },
+    {
+      "name": "mpv",
+      "does": "the player",
+      "licence": "LGPL-2.1-or-later",
+      "version": "0.41.0",
+      "source": "https://github.com/mpv-player/mpv",
+      "texts": ["mpv.txt", "LGPL-2.1.txt"]
+    },
+    {
+      "name": "FFmpeg",
+      "does": "reads and decodes",
+      "licence": "LGPL-3.0-or-later, as built here",
+      "version": "9.0.2",
+      "source": "https://github.com/FFmpeg/FFmpeg",
+      "texts": ["FFmpeg.txt", "LGPL-3.0.txt", "GPL-3.0.txt", "LGPL-2.1.txt"]
+    },
+    {
+      "name": "libplacebo",
+      "does": "draws the picture",
+      "licence": "LGPL-2.1-or-later",
+      "version": "7.360.1",
+      "source": "https://github.com/haasn/libplacebo",
+      "texts": ["LGPL-2.1.txt"]
+    },
+    {
+      "name": "libass",
+      "does": "subtitles",
+      "licence": "ISC",
+      "version": "0.17.5",
+      "source": "https://github.com/libass/libass",
+      "texts": ["libass.txt"]
+    },
+    {
+      "name": "FreeType",
+      "does": "the subtitles' glyphs",
+      "licence": "FreeType License",
+      "version": "2.14.3",
+      "source": "https://github.com/freetype/freetype",
+      "texts": ["FreeType.txt", "FreeType-FTL.txt"]
+    },
+    {
+      "name": "HarfBuzz",
+      "does": "shapes text",
+      "licence": "MIT (the \"Old MIT\" text)",
+      "version": "14.2.0",
+      "source": "https://github.com/harfbuzz/harfbuzz",
+      "texts": ["HarfBuzz.txt"]
+    },
+    {
+      "name": "FriBidi",
+      "does": "right-to-left text",
+      "licence": "LGPL-2.1",
+      "version": "1.0.16",
+      "source": "https://github.com/fribidi/fribidi",
+      "texts": ["LGPL-2.1.txt"]
+    },
+    {
+      "name": "libunibreak",
+      "does": "breaks lines",
+      "licence": "Zlib",
+      "version": "6.1",
+      "source": "https://github.com/adah1972/libunibreak",
+      "texts": ["libunibreak.txt"]
+    },
+    {
+      "name": "GnuTLS",
+      "does": "TLS",
+      "licence": "LGPL-2.1-or-later",
+      "version": "3.8.11",
+      "source": "https://github.com/gnutls/gnutls",
+      "texts": ["LGPL-2.1.txt"]
+    },
+    {
+      "name": "Nettle and Hogweed",
+      "does": "GnuTLS's cryptography",
+      "licence": "LGPL-3.0-or-later or GPL-2.0-or-later; taken here under the first",
+      "version": "3.10",
+      "source": "https://git.lysator.liu.se/nettle/nettle",
+      "texts": ["Nettle.txt", "LGPL-3.0.txt", "GPL-3.0.txt"]
+    },
+    {
+      "name": "GMP",
+      "does": "GnuTLS's arithmetic",
+      "licence": "LGPL-3.0-or-later or GPL-2.0-or-later; taken here under the first",
+      "version": "6.2.1",
+      "source": "https://github.com/alisw/GMP",
+      "texts": ["GMP.txt", "LGPL-3.0.txt", "GPL-3.0.txt"]
+    },
+    {
+      "name": "dav1d",
+      "does": "AV1",
+      "licence": "BSD-2-Clause",
+      "version": "1.5.3",
+      "source": "https://github.com/videolan/dav1d",
+      "texts": ["dav1d.txt"]
+    },
+    {
+      "name": "uavs3d",
+      "does": "AVS3",
+      "licence": "BSD-3-Clause",
+      "version": "its main branch, as MPVKit's build took it",
+      "source": "https://github.com/uavs3/uavs3d",
+      "texts": ["uavs3d.txt"]
+    },
+    {
+      "name": "libdovi",
+      "does": "Dolby Vision metadata",
+      "licence": "MIT",
+      "version": "3.3.2",
+      "source": "https://github.com/quietvoid/dovi_tool",
+      "texts": ["libdovi.txt"]
+    },
+    {
+      "name": "libbluray",
+      "does": "a disc's structure",
+      "licence": "LGPL-2.1",
+      "version": "1.4.0",
+      "source": "https://code.videolan.org/videolan/libbluray",
+      "texts": ["LGPL-2.1.txt"]
+    },
+    {
+      "name": "uchardet",
+      "does": "guesses a subtitle file's encoding",
+      "licence": "MPL-1.1, GPL-2.0-or-later or LGPL-2.1-or-later",
+      "version": "0.0.8",
+      "source": "https://gitlab.freedesktop.org/uchardet/uchardet",
+      "texts": ["uchardet.txt"]
+    },
+    {
+      "name": "Little CMS",
+      "does": "colour",
+      "licence": "MIT",
+      "version": "2.17",
+      "source": "https://github.com/mm2/Little-CMS",
+      "texts": ["LittleCMS.txt"]
+    },
+    {
+      "name": "MoltenVK, with SPIRV-Cross",
+      "does": "Vulkan over Metal",
+      "licence": "Apache-2.0",
+      "version": "1.4.2",
+      "source": "https://github.com/KhronosGroup/MoltenVK",
+      "texts": ["Apache-2.0.txt"]
+    },
+    {
+      "name": "Shaderc, with glslang and SPIRV-Tools",
+      "does": "compiles shaders",
+      "licence": "Apache-2.0; glslang BSD-3-Clause and others",
+      "version": "2025.5",
+      "source": "https://github.com/google/shaderc",
+      "texts": ["Apache-2.0.txt", "glslang.txt"]
+    },
+    {
+      "name": "OpenSSL",
+      "does": "fetched with the package; FFmpeg here uses GnuTLS",
+      "licence": "Apache-2.0",
+      "version": "3.3.5",
+      "source": "https://github.com/openssl/openssl",
+      "texts": ["Apache-2.0.txt"]
+    },
+    {
+      "name": "LuaJIT",
+      "does": "what mpv runs its own scripts in, linked on a Mac alone; the player starts none of them",
+      "licence": "MIT",
+      "version": "2.1.1784580905",
+      "source": "https://github.com/LuaJIT/LuaJIT",
+      "texts": ["LuaJIT.txt"]
+    }
+  ]
+}

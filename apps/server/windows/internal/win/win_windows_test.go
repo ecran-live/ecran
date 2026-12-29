@@ -1,0 +1,136 @@
+//go:build windows
+
+package win
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"syscall"
+	"testing"
+)
+
+// These run where Windows is: on the CI's machines, and on nobody's own.
+// Each writes under a name of its own, and takes it away.
+
+func TestTheRegistryIsWrittenReadAndTakenAway(t *testing.T) {
+	path := fmt.Sprintf(`Software\Ecran Server test %d`, os.Getpid())
+	t.Cleanup(func() { DeleteKey(path) })
+	if _, there := Text(path, "a text"); there {
+		t.Fatal("a value is there before it was written")
+	}
+	if err := SetText(path, "a text", `"C:\Program Files\x y.exe" word`); err != nil {
+		t.Fatal(err)
+	}
+	if err := SetNumber(path+`\under`, "a number", 28227); err != nil {
+		t.Fatal(err)
+	}
+	if text, there := Text(path, "a text"); !there || text != `"C:\Program Files\x y.exe" word` {
+		t.Fatalf("read back: %q, %v", text, there)
+	}
+	if n, there := Number(path+`\under`, "a number"); !there || n != 28227 {
+		t.Fatalf("read back: %d, %v", n, there)
+	}
+	// A text is no number, and a number no text.
+	if _, there := Number(path, "a text"); there {
+		t.Fatal("a text was read as a number")
+	}
+	if err := DeleteValue(path, "a text"); err != nil {
+		t.Fatal(err)
+	}
+	if _, there := Text(path, "a text"); there {
+		t.Fatal("a value that was taken out is there")
+	}
+	if err := DeleteValue(path, "a text"); err != nil {
+		t.Fatalf("a value that is out already: %v", err)
+	}
+	// A key goes with all under it, and one that is gone is gone.
+	if err := DeleteKey(path); err != nil {
+		t.Fatal(err)
+	}
+	if _, there := Number(path+`\under`, "a number"); there {
+		t.Fatal("a key that was taken out still holds its values")
+	}
+	if err := DeleteKey(path); err != nil {
+		t.Fatalf("a key that is out already: %v", err)
+	}
+}
+
+func TestTheSystemsFolderIsWindowsOwnWord(t *testing.T) {
+	// A variable that names another folder is not believed.
+	t.Setenv("SystemRoot", `C:\somewhere else`)
+	t.Setenv("windir", `C:\somewhere else`)
+	system, err := SystemDirectory()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tool := range []string{"netsh.exe", "cmd.exe", "PING.EXE"} {
+		if info, err := os.Stat(filepath.Join(system, tool)); err != nil || !info.Mode().IsRegular() {
+			t.Fatalf("%s is not in %s: %v", tool, system, err)
+		}
+	}
+}
+
+func TestOneProgramHoldsAName(t *testing.T) {
+	name := fmt.Sprintf(`Local\ecran-server-test-%d`, os.Getpid())
+	if Runs(name) {
+		t.Fatal("a name nobody took is held")
+	}
+	if !OnlyOne(name) {
+		t.Fatal("the first to take a name is not the only one")
+	}
+	if !Runs(name) || OnlyOne(name) {
+		t.Fatal("a name that is held can be taken again")
+	}
+}
+
+func TestAStartMenusLineIsWritten(t *testing.T) {
+	at := filepath.Join(t.TempDir(), "Ecran Server test.lnk")
+	self, _ := os.Executable()
+	if err := Shortcut(at, self, "a test's own line"); err != nil {
+		t.Fatal(err)
+	}
+	written, err := os.ReadFile(at)
+	// What Windows' shell writes begins with the length of its head, 76,
+	// and its own number for such a file.
+	if err != nil || len(written) < 76 || written[0] != 0x4C || written[4] != 0x01 || written[5] != 0x14 || written[6] != 0x02 {
+		t.Fatalf("the line: %d bytes, %v", len(written), err)
+	}
+}
+
+func TestAMarkIsAddedWhereThereIsATray(t *testing.T) {
+	if Find("Shell_TrayWnd") == 0 {
+		t.Skip("this machine shows no taskbar: there is no tray to add a mark to")
+	}
+	window, err := NewWindow(fmt.Sprintf("ecran-server-test-%d", os.Getpid()), func(hwnd syscall.Handle, msg uint32, w, l uintptr) uintptr {
+		return Default(hwnd, msg, w, l)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer Destroy(window.Handle)
+	if window.TrayMadeAnew == 0 {
+		t.Fatal("Windows named no message for a tray made anew")
+	}
+	if err := AddMark(window.Handle, WMApp+1, "Ecran Server, a test"); err != nil {
+		t.Fatal(err)
+	}
+	RemoveMark(window.Handle)
+	// The window is found by its class by another of the app, and no
+	// longer once it is gone.
+	if Find(fmt.Sprintf("ecran-server-test-%d", os.Getpid())) != window.Handle {
+		t.Fatal("the window is not found by its class")
+	}
+}
+
+func TestThisProgramIsPutIntoAJob(t *testing.T) {
+	// The test's own program, with every child of it: the tests of the
+	// server as a child (internal/child) hold what the job is for on the
+	// CI's machines, where a release's setup is installed and ended.
+	if os.Getenv("ECRAN_TEST_JOB") == "" {
+		t.Skip("a job ends everything this program started when it ends: run by itself")
+	}
+	if err := DieTogether(); err != nil {
+		t.Fatal(err)
+	}
+}

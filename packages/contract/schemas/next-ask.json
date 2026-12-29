@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A device asks what plays next",
+  "description": "A film or a series, to be told what its Play means for a profile; or a series and one of its episodes, to be told what follows that episode. It is sent in the request's body, so that no address that a proxy writes down holds what somebody watches.",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": ["title"],
+      "properties": {
+        "title": {
+          "description": "A film: what its Play means.",
+          "type": "object",
+          "required": ["kind", "ids"],
+          "properties": {
+            "kind": { "const": "movie" },
+            "ids": { "$ref": "#/$defs/ids" },
+            "season": false,
+            "episode": false
+          }
+        },
+        "after": false,
+        "language": { "$ref": "#/$defs/language" }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["title"],
+      "properties": {
+        "title": {
+          "description": "A series: what its Play means, or with \"after\" what follows an episode of it.",
+          "type": "object",
+          "required": ["kind", "ids"],
+          "properties": {
+            "kind": { "const": "series" },
+            "ids": { "$ref": "#/$defs/ids" },
+            "season": false,
+            "episode": false
+          }
+        },
+        "after": {
+          "description": "An episode of the series: the answer is the one that follows it.",
+          "type": "object",
+          "required": ["season", "episode"],
+          "properties": {
+            "season": {
+              "description": "The season, in the catalogue's numbering; 0 holds the specials.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9999
+            },
+            "episode": {
+              "description": "The episode, in the catalogue's numbering.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 99999
+            }
+          }
+        },
+        "language": { "$ref": "#/$defs/language" }
+      }
+    }
+  ],
+  "$defs": {
+    "ids": {
+      "description": "The ids the title is known by. Version 1 knows IMDb's.",
+      "type": "object",
+      "required": ["imdb"],
+      "properties": {
+        "imdb": {
+          "description": "IMDb's id: tt and seven to ten digits.",
+          "type": "string",
+          "pattern": "^tt[0-9]{7,10}$"
+        }
+      }
+    },
+    "language": {
+      "description": "The language the app speaks, two small letters: the one it asked for the title's page in, so that the server reads the same copy. Without it, English.",
+      "type": "string",
+      "pattern": "^[a-z]{2}$"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "One version, by its reference",
+  "description": "What a device sends to ask where a version's parts are, and to say that it began to play: the reference it was handed with the version, as it was handed.",
+  "type": "object",
+  "required": ["play"],
+  "properties": {
+    "play": {
+      "description": "The version's reference, which the server sealed for this device: handed back whole to ask about the version, and not to be read. Base64 in the alphabet that is safe in an address, without padding.",
+      "type": "string",
+      "minLength": 54,
+      "maxLength": 2048,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    }
+  }
+}

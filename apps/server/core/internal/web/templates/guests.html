@@ -1,0 +1,15 @@
+{{define "body"}}
+<div class="lead"><p>A guest is somebody you let in, until a day you choose, to play what you choose. Their devices change nothing here.</p>{{if .Guests}}<a class="button main" href="/guests/new">Let a guest in</a>{{end}}</div>
+{{if .Guests}}<section class="card">
+<ul class="rows">
+{{range .Guests}}<li><span class="badge quiet">{{template "icon-guests"}}</span><span class="what"><strong><a href="/guests/{{.ID}}">{{.Name}}</a></strong><span>{{len .Devices}} device{{if ne (len .Devices) 1}}s{{end}}{{if .Invited}}, a link waits to be used{{end}}</span></span><span class="end">{{if .Over}}<span class="label heed">{{template "icon-heed"}}Their last day is over</span>{{else if lt .Left 0}}<span>until this morning</span>{{else}}<span>until {{onDay $.Now .LastDay}}{{template "days-left" .}}</span>{{end}}<form method="post" action="/guests/take-back"><input name="id" type="hidden" value="{{.ID}}"><button type="submit">Take back</button></form></span></li>
+{{end}}</ul>
+<footer>A guest who is taken back is gone with their link and every device of theirs, and what they play ends at once.</footer>
+</section>
+{{else}}<section class="card"><div class="empty">
+<span class="badge">{{template "icon-guests"}}</span>
+<h3>Nobody is let in yet.</h3>
+<p>A guest has a name, what they see, and a last day. Their device is paired by a link you send, or by the code it shows.</p>
+<a class="button main" href="/guests/new">Let a guest in</a>
+</div></section>
+{{end}}{{end}}

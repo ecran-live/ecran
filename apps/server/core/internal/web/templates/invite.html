@@ -1,0 +1,24 @@
+{{define "body"}}
+{{if eq .Pairing "paired"}}
+<p class="told good" role="status">{{template "icon-check"}}<span><strong>{{.Paired.Name}}</strong> plays from <strong>{{.ServerName}}</strong> now. This link is used up: for another device, ask for another link.</span></p>
+<p>If that is not your device, tell whoever invited you.</p>
+{{else}}
+<p>Somebody lets you play from their server, <strong>{{.ServerName}}</strong>, at <strong>{{.Address}}</strong>.</p>
+<p class="quiet">This server keeps the names of the profiles made on your devices, and for each what it watched, where it stopped, a list of what was played, when and on which of your devices, what is on its list, and the sound and the subtitles it chose. Its owner's pages show the names and how many titles and plays, never which. The server's own files hold them unencrypted.</p>
+{{if eq .Pairing "stands"}}
+<p class="told" role="status">{{template "icon-wait"}}<span>Waiting for the device that shows this code. It asks the server every few seconds, so this takes a moment.</span></p>
+{{else if eq .Pairing "unanswered"}}
+<p class="problem" role="alert">No device showed that code. After a code that did not match, a device shows a new one: read it again.</p>
+{{end}}
+<ol class="numbered" role="list">
+<li><span>Open Ecran on your device, and give it this address: <strong>{{.Address}}</strong></span></li>
+<li><span>It shows a code of {{.CodeDigits}} digits. Type it here.</span></li>
+</ol>
+<form method="post">
+<label for="code">The code on your device</label>
+<input id="code" name="code" type="text" inputmode="numeric" autocomplete="off" pattern="[0-9 \-]*" maxlength="16" aria-describedby="code-help" required{{if ne .Pairing "stands"}} autofocus{{end}}>
+<p class="help" id="code-help">This link pairs one device. Type only a code you read on a screen of your own.</p>
+<button type="submit">Pair</button>
+</form>
+{{end}}
+{{end}}

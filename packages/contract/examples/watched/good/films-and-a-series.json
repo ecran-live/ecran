@@ -1,0 +1,19 @@
+{
+  "titles": [
+    {
+      "kind": "movie",
+      "ids": { "imdb": "tt0063350" },
+      "name": "Night of the Living Dead",
+      "year": 1968,
+      "pictures": ["poster", "wide"]
+    },
+    {
+      "kind": "series",
+      "ids": { "imdb": "tt0046642" },
+      "name": "Sherlock Holmes",
+      "year": 1954,
+      "pictures": ["poster", "wide", "logo"]
+    },
+    { "kind": "movie", "ids": { "imdb": "tt0017136" }, "name": "Metropolis", "year": 1927, "pictures": ["poster"] }
+  ]
+}

@@ -1,0 +1,56 @@
+{{define "layout"}}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{{if .Refresh}}<meta http-equiv="refresh" content="{{.Refresh}}">
+{{end}}<title>{{.Title}} · Ecran</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+{{if .Ways}}<a class="skip" href="#page">To the page</a>
+<div class="shell">
+<nav class="side" aria-label="This server's pages">
+<a class="lockup" href="/">{{template "tile"}}{{template "word"}}<span class="unseen">Ecran</span></a>
+{{with .Shell}}{{if .Name}}<a class="server" href="/server"><strong>{{.Name}}</strong>{{if eq .Finding "found"}}<span class="state good">{{template "icon-check"}}Found on your network</span>{{else if eq .Finding "hindered"}}<span class="state heed">{{template "icon-heed"}}Not found on your network</span>{{else if eq .Finding "alone"}}<span class="state">On this machine alone</span>{{else if eq .Finding "off"}}<span class="state">Not announced</span>{{else}}<span class="state">Trying its name</span>{{end}}</a>
+{{end}}{{end}}<ul class="ways">
+<li><a href="/"{{if eq .At "overview"}} aria-current="page"{{end}}>{{template "icon-overview"}}Overview</a></li>
+<li><a href="/devices"{{if eq .At "devices"}} aria-current="page"{{end}}>{{template "icon-devices"}}Devices</a></li>
+<li><a href="/guests"{{if eq .At "guests"}} aria-current="page"{{end}}>{{template "icon-guests"}}Guests</a></li>
+<li><a href="/people"{{if eq .At "people"}} aria-current="page"{{end}}>{{template "icon-people"}}People</a></li>
+<li><a href="/collection"{{if eq .At "collection"}} aria-current="page"{{end}}>{{template "icon-collection"}}Collection{{template "asks" index .Shell.Asks "collection"}}</a></li>
+<li><a href="/catalogue"{{if eq .At "catalogue"}} aria-current="page"{{end}}>{{template "icon-catalogue"}}Catalogue{{template "asks" index .Shell.Asks "catalogue"}}</a></li>
+<li><a href="/plugins"{{if eq .At "plugins"}} aria-current="page"{{end}}>{{template "icon-plugins"}}Plugins{{template "asks" index .Shell.Asks "plugins"}}</a></li>
+<li><a href="/server"{{if eq .At "server"}} aria-current="page"{{end}}>{{template "icon-server"}}This server{{template "asks" index .Shell.Asks "server"}}</a></li>
+</ul>
+<ul class="ways foot">
+<li><a href="/password"{{if eq .At "password"}} aria-current="page"{{end}}>{{template "icon-password"}}Password</a></li>
+<li><form method="post" action="/sign-out"><button type="submit">{{template "icon-out"}}Sign out</button></form></li>
+</ul>
+</nav>
+<main class="page" id="page">
+<h1>{{.Title}}</h1>
+{{if .Error}}<p class="problem" role="alert">{{.Error}}</p>{{end}}
+<div class="matter{{if .Wide}} wide{{end}}">
+{{template "body" .}}
+</div>
+</main>
+</div>
+<nav class="bar" aria-label="This server's pages, at a phone's width">
+<a href="/"{{if eq .At "overview"}} aria-current="page"{{end}}>{{template "icon-overview"}}Overview</a>
+<a href="/devices"{{if eq .At "devices"}} aria-current="page"{{end}}>{{template "icon-devices"}}Devices</a>
+<a href="/guests"{{if eq .At "guests"}} aria-current="page"{{end}}>{{template "icon-guests"}}Guests</a>
+<a href="/collection"{{if eq .At "collection"}} aria-current="page"{{end}}>{{template "icon-collection"}}Collection{{template "asks" index .Shell.Asks "collection"}}</a>
+<a href="/#more"{{if or (eq .At "people") (eq .At "catalogue") (eq .At "plugins") (eq .At "server") (eq .At "password")}} aria-current="page"{{end}}>{{template "icon-more"}}More{{template "asks" index .Shell.Asks "more"}}</a>
+</nav>
+{{else}}<main class="alone">
+<p class="lockup">{{template "tile"}}{{template "word"}}<span class="unseen">Ecran</span></p>
+<div class="matter">
+<h1>{{.Title}}</h1>
+{{if .Error}}<p class="problem" role="alert">{{.Error}}</p>{{end}}
+{{template "body" .}}
+</div>
+</main>
+{{end}}</body>
+</html>
+{{end}}

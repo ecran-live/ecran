@@ -1,0 +1,20 @@
+# Made by a tool, never by hand (its README says how): a review shows that it
+# changed, and not its eight megabytes. It is the tool's bytes in every
+# checkout: no line of it is ended another way for a system.
+apps/server/core/internal/adapters/box/qjs/qjs.go linguist-generated=true -text
+
+# A shell script is run as its bytes stand: a line ended another way is a
+# command that is not found.
+tools/*.sh text eol=lf
+
+# What a package carries is run and read on Linux as its bytes stand,
+# whichever system checked it out, and is the same bytes in every build.
+apps/server/core/internal/linux/files/* text eol=lf
+
+# The app for Windows' picture and words as the linker takes them: written by
+# a program of the repository's own, and held to its bytes by a test.
+apps/server/windows/cmd/ecran-server-windows/*.syso -text
+
+# Run by Windows' own shell, which reads a line ended either way: the same
+# bytes in every checkout.
+tools/*.ps1 text eol=lf

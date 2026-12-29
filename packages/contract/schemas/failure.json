@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Failure",
+  "description": "Every answer that is not the one asked for. The word is for the app, which shows words of its own for it; new words may come, and an app shows one it does not know as a failure.",
+  "type": "object",
+  "required": ["error"],
+  "properties": {
+    "error": {
+      "type": "object",
+      "required": ["word"],
+      "properties": {
+        "word": {
+          "description": "So far: \"not-found\" (nothing answers at that path), \"refused\" (the server does not take the request as it came), \"not-paired\" (the request carries no credential, or one that is no device's of this server: the device is paired again), \"not-encrypted\" (a device's question or a play came over plain HTTP: a device speaks to its server encrypted, held to the key it was handed), \"failed\" (something inside the server went wrong), \"unavailable\" (a plugin was asked and none answered, in time or as it should, or the catalogue's source was and did not), \"ended\" (a version's reference is past its day, its plugin was taken out, or the version is gone: the device asks what there is to play again), \"not-yet\" (the plugin does not have a version's bytes yet: the device asks again after Retry-After) \"busy\" (the device, or the guest whose it is, has two versions playing already, or a guest asked more than a guest may: the device asks again after Retry-After) and \"guest-over\" (the device is a guest's whose last day has ended: it keeps its credential, since the owner may give the guest another day), \"taken\" (another profile the device is shown has that name: the device asks which there are, and goes on with that one), \"full\" (the home, or the guest, has as many profiles as one may have), \"no-catalogue\" (the server has no catalogue to ask, its owner having given it no key or switched it off, and its own folders hold nothing of what was asked of: an app draws a title by the name and the year it has, without pictures).",
+          "type": "string",
+          "pattern": "^[a-z]+(-[a-z]+)*$",
+          "maxLength": 64
+        }
+      }
+    }
+  }
+}

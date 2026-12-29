@@ -1,0 +1,24 @@
+{
+  "series": [
+    {
+      "kind": "series",
+      "ids": { "imdb": "tt0046642" },
+      "name": "Sherlock Holmes",
+      "year": 1954,
+      "words": "A detective and a doctor share rooms in London.",
+      "pictures": ["poster"]
+    }
+  ],
+  "movies": [
+    {
+      "kind": "movie",
+      "ids": { "imdb": "tt0063350" },
+      "name": "Night of the Living Dead",
+      "year": 1968,
+      "words": "Seven people shut themselves in a farmhouse.",
+      "rating": 7.6,
+      "pictures": ["poster", "wide"]
+    },
+    { "kind": "movie", "ids": { "imdb": "tt0017136" }, "name": "Metropolis", "pictures": [] }
+  ]
+}

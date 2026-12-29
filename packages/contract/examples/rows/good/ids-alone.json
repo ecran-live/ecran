@@ -1,0 +1,10 @@
+{
+  "rows": [
+    {
+      "id": "lists/watched-now",
+      "name": "Watched now",
+      "titles": [{ "kind": "series", "ids": { "imdb": "tt0108778" } }]
+    }
+  ],
+  "partial": true
+}

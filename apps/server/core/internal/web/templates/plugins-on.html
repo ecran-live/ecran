@@ -1,0 +1,21 @@
+{{define "body"}}
+<p class="problem" role="note"><strong>A plugin is a program on your machine. It can do what any program there can, and it is told every title this server's people open.</strong> The server cannot confine it: it tells it as little as it can, and takes from it only answers of their kind. Turn on only a plugin you know.</p>
+{{if .Offers}}
+{{range .Offers}}
+<section class="card">
+<header><span class="badge quiet">{{template "icon-plugins"}}</span><h2>{{.Name}}</h2>{{if .Err}}<span class="label fault">{{template "icon-heed"}}Could not be asked</span>{{else if and .On (not .Again)}}<span class="label good">{{template "icon-check"}}On</span>{{else}}<span class="label">Off</span>{{end}}</header>
+<div class="inside">
+<p class="quiet">{{.Address}}</p>
+{{if .Err}}<p class="problem-line">{{.Err}}</p>{{else}}
+<p>It says it is <strong>{{.About.Name}}</strong>{{if .About.Version}}, version {{.About.Version}}{{end}}, and answers: {{range $i, $kind := .About.Kinds}}{{if $i}}, {{end}}{{$kind}}{{else}}nothing this server asks{{end}}.</p>
+{{if .About.Kinds}}{{if or (not .On) .Again}}
+<form method="post" action="/plugins/on"><input name="name" type="hidden" value="{{.Name}}"><button type="submit">{{if .On}}Turn it on again, to ask all of these{{else}}Turn it on{{end}}</button></form>
+{{else}}<p class="quiet">It is on.</p>{{end}}{{end}}
+{{end}}
+</div>
+</section>
+{{end}}
+{{else}}
+<p>No plugin is named. Whoever runs the server names one in <code>ECRAN_PLUGINS</code>.</p>
+{{end}}
+{{end}}

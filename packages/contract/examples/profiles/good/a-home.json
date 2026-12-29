@@ -1,0 +1,6 @@
+{
+  "profiles": [
+    { "id": "everyone", "name": "Everyone", "colour": 0 },
+    { "id": "3F2504E0-4F89-41D3-9A0C-0305E82C3301", "name": "Ana", "colour": 3, "picture": "fox" }
+  ]
+}

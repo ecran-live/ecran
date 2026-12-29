@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A paired device, as the server knows it",
+  "description": "What the server answers a device that asks who it is to it. An app asks this to learn whether its credential still stands.",
+  "type": "object",
+  "required": ["name", "since"],
+  "properties": {
+    "name": {
+      "description": "The name the device gave when it was paired.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "platform": { "description": "The word it gave for what it runs.", "type": "string", "pattern": "^[a-z]{2,16}$" },
+    "since": {
+      "description": "When it was paired, in UTC.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+    },
+    "guest": {
+      "description": "True where the device is a guest's: the server's owner let somebody in, and this is a device of theirs. Not said of a device of the home's own. An app says to a guest what the server keeps of them.",
+      "type": "boolean"
+    }
+  }
+}

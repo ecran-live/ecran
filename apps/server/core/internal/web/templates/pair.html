@@ -1,0 +1,39 @@
+{{define "body"}}
+{{if eq .Pairing "stands"}}
+<p class="told" role="status">{{template "icon-wait"}}<span>Waiting for the device that shows this code. It asks the server every few seconds, so this takes a moment.</span></p>
+{{else if eq .Pairing "paired"}}
+<p class="told good" role="status">{{template "icon-check"}}<span>Paired: <strong>{{.Paired.Name}}</strong>{{if .Paired.Platform}} <span class="quiet">{{.Paired.Platform}}</span>{{end}}. {{with .Paired.Guest}}It is a device of your guest, <a href="/guests/{{.}}">{{index $.GuestNames .}}</a>. {{end}}If that is not the device you meant, <a href="/devices">take it back</a>.</span></p>
+{{else if eq .Pairing "unanswered"}}
+<p class="problem" role="alert">No device showed that code. After a code that did not match, a device shows a new one: read it again.</p>
+{{end}}
+<div class="sides">
+<section class="card">
+<header><h2>On the device</h2></header>
+<div class="inside">
+<ol class="numbered" role="list">
+<li><span>Open Ecran on the device.</span></li>
+<li><span>{{if eq .Shell.Finding "found"}}It finds this server on your network, as <strong>{{.Shell.Name}}</strong>. Choose it.{{else}}Choose this server there, or give it the server's address, which <a href="/server">This server</a> says.{{end}}</span></li>
+<li><span>It shows a code of {{.CodeDigits}} digits. Type it here.</span></li>
+</ol>
+<div class="problem with" role="note">{{template "icon-heed"}}<p><strong>Type only a code you read yourself, on a screen of your own, or one a guest of yours reads to you.</strong> Whoever's device shows the code you type can play what this server has.</p></div>
+</div>
+</section>
+<section class="card">
+<header><h2>Here</h2></header>
+<div class="inside">
+<form method="post" action="/devices/pair">
+<label for="code">The code on the device</label>
+<input id="code" name="code" type="text" inputmode="numeric" autocomplete="off" pattern="[0-9 \-]*" maxlength="16" aria-describedby="code-help" required{{if ne .Pairing "stands"}} autofocus{{end}}>
+<p class="help" id="code-help">{{.CodeDigits}} digits, as the device shows them.</p>
+{{if .AnyGuest}}<label for="guest">Whose device it is</label>
+<select id="guest" name="guest" required>
+<option value="">Choose</option>
+<option value="mine">Mine</option>
+{{range .Guests}}{{if not .Over}}<option value="{{.ID}}">{{.Name}}'s, my guest</option>
+{{end}}{{end}}</select>
+{{end}}<button type="submit">Pair</button>
+</form>
+</div>
+</section>
+</div>
+{{end}}

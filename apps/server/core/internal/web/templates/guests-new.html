@@ -1,0 +1,11 @@
+{{define "body"}}
+<section class="card">
+<div class="inside">
+<form class="narrow" method="post" action="/guests/new">
+{{template "guest-form" .GuestForm}}
+<button type="submit">Let them in</button>
+</form>
+</div>
+<footer>A plugin you turn on later is not theirs until you say so here.</footer>
+</section>
+{{end}}

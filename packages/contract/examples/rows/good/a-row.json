@@ -1,0 +1,19 @@
+{
+  "rows": [
+    {
+      "id": "library/out-of-copyright",
+      "name": "Out of copyright",
+      "titles": [
+        { "kind": "movie", "ids": { "imdb": "tt0013442" }, "name": "Nosferatu", "year": 1922, "here": true },
+        {
+          "kind": "movie",
+          "ids": { "imdb": "tt0063350" },
+          "name": "Night of the Living Dead",
+          "year": 1968,
+          "here": false
+        }
+      ]
+    }
+  ],
+  "partial": false
+}

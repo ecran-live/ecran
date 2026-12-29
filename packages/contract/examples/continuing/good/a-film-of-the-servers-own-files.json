@@ -1,0 +1,13 @@
+{
+  "lines": [
+    {
+      "title": { "kind": "movie", "ids": { "imdb": "tt0063350" } },
+      "name": "Night of the Living Dead",
+      "year": 1968,
+      "pictures": [],
+      "why": "left",
+      "position": 2400,
+      "duration": 5760
+    }
+  ]
+}

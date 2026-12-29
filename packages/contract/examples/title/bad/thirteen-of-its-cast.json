@@ -1,0 +1,30 @@
+{
+  "kind": "movie",
+  "ids": { "imdb": "tt0063350" },
+  "name": "Night of the Living Dead",
+  "year": 1968,
+  "words": "A group of people hide from the living dead in a farmhouse.",
+  "minutes": 96,
+  "rating": 7.6,
+  "genres": ["Horror", "Thriller"],
+  "cast": [
+    "Person 0",
+    "Person 1",
+    "Person 2",
+    "Person 3",
+    "Person 4",
+    "Person 5",
+    "Person 6",
+    "Person 7",
+    "Person 8",
+    "Person 9",
+    "Person 10",
+    "Person 11",
+    "Person 12"
+  ],
+  "directors": ["George A. Romero"],
+  "writers": ["John A. Russo", "George A. Romero"],
+  "released": "1968-10-04",
+  "countries": ["United States of America"],
+  "pictures": ["poster", "wide", "logo"]
+}

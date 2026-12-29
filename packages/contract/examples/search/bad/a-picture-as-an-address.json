@@ -1,0 +1,14 @@
+{
+  "series": [],
+  "movies": [
+    {
+      "kind": "movie",
+      "ids": { "imdb": "tt0063350" },
+      "name": "Night of the Living Dead",
+      "year": 1968,
+      "words": "Seven people shut themselves in a farmhouse.",
+      "rating": 7.6,
+      "pictures": ["https://image.example.com/poster.jpg"]
+    }
+  ]
+}

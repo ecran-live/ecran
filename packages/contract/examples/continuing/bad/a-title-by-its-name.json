@@ -1,0 +1,13 @@
+{
+  "lines": [
+    {
+      "title": "Night of the Living Dead",
+      "name": "Night of the Living Dead",
+      "year": 1968,
+      "pictures": ["poster", "wide"],
+      "why": "left",
+      "position": 3180,
+      "duration": 5760
+    }
+  ]
+}

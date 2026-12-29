@@ -1,0 +1,13 @@
+{
+  "name": "prizes",
+  "version": "0.3.1",
+  "kinds": [
+    "rows"
+  ],
+  "hosts": [
+    "lists.example.org",
+    "films.example.com",
+    "a-b.archive.example.net",
+    "xn--bcher-kva.example"
+  ]
+}

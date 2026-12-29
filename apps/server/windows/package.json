@@ -1,0 +1,14 @@
+{
+  "name": "@ecran/server-windows",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The server on Windows: the app in the tray that starts it and installs itself, a Go module that asks for no other, with this file so that the workspace runs its tests with the others",
+  "license": "Apache-2.0",
+  "scripts": {
+    "test": "go test -race ./...",
+    "lint": "unformatted=$(gofmt -l .); if [ -n \"$unformatted\" ]; then echo \"gofmt would change: $unformatted\"; exit 1; fi; go vet ./... && GOOS=windows GOARCH=amd64 go vet ./... && GOOS=windows GOARCH=arm64 go vet ./..."
+  },
+  "devDependencies": {
+    "@ecran/brand": "workspace:*"
+  }
+}

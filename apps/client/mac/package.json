@@ -1,0 +1,18 @@
+{
+  "name": "@ecran/mac",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Ecran's Mac app",
+  "license": "Apache-2.0",
+  "scripts": {
+    "icons": "swift Config/make-icons.swift",
+    "e2e": "UITests/run.sh",
+    "e2e:kit": "UITests/kit.sh"
+  },
+  "devDependencies": {
+    "@ecran/apple-kit": "workspace:*",
+    "@ecran/apple-player": "workspace:*",
+    "@ecran/brand": "workspace:*",
+    "@ecran/server": "workspace:*"
+  }
+}

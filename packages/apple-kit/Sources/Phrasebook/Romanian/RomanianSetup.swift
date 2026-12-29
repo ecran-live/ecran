@@ -1,0 +1,38 @@
+struct RomanianSetup: SetupPhrases {
+    let device: RomanianDevice
+
+    let connectToYourServer = "Conectează-te la serverul tău"
+    let connect = "Conectează"
+
+    let onYourNetwork = "În rețeaua ta"
+    let lookingForServers = "Se caută servere…"
+    var noServerFoundYet: String { "Încă nu s-a găsit niciun server. Trebuie să fie pornit și în aceeași rețea cu \(device.acest)." }
+    let typeAnAddress = "Scrie o adresă"
+    func asking(_ who: String) -> String { "Se întreabă \(who)…" }
+    let notAnAddress = "Aceasta nu este o adresă. O adresă are patru numere cu puncte între ele, ca aceea cu care se deschide pagina serverului."
+    func needsHTTPS(_ host: String) -> String { "\(host) nu este în rețeaua ta de acasă. O adresă din afara ei trebuie să înceapă cu https://" }
+    func noServer(at who: String) -> String { "Niciun server Ecran nu răspunde la \(who)." }
+    func speaksAnother(at who: String) -> String { "Serverul de la \(who) are altă versiune decât cea pe care o înțelege aplicația. Actualizează-l pe cel mai vechi dintre ele." }
+    func notByThatName(_ host: String) -> String { "Serverul nu răspunde la numele \(host). Scrie adresa lui în numere." }
+
+    var pairThisDevice: String { "Asociază \(device.acest)" }
+    /// On an iPhone or an iPad the page is opened on the device itself.
+    var onAPhoneOrComputerOpen: String { device.kind.isTouched ? "Într-un browser, deschide" : "Pe un telefon sau calculator, deschide" }
+    // The server's page is in English: its words stand as they are there.
+    let thenTypeThisCode = "Conectează-te, alege Devices, apoi Pair a device, și scrie acest cod"
+    let ifYouWereInvited = "Te-a invitat cineva? Scrie-l pe pagina deschisă de linkul primit."
+    let orPointACamera = "Sau îndreaptă camera telefonului aici"
+    let waitingForTheCode = "Se așteaptă scrierea codului"
+    let thatWasAnotherCode = "Serverul a primit alt cod. Iată unul nou."
+    func notAnswering(_ who: String) -> String { "\(who) nu răspunde. Pagina continuă să întrebe." }
+    let chooseAnotherServer = "Alege alt server"
+    let openTheServersPage = "Deschide pagina serverului"
+    let copyTheCode = "Copiază codul"
+    let codeCopied = "Copiat"
+
+    func noLongerPaired(with who: String) -> String { "\(device.acestFirst) nu mai este asociat cu \(who)" }
+    let whyNoLongerPaired = "A fost scos din lista de dispozitive a serverului. Asociază-l din nou ca să vizionezi mai departe; ce ai vizionat este tot aici."
+    func anotherAnswers(for who: String) -> String { "Alt server răspunde în locul lui \(who)" }
+    var whyAnotherAnswers: String { "\(device.acestFirst) nu a fost asociat cu el și nu i-a trimis nimic. Dacă al tău a fost instalat din nou, asociază din nou. Dacă nu, verifică la ce rețea este conectat \(device.acest)." }
+    let pairAgain = "Asociază din nou"
+}

@@ -1,0 +1,32 @@
+{{define "body"}}
+{{with .Shown}}
+<p>The file says its name is <code>{{.Name}}</code> and its version <code>{{.Version}}</code>.</p>
+{{if .Hosts}}<section class="card" role="note">
+<header class="heed">{{template "icon-heed"}}<h2><strong>This file wants to ask {{if eq (len .Hosts) 1}}this site{{else}}these sites{{end}}:</strong></h2></header>
+<ul class="rows whole">
+{{range $host := .Hosts}}<li><span class="badge quiet">{{template "icon-site"}}</span><span class="what"><strong><code>{{$host}}</code></strong></span>{{range $.Shown.Fresh}}{{if eq . $host}}<span class="end"><span class="label heed">{{template "icon-heed"}}New</span></span>{{end}}{{end}}</li>
+{{end}}</ul>
+<div class="inside">
+<p>{{if eq (len .Hosts) 1}}That site{{else}}Each of them{{end}} will see your home's address on the internet, and when this server asks. The server fetches for this file from there, and from nowhere else.</p>
+<p>Whose a site is, the end of its name says: <code>films.example.org.lists.example.net</code> is a site of <code>lists.example.net</code>, whatever it begins with.</p>
+{{if .Fresh}}<p><strong>{{if eq (len .Fresh) 1}}One site is new{{else}}{{len .Fresh}} sites are new{{end}}:</strong> the file of this name that you approved before did not ask {{range $i, $host := .Fresh}}{{if $i}}, {{end}}<code>{{$host}}</code>{{end}}.</p>
+{{end}}</div>
+</section>
+{{else}}<p>It names no site: the server fetches nothing for it.</p>
+{{end}}{{with .Replaces}}<p>It takes the place of <code>{{.Name}}</code>, version <code>{{.Version}}</code>, which you approved {{at $.Now .Since}} for {{range $i, $host := .Hosts}}{{if $i}}, {{end}}<code>{{$host}}</code>{{else}}no site{{end}}.</p>
+{{end}}<p>Nobody has read this file for you. The server runs it where it reaches no file and no network of its own, for a minute at a time, and tells it the day and nothing else. What it answers is shown on the first screen of your devices, and of the guests you let see it.</p>
+<section class="card">
+<header><h2>Keep it</h2></header>
+<div class="inside">
+<form method="post" action="/plugins/file/approve">
+<label for="text">The file, as it will be kept</label>
+<textarea id="text" name="text" rows="10" spellcheck="false" readonly>{{.Text}}</textarea>
+<label for="password">Your password</label>
+<input id="password" name="password" type="password" autocomplete="current-password" required>
+<input name="hash" type="hidden" value="{{.Hash}}">
+<div class="do"><button type="submit">Approve it</button><a class="button" href="/plugins">Do not keep it</a></div>
+</form>
+</div>
+</section>
+{{end}}
+{{end}}

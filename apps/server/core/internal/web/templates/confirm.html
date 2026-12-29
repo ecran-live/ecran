@@ -1,0 +1,13 @@
+{{define "body"}}
+<section class="card">
+<div class="inside">
+<p>What you are about to do changes who can reach this server, or shows what is on its machine, so the server asks for your password again.</p>
+<form class="narrow" method="post" action="/confirm">
+<label for="password">Your password</label>
+<input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
+<input name="then" type="hidden" value="{{.Then}}">
+<button type="submit">Go on</button>
+</form>
+</div>
+</section>
+{{end}}

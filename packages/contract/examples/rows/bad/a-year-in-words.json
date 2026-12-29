@@ -1,0 +1,10 @@
+{
+  "rows": [
+    {
+      "id": "library/new",
+      "name": "New",
+      "titles": [{ "kind": "movie", "ids": { "imdb": "tt0013442" }, "year": "1922" }]
+    }
+  ],
+  "partial": false
+}

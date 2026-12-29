@@ -1,0 +1,1090 @@
+/* The owner's pages. One file, and everything the pages look like is in
+   it: the policy lets a page take its style from here and from nowhere
+   else, no style on an element, no picture and no font fetched. */
+
+:root {
+  color-scheme: light dark;
+
+  /* The brand's four colours (packages/brand), and what the pages need
+     beside them: a button's ground, a link and the three states are the
+     brand's too, held equal to it by a test. Each is said once for a light ground and once for a dark
+     one; the reader's system chooses. A test holds every pair that is read
+     against another to what a reader needs to tell them apart. */
+  --violet: #8b5cf6;
+  --indigo: #4338ca;
+  --ink: #15152a;
+  --white: #ffffff;
+
+  --ground: light-dark(#f5f4fb, #0d0d1a);
+  --surface: light-dark(#ffffff, #15152a);
+  --sunk: light-dark(#eeecf8, #1c1c36);
+  --line: light-dark(#dddbec, #2a2a48);
+  /* The edge of a thing that is typed into or chosen: it has to be seen. */
+  --edge: light-dark(#85839c, #6f6e8f);
+  --text: light-dark(#15152a, #f3f2fb);
+  --quiet: light-dark(#5b5a72, #a9a8c2);
+  /* The violet as it is stands too near both grounds for small words, and
+     for white words on it: a button's ground is deeper, a link is the
+     indigo on light and a lighter violet on dark. */
+  --button: #724fe7;
+  --button-held: #6443d8;
+  --link: light-dark(#4338ca, #b495f9);
+  --tint: light-dark(#efeafe, #231f47);
+
+  /* What is well, what asks to be heeded, and what went wrong. None is
+     ever said by its colour alone: a shape or a rule beside it, and its
+     own words. */
+  --good: light-dark(#047857, #34d399);
+  --good-tint: light-dark(#e3f6ee, #12302c);
+  --heed: light-dark(#a14908, #fbbf24);
+  --heed-tint: light-dark(#fdf1dc, #33291a);
+  --fault: light-dark(#b91c1c, #f87171);
+  --fault-tint: light-dark(#fde8e8, #3a1c26);
+
+  --corner: 0.75rem;
+  --corner-small: 0.5rem;
+  font: 0.9375rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--text);
+}
+a {
+  color: var(--link);
+  text-underline-offset: 0.15em;
+}
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}
+svg {
+  display: block;
+  flex: none;
+}
+.icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Words for whoever does not see the drawing beside them. */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A way past the ways, to the page itself, for whoever goes through a
+   page by its keys: it is seen once it is reached. */
+.skip {
+  position: absolute;
+  top: -4rem;
+  left: 0.75rem;
+  z-index: 1;
+  padding: 0.5rem 0.875rem;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: var(--corner-small);
+  color: var(--text);
+  font-weight: 550;
+}
+.skip:focus {
+  top: 0.75rem;
+}
+
+/* The mark and the word, as the brand draws them. */
+.lockup {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0;
+  color: var(--text);
+  text-decoration: none;
+}
+.lockup .tile {
+  width: 2rem;
+  height: 2rem;
+}
+.lockup .word {
+  width: auto;
+  height: 1.05rem;
+  fill: currentColor;
+}
+
+/* The ways round the owner's pages at the left, the page at the right. */
+.shell {
+  display: grid;
+  grid-template-columns: 15.5rem 1fr;
+  min-height: 100vh;
+}
+.side {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  height: 100vh;
+  padding: 1.25rem 0.75rem;
+  overflow-y: auto;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+}
+.side .lockup {
+  padding: 0 0.5rem;
+}
+/* Which server this is, and whether devices find it: on every page. */
+.server {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--corner-small);
+  color: var(--text);
+  text-decoration: none;
+}
+.server:hover {
+  border-color: var(--link);
+}
+.server strong {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--quiet);
+  font-size: 0.8125rem;
+}
+.state.good {
+  color: var(--good);
+}
+.state.heed {
+  color: var(--heed);
+}
+.state .icon {
+  width: 0.95rem;
+  height: 0.95rem;
+  stroke-width: 2.25;
+}
+.ways {
+  display: grid;
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ways a,
+.ways button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 2.25rem;
+  margin: 0;
+  padding: 0.375rem 0.75rem;
+  border: 0;
+  border-radius: var(--corner-small);
+  background: none;
+  color: var(--quiet);
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.ways a:hover,
+.ways button:hover {
+  background: var(--sunk);
+  color: var(--text);
+}
+.ways a[aria-current="page"] {
+  background: var(--tint);
+  color: var(--text);
+}
+.ways a[aria-current="page"] .icon {
+  color: var(--link);
+}
+.ways form {
+  display: block;
+  margin: 0;
+}
+/* On a way, how many things behind it ask for the owner. */
+.asks {
+  min-width: 1.25rem;
+  margin-left: auto;
+  padding: 0 0.375rem;
+  background: var(--heed-tint);
+  border-radius: 1rem;
+  color: var(--heed);
+  font-size: 0.75rem;
+  font-weight: 650;
+  line-height: 1.25rem;
+  text-align: center;
+}
+.side .foot {
+  margin-top: auto;
+}
+
+.page {
+  width: 100%;
+  max-width: 72rem;
+  padding: 2rem 2.5rem 4rem;
+}
+h1 {
+  margin: 0 0 1.5rem;
+  font-size: 1.625rem;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+/* A page that stands alone: the first start, the sign-in, a guest's link. */
+.alone {
+  display: grid;
+  gap: 1.5rem;
+  justify-items: center;
+  padding: 3rem 1rem;
+}
+.alone .matter {
+  width: 100%;
+  max-width: 30rem;
+  padding: 1.75rem 1.75rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--corner);
+}
+.alone h1 {
+  margin-bottom: 1rem;
+  font-size: 1.375rem;
+}
+
+/* What a page says: sentences, lists and forms, a line no longer
+   than is read with ease. */
+.matter {
+  max-width: 46rem;
+}
+/* A page laid out in columns takes the screen's width. */
+.matter.wide {
+  max-width: none;
+}
+.matter p,
+.matter ul,
+.matter ol,
+.matter dl,
+.matter pre {
+  margin: 0 0 1rem;
+}
+h2 {
+  margin: 2rem 0 0.75rem;
+  font-size: 1.125rem;
+  font-weight: 650;
+}
+h3 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1rem;
+  font-weight: 650;
+}
+.quiet {
+  color: var(--quiet);
+}
+code {
+  font: 0.85em ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  overflow-wrap: anywhere;
+}
+dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.375rem 1.25rem;
+}
+dt {
+  color: var(--quiet);
+}
+dd {
+  margin: 0;
+  min-width: 0;
+}
+
+/* What asks to be heeded is set apart, and what went wrong more so. */
+.problem {
+  max-width: 46rem;
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--heed-tint);
+  border-left: 0.25rem solid var(--heed);
+  border-radius: var(--corner-small);
+}
+.problem[role="alert"] {
+  background: var(--fault-tint);
+  border-left-color: var(--fault);
+}
+.problem > :last-child {
+  margin-bottom: 0;
+}
+.problem-line {
+  padding-left: 0.5rem;
+  border-left: 0.25rem solid var(--heed);
+  font-size: 0.875rem;
+}
+/* With its shape before it. */
+.problem.with {
+  display: flex;
+  align-items: start;
+  gap: 0.75rem;
+}
+.problem.with .icon {
+  margin-top: 0.125rem;
+  color: var(--heed);
+}
+/* What the server says of a thing that goes on, or that went well. */
+.told,
+.matter .told {
+  display: flex;
+  align-items: start;
+  gap: 0.625rem;
+  max-width: 46rem;
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--tint);
+  border-radius: var(--corner-small);
+}
+.told .icon {
+  margin-top: 0.125rem;
+  color: var(--link);
+}
+.told.good {
+  background: var(--good-tint);
+}
+.told.good .icon {
+  color: var(--good);
+}
+/* What is done one thing after another, each with its number. */
+.numbered,
+.matter .numbered {
+  display: grid;
+  gap: 0.625rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.numbered > li {
+  display: flex;
+  align-items: start;
+  gap: 0.75rem;
+  counter-increment: step;
+}
+.numbered > li::before {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  background: var(--tint);
+  border-radius: 50%;
+  color: var(--link);
+  font-size: 0.75rem;
+  font-weight: 650;
+  content: counter(step);
+}
+.numbered > li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* A form: a label over its field, one thing under another. */
+form {
+  display: grid;
+  gap: 0.375rem;
+  margin: 1.5rem 0;
+}
+label {
+  margin-top: 0.5rem;
+  font-weight: 550;
+}
+form > label:first-child {
+  margin-top: 0;
+}
+/* A form of a few short fields is no wider than they are read with ease. */
+form.narrow {
+  max-width: 26rem;
+}
+/* What is said of a field, under it. */
+.help,
+.matter .help {
+  margin: 0;
+  color: var(--quiet);
+  font-size: 0.8125rem;
+}
+/* What a form does, and beside it the way out of it. */
+.do {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+.do button {
+  margin: 0;
+}
+.do .button {
+  min-height: 2.5rem;
+}
+input,
+select,
+textarea {
+  min-height: 2.5rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: var(--corner-small);
+  color: var(--text);
+  font: inherit;
+}
+.alone input,
+.alone select,
+.card input,
+.card select,
+.card textarea {
+  background: var(--ground);
+}
+input[type="checkbox"] {
+  width: 1.125rem;
+  height: 1.125rem;
+  min-height: 0;
+  padding: 0;
+  accent-color: var(--button);
+}
+textarea {
+  font: 0.85rem/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  resize: vertical;
+}
+button {
+  justify-self: start;
+  min-height: 2.5rem;
+  margin-top: 0.75rem;
+  padding: 0.5rem 1rem;
+  background: var(--button);
+  border: 1px solid transparent;
+  border-radius: var(--corner-small);
+  color: var(--white);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:hover {
+  background: var(--button-held);
+}
+.alone button {
+  justify-self: stretch;
+}
+fieldset {
+  display: grid;
+  gap: 0.375rem;
+  margin: 1rem 0 0;
+  padding: 0.5rem 0.875rem 0.875rem;
+  border: 1px solid var(--line);
+  border-radius: var(--corner-small);
+}
+legend {
+  padding: 0 0.375rem;
+  font-weight: 550;
+}
+.choice {
+  display: flex;
+  gap: 0.625rem;
+  align-items: center;
+  margin: 0;
+  font-weight: 400;
+}
+#code {
+  font: 600 1.625rem/1.2 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  letter-spacing: 0.15em;
+}
+
+/* A thing done to one row, or at a card's foot: quieter than a page's
+   own. */
+.rows form,
+.card > footer form {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+}
+.rows button,
+.card > footer button {
+  min-height: 2rem;
+  margin: 0;
+  padding: 0.25rem 0.625rem;
+  background: var(--surface);
+  border-color: var(--edge);
+  color: var(--text);
+  font-size: 0.8125rem;
+  font-weight: 550;
+}
+.rows button:hover,
+.card > footer button:hover {
+  background: var(--sunk);
+}
+.rows input {
+  width: 9.5rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.5rem;
+}
+.card > footer.actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+/* What is copied, and what somebody else said: as text, each its own box. */
+pre {
+  padding: 0.625rem 0.875rem;
+  background: var(--sunk);
+  border-radius: var(--corner-small);
+  font-size: 0.85rem;
+  overflow-x: auto;
+}
+.copy {
+  display: grid;
+  gap: 0.375rem;
+  margin: 1rem 0;
+}
+.said {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.link {
+  padding: 0.625rem 0.875rem;
+  background: var(--sunk);
+  border-radius: var(--corner-small);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+summary {
+  cursor: pointer;
+}
+.folders {
+  padding-left: 1.25rem;
+  overflow-wrap: anywhere;
+}
+.folders li {
+  padding: 0.15rem 0;
+}
+
+/* A link that is a thing to do, drawn as one. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.25rem;
+  padding: 0.375rem 0.875rem;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: var(--corner-small);
+  color: var(--text);
+  font-weight: 550;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.button:hover {
+  background: var(--sunk);
+}
+.button.main {
+  background: var(--button);
+  border-color: transparent;
+  color: var(--white);
+}
+.button.main:hover {
+  background: var(--button-held);
+}
+
+/* A state in a word, with a shape before it where it is not a plain one. */
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.0625rem 0.5rem;
+  background: var(--sunk);
+  border-radius: 1rem;
+  color: var(--quiet);
+  font-size: 0.75rem;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.label.good {
+  background: var(--good-tint);
+  color: var(--good);
+}
+.label.heed {
+  background: var(--heed-tint);
+  color: var(--heed);
+}
+.label.fault {
+  background: var(--fault-tint);
+  color: var(--fault);
+}
+.label .icon {
+  width: 0.8rem;
+  height: 0.8rem;
+  stroke-width: 2.5;
+}
+
+/* The first page: the server at a glance, in numbers and then in cards. */
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin: 0 0 1rem;
+}
+.number {
+  display: grid;
+  gap: 0.25rem;
+  align-content: start;
+  padding: 1rem 1.125rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--corner);
+  color: inherit;
+  text-decoration: none;
+}
+a.number:hover {
+  border-color: var(--link);
+}
+.number .name {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--quiet);
+  font-size: 0.8125rem;
+  font-weight: 550;
+}
+.number .name .icon {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+.number .much {
+  font-size: 1.875rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.number .much small {
+  color: var(--quiet);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.number .under {
+  overflow: hidden;
+  color: var(--quiet);
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cards {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 1rem;
+  align-items: start;
+}
+.column {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.card {
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--corner);
+}
+.card.first,
+.matter > .card,
+.group {
+  margin: 0 0 1rem;
+}
+/* Two cards side by side: what is done elsewhere, and what is done here. */
+.sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  align-items: start;
+  max-width: 62rem;
+}
+/* A card whose head asks to be heeded: its shape, its ground, its words. */
+.card > header.heed {
+  background: var(--heed-tint);
+  border-radius: calc(var(--corner) - 1px) calc(var(--corner) - 1px) 0 0;
+}
+.card > header.heed .icon {
+  color: var(--heed);
+}
+/* What a page is for, and beside it the one thing that adds to it. */
+.lead {
+  display: flex;
+  align-items: start;
+  gap: 1rem;
+  margin: 0 0 1rem;
+}
+.lead > p,
+.lead > h2,
+.matter .lead > p {
+  flex: 1 1 auto;
+  margin: 0;
+}
+.lead > h2 {
+  margin-top: 1rem;
+}
+.matter .note {
+  margin-top: 1rem;
+  font-size: 0.8125rem;
+}
+/* The devices of one person: whose, how many, and until when. */
+.group > h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 1.5rem 0 0.5rem 0.125rem;
+  color: var(--quiet);
+  font-size: 0.8125rem;
+  font-weight: 650;
+}
+.group > h2 .count {
+  padding: 0 0.4rem;
+  background: var(--sunk);
+  border-radius: 1rem;
+  font-weight: 550;
+}
+.group > h2 .until {
+  margin-left: auto;
+  font-weight: 400;
+}
+/* What a card says in sentences and forms. */
+.inside {
+  padding: 1rem 1.125rem;
+}
+.inside > :first-child,
+.matter .inside > :first-child {
+  margin-top: 0;
+}
+.inside > :last-child,
+.matter .inside > :last-child,
+.card > footer > :last-child,
+.matter .card > footer > :last-child {
+  margin-bottom: 0;
+}
+.inside + .rows,
+.rows + .inside {
+  border-top: 1px solid var(--line);
+}
+.card > footer > * + * {
+  margin-top: 0.625rem;
+}
+.card > header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.125rem;
+  border-bottom: 1px solid var(--line);
+}
+.card > header h2,
+.card > header h3 {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+.card > header .button {
+  min-height: 1.875rem;
+  padding: 0.125rem 0.625rem;
+}
+.card > header > :last-child:not(h2) {
+  margin-left: auto;
+  font-size: 0.8125rem;
+}
+.card > footer {
+  padding: 0.625rem 1.125rem;
+  border-top: 1px solid var(--line);
+  color: var(--quiet);
+  font-size: 0.8125rem;
+}
+.card .none,
+.matter .card .none {
+  margin: 0;
+  padding: 1rem 1.125rem;
+  color: var(--quiet);
+}
+.card .facts,
+.matter .card .facts {
+  margin: 0;
+  padding: 1rem 1.125rem;
+}
+.facts dd {
+  text-align: right;
+}
+.rows,
+.steps,
+.matter .rows,
+.matter .steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rows > li,
+.steps > li {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  min-width: 0;
+  padding: 0.75rem 1.125rem;
+}
+.rows > li + li,
+.steps > li + li {
+  border-top: 1px solid var(--line);
+}
+.what {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.what strong {
+  overflow: hidden;
+  font-weight: 550;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.what > span {
+  color: var(--quiet);
+  font-size: 0.8125rem;
+}
+.what > .problem-line {
+  margin-top: 0.25rem;
+  color: var(--text);
+}
+/* A list of paths and names that are read whole: none is cut short. */
+.whole .what strong {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.end {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-left: auto;
+  color: var(--quiet);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+.steps .button {
+  margin-left: auto;
+}
+.badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  background: var(--tint);
+  border-radius: 0.625rem;
+  color: var(--link);
+}
+.badge.quiet {
+  background: var(--sunk);
+  color: var(--quiet);
+}
+/* A step of a server that is new: its number, or a tick once it is done. */
+.mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1.5px solid var(--edge);
+  border-radius: 50%;
+  color: var(--quiet);
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+.done .mark {
+  background: var(--good-tint);
+  border-color: transparent;
+  color: var(--good);
+}
+.done .mark .icon {
+  width: 0.9rem;
+  height: 0.9rem;
+  stroke-width: 2.5;
+}
+.done .what strong {
+  color: var(--quiet);
+  font-weight: 500;
+}
+/* A list with nothing in it says what it is for, and the one thing to do. */
+.empty {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: center;
+  padding: 1.75rem 1.5rem;
+  text-align: center;
+}
+.empty .badge {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.875rem;
+}
+.empty .badge .icon {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.empty h3,
+.empty p,
+.matter .empty p {
+  max-width: 26rem;
+  margin: 0;
+}
+.empty p {
+  color: var(--quiet);
+}
+.empty .button {
+  margin-top: 0.5rem;
+}
+.matter .since {
+  margin: 1.5rem 0 0;
+  font-size: 0.8125rem;
+}
+.matter.wide .problem {
+  max-width: none;
+}
+
+/* At a phone's width the ways go under the page, four of them and the
+   rest behind "More", which is a part of the first page and no menu. */
+.bar,
+.more {
+  display: none;
+}
+@media (max-width: 52rem) {
+  .shell {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    padding-bottom: 4.25rem;
+  }
+  .side {
+    position: static;
+    height: auto;
+    padding: 0.75rem 1rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .side .ways {
+    display: none;
+  }
+  .side .lockup {
+    padding: 0;
+  }
+  .page {
+    padding: 1.25rem 1rem 2rem;
+  }
+  /* The server's name stands beside the wordmark, with no box round it. */
+  .side {
+    flex-direction: row;
+    align-items: center;
+    gap: 1rem;
+  }
+  .server {
+    justify-items: end;
+    margin-left: auto;
+    padding: 0;
+    border: 0;
+  }
+  /* What is at a row's end goes under what the row is, at its right. */
+  .rows > li {
+    flex-wrap: wrap;
+  }
+  .rows .what {
+    flex: 1 1 0;
+    min-width: 60%;
+  }
+  .end {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .lead {
+    flex-wrap: wrap;
+  }
+  .numbers {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+  .cards,
+  .sides {
+    grid-template-columns: 1fr;
+  }
+  .more {
+    display: block;
+    margin-top: 1.5rem;
+    padding: 0.375rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--corner);
+    scroll-margin-top: 1rem;
+  }
+  .more .ways a,
+  .more .ways button {
+    min-height: 2.75rem;
+  }
+  .bar {
+    position: fixed;
+    inset: auto 0 0 0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 0.375rem 0.25rem calc(0.375rem + env(safe-area-inset-bottom));
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+  }
+  .bar a {
+    display: grid;
+    gap: 0.125rem;
+    justify-items: center;
+    padding: 0.25rem 0;
+    border-radius: var(--corner-small);
+    color: var(--quiet);
+    font-size: 0.6875rem;
+    font-weight: 550;
+    text-decoration: none;
+  }
+  .bar a[aria-current="page"] {
+    color: var(--link);
+  }
+  .bar a {
+    position: relative;
+  }
+  .bar .asks {
+    position: absolute;
+    top: 0;
+    left: calc(50% + 0.375rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button,
+  .ways a,
+  .ways button {
+    transition: background-color 120ms;
+  }
+}

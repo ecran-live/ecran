@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "What the server hands a device it paired",
+  "description": "Sent sealed, as the server's last word of a pairing. A device keeps both and shows neither.",
+  "type": "object",
+  "required": ["server", "credential"],
+  "properties": {
+    "server": {
+      "type": "object",
+      "required": ["key"],
+      "properties": {
+        "key": {
+          "description": "The server's public key, as a certificate carries one (a SubjectPublicKeyInfo, in DER, which says its own kind). Base64 in the alphabet that is safe in an address, without padding.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "minLength": 32,
+          "maxLength": 1024
+        }
+      }
+    },
+    "credential": {
+      "description": "What the device sends with every request from now on, as it is, in the header Authorization after the word Bearer. Never in an address.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{22}\\.[A-Za-z0-9_-]{43}$"
+    }
+  }
+}

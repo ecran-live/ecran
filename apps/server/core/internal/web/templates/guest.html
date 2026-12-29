@@ -1,0 +1,41 @@
+{{define "body"}}
+{{if .Guest.Over}}<p class="problem" role="status">Their last day has ended. Their devices are kept and refused: give them another day, and they play again.</p>{{end}}
+<section class="card">
+<header><h2>A device of theirs</h2></header>
+<div class="inside">
+{{if .Links}}
+<p role="status">This is the link for one device of theirs. <strong>It is shown once</strong>: copy it now, and send it yourself.</p>
+{{range .Links}}<p class="link"><code>{{.}}</code></p>
+{{end}}
+<p class="quiet">Whoever opens it first may use it. It is over once a device is paired by it, or after seven days.</p>
+{{else if .Guest.Invited}}
+<p>A link waits to be used until {{on .Now .Guest.InvitedUntil}}. Another takes its place.</p>
+<form method="post" action="/guests/unlink"><input name="id" type="hidden" value="{{.Guest.ID}}"><button type="submit">Take the link back</button></form>
+{{end}}
+{{if not .Guest.Over}}
+{{if .Linkable}}
+<form method="post" action="/guests/{{.Guest.ID}}/link"><button type="submit">Make a link</button></form>
+{{else}}
+<p>No link can be made: a link needs a name of this server's with <code>https://</code>, which whoever runs it puts in <code>ECRAN_ORIGINS</code>.</p>
+{{end}}
+<p>Or <a href="/devices/pair">type the code</a> their device shows.</p>
+{{end}}
+</div>
+</section>
+{{if .Guest.Devices}}<section class="card">
+<header><h2>Their devices</h2></header>
+<ul class="rows">
+{{range .Guest.Devices}}<li><span class="badge quiet">{{template "icon-of" .Platform}}</span><span class="what"><strong>{{.Name}}</strong><span>{{if .Platform}}{{runs .Platform}}, {{end}}paired {{on $.Now .Since}}</span></span><span class="end"><span>{{if .Used}}used {{onDay $.Now .Used}}{{else}}not used yet{{end}}</span></span></li>
+{{end}}</ul>
+<footer>One of them is taken back on the page of <a href="/devices">devices</a>.</footer>
+</section>
+{{end}}<section class="card">
+<header><h2>What they were given</h2></header>
+<div class="inside">
+<form method="post" action="/guests/{{.Guest.ID}}">
+{{template "guest-form" .GuestForm}}
+<button type="submit">Keep</button>
+</form>
+</div>
+</section>
+{{end}}

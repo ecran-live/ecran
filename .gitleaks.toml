@@ -1,0 +1,31 @@
+# What gitleaks reads as a key and is none. The scan (tools/scan.sh) runs
+# gitleaks with its own rules and with what is allowed here.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The name of a preference in the app's tests: a word, a dot and a made-up profile id"
+regexTarget = "line"
+regexes = ['''forKey: "[A-Za-z]+\.[0-9A-F]{4}"''']
+
+[[allowlists]]
+description = "A public key in the contract's examples and vectors: the public half of a P-256 key, which is what a server hands out"
+regexTarget = "line"
+regexes = ['''MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE[A-Za-z0-9_-]{50,}''']
+
+[[allowlists]]
+description = "The made-up credential of the contract's examples: its id is the words a-made-up-device in base64"
+regexTarget = "line"
+regexes = ['''YS1tYWRlLXVwLWRldmljZQ(\.[A-Za-z0-9_-]{43})?"''']
+
+[[allowlists]]
+description = "The keys of the pairing's test vector, which is made from the CPace draft's own published scalars"
+condition = "AND"
+paths = ['''(^|/)packages/contract/vectors/pairing\.json$''']
+regexTarget = "line"
+regexes = ['''"key": "[0-9a-f]{64,128}"''']
+
+[[allowlists]]
+description = "The made-up key of the catalogue's tests and of a stage: the words a-made-up-catalogue-key and ten digits in their order, which no source hands out"
+regexTarget = "line"
+regexes = ['''"a-made-up-catalogue-key-0123456789"''']

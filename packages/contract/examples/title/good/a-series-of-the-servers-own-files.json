@@ -1,0 +1,18 @@
+{
+  "kind": "series",
+  "ids": { "imdb": "tt0046642" },
+  "name": "Sherlock Holmes",
+  "year": 1954,
+  "pictures": [],
+  "seasons": [
+    {
+      "number": 1,
+      "episodes": [
+        { "number": 1, "picture": false },
+        { "number": 2, "picture": false },
+        { "number": 4, "picture": false }
+      ]
+    },
+    { "number": 2, "episodes": [{ "number": 1, "picture": false }] }
+  ]
+}

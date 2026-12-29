@@ -1,0 +1,7 @@
+{
+  "lines": [
+    { "title": { "kind": "movie", "ids": { "imdb": "tt0063350" } }, "state": "on", "ago": 40 },
+    { "title": { "kind": "series", "ids": { "imdb": "tt0108778" } }, "state": "off", "ago": 12 }
+  ],
+  "mark": "3f9a1c0b7d2e4f60-42"
+}

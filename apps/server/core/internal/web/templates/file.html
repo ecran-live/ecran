@@ -1,0 +1,52 @@
+{{define "body"}}
+<section class="card">
+<div class="inside">
+<p>A file plugin is one file of JavaScript that gives rows for a device's first screen: a list from somewhere on the internet, as titles. Somebody else wrote it, a person or an assistant, and nobody has read it for you. So the server holds it:</p>
+<ul>
+<li>It runs where it reaches no file and no network, for a minute at the most.</li>
+<li>What it wants fetched, the server fetches: from the sites the file's first lines name, which the next page shows you, and from nowhere else.</li>
+<li>It is told the day, and nothing of you, your devices or what anybody watches.</li>
+</ul>
+</div>
+</section>
+{{if .FilesOn}}
+<section class="card">
+<header><h2>Have an assistant write one</h2></header>
+<div class="inside">
+<p>Copy all of this to an assistant, write what you want after its last line, and paste its reply into the box further down. It says what a file plugin is and may do, and nothing of you or of this server.</p>
+<div class="copy">
+<label for="brief">What an assistant is told</label>
+<textarea id="brief" rows="6" spellcheck="false" aria-describedby="brief-help" readonly>{{.Brief}}</textarea>
+<p class="help" id="brief-help">Click into it, select all of it, and copy.</p>
+</div>
+</div>
+</section>
+<section class="card">
+<header><h2>Paste a file</h2></header>
+<div class="inside">
+{{if .Back}}<div class="copy">
+<label for="back">To have it mended, paste this back to whoever wrote it</label>
+<textarea id="back" class="said" rows="5" spellcheck="false" readonly>{{.Back}}</textarea>
+</div>
+{{end}}<form method="post" action="/plugins/file">
+<label for="text">The file, whole, or an assistant's reply with the file in one block of code</label>
+<textarea id="text" name="text" rows="14" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="text-help" required>
+{{.Pasted}}</textarea>
+<p class="help" id="text-help">Reading a file runs nothing of it, and nothing is kept until you approve it on the next page. A file is at most {{.FileKiB}} KiB of text, and the server keeps at most {{.FilesMost}}.</p>
+<button type="submit">Read it</button>
+</form>
+</div>
+<footer>
+<p>A file begins with its head, exactly so, and then exports a function named <code>rows</code>:</p>
+<pre>// ==ecran-plugin==
+// {"name": "winners", "version": "1", "kinds": ["rows"], "hosts": ["lists.example.org"]}
+// ==/ecran-plugin==
+export async function rows(ask, host) {
+  return { rows: [] };
+}</pre>
+</footer>
+</section>
+{{else}}
+<p class="problem" role="note">File plugins are switched off by whoever runs this server, in <code>ECRAN_FILE_PLUGINS</code>. None is taken.</p>
+{{end}}
+{{end}}

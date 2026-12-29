@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Rows for an app's first screen",
+  "description": "Lists of titles: the collection's first, then every plugin's that answered, in the order their operator named them. A row holds no address: an app takes pictures from its catalogue, by the titles' ids.",
+  "type": "object",
+  "required": ["rows", "partial"],
+  "properties": {
+    "rows": { "type": "array", "items": { "$ref": "#/$defs/row" } },
+    "partial": {
+      "description": "A plugin that was asked did not answer, and its rows are not here.",
+      "type": "boolean"
+    }
+  },
+  "$defs": {
+    "row": {
+      "type": "object",
+      "required": ["id", "name", "titles"],
+      "properties": {
+        "id": {
+          "description": "The row's id: its plugin's name, a slash, and the plugin's own id for it; collection/new for the collection's own.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{1,31}/[a-z0-9][a-z0-9-]{0,31}$"
+        },
+        "name": {
+          "description": "The row's name, one line of text.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]+$"
+        },
+        "titles": {
+          "description": "Its titles, in its order.",
+          "type": "array",
+          "maxItems": 100,
+          "items": { "$ref": "#/$defs/title" }
+        }
+      }
+    },
+    "title": {
+      "description": "One title of a row: its ids, and words to draw it by while the app's catalogue is asked for the rest. No picture and no address.",
+      "type": "object",
+      "required": ["kind", "ids"],
+      "properties": {
+        "kind": { "enum": ["movie", "series"] },
+        "ids": { "$ref": "#/$defs/ids" },
+        "name": {
+          "description": "Its name.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]+$"
+        },
+        "year": {
+          "description": "The year it came out, or began.",
+          "type": "integer",
+          "minimum": 1870,
+          "maximum": 2999
+        },
+        "here": { "description": "Whether there is something to play of it, where that is known.", "type": "boolean" },
+        "season": false,
+        "episode": false
+      }
+    },
+    "ids": {
+      "description": "The ids the title is known by. Version 1 knows IMDb's; an id of another kind is a member that may come.",
+      "type": "object",
+      "required": ["imdb"],
+      "properties": {
+        "imdb": {
+          "description": "IMDb's id: tt and seven to ten digits.",
+          "type": "string",
+          "pattern": "^tt[0-9]{7,10}$"
+        }
+      }
+    }
+  }
+}

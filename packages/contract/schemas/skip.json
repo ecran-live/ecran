@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Where a version's parts are",
+  "description": "What is known now of the parts of a file that can be gone past, and of where its credits begin. A kind in neither list is not in the file.",
+  "type": "object",
+  "required": ["parts", "pending"],
+  "properties": {
+    "parts": {
+      "description": "The parts found, one of each kind at the most.",
+      "type": "array",
+      "maxItems": 3,
+      "items": { "$ref": "#/$defs/part" }
+    },
+    "pending": {
+      "description": "The kinds still being looked for: asked again, they may be known.",
+      "type": "array",
+      "maxItems": 3,
+      "items": { "enum": ["intro", "recap", "credits"] }
+    }
+  },
+  "$defs": {
+    "part": {
+      "description": "One part of the file: an intro or a recap, which ends before the file does; or the credits, which may go on to its end.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind", "start", "end", "own"],
+          "properties": {
+            "kind": { "enum": ["intro", "recap"] },
+            "start": {
+              "description": "Where it begins, in seconds from the file's beginning.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 86400
+            },
+            "end": {
+              "description": "Where it ends, in seconds from the file's beginning.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 86400
+            },
+            "own": {
+              "description": "The times were found in this very file. Otherwise they are the episode's, from elsewhere, and another cut of it may be off.",
+              "type": "boolean"
+            },
+            "agreed": {
+              "description": "How many other episodes of the season put it at the same place, where that is how it was found.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "over": false
+          }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "start", "own"],
+          "properties": {
+            "kind": { "const": "credits" },
+            "start": {
+              "description": "Where it begins, in seconds from the file's beginning.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 86400
+            },
+            "end": {
+              "description": "Where it ends, in seconds from the file's beginning.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 86400
+            },
+            "own": {
+              "description": "The times were found in this very file. Otherwise they are the episode's, from elsewhere, and another cut of it may be off.",
+              "type": "boolean"
+            },
+            "agreed": {
+              "description": "How many other episodes of the season put it at the same place, where that is how it was found.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "over": {
+              "description": "What the credits are drawn over: black, from there to the end; or a last scene that goes on under them.",
+              "enum": ["black", "scene"]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

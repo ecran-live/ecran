@@ -1,0 +1,42 @@
+{{define "body"}}
+{{with .Walked}}{{if $.NoList}}<p>Type the whole path of the folder your films or series are in, on the machine this server runs on. To pick it from a list of that machine's folders instead, <a href="/collection/folders/add">give your password again</a>.</p>
+{{else if .At}}<section class="card">
+<header><h2>The machine's folders</h2></header>
+<div class="inside">
+<p>You are in <code>{{.At}}</code>, on the machine this server runs on.</p>
+<p><a href="/collection/folders/add{{if .Up}}?at={{.Up}}{{end}}">Up, to {{if .Up}}<code>{{.Up}}</code>{{else}}where the list begins{{end}}</a></p>
+</div>
+{{if .Below}}<ul class="rows whole">
+{{range .Below}}<li><span class="badge quiet">{{template "icon-collection"}}</span><span class="what"><strong><a href="/collection/folders/add?at={{.Path}}">{{.Name}}</a></strong></span></li>
+{{end}}</ul>
+{{else}}<footer><p>It holds no folder to go into. Where your films are in this very folder, add it below: the list never shows a file.</p></footer>
+{{end}}{{if or .More .Passed $.WalkWhy}}<footer>
+{{if .More}}<p>And {{.More}} more, which are not listed: type the path of one below.</p>
+{{end}}{{if .Passed}}<p>{{.Passed}} passed over: a name that is not text, or a path that is too long.</p>
+{{end}}{{if $.WalkWhy}}<p class="problem-line">This folder cannot be added as things stand. {{$.WalkWhy}}</p>
+{{end}}</footer>
+{{end}}</section>
+{{else}}<section class="card">
+<header><h2>The machine's folders</h2></header>
+<div class="inside">
+<p>Find the folder your films or series are in, on the machine this server runs on. Begin at:</p>
+</div>
+<ul class="rows whole">
+{{range .Places}}<li><span class="badge quiet">{{if eq .Kind "home"}}{{template "icon-guests"}}{{else if or (eq .Kind "drive") (eq .Kind "drives")}}{{template "icon-server"}}{{else}}{{template "icon-computer"}}{{end}}</span><span class="what"><strong><a href="/collection/folders/add?at={{.Folder}}"><code>{{.Folder}}</code></a></strong> <span>{{if eq .Kind "home"}}the home folder of the account the server runs as{{else if eq .Kind "drive"}}a drive{{else if eq .Kind "drives"}}where the drives are{{else}}everything on the machine{{end}}</span></span></li>
+{{end}}</ul>
+</section>
+{{end}}{{end}}<section class="card">
+<header><h2>Add it</h2></header>
+<div class="inside">
+<form method="post" action="/collection/folders/add">
+<label for="folder">The folder to add, as its whole path{{if .Walked.At}}: the one you are in, unless you type another{{end}}</label>
+<input id="folder" name="folder" value="{{.Typed}}" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+<label for="password">Your password</label>
+<input id="password" name="password" type="password" autocomplete="current-password" required>
+<input name="at" type="hidden" value="{{.Walked.At}}">
+<button type="submit">Add it to the collection</button>
+</form>
+</div>
+<footer>Every device that sees the collection is shown the films and series in the folder, and those in the folders inside it. The server only reads there: it writes nothing, and moves nothing. The list shows folders and never a file; a hidden folder and a link are not listed, and the path of one can be typed.</footer>
+</section>
+{{end}}

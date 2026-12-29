@@ -1,0 +1,6 @@
+# The keys a release's list is signed by: the one in use, and the spare.
+# A line a key, as OpenSSH's file of allowed signers has them:
+#   releases@ecran.live ssh-ed25519 AAAA...
+# The server is built with this file in it, and `tools/release.sh held`
+# hands the same file to `ssh-keygen -Y verify`. While it names no key, a
+# server trusts no list and asks nobody whether a newer version is out.

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "globalDependencies": [
+    "plugins/**",
+    "docs/server/running.md",
+    "docs/server/installing.md",
+    "docs/spec/on-linux.md",
+    "tools/release.sh",
+    "apps/server/core/cmd/ecran-server/testdata/said/**",
+    "apps/server/core/go.mod"
+  ],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**"]
+    },
+    "typecheck": {
+      "dependsOn": ["^build"]
+    },
+    "test": {
+      "dependsOn": ["^build"]
+    },
+    "lint": {},
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "clean": {
+      "cache": false
+    }
+  }
+}

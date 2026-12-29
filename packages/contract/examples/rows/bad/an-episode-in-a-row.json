@@ -1,0 +1,10 @@
+{
+  "rows": [
+    {
+      "id": "library/new",
+      "name": "New",
+      "titles": [{ "kind": "series", "ids": { "imdb": "tt0108778" }, "season": 1, "episode": 1 }]
+    }
+  ],
+  "partial": false
+}

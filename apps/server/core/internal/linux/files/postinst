@@ -1,0 +1,42 @@
+#!/bin/sh
+# After the files are there: the account the service runs as, and the service
+# itself, started now and with the machine. The service's lines are those
+# Debian's own helper writes for a unit that is enabled and started.
+set -e
+if [ "$1" = configure ]; then
+  if ! getent passwd ecran-server >/dev/null; then
+    adduser --system --group --quiet --no-create-home --home /nonexistent ecran-server
+  fi
+  deb-systemd-helper unmask ecran-server.service >/dev/null || true
+  if deb-systemd-helper --quiet was-enabled ecran-server.service; then
+    deb-systemd-helper enable ecran-server.service >/dev/null || true
+  else
+    deb-systemd-helper update-state ecran-server.service >/dev/null || true
+  fi
+  if [ -d /run/systemd/system ]; then
+    systemctl --system daemon-reload >/dev/null || true
+    if [ -n "$2" ]; then action=restart; else action=start; fi
+    deb-systemd-invoke $action ecran-server.service >/dev/null || true
+    # A server nobody owns yet wrote a word as it started. It is said here
+    # once, in the server's own lines, so that whoever installs it need not
+    # know where a service writes.
+    id=$(systemctl show -p InvocationID --value ecran-server.service 2>/dev/null || true)
+    said=
+    if [ -n "$id" ]; then
+      tries=0
+      while [ $tries -lt 20 ]; do
+        said=$(journalctl -o cat --no-pager _SYSTEMD_INVOCATION_ID="$id" 2>/dev/null || true)
+        case $said in *"listens on"*) break ;; esac
+        tries=$((tries + 1))
+        sleep 0.25
+      done
+    fi
+    case $said in *"This server has no owner yet"*)
+      echo
+      echo "$said" | sed -n '/This server has no owner yet/,/The word is taken/p'
+      echo "(To read this again: sudo journalctl -u ecran-server)"
+      echo
+      ;;
+    esac
+  fi
+fi

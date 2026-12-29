@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "What a device says of itself",
+  "description": "Sent sealed, in the second step of a pairing. The server's owner sees it in the list of devices.",
+  "type": "object",
+  "required": ["name"],
+  "properties": {
+    "name": {
+      "description": "What the owner will know the device by: one line, as a person would name it.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[^\\n\\r\\t]*$"
+    },
+    "platform": {
+      "description": "The word for what the device runs: tvos, ios, macos, android, androidtv, web, desktop, tizen, webos.",
+      "type": "string",
+      "pattern": "^[a-z]{2,16}$"
+    }
+  }
+}

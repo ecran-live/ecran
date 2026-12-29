@@ -1,0 +1,9 @@
+{
+  "rows": [
+    {
+      "id": "out-of-copyright",
+      "name": "Out of copyright",
+      "titles": [{ "kind": "movie", "ids": { "imdb": "tt0013442" }, "name": "Nosferatu", "year": 1922, "here": true }]
+    }
+  ]
+}

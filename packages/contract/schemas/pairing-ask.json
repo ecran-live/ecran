@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A device asks to be paired",
+  "description": "The first step of a pairing, sent by a device that has no credential. The device makes a code and shows it, makes a session's id and its message of the proof from the code, and sends this again every few seconds until it is answered. The code itself is never sent.",
+  "type": "object",
+  "required": ["session", "message"],
+  "properties": {
+    "session": {
+      "description": "The session's id: 16 random bytes of the device's making, the same every time it asks with this code. Base64 in the alphabet that is safe in an address, without padding.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{22}$"
+    },
+    "message": {
+      "description": "The device's message of the proof: 32 bytes, made from the code it shows. Base64 in the alphabet that is safe in an address, without padding.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{43}$"
+    }
+  }
+}

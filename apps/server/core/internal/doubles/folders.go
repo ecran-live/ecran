@@ -1,0 +1,95 @@
+package doubles
+
+import (
+	"slices"
+	"sync"
+	"time"
+
+	"ecran.live/server/internal/domain"
+)
+
+// Folders are the collection's folders the owner named, the first named
+// first.
+func (r *Records) Folders() []domain.NamedFolder {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return slices.Clone(r.folders)
+}
+
+// KeepFolder keeps one more.
+func (r *Records) KeepFolder(folder domain.NamedFolder) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if slices.ContainsFunc(r.folders, func(o domain.NamedFolder) bool { return o.Folder == folder.Folder }) {
+		return domain.ErrFolderNamed
+	}
+	if len(r.folders) >= domain.MaxCollectionFolders {
+		return domain.ErrTooManyFolders
+	}
+	r.folders = append(r.folders, folder)
+	return nil
+}
+
+// ForgetFolder takes one out.
+func (r *Records) ForgetFolder(folder string) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	at := slices.IndexFunc(r.folders, func(o domain.NamedFolder) bool { return o.Folder == folder })
+	if at < 0 {
+		return domain.ErrNoSuchFolder
+	}
+	r.folders = slices.Delete(r.folders, at, at+1)
+	return nil
+}
+
+// ServerName is the name the owner gave the server.
+func (r *Records) ServerName() (string, bool) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.name, r.name != ""
+}
+
+// KeepServerName keeps a name.
+func (r *Records) KeepServerName(name string, _ time.Time) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.name = name
+	return nil
+}
+
+// Announcing is a network that is not there: it notes what the server was
+// called, and says what a test tells it of being found.
+type Announcing struct {
+	mu     sync.Mutex
+	Now    domain.Finding
+	called []string
+}
+
+// Finding is what the test said.
+func (a *Announcing) Finding() domain.Finding {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return a.Now
+}
+
+// Say has it say another finding from now on.
+func (a *Announcing) Say(now domain.Finding) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	a.Now = now
+}
+
+// Call notes a name.
+func (a *Announcing) Call(name string) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	a.called = append(a.called, name)
+	a.Now.Name = name
+}
+
+// Called are the names the server was given, in their order.
+func (a *Announcing) Called() []string {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return slices.Clone(a.called)
+}

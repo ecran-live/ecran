@@ -1,0 +1,18 @@
+{
+  "name": "@ecran/contract",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Ecran's contract: what an app asks a server, as one OpenAPI document, a schema a kind and example answers",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.15",
+    "ajv": "^8.20.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  }
+}

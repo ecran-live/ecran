@@ -1,0 +1,16 @@
+{{define "body"}}
+<div class="lead"><p>A device that is paired with this server lists and plays what the server has. It changes nothing here.</p>{{if .Groups}}<a class="button main" href="/devices/pair">Pair a device</a>{{end}}</div>
+{{range .Groups}}<section class="group">
+<h2>{{if .Guest}}<a href="/guests/{{.Guest.ID}}">{{.Guest.Name}}</a>, your guest{{else if .Nobodys}}Of a guest who is gone{{else}}Yours{{end}} <span class="count">{{len .Devices}}</span>{{with .Guest}}<span class="until">{{if .Over}}their last day is over{{else if lt .Left 0}}until this morning{{else}}until {{onDay $.Now .LastDay}}{{template "days-left" .}}{{end}}</span>{{end}}</h2>
+<div class="card"><ul class="rows">
+{{range .Devices}}<li><span class="badge{{if not .Playing}} quiet{{end}}">{{template "icon-of" .Platform}}</span><span class="what"><strong>{{.Name}}</strong><span>{{if .Platform}}{{runs .Platform}}, {{end}}paired {{on $.Now .Since}}</span></span><span class="end">{{if .Playing}}<span class="label good">{{template "icon-play"}}Playing</span>{{end}}<span>{{if .Used}}used {{onDay $.Now .Used}}{{else}}not used yet{{end}}</span><form method="post" action="/devices/take-back"><input name="id" type="hidden" value="{{.ID}}"><button type="submit">Take back</button></form></span></li>
+{{end}}</ul></div>
+</section>
+{{else}}<section class="card"><div class="empty">
+<span class="badge">{{template "icon-devices"}}</span>
+<h3>No device is paired yet.</h3>
+<p>Open Ecran on a device. It shows a code of {{.CodeDigits}} digits, which you type here.</p>
+<a class="button main" href="/devices/pair">Pair a device</a>
+</div></section>
+{{end}}{{if .Groups}}<p class="quiet note">A device that is taken back is refused from its next request on. To use it again, pair it again.</p>
+{{end}}{{end}}

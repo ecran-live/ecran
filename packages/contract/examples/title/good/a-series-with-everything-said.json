@@ -1,0 +1,39 @@
+{
+  "kind": "series",
+  "ids": { "imdb": "tt0052520" },
+  "name": "The Twilight Zone",
+  "year": 1959,
+  "words": "Ordinary people find themselves in situations that are anything but.",
+  "minutes": 25,
+  "rating": 8.6,
+  "genres": ["Mystery", "Drama"],
+  "cast": ["Rod Serling"],
+  "directors": ["John Brahm"],
+  "writers": ["Rod Serling"],
+  "released": "1959-10-02",
+  "countries": ["United States of America"],
+  "pictures": ["poster", "wide", "logo"],
+  "seasons": [
+    {
+      "number": 1,
+      "episodes": [
+        {
+          "number": 1,
+          "name": "Where Is Everybody?",
+          "words": "A man finds himself alone in a town.",
+          "aired": "1959-10-02",
+          "minutes": 25,
+          "picture": true
+        },
+        {
+          "number": 2,
+          "name": "One for the Angels",
+          "words": "A salesman bargains for his life.",
+          "aired": "1959-10-09",
+          "minutes": 25,
+          "picture": true
+        }
+      ]
+    }
+  ]
+}

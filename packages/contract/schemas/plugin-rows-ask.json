@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The server asks a plugin for its rows",
+  "description": "What the plugin is told of the device that asks, and nothing more.",
+  "type": "object",
+  "required": ["device"],
+  "properties": {
+    "device": {
+      "description": "What the plugin is told of the device that asks, and nothing more.",
+      "type": "object",
+      "required": ["mark", "address"],
+      "properties": {
+        "mark": {
+          "description": "The device's mark, made for this plugin alone: the same device is always the same mark to it, and two plugins' marks for one device cannot be matched.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{22}$"
+        },
+        "address": {
+          "description": "The address the device's request came from. Behind a proxy the server's operator named to it, the address that proxy says; the proxy's own where it says none.",
+          "type": "string",
+          "maxLength": 45,
+          "pattern": "^[0-9A-Fa-f:.]+$"
+        },
+        "player": { "description": "The word for what the device runs.", "type": "string", "pattern": "^[a-z]{2,16}$" }
+      }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "versions": [
+    {
+      "path": "/play/tt0063350/2160",
+      "label": "Night of the Living Dead 2160p",
+      "source": "Library",
+      "file": { "name": "Night.of.the.Living.Dead.1968.2160p.mkv", "bytes": 21474836480 },
+      "video": { "height": 2160, "hdr": "hdr10" },
+      "audio": ["en"],
+      "holders": 3
+    },
+    {
+      "path": "/play/tt0063350/1080",
+      "label": "Night of the Living Dead 1080p",
+      "source": "Library",
+      "file": { "name": "Night.of.the.Living.Dead.1968.1080p.mkv", "bytes": 4294967296 },
+      "video": { "height": 1080 },
+      "audio": ["en", "fr"],
+      "dubbed": true,
+      "holders": 0
+    }
+  ]
+}

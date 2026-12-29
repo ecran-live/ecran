@@ -1,0 +1,14 @@
+{
+  "versions": [
+    {
+      "label": "Night of the Living Dead 2160p",
+      "source": "Library",
+      "file": { "name": "Night.of.the.Living.Dead.1968.2160p.mkv", "bytes": 21474836480 },
+      "video": { "height": 2160, "hdr": "hdr10" },
+      "audio": ["en"],
+      "dubbed": false,
+      "holders": 3
+    }
+  ],
+  "partial": false
+}

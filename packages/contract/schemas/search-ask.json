@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A search",
+  "description": "What somebody typed into a search, and the language the app speaks. It is sent in a body and never in an address. The server sends the words on to the catalogue's source, with a key of its owner's, and says nothing there of the device or of who typed; it holds the answer in memory for an hour and writes neither the words nor the answer anywhere.",
+  "type": "object",
+  "required": ["words"],
+  "properties": {
+    "words": {
+      "description": "What was typed: one line, 2 to 100 characters.",
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 100,
+      "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]+$"
+    },
+    "language": {
+      "description": "The language the app speaks, two small letters. Without it, English.",
+      "type": "string",
+      "pattern": "^[a-z]{2}$"
+    }
+  }
+}

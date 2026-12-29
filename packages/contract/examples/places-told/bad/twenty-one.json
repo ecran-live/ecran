@@ -1,0 +1,25 @@
+{
+  "places": [
+    { "title": { "kind": "series", "ids": { "imdb": "tt0108778" }, "season": 1, "episode": 1 }, "state": "watched", "ago": 1800 },
+    { "title": { "kind": "series", "ids": { "imdb": "tt0108778" }, "season": 1, "episode": 2 }, "state": "watched", "ago": 3600 },
+    { "title": { "kind": "series", "ids": { "imdb": "tt0108778" }, "season": 1, "episode": 3 }, "state": "watched", "ago": 5400 },
+    { "title": { "kind": "series", "ids": { "imdb": "tt0108778" }, "season": 1, "episode": 4 }, "state": "watched", "ago": 7200 },
+    { "title": { "kind": "series", "ids": { "imdb": "tt0108778" }, "season": 1, "episode": 5 }, "state": "watched", "ago": 9000 },
+    { "title": { "kind": "series", "ids": { "imdb": "tt0108778" }, "season": 1, "episode": 6 }, "state": "watched", "ago": 10800 },
+    { "title": { "kind": "series", "ids": { "imdb": "tt0108778" }, "season": 1, "episode": 7 }, "state": "watched", "ago": 12600 },
+    { "title": { "kind": "series", "ids": { "imdb": "tt0108778" }, "season": 1, "episode": 8 }, "state": "watched", "ago": 14400 },
+    { "title": { "kind": "series", "ids": { "imdb": "tt0108778" }, "season": 1, "episode": 9 }, "state": "watched", "ago": 16200 },
+    { "title": { "kind": "series", "ids": { "imdb": "tt0108778" }, "season": 1, "episode": 10 }, "state": "watched", "ago": 18000 },
+    { "title": { "kind": "series", "ids": { "imdb": "tt0108778" }, "season": 1, "episode": 11 }, "state": "watched", "ago": 19800 },
+    { "title": { "kind": "series", "ids": { "imdb": "tt0108778" }, "season": 1, "episode": 12 }, "state": "watched", "ago": 21600 },
+    { "title": { "kind": "series", "ids": { "imdb": "tt0108778" }, "season": 1, "episode": 13 }, "state": "watched", "ago": 23400 },
+    { "title": { "kind": "series", "ids": { "imdb": "tt0108778" }, "season": 1, "episode": 14 }, "state": "watched", "ago": 25200 },
+    { "title": { "kind": "series", "ids": { "imdb": "tt0108778" }, "season": 1, "episode": 15 }, "state": "watched", "ago": 27000 },
+    { "title": { "kind": "series", "ids": { "imdb": "tt0108778" }, "season": 1, "episode": 16 }, "state": "watched", "ago": 28800 },
+    { "title": { "kind": "series", "ids": { "imdb": "tt0108778" }, "season": 1, "episode": 17 }, "state": "watched", "ago": 30600 },
+    { "title": { "kind": "series", "ids": { "imdb": "tt0108778" }, "season": 1, "episode": 18 }, "state": "watched", "ago": 32400 },
+    { "title": { "kind": "series", "ids": { "imdb": "tt0108778" }, "season": 1, "episode": 19 }, "state": "watched", "ago": 34200 },
+    { "title": { "kind": "series", "ids": { "imdb": "tt0108778" }, "season": 1, "episode": 20 }, "state": "watched", "ago": 36000 },
+    { "title": { "kind": "series", "ids": { "imdb": "tt0108778" }, "season": 1, "episode": 21 }, "state": "watched", "ago": 37800 }
+  ]
+}

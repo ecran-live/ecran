@@ -1,0 +1,10 @@
+{
+  "name": "@ecran/server-macos",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The server on a Mac: the app in the menu bar that starts it, a Swift package, with this file so that the workspace runs its tests with the others",
+  "license": "Apache-2.0",
+  "scripts": {
+    "test": "if [ \"$(uname)\" = Darwin ]; then swift test; else echo 'The Swift package is tested on a Mac: skipped here.'; fi"
+  }
+}

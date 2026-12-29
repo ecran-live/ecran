@@ -1,0 +1,13 @@
+{
+  "subtitles": { "off": true, "ago": 300 },
+  "look": { "size": "large", "background": true, "ago": 86400 },
+  "intros": { "skip": true, "ago": 86400 },
+  "cleared": { "ago": 604800 },
+  "tracks": [
+    { "ids": { "imdb": "tt0025316" }, "subtitles": { "language": "pt-br", "sounds": true }, "ago": 7200 },
+    { "ids": { "imdb": "tt0108778" }, "audio": { "language": "ja", "channels": 6 }, "subtitles": { "language": "en", "name": "Signs & Songs", "forced": true }, "ago": 12 },
+    { "ids": { "imdb": "tt0063350" }, "audio": { "language": "en", "name": "Commentary", "channels": 2 }, "subtitles": { "off": true }, "ago": 40 }
+  ],
+  "mark": "3f9a1c0b7d2e4f60-42",
+  "whole": true
+}

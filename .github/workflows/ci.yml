@@ -1,0 +1,226 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same ref supersedes the running sweep.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Lint, typecheck and the tests of every package, through turbo.
+  gates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.x
+          cache: pnpm
+
+      # The server's Go, at the version its go.mod names.
+      - name: Setup Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: apps/server/core/go.mod
+          cache-dependency-path: apps/server/core/go.sum
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm biome check .
+
+      # Each package's own lint: the server's gofmt and go vet.
+      - name: Lint, each package's own
+        run: pnpm turbo lint
+
+      - name: Typecheck
+        run: pnpm turbo typecheck
+
+      # The server's tests among them, with Go's race detector on.
+      - name: Test
+        run: pnpm turbo test
+
+      # The box a file plugin runs in, once more without the race
+      # detector: under it the interpreter is too slow for the ways to
+      # fill a box that go through it a step at a time.
+      - name: Test the box without the race detector
+        working-directory: apps/server/core
+        run: go test ./internal/adapters/box/...
+
+      # The interpreter is Go source that a tool made from a module kept
+      # beside it. It is made again here, by the tool at its version, and
+      # has to be the file that is kept: nobody edits it, and nothing
+      # else stands behind what it holds.
+      - name: The interpreter's source is what its tool makes
+        working-directory: apps/server/core
+        run: |
+          go generate ./internal/adapters/box/qjs
+          git diff --stat --exit-code -- internal/adapters/box/qjs
+
+      # Known flaws in Go and in what the server depends on, where the
+      # server reaches them: the Go team's own check.
+      - name: Known flaws the server reaches
+        working-directory: apps/server/core
+        env:
+          GOVULNCHECK_VERSION: v1.11.0
+        run: go run "golang.org/x/vuln/cmd/govulncheck@${GOVULNCHECK_VERSION}" ./...
+
+  # The server's tests on Windows too: how the records' file is put in
+  # its place and how the folder is kept to one server are each system's
+  # own calls. The race detector runs in the job above.
+  server-windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: apps/server/core/go.mod
+          cache-dependency-path: apps/server/core/go.sum
+
+      - name: Test
+        working-directory: apps/server/core
+        run: go test ./...
+
+  # What a Linux machine installs the server from, installed on one: the
+  # runner, which is thrown away after. A release is built as a release is,
+  # its package installed by apt, removed, installed again and purged, and
+  # its image loaded and run, each held to what the docs say of it
+  # (docs/spec/on-linux.md). The server is kept to the runner's loopback
+  # and announced to nobody.
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: apps/server/core/go.mod
+          cache-dependency-path: apps/server/core/go.sum
+
+      - name: Build a release
+        run: tools/release.sh build 0.1.0 "$RUNNER_TEMP/release"
+
+      # What a Windows machine installs from goes to the job that installs
+      # it on one: the two setups, the two programs they hold, and the list.
+      - name: Keep the release's files for Windows
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-for-windows
+          path: |
+            ${{ runner.temp }}/release/ecran-0.1.0.txt
+            ${{ runner.temp }}/release/ecran-server-0.1.0-windows-*
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: The package, installed by apt
+        run: sudo tools/installed.sh package "$RUNNER_TEMP/release"
+
+      - name: The image, loaded and run
+        run: tools/installed.sh image "$RUNNER_TEMP/release"
+
+  # What a Windows machine installs the server from, installed on one, a
+  # processor each: the runner, which is thrown away after. The setup is the
+  # one the job above built on Linux, as a release's is. It is opened with
+  # nobody to ask, started as a sign-in starts it, installed again over
+  # itself, and taken away as Windows' own list of what is installed takes
+  # it away, each held to what the docs say of it
+  # (docs/spec/on-windows.md). Before it, the tests of the app that the
+  # setup is, where Windows' own calls answer. Nobody's hand ran any of it:
+  # what a person sees of it is seen by no job.
+  windows:
+    needs: linux
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [windows-latest, windows-11-arm]
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 20
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: apps/server/core/go.mod
+          cache: false
+
+      # A machine nobody ever signed in to may show a first screen of
+      # Windows' own in place of its taskbar, and then has no tray.
+      - name: End a first screen of Windows' own
+        shell: powershell
+        run: |
+          $first = @(Get-Process WWAHost -ErrorAction SilentlyContinue)
+          if ($first.Count -gt 0) { $first | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 8 }
+
+      - name: Test the app
+        working-directory: apps/server/windows
+        run: go test ./...
+
+      - name: Fetch the release's files for Windows
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-for-windows
+          path: ${{ runner.temp }}/release
+
+      - name: The setup, installed
+        shell: powershell
+        run: powershell -ExecutionPolicy Bypass -File tools/installed.ps1 "$env:RUNNER_TEMP\release"
+
+  # The Swift packages' tests, which need a Mac (`apple.yml`). A Mac
+  # runner is only free of charge on a public repository: the job is
+  # skipped while this one is private, and started by hand there.
+  apple:
+    if: ${{ !github.event.repository.private }}
+    uses: ./.github/workflows/apple.yml
+
+  # Keys and tokens, and the former name, over the files and the whole
+  # history. The private list is not here, so that check is skipped; it
+  # runs on the maintainers' machines before every commit.
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Install gitleaks
+        run: |
+          curl -sSfL -o gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/gitleaks"
+          tar -xzf gitleaks.tar.gz -C "$RUNNER_TEMP/gitleaks" gitleaks
+          rm gitleaks.tar.gz
+          echo "$RUNNER_TEMP/gitleaks" >> "$GITHUB_PATH"
+
+      - name: Scan
+        run: tools/scan.sh

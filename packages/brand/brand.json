@@ -1,0 +1,39 @@
+{
+  "name": "Ecran",
+  "colours": {
+    "violet": "#8b5cf6",
+    "indigo": "#4338ca",
+    "white": "#ffffff",
+    "ink": "#15152a"
+  },
+  "violets": {
+    "deeper": "#724fe7",
+    "lighter": "#b495f9"
+  },
+  "states": {
+    "good": { "onLight": "#047857", "onDark": "#34d399" },
+    "heed": { "onLight": "#a14908", "onDark": "#fbbf24" },
+    "fault": { "onLight": "#b91c1c", "onDark": "#f87171" }
+  },
+  "fold": {
+    "side": 256,
+    "tileCorner": 56,
+    "corners": [
+      [88, 60],
+      [206, 128],
+      [88, 196]
+    ],
+    "rounding": 7,
+    "foldY": 128,
+    "lowerOpacity": 0.58
+  },
+  "wordmark": {
+    "text": "ecran",
+    "font": "fonts/Comfortaa[wght].ttf",
+    "weight": 700
+  },
+  "lockup": {
+    "wordHeight": 100,
+    "gap": 64
+  }
+}

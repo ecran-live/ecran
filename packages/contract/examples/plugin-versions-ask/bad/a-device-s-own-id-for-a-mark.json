@@ -1,0 +1,9 @@
+{
+  "title": { "kind": "movie", "ids": { "imdb": "tt0063350" } },
+  "device": {
+    "mark": "YS1tYWRlLXVwLWRldmljZQ.YSBtYWRlLXVwIHNlY3JldCwgb2Ygbm8gZGV2aWNlLi4",
+    "address": "192.0.2.20",
+    "player": "tvos"
+  },
+  "mayDownload": true
+}

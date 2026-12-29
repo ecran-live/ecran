@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "What a search found",
+  "description": "What the catalogue found for what was typed: series and films, each in the catalogue's order, the likeliest first. Every title is known by IMDb's id; one the source has no such id of is not here. Nothing of the answer repeats what was typed, or says where the catalogue comes from.",
+  "type": "object",
+  "required": ["series", "movies"],
+  "properties": {
+    "series": {
+      "description": "The series that were found.",
+      "type": "array",
+      "maxItems": 40,
+      "items": { "$ref": "#/$defs/title" }
+    },
+    "movies": {
+      "description": "The films that were found.",
+      "type": "array",
+      "maxItems": 40,
+      "items": { "$ref": "#/$defs/title" }
+    }
+  },
+  "$defs": {
+    "title": {
+      "description": "One title of a shelf, or of what a search found: its ids, and words to draw it by. It holds no address: a picture is asked for at /v1/pictures by the title's id and the picture's word. Everything the catalogue says of it is asked for at /v1/titles.",
+      "type": "object",
+      "required": ["kind", "ids", "name", "pictures"],
+      "properties": {
+        "kind": { "enum": ["movie", "series"] },
+        "ids": { "$ref": "#/$defs/ids" },
+        "name": {
+          "description": "Its name, in the language asked for where the catalogue has it so.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]+$"
+        },
+        "year": {
+          "description": "The year it came out, or began.",
+          "type": "integer",
+          "minimum": 1870,
+          "maximum": 2999
+        },
+        "words": {
+          "description": "What it is about: one paragraph, in the language asked for where the catalogue has it so.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]+$"
+        },
+        "rating": {
+          "description": "The catalogue's own rating, from 0 to 10 with one decimal. Absent where too few people voted for the number to say anything.",
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 10
+        },
+        "pictures": {
+          "description": "The pictures the catalogue has of it, each asked for at /v1/pictures/<its id>/<the word>: its poster, the wide picture behind its page.",
+          "type": "array",
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": { "enum": ["poster", "wide"] }
+        },
+        "season": false,
+        "episode": false
+      }
+    },
+    "ids": {
+      "description": "The ids the title is known by. Version 1 knows IMDb's.",
+      "type": "object",
+      "required": ["imdb"],
+      "properties": {
+        "imdb": {
+          "description": "IMDb's id: tt and seven to ten digits.",
+          "type": "string",
+          "pattern": "^tt[0-9]{7,10}$"
+        }
+      }
+    }
+  }
+}

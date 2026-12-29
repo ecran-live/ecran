@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The server's answer to a device that asks",
+  "description": "\"waiting\" until the server's owner typed a code that answers this device; then the server's message and its proof. A device checks the proof: where it is not the one due, the server was given another code, and the device makes a new code and starts again. A device takes one answer for a code and no second.",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": ["state"],
+      "properties": { "state": { "const": "waiting" }, "message": false, "proof": false }
+    },
+    {
+      "type": "object",
+      "required": ["state", "message", "proof"],
+      "properties": {
+        "state": { "const": "answered" },
+        "message": {
+          "description": "The server's message of the proof: 32 bytes. Base64 in the alphabet that is safe in an address, without padding.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{43}$"
+        },
+        "proof": {
+          "description": "The server's proof that it holds the code: 64 bytes. Base64 in the alphabet that is safe in an address, without padding.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{86}$"
+        }
+      }
+    }
+  ]
+}

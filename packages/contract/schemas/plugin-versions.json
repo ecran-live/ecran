@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A plugin's answer: what there is to play",
+  "description": "Its versions, in its order. The server takes at most 100, copies each member by member, and leaves out one that is not as this says.",
+  "type": "object",
+  "required": ["versions"],
+  "properties": { "versions": { "type": "array", "items": { "$ref": "#/$defs/version" } } },
+  "$defs": {
+    "version": {
+      "description": "One thing there is to play.",
+      "type": "object",
+      "required": ["path", "label"],
+      "properties": {
+        "path": {
+          "description": "Where on the plugin the version plays from: a path on the plugin itself, beginning with one slash. The server seals it into the version's reference and never shows it to a device.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "pattern": "^/(?!/)[!-\\[\\]-~]*$"
+        },
+        "label": {
+          "description": "The version's own name, one line of text.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]+$"
+        },
+        "source": {
+          "description": "A short mark for where it comes from.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]+$"
+        },
+        "file": {
+          "description": "Its file, where it is known.",
+          "type": "object",
+          "properties": {
+            "name": {
+              "description": "The file's name.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]+$"
+            },
+            "bytes": {
+              "description": "The file's size in bytes.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1125899906842624
+            }
+          }
+        },
+        "video": {
+          "description": "Its picture, where it is known.",
+          "type": "object",
+          "properties": {
+            "height": {
+              "description": "The picture's height in lines: 2160, 1080.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            },
+            "hdr": {
+              "description": "Its range, where it is not the standard one.",
+              "enum": ["hdr10", "hdr10-plus", "dolby-vision", "hlg"]
+            }
+          }
+        },
+        "audio": {
+          "description": "The languages its sound is in, as BCP 47 tags.",
+          "type": "array",
+          "maxItems": 16,
+          "items": { "type": "string", "pattern": "^[a-z]{2,3}(-([A-Z]{2}|[0-9]{3}))?$" }
+        },
+        "dubbed": { "description": "Its sound is not the original's.", "type": "boolean" },
+        "holders": {
+          "description": "How many have it, where that is known.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        }
+      }
+    }
+  }
+}

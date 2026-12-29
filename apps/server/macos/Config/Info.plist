@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  What the system reads of the app. `tools/release.sh mac` copies this into
+  the bundle and writes two things into it: the identifier, whose root is
+  the build's own, and the release's version.
+-->
+<plist version="1.0">
+<dict>
+	<key>CFBundleName</key>
+	<string>Ecran Server</string>
+	<key>CFBundleDisplayName</key>
+	<string>Ecran Server</string>
+	<key>CFBundleExecutable</key>
+	<string>Ecran Server</string>
+	<key>CFBundleIdentifier</key>
+	<string>BUNDLE_ID_PREFIX.server</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.0.0</string>
+	<key>CFBundleVersion</key>
+	<string>0.0.0</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>13.0</string>
+	<!-- No window and no place in the Dock: a mark in the menu bar. -->
+	<key>LSUIElement</key>
+	<true/>
+	<!-- The system asks its person once, in these words, before the
+	     server may tell the home's network that it is there. -->
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Ecran Server tells the devices on your home's network where it is, so that their apps find it and play from it.</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>Apache License 2.0</string>
+</dict>
+</plist>

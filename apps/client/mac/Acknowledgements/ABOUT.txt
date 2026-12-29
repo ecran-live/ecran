@@ -1,0 +1,31 @@
+Ecran contains software that others wrote. Each piece is in the list
+beside this text: what it does here, the licence it is under, and that
+licence's text.
+
+Ecran's own code and drawings are under the Apache License 2.0, whose
+text is below, after Ecran's notice.
+
+The player is mpv, with FFmpeg and the libraries listed after them, as
+the MPVKit project builds them for Apple's devices. Of these, mpv,
+FFmpeg, libplacebo, FriBidi, GnuTLS, Nettle, GMP and libbluray are under
+the GNU Lesser General Public License, and all of them are linked into
+the app's own program.
+
+Their source, exactly as built, is MPVKit at the version the list names,
+with its build scripts and its patches, and each library at the version
+it builds:
+
+    https://github.com/mpvkit/MPVKit
+
+To put a changed library in, build the app again from its own source,
+at the revision it was built from. Where this app is a release's, that
+revision is the line under this text; apps/client/mac/README.md there says how
+the app is built.
+
+    https://github.com/ecran-live/ecran
+
+Portions of this software are copyright © 2026 The FreeType Project
+(www.freetype.org). All rights reserved.
+
+This software is based in part on the work of the Independent JPEG
+Group.

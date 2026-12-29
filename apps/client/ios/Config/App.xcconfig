@@ -1,0 +1,23 @@
+// Shared build settings. One machine's own values (a signing team) are
+// in Local.xcconfig, which is git-ignored and optional.
+//
+// What every identifier of a build begins with: the app is
+// `<prefix>.app`, its spec `<prefix>.app.uitests`. An identifier
+// belongs to the one team that registered it, so a build signed by
+// another team sets a prefix of its own, a domain of the builder's
+// turned round, in Local.xcconfig:
+//   BUNDLE_ID_PREFIX = com.example
+BUNDLE_ID_PREFIX = live.ecran
+// A build for a simulator is signed by nobody, and nothing is
+// registered anywhere for it. A build that goes onto an iPhone or an
+// iPad is signed by a team, which says so in Local.xcconfig:
+//   DEVELOPMENT_TEAM = ABCDE12345
+// The app this build is to Trakt (the watch history shared with other
+// devices): the client id of an app registered at Trakt by whoever
+// builds. It is no secret. Empty: nothing is told to Trakt or read from
+// it, and the settings say so. A build that has one says so in
+// Local.xcconfig:
+//   TRAKT_CLIENT_ID = <the client id>
+TRAKT_CLIENT_ID =
+
+#include? "Local.xcconfig"

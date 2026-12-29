@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "What a file plugin says it is",
+  "description": "The head of a file plugin: one object, written at the file's very beginning in line comments, between the line `// ==ecran-plugin==` and the line `// ==/ecran-plugin==`. The server reads it strictly, before it keeps the file and without running any of it: these four members and no other, each once. The hosts are a request: the server shows them to its owner, and fetches for the file from those alone, each by its exact name.",
+  "type": "object",
+  "required": [
+    "name",
+    "version",
+    "kinds",
+    "hosts"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "description": "What the file is called: a small letter, then small letters, digits and dashes. A device is told a row's id after it. Not the collection's name, and not the name of a service plugin of the same server.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,31}$",
+      "not": {
+        "const": "collection"
+      }
+    },
+    "version": {
+      "description": "The file's own word for which it is: visible ASCII, a space only inside it.",
+      "type": "string",
+      "maxLength": 32,
+      "pattern": "^[!-~](?:[ -~]*[!-~])?$"
+    },
+    "kinds": {
+      "description": "The kinds it answers. A file plugin answers rows, and nothing else.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "const": "rows"
+      }
+    },
+    "hosts": {
+      "description": "The hosts it wants to fetch from, at most four, each once: the name of a host on the internet in small letters, of two labels or more, the last one beginning with a letter. No scheme, no port, no path, no address in numbers, no name that stands for many.",
+      "type": "array",
+      "maxItems": 4,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "maxLength": 253,
+        "pattern": "^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      }
+    }
+  }
+}

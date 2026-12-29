@@ -1,0 +1,95 @@
+{{define "body"}}
+{{if .NotFound}}<p class="problem" role="note">Devices on your network do not find this server by themselves now. <a href="/server">This server</a> says why.</p>
+{{end}}{{if .Newer}}<p class="problem" role="note">A newer version of the server is out. <a href="/server">This server</a> says which.</p>
+{{end}}{{with .Overview}}{{if .Unknown}}<p class="problem" role="note">{{if eq .Unknown 1}}One title in the collection has no id, so no device is shown it.{{else}}{{.Unknown}} titles in the collection have no id, so no device is shown them.{{end}} <a href="/collection">Collection</a> lists {{if eq .Unknown 1}}it{{else}}them{{end}}.</p>
+{{end}}{{range .Failing}}<p class="problem" role="note">The plugin <strong>{{.}}</strong> did not answer as it should the last time it was asked. <a href="/plugins">Plugins</a> says why.</p>
+{{end}}{{if or .NothingToPlay .NoDevice}}<section class="card first">
+<header><h2>Make it play</h2><span class="quiet">{{if and .NothingToPlay .NoDevice}}1 of 3 done{{else}}2 of 3 done{{end}}</span></header>
+<ol class="steps">
+<li class="done"><span class="mark">{{template "icon-check"}}</span><span class="what"><strong><span class="unseen">Done: </span>Make this server yours</strong></span></li>
+<li{{if not .NothingToPlay}} class="done"{{end}}><span class="mark">{{if .NothingToPlay}}2{{else}}{{template "icon-check"}}{{end}}</span><span class="what"><strong>{{if not .NothingToPlay}}<span class="unseen">Done: </span>{{end}}Give it films or series to play</strong>{{if .NothingToPlay}}<span>A folder on the machine this server runs on: the server reads there and writes nothing. Or <a href="/plugins">a plugin</a>.</span>{{end}}</span>{{if .NothingToPlay}}{{if not .Collection.Ruled}}<a class="button main" href="/collection/folders/add">Add a folder</a>{{end}}{{end}}</li>
+<li{{if not .NoDevice}} class="done"{{end}}><span class="mark">{{if .NoDevice}}3{{else}}{{template "icon-check"}}{{end}}</span><span class="what"><strong>{{if not .NoDevice}}<span class="unseen">Done: </span>{{end}}Pair a device</strong>{{if .NoDevice}}<span>Open Ecran on it, and type the code it shows.</span>{{end}}</span>{{if .NoDevice}}<a class="button{{if not .NothingToPlay}} main{{end}}" href="/devices/pair">Pair a device</a>{{end}}</li>
+</ol>
+</section>
+{{end}}<section class="numbers" aria-label="At a glance">
+<div class="number"><span class="name">{{template "icon-play"}}Playing now</span><span class="much">{{len .Playing}}</span><span class="under">{{range $i, $play := .Playing}}{{if $i}}, {{end}}{{$play.Device.Name}}{{else}}Nothing plays{{end}}</span></div>
+<a class="number" href="/devices"><span class="name">{{template "icon-devices"}}Devices</span><span class="much">{{.DevicesAll}}</span><span class="under">{{if not .DevicesAll}}None is paired yet{{else if not .DevicesOfGuests}}All of them yours{{else}}{{.DevicesOfGuests}} of them a guest's{{end}}</span></a>
+<a class="number" href="/collection"><span class="name">{{template "icon-collection"}}Collection</span><span class="much">{{.Films}} <small>film{{if ne .Films 1}}s{{end}}</small></span><span class="under">{{if .Collection.Named}}{{.Series}} series, {{.Episodes}} episode{{if ne .Episodes 1}}s{{end}}{{else}}No folder yet{{end}}</span></a>
+<a class="number" href="/plugins"><span class="name">{{template "icon-plugins"}}Plugins</span><span class="much">{{.PluginsOn}} <small>on</small></span><span class="under">{{if .FilesKept}}and {{.FilesKept}} file plugin{{if ne .FilesKept 1}}s{{end}}{{else}}No file plugin{{end}}</span></a>
+</section>
+<div class="cards">
+<div class="column">
+<section class="card">
+<header><h2>Playing now</h2></header>
+{{if .Playing}}<ul class="rows">
+{{range .Playing}}<li><span class="badge">{{template "icon-of" .Device.Platform}}</span><span class="what"><strong>{{.Device.Name}}</strong><span>{{if .Device.Guest}}A guest's device, from {{else}}From {{end}}{{if eq .From "collection"}}the collection{{else}}the plugin {{.From}}{{end}}</span></span><span class="end"><span class="label good">{{template "icon-play"}}Playing</span></span></li>
+{{end}}</ul>
+{{else}}<p class="none">Nothing plays at this moment.</p>
+{{end}}<footer>Which device plays, and from where; never what. Nothing of it is kept.</footer>
+</section>
+<section class="card">
+<header><h2>Devices</h2>{{if .DevicesAll}}<a href="/devices">All {{.DevicesAll}}</a>{{end}}</header>
+{{if .Devices}}<ul class="rows">
+{{range .Devices}}<li><span class="badge quiet">{{template "icon-of" .Platform}}</span><span class="what"><strong>{{.Name}}</strong><span>{{if .Platform}}{{runs .Platform}}, {{end}}{{if .Guest}}a guest's{{else}}yours{{end}}</span></span><span class="end"><span>{{if .Used}}used {{onDay $.Now .Used}}{{else}}not used yet{{end}}</span></span></li>
+{{end}}</ul>
+{{else}}<div class="empty">
+<span class="badge">{{template "icon-devices"}}</span>
+<h3>No device is paired yet</h3>
+<p>Open Ecran on a device. It shows a code of {{$.CodeDigits}} digits, which you type here.</p>
+<a class="button" href="/devices/pair">Pair a device</a>
+</div>
+{{end}}</section>
+<section class="card">
+<header><h2>Collection</h2>{{if .Collection.Named}}<a href="/collection">Folders and ids</a>{{end}}</header>
+{{if .Collection.Named}}<ul class="rows">
+{{range .Collection.Folders}}<li><span class="badge quiet">{{template "icon-collection"}}</span><span class="what"><strong><code>{{.Folder}}</code></strong><span>{{.Films}} film{{if ne .Films 1}}s{{end}}, {{.Series}} series, {{.Episodes}} episode{{if ne .Episodes 1}}s{{end}}</span></span><span class="end">{{if .Why}}<span class="label fault">{{template "icon-heed"}}Could not be read</span>{{else if .At.IsZero}}<span class="label">Not read yet</span>{{else}}<span class="label good">{{template "icon-check"}}Read</span>{{end}}</span></li>
+{{end}}</ul>
+{{else}}<div class="empty">
+<span class="badge">{{template "icon-collection"}}</span>
+<h3>The collection has no folder yet</h3>
+<p>Name the folder your films or series are in, on the machine this server runs on.</p>
+{{if not .Collection.Ruled}}<a class="button" href="/collection/folders/add">Add a folder</a>
+{{end}}</div>
+{{end}}</section>
+</div>
+<div class="column">
+<section class="card">
+<header><h2>This server</h2>{{if or $.NotFound $.Newer .Unknown .Failing}}<span class="label heed">{{template "icon-heed"}}Asks for you</span>{{else}}<span class="label good">{{template "icon-check"}}All is well</span>{{end}}</header>
+<dl class="facts">
+<dt>Name</dt><dd>{{.Self.Name}}</dd>
+<dt>On your network</dt><dd>{{if .Self.Finding.Alone}}this machine alone{{else if .Self.Finding.Off}}not announced{{else if .Self.Found}}found by itself{{else if .Self.Hindered}}not found{{else}}trying its name{{end}}</dd>
+{{if .Self.At}}<dt>Address</dt><dd>{{range $i, $at := .Self.At}}{{if $i}}<br>{{end}}<code>{{$at}}</code>{{end}}</dd>
+{{end}}<dt>Version</dt><dd>{{$.Version}}{{if $.Newer}} <span class="label heed">{{.Self.Updates.Newest}} is out</span>{{end}}</dd>
+<dt>Records</dt><dd><code>{{.Self.Records}}</code></dd>
+</dl>
+<footer><a href="/server">Its name, its network, its version</a></footer>
+</section>
+<section class="card">
+<header><h2>Guests</h2>{{if .GuestsAll}}<a href="/guests">All {{.GuestsAll}}</a>{{end}}</header>
+{{if .Guests}}<ul class="rows">
+{{range .Guests}}<li><span class="badge quiet">{{template "icon-guests"}}</span><span class="what"><strong><a href="/guests/{{.ID}}">{{.Name}}</a></strong><span>{{if .Invited}}a link waits to be used{{else}}{{len .Devices}} device{{if ne (len .Devices) 1}}s{{end}}{{end}}</span></span><span class="end">{{if .Over}}<span class="label heed">{{template "icon-heed"}}Their last day is over</span>{{else if lt .Left 0}}<span>until this morning</span>{{else}}<span>until {{onDay $.Now .LastDay}}{{template "days-left" .}}</span>{{end}}</span></li>
+{{end}}</ul>
+{{else}}<p class="none">Nobody is let in yet. <a href="/guests/new">Let a guest in</a></p>
+{{end}}</section>
+<section class="card">
+<header><h2>Plugins</h2><a href="/plugins">All of them</a></header>
+{{if or .Plugins .Files}}<ul class="rows">
+{{range .Plugins}}<li><span class="badge quiet">{{template "icon-plugins"}}</span><span class="what"><strong>{{.Name}}</strong><span>A service{{with .On}}, asked for {{range $i, $kind := .Kinds}}{{if $i}}, {{end}}{{$kind}}{{end}}{{end}}</span></span><span class="end">{{if not .On}}<span class="label">Off</span>{{else if .Failed}}<span class="label fault">{{template "icon-heed"}}Did not answer</span>{{else}}<span class="label good">{{template "icon-check"}}On</span>{{end}}</span></li>
+{{end}}{{range .Files}}<li><span class="badge quiet">{{template "icon-file"}}</span><span class="what"><strong>{{.Name}}</strong><span>A file{{if .Asked.Rows}}, {{len .Asked.Rows}} row{{if ne (len .Asked.Rows) 1}}s{{end}}{{end}}</span></span><span class="end">{{if not $.Overview.FilesOn}}<span class="label">Switched off</span>{{else if .Shadowed}}<span class="label">Not asked</span>{{else if .Why}}<span class="label fault">{{template "icon-heed"}}Did not answer</span>{{else if .Asked.At.IsZero}}<span class="label">Not asked yet</span>{{else}}<span class="label good">{{template "icon-check"}}Answers</span>{{end}}</span></li>
+{{end}}</ul>
+{{else}}<p class="none">No plugin is named or kept.</p>
+{{end}}</section>
+</div>
+</div>
+{{end}}<p class="quiet since">You are signed in as this server's owner, since {{at .Now .Since}}.</p>
+<section class="more" id="more" aria-label="More of this server's pages">
+<ul class="ways">
+<li><a href="/people">{{template "icon-people"}}People</a></li>
+<li><a href="/catalogue">{{template "icon-catalogue"}}Catalogue</a></li>
+<li><a href="/plugins">{{template "icon-plugins"}}Plugins</a></li>
+<li><a href="/server">{{template "icon-server"}}This server</a></li>
+<li><a href="/password">{{template "icon-password"}}Password</a></li>
+<li><form method="post" action="/sign-out"><button type="submit">{{template "icon-out"}}Sign out</button></form></li>
+</ul>
+</section>
+{{end}}

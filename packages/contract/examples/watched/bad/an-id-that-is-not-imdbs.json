@@ -1,0 +1,5 @@
+{
+  "titles": [
+    { "kind": "movie", "ids": { "imdb": "603" }, "name": "A film", "year": 1950, "pictures": ["poster", "wide"] }
+  ]
+}

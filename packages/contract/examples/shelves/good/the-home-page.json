@@ -1,0 +1,6 @@
+{
+  "shelves": [
+    { "id": "series-trending", "kind": "series", "order": "trending" },
+    { "id": "movies-trending", "kind": "movie", "order": "trending" }
+  ]
+}

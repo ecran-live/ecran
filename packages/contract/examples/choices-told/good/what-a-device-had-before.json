@@ -1,0 +1,9 @@
+{
+  "subtitles": { "language": "ro", "ago": 0 },
+  "look": { "size": "large", "background": true, "ago": 0 },
+  "intros": { "skip": true, "ago": 0 },
+  "tracks": [
+    { "ids": { "imdb": "tt0063350" }, "audio": { "language": "en", "name": "Commentary", "channels": 2 }, "subtitles": { "off": true }, "ago": 172800 },
+    { "ids": { "imdb": "tt0025316" }, "subtitles": { "language": "pt-br", "sounds": true }, "ago": 7200 }
+  ]
+}

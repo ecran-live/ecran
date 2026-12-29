@@ -15,7 +15,6 @@ public protocol ServerWays: Sendable {
     /// Where an intro, a recap and the credits of a file are asked for.
     func skips(on link: ServerLink) -> any SkipSource
     func trailers(on link: ServerLink) -> any TrailerSource
-    func charts(on link: ServerLink) -> any ChartSource
     /// `patience`: how long an answer is waited for, in seconds, where
     /// a page waits for it before it draws; nil: as long as the way
     /// itself waits.

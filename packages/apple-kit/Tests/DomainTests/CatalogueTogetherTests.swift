@@ -81,7 +81,7 @@ import Testing
         // A row the server named while it had a catalogue has nothing once it has none.
         #expect(try await together.titles(on: Self.named).isEmpty)
         // A row nobody named is nobody's to answer: the app lists none of its own.
-        #expect(try await together.titles(on: ShelfQuery(chart: .netflix, kind: .film)).isEmpty)
+        #expect(try await together.titles(on: ShelfQuery(serversRow: "media/new")).isEmpty)
     }
 
     @Test func onAServerWithNoCatalogueATitleItSaysNothingOfIsItsNameAndItsYear() async throws {

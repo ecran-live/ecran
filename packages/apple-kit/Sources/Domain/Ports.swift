@@ -20,26 +20,8 @@ public protocol Catalogue: Sendable {
     func shelves(of page: ShelfPage) async throws -> [ShelfQuery]
 }
 
-/// Where the charts come from: what is watched now, as lists kept
-/// elsewhere say it.
-public protocol ChartSource: Sendable {
-    /// A chart's titles as it was last made. It throws where there is
-    /// no such list (yet), or it cannot be asked for.
-    func titles(of chart: Chart) async throws -> ChartTitles
-    /// Something newer than the lists it keeps is known (a title one
-    /// of them marks has come): the next asking of each is of whoever
-    /// makes them, not of what was kept.
-    func renew()
-}
-
-public extension ChartSource {
-    /// A source that keeps nothing.
-    func renew() {}
-}
-
 /// Where it is known whether a title has anything to play yet: the
-/// server looks for the charts' titles by itself, and for the ones it
-/// is told somebody waits for.
+/// server looks for the ones it is told somebody waits for.
 public protocol ReleaseSource: Sendable {
     /// Says that these titles are waited for, and answers what is known
     /// of each so far: true, it has something to play; false, it has

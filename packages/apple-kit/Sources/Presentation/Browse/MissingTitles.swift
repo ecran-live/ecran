@@ -1,16 +1,15 @@
 import Domain
 
-/// Which titles have nothing to play yet, as the charts last said it,
-/// for as long as the app runs: a chart's row dims such a poster, and
-/// the page of the title, which is opened with the title alone, asks
-/// here what its main button is. One for the app. The rows of a
-/// title's own page (its collection, the titles like it) say it of
-/// their titles the same way.
+/// Which titles have nothing to play yet, as the server last said it,
+/// for as long as the app runs: the page of a title, which is opened
+/// with the title alone, asks here what its main button is. One for the
+/// app. The rows of a title's own page (its collection, the titles like
+/// it) say it of their titles.
 ///
 /// It holds what the server said, not who waits: a title is here again
 /// when a later list no longer marks it, or when the server says it
-/// came. The second is the newer word: a list is kept for an hour, so
-/// one read after that may still mark the title, and is not believed.
+/// came. The second is the newer word: a list read before it may still
+/// mark the title, and is not believed.
 @MainActor
 public final class MissingTitles {
     private var ids: Set<String> = []
@@ -21,13 +20,6 @@ public final class MissingTitles {
 
     public func contains(_ titleID: String) -> Bool {
         ids.contains(titleID)
-    }
-
-    /// A chart's list as it came: those of its titles that it marks
-    /// have nothing to play, and the rest of them have.
-    public func note(_ chart: ChartTitles) {
-        ids.subtract((chart.series + chart.films).map(\.id))
-        ids.formUnion(chart.notHere.subtracting(arrived))
     }
 
     /// What a title's page leads to, as it came: those of its titles

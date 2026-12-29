@@ -68,7 +68,12 @@ import TestSupport
         let tile = try! #require(home.watched)
         #expect(tile.films == 2 && tile.series == 1)
         #expect(tile.leadNames == "Avengers: Age of Ultron · Friends · Avengers: Endgame")
-        #expect(home.hasTiles && home.topRow == .services)
+        #expect(home.hasTiles && home.topRow == .tiles)
+        // The tile is the row's first card: the tabs stay over it, Menu from further down goes to it,
+        // and it takes the focus when the last card of "Continue watching" went.
+        #expect(tile.card == BrowseCard(row: .tiles, titleID: WatchedTile.cardID) && home.showsTabs(lastFocusOn: tile.card))
+        #expect(home.top(from: BrowseCard(row: .list, titleID: "tt1")) == tile.card)
+        #expect(home.heir(of: BrowseCard(row: .continuing, titleID: "tt1"), leaving: ["tt1"]) == tile.card)
         #expect(log.lines.contains("home: 2 film(s) and 1 series finished, behind the tile \"Watched\""))
         // The focus on it: the preview is its page's, and no trailer plays.
         home.focus(tile)
@@ -109,7 +114,7 @@ import TestSupport
         let both = BrowseModel(page: .home, catalogue: catalogue, history: history, list: MemoryMyList(), next: said, log: RecordingLog(), keepsAHistory: true)
         await both.refreshWatched(lastFocusOn: nil)
         let tile = try! #require(both.watched)
-        #expect(tile.card != BrowseModel.historyCard && BrowseModel.historyCard.row == .services)
+        #expect(tile.card != BrowseModel.historyCard && BrowseModel.historyCard.row == .tiles)
         both.focus(tile)
         both.focusHistoryTile()
         #expect(both.preview?.history == true && both.preview?.title == ultron && both.preview?.watched == nil)

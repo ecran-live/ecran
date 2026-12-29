@@ -5,13 +5,7 @@ import Foundation
 /// ground. The catalogue's logos were drawn for whatever page they came
 /// from: some are black (Severance) and vanish on a dark picture. Such
 /// a one is drawn in white instead, as a shape.
-///
-/// And the other way about for a streaming service's wordmark, which
-/// stands on a light tile: one drawn in white for a dark page is drawn
-/// in black instead.
 public enum LogoInk {
-    /// A pixel lighter than this cannot be read on a light tile.
-    public static let lightAbove = 0.8
     /// A pixel darker than this (0 black, 1 white) cannot be read on the ground.
     public static let darkBelow = 0.22
     /// When this much of what is drawn is that dark, the logo is too dark.
@@ -37,33 +31,10 @@ public enum LogoInk {
         return drawn > 0 && dark / drawn >= share
     }
 
-    /// The same question for a light ground: nearly all of what is
-    /// drawn is too light to be read on it.
-    public static func isTooLight(premultipliedRGBA pixels: [UInt8]) -> Bool {
-        var drawn = 0.0
-        var light = 0.0
-        var index = 0
-        while index + 3 < pixels.count {
-            let alpha = Double(pixels[index + 3]) / 255
-            if alpha >= 0.1 {
-                let tone = (0.2126 * Double(pixels[index]) + 0.7152 * Double(pixels[index + 1])
-                    + 0.0722 * Double(pixels[index + 2])) / 255 / alpha
-                drawn += alpha
-                if tone > lightAbove { light += alpha }
-            }
-            index += 4
-        }
-        return drawn > 0 && light / drawn >= share
-    }
-
-    /// The same two questions of a picture itself, drawn small for the
-    /// rule to ask: false where it cannot be drawn.
+    /// The same question of a picture itself, drawn small for the rule
+    /// to ask: false where it cannot be drawn.
     public static func isTooDark(_ picture: CGImage) -> Bool {
         pixels(of: picture).map(isTooDark(premultipliedRGBA:)) ?? false
-    }
-
-    public static func isTooLight(_ picture: CGImage) -> Bool {
-        pixels(of: picture).map(isTooLight(premultipliedRGBA:)) ?? false
     }
 
     /// The picture drawn 64 across, its colours multiplied by their

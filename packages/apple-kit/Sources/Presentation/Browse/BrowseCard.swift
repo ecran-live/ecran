@@ -10,9 +10,10 @@ public struct BrowseCard: Hashable, Sendable {
         case arrived
         /// "Continue watching".
         case continuing
-        /// The streaming services' tiles: a card is a service's, named
-        /// by the service (`Chart.rawValue`) where the others name a title.
-        case services
+        /// The home page's tiles (what was finished, the plays' history):
+        /// a card is a tile's, named by the tile where the others name a
+        /// title.
+        case tiles
         /// "My List".
         case list
         case shelf(ShelfQuery)

@@ -830,7 +830,8 @@ shows is the spec's.
   build names no Trakt app, so the spec reaches the sentence that says
   so and not the sheet with the code.
 - **In the large picture**: a title's trailer, for the same reason.
-- **The streaming services' tiles** and "Because you watched".
+- **"Because you watched"**, the rows of the titles like what was
+  finished last.
 - **A picture of the pairing's address for a phone's camera**: on a
   Mac the button opens the page; a guest with a phone reads the
   address.

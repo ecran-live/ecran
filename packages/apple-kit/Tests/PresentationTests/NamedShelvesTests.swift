@@ -15,9 +15,9 @@ import TestSupport
         ShelfQuery(named: id, kind: kind, order: order, genre: genre, anime: anime)
     }
 
-    private func model(_ page: BrowsePage, log: RecordingLog = RecordingLog(), phrases: Phrasebook = .english, charts: FakeCharts? = nil,
+    private func model(_ page: BrowsePage, log: RecordingLog = RecordingLog(), phrases: Phrasebook = .english,
                        catalogue: FakeCatalogue) -> BrowseModel {
-        return BrowseModel(page: page, catalogue: catalogue, charts: charts, history: MemoryWatchHistory(), list: MemoryMyList(), log: log,
+        return BrowseModel(page: page, catalogue: catalogue, history: MemoryWatchHistory(), list: MemoryMyList(), log: log,
                            phrases: phrases)
     }
 
@@ -58,10 +58,9 @@ import TestSupport
                      named("d", .film, .popular, genre: "Sci-Fi"), named("e", .film, .trending), named("f", .series, .popular),
                      named("g", .series, .popular, genre: "Sci-Fi & Fantasy")]
         let page = model(.films, catalogue: FakeCatalogue(onShelves: { _ in films }))
-        // The charts' rows lead, as they did; the catalogue's stand under them.
-        #expect(page.shelves.count == Chart.services.count && page.shelves.allSatisfy { $0.query.chart != nil })
+        #expect(page.shelves.isEmpty)
         await page.lookForShelves()
-        #expect(page.shelves.dropFirst(Chart.services.count).map(\.name)
+        #expect(page.shelves.map(\.name)
             == ["Popular", "New this year", "Top rated", "Sci-Fi", "Trending films this week", "Popular series", "Sci-Fi & Fantasy series"])
 
         let anime = [named("a", .series, .popular, anime: true), named("b", .film, .topRated, anime: true),
@@ -82,14 +81,12 @@ import TestSupport
         #expect(page.shelves.map(\.name) == ["Popular films"])
         #expect(log.lines.contains("anime: the catalogue names 5 row(s), 1 with words here"))
         // A catalogue that names nothing at all leaves a page that says so.
-        let bare = model(.series, charts: FakeCharts(), catalogue: FakeCatalogue(onShelves: { _ in [] }))
-        await bare.lookForShelves()
-        for shelf in bare.shelves { await bare.load(shelf) }
-        #expect(bare.visibleShelves.isEmpty && bare.problem == "The server answered HTTP 404.")
-        let home = model(.home, catalogue: FakeCatalogue(onShelves: { _ in [] }))
-        #expect(home.problem == nil)
-        await home.lookForShelves()
-        #expect(home.problem == "The catalogue has nothing to show.")
+        for bare in [BrowsePage.series, .home] {
+            let none = model(bare, catalogue: FakeCatalogue(onShelves: { _ in [] }))
+            #expect(none.problem == nil)
+            await none.lookForShelves()
+            #expect(none.visibleShelves.isEmpty && none.problem == "The catalogue has nothing to show.")
+        }
     }
 
     @Test func onAServerWithNoCatalogueThePageSaysSoInOneSentenceAndListsNoRowsOfItsOwn() async {
@@ -107,7 +104,7 @@ import TestSupport
             await bare.lookForShelves()
             for shelf in bare.shelves { await bare.load(shelf) }
             // None of the catalogue's rows, and none of the app's own in their place.
-            #expect(bare.shelves.allSatisfy { $0.query.chart != nil }, "\(page)")
+            #expect(bare.shelves.isEmpty, "\(page)")
             #expect(bare.problemHeadline == "This server has no catalogue yet.")
             #expect(bare.problem == "Its owner adds a key at the server’s page, under “Catalogue”.")
             #expect(bare.notice == nil)
@@ -150,13 +147,6 @@ import TestSupport
         await page.retry()
         #expect(asked.value == 3 && page.problem == nil && page.notice == nil)
         #expect(page.shelves.last?.name == "Popular" && page.problemHeadline == "The catalogue could not be reached")
-        // A service's page has no row of a catalogue's, and asks for none.
-        let service = model(.service(.netflix), catalogue: FakeCatalogue(onShelves: { _ in
-            Issue.record("a service's page asked the catalogue for its rows")
-            return []
-        }))
-        await service.lookForShelves()
-        #expect(service.shelves.count == 2)
     }
 
     @Test func aCatalogueThatCouldNotBeAskedIsSaidAndAskedAgain() async {

@@ -5,7 +5,7 @@ import Networking
 /// The ways to an Ecran server, over the contract
 /// (`packages/contract/openapi.json`). Each is made for the link the app
 /// holds; what holds no credential is asked of nobody. A port that the
-/// contract has nothing for (charts, releases, related titles, trailers)
+/// contract has nothing for (releases, related titles, trailers)
 /// knows nothing, as `NoServer` does.
 public struct EcranWays: ServerWays {
     private let http: any HTTPExchange
@@ -72,7 +72,6 @@ public struct EcranWays: ServerWays {
     }
 
     public func trailers(on link: ServerLink) -> any TrailerSource { NoServer().trailers(on: link) }
-    public func charts(on link: ServerLink) -> any ChartSource { NoServer().charts(on: link) }
     public func releases(on link: ServerLink, patience: TimeInterval?) -> any ReleaseSource { NoServer().releases(on: link, patience: patience) }
     public func related(on link: ServerLink) -> any RelatedSource { NoServer().related(on: link) }
     public func phrases(in language: AppLanguage) -> (any ServerPhrases)? { EcranPhrases.of(language) }

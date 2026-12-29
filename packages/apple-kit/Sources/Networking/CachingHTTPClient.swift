@@ -17,8 +17,7 @@ import Foundation
 ///   one still stands in when the asking fails.
 ///
 /// Never put in front of the server's stream lists: those must be asked
-/// afresh. Its charts are the one thing of the server's that is kept (they
-/// too change by the day). The server's URLs hold the install token: the
+/// afresh. The server's URLs hold the install token: the
 /// files here are named by a hash, so no URL is written to disk.
 public struct CachingHTTPClient: HTTPClient {
     private let base: any HTTPClient

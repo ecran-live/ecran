@@ -73,7 +73,7 @@ final class Dependencies {
     /// The server the home page was last opened on.
     @ObservationIgnored private var joined: ServerLink?
     @ObservationIgnored private var browseIsFor: [String?] = []
-    /// What the charts last said has nothing to play: the browse pages
+    /// What the server last said has nothing to play: the browse pages
     /// write it, a title's page reads it. One for the app.
     private let missing = MissingTitles()
     /// Finds out what came of the titles whoever is watching waits
@@ -228,19 +228,15 @@ final class Dependencies {
         serverPictures = ServerPictures(directory: FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("pictures", isDirectory: true))
         ImageStore.shared.server = serverPictures
-        // The server's charts likewise, for an hour (it makes them anew
-        // every six): the pages share one answer, and a server that
-        // cannot be reached leaves the rows it gave last. A list past
-        // its hour and not a day old is given at once all the same, and
-        // a newer one fetched behind it: a row never waits for the
-        // server with its list on the disk. What a title's page leads
-        // to (its collection, the titles like it) is kept the same way.
-        let keptCharts = CachingHTTPClient(base: http, directory: FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-                                               .appendingPathComponent("charts", isDirectory: true),
-                                           freshFor: 3600, givenOldFor: 24 * 3600)
+        // What a server's ways ask to have kept, likewise for an hour; a
+        // list past its hour and not a day old is given at once all the
+        // same, and a newer one fetched behind it.
+        let kept = CachingHTTPClient(base: http, directory: FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+                                         .appendingPathComponent("kept", isDirectory: true),
+                                     freshFor: 3600, givenOldFor: 24 * 3600)
         // The ways to the server are made by whoever made this root: it
         // names no adapter of a server itself.
-        let server = joining.ways(http, keptCharts)
+        let server = joining.ways(http, kept)
         self.server = server
         self.joining = joining
         // What that server sends in place of a file, for every download.
@@ -449,10 +445,10 @@ final class Dependencies {
         }
         if let model = browse[page] { return model }
         let arrivals = arrivals ?? Arrivals(waitList: waitList, releases: server.releases(on: link, patience: nil),
-                                            charts: server.charts(on: link), missing: missing, log: log)
+                                            missing: missing, log: log)
         self.arrivals = arrivals
-        let model = BrowseModel(page: page, catalogue: catalogue, charts: server.charts(on: link),
-                                // Kept as the charts are, and as a title's page asks for them.
+        let model = BrowseModel(page: page, catalogue: catalogue,
+                                // Kept, and as a title's page asks for them.
                                 related: server.related(on: link), serversRows: server.rows(on: link),
                                 history: history, list: myList,
                                 waitList: waitList, arrivals: arrivals, next: next, missing: missing,
@@ -479,7 +475,7 @@ final class Dependencies {
         TitleModel(title: title, catalogue: catalogue, history: history, list: myList,
                    waitList: waitList, missing: missing,
                    trailers: server.trailers(on: link),
-                   // Kept as the charts are: a page opened again has its rows at once.
+                   // Kept: a page opened again has its rows at once.
                    related: server.related(on: link), next: next, log: log, phrases: phrases)
     }
 

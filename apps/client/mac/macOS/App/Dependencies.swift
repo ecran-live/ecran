@@ -204,7 +204,7 @@ final class Dependencies {
         // What a server's ways ask to have kept, likewise for an hour; a
         // list past its hour and not a day old is given at once all the
         // same, and a newer one fetched behind it.
-        let kept = CachingHTTPClient(base: http, directory: ThisApp.caches.appendingPathComponent("charts", isDirectory: true),
+        let kept = CachingHTTPClient(base: http, directory: ThisApp.caches.appendingPathComponent("kept", isDirectory: true),
                                      freshFor: 3600, givenOldFor: 24 * 3600)
         // The ways to the server are made by whoever made this root: it
         // names no adapter of a server itself.
@@ -439,7 +439,7 @@ final class Dependencies {
         catalogueIs(on: link)
         keepForWhoeverWatches()
         if let model = browse[page] { return model }
-        let model = BrowseModel(page: page, catalogue: catalogue, charts: server.charts(on: link),
+        let model = BrowseModel(page: page, catalogue: catalogue,
                                 related: server.related(on: link), serversRows: server.rows(on: link),
                                 history: history, list: myList, next: next, missing: missing,
                                 log: log, viewer: profiles.viewerName, phrases: language.phrasebook)

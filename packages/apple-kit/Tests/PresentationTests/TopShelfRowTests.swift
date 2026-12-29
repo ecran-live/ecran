@@ -12,17 +12,17 @@ import Testing
                                 backdrop: URL(string: "https://images.test/b/friends"))
     private let film = Title(id: "tt0083658", kind: .film, name: "Blade Runner", backdrop: URL(string: "https://images.test/b/blade"))
 
-    private func model(_ page: BrowsePage = .home, history: MemoryWatchHistory = MemoryWatchHistory(), charts: FakeCharts? = nil,
+    private func model(_ page: BrowsePage = .home, history: MemoryWatchHistory = MemoryWatchHistory(),
                        popular: [Title] = [], related: FakeRelated? = nil,
                        shelf: MemoryTopShelf, viewer: String? = nil, log: RecordingLog = RecordingLog()) -> BrowseModel {
         // The catalogue names its two popular rows, and the server says what there is to go on with:
         // here, what the history holds of plays that were left.
         let catalogue = FakeCatalogue(onShelf: { _ in popular }).naming([FakeCatalogue.popular(.series), FakeCatalogue.popular(.film)])
-        return BrowseModel(page: page, catalogue: catalogue, charts: charts, related: related,
+        return BrowseModel(page: page, catalogue: catalogue, related: related,
                            history: history, list: MemoryMyList(), next: NextTogether(keeping: FakeNext.left(in: history), profile: "ana", log: RecordingLog()), topShelf: shelf, log: log, viewer: viewer)
     }
 
-    /// The catalogue's popular row, which stands under the tiles.
+    /// The catalogue's popular row.
     private func popular(_ count: Int) -> [Title] {
         (0..<count).map { Title(id: "tt3\($0)", kind: .series, name: "Popular \($0)", poster: URL(string: "https://images.test/p/3\($0)")) }
     }
@@ -30,7 +30,6 @@ import Testing
     /// What the home page finds out before it knows its first row.
     private func settle(_ home: BrowseModel) async {
         await home.lookForShelves()
-        await home.loadServices()
         await home.refreshBecause(lastFocusOn: nil)
     }
 
@@ -41,11 +40,6 @@ import Testing
             WatchEntry(playable: episode.playable, title: friends, episode: episode, position: 420, duration: 1620, at: now.addingTimeInterval(-1800)),
             WatchEntry(playable: .film(titleID: film.id), title: film, position: 600, duration: 7000, at: now.addingTimeInterval(-3600)),
         ])
-    }
-
-    private func chart(_ series: Int, _ films: Int, notHere: Set<String> = []) -> ChartTitles {
-        ChartTitles(series: (0..<series).map { Title(id: "tt1\($0)", kind: .series, name: "Series \($0)", poster: URL(string: "https://images.test/p/1\($0)")) },
-                    films: (0..<films).map { Title(id: "tt2\($0)", kind: .film, name: "Film \($0)") }, notHere: notHere)
     }
 
     @Test func whatIsBeingWatchedIsLeftAsTheAppsRowHasItAndAPressPlaysIt() async {
@@ -90,8 +84,7 @@ import Testing
     @Test func withNothingToContinueThePagesFirstRowOfPostersIsLeft() async {
         let shelf = MemoryTopShelf()
         let log = RecordingLog()
-        let lists = chart(3, 2)
-        let home = model(charts: FakeCharts { _ in lists }, popular: popular(3), shelf: shelf, log: log)
+        let home = model(popular: popular(3), shelf: shelf, log: log)
         await home.refreshContinuing()
         // Which row is the first is not known yet, and then that row has not come: nothing is left.
         #expect(shelf.left.isEmpty)
@@ -151,8 +144,8 @@ import Testing
 
     @Test func onlyTheHomePageLeavesARow() async {
         let shelf = MemoryTopShelf()
-        let lists = chart(3, 2)
-        let series = model(.series, history: watching, charts: FakeCharts { _ in lists }, shelf: shelf)
+        let series = model(.series, history: watching, popular: popular(3), shelf: shelf)
+        await series.lookForShelves()
         await series.refreshContinuing()
         await series.load(series.visibleShelves[0])
         #expect(shelf.left.isEmpty)

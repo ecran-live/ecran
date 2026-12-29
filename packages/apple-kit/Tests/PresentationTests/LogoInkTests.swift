@@ -17,13 +17,13 @@ import Testing
         return context.makeImage()
     }
 
-    @Test func aPictureItselfIsAskedTheSameQuestions() throws {
+    @Test func aPictureItselfIsAskedTheSameQuestion() throws {
         let black = try #require(picture(red: 0.02, green: 0.02, blue: 0.02))
         let white = try #require(picture(red: 1, green: 1, blue: 1))
         let red = try #require(picture(red: 0.9, green: 0.1, blue: 0.1))
-        #expect(LogoInk.isTooDark(black) && !LogoInk.isTooLight(black))
-        #expect(!LogoInk.isTooDark(white) && LogoInk.isTooLight(white))
-        #expect(!LogoInk.isTooDark(red) && !LogoInk.isTooLight(red))
+        #expect(LogoInk.isTooDark(black))
+        #expect(!LogoInk.isTooDark(white))
+        #expect(!LogoInk.isTooDark(red))
         // A picture taller than it is wide is drawn small too, and asked.
         #expect(LogoInk.isTooDark(try #require(picture(red: 0, green: 0, blue: 0, width: 40, height: 400))))
     }
@@ -49,21 +49,9 @@ import Testing
         #expect(!LogoInk.isTooDark(premultipliedRGBA: pixels(Array(repeating: black, count: 8) + [yellow, yellow])))
         // One bright speck in twenty does not save it.
         #expect(LogoInk.isTooDark(premultipliedRGBA: pixels(Array(repeating: black, count: 19) + [yellow])))
-    }
-
-    @Test func aWordmarkDrawnInWhiteIsTooLightForALightTileAndAColouredOneIsNot() {
-        let clear = (r: 0.0, g: 0.0, b: 0.0, a: 0.0)
-        let white = (r: 1.0, g: 1.0, b: 1.0, a: 1.0)
-        let black = (r: 0.0, g: 0.0, b: 0.0, a: 1.0)
-        let red = (r: 0.9, g: 0.1, b: 0.1, a: 1.0)
-        #expect(LogoInk.isTooLight(premultipliedRGBA: pixels([clear, white, white, clear])))
-        #expect(!LogoInk.isTooLight(premultipliedRGBA: pixels([black, black])))
-        #expect(!LogoInk.isTooLight(premultipliedRGBA: pixels([red, red, clear])))
-        // HBO Max: black beside a light violet. Neither rule turns it.
+        // Black beside a light violet is not turned white either.
         let violet = (r: 0.6, g: 0.4, b: 1.0, a: 1.0)
-        #expect(!LogoInk.isTooLight(premultipliedRGBA: pixels([black, black, violet, violet, violet])))
         #expect(!LogoInk.isTooDark(premultipliedRGBA: pixels([black, black, violet, violet, violet])))
-        #expect(!LogoInk.isTooLight(premultipliedRGBA: []))
     }
 
     @Test func nothingDrawnIsNotTooDark() {

@@ -11,14 +11,7 @@ import Phrasebook
 ///
 /// A row is asked for when it first comes into view, and once. A row
 /// that fails or comes back empty is left out; the page only says that
-/// something is wrong when it has nothing at all to show. A chart's row
-/// that is on the page is asked for again at every return to the page
-/// (`refreshCharts`): its source keeps its lists and gives one at once,
-/// so the row may have come from a list that was since made anew.
-///
-/// The rows are the catalogue's own, and the charts': what is watched
-/// now on each streaming service, which the server keeps
-/// (`ChartSource`).
+/// something is wrong when it has nothing at all to show.
 ///
 /// Which rows the catalogue has is the catalogue's to say: the page asks
 /// once (`lookForShelves`), lists none of the catalogue's until it was
@@ -27,12 +20,13 @@ import Phrasebook
 /// page says so in one sentence (`problem`, or `notice` under what else
 /// it has), and the home page has the server's own rows.
 ///
-/// The home page has the services as one row of tiles under "Continue
-/// watching" (`services`), each opening the service's own page, which
-/// is a browse page too (`BrowsePage.service`); and under the tiles
-/// and the list up to three rows of the titles like what whoever is
-/// watching finished last ("Because you watched …", `BecauseYouWatched`),
-/// which it makes itself at every return, and never under the focus.
+/// The home page has a row of tiles under "Continue watching": what
+/// whoever is watching has finished (`watched`) and, where the server
+/// keeps one, the history of their plays, each opening its page; and
+/// under the tiles and the list up to three rows of the titles like
+/// what whoever is watching finished last ("Because you watched …",
+/// `BecauseYouWatched`), which it makes itself at every return, and
+/// never under the focus.
 ///
 /// A server may bring rows of its own (`RowSource`): its collection
 /// stands under "Continue watching" (`collection`), the others lead the
@@ -47,12 +41,8 @@ public final class BrowseModel {
         public let title: Title
         /// For a "Continue watching" card: "S10 · E1 · 19 min left".
         public let caption: String?
-        /// The card is a chart's and has nothing to play yet.
+        /// The card's title has nothing to play yet.
         public let notHere: Bool
-        /// The focus is on a streaming service's tile: the preview is
-        /// of the service, and `title` is the first of what is trending
-        /// there, whose picture stands behind it.
-        public let service: ServiceTile?
         /// The focus is on the tile of what was finished: the preview
         /// is of that page, and `title` is the one finished last.
         public let watched: WatchedTile?
@@ -61,11 +51,10 @@ public final class BrowseModel {
         /// picture stays behind it.
         public let history: Bool
 
-        public init(title: Title, caption: String?, notHere: Bool = false, service: ServiceTile? = nil, watched: WatchedTile? = nil, history: Bool = false) {
+        public init(title: Title, caption: String?, notHere: Bool = false, watched: WatchedTile? = nil, history: Bool = false) {
             self.title = title
             self.caption = caption
             self.notHere = notHere
-            self.service = service
             self.watched = watched
             self.history = history
         }
@@ -75,14 +64,9 @@ public final class BrowseModel {
             self.init(title: tile.leads[0], caption: nil, watched: tile)
         }
 
-        /// A service's tile, as the preview shows it.
-        public init(of tile: ServiceTile) {
-            self.init(title: tile.leads[0], caption: nil, service: tile)
-        }
-
         /// The title whose trailer may play in the large picture: none
-        /// while the preview is of a service.
-        public var trailerTitle: Title? { service == nil && watched == nil && !history ? title : nil }
+        /// while the preview is of a tile.
+        public var trailerTitle: Title? { watched == nil && !history ? title : nil }
     }
 
     public let page: BrowsePage
@@ -93,19 +77,16 @@ public final class BrowseModel {
     /// The server's own collection, the home page's row of it; nil while
     /// the server has none, or has not said.
     public private(set) var collection: Shelf?
-    /// The streaming services' tiles, in their order: the home page's,
-    /// each of a service that has a list. Empty until they were asked for.
-    public private(set) var services: [ServiceTile] = []
-    /// The tile of what whoever is watching has finished, the last of
-    /// that row; nil while nothing was.
+    /// The tile of what whoever is watching has finished, the first of
+    /// the home page's row of tiles; nil while nothing was.
     public private(set) var watched: WatchedTile?
     /// The home page has the tile of the plays' history, after the one of
     /// what was finished: where the server keeps one.
     public let hasHistoryTile: Bool
     /// That tile's card among the page's cards.
-    public static let historyCard = BrowseCard(row: .services, titleID: "history")
+    public static let historyCard = BrowseCard(row: .tiles, titleID: "history")
     /// The row of tiles has something to show.
-    public var hasTiles: Bool { !services.isEmpty || watched != nil || hasHistoryTile }
+    public var hasTiles: Bool { watched != nil || hasHistoryTile }
     /// "Continue watching", or "Continue watching for Ana" where the
     /// Apple TV has more than one profile.
     public let continueHeading: String
@@ -123,14 +104,13 @@ public final class BrowseModel {
     /// What somebody waited for and came, not looked at yet: the row
     /// the home page leads with while it holds anything.
     public private(set) var arrived: [Title] = []
-    /// Per chart's row, which of its titles have nothing to play yet:
-    /// their posters are dimmed. It changes with the row and never
-    /// apart from it.
+    /// Per row the server brings, which of its titles have nothing to
+    /// play yet: their posters are dimmed. It changes with the row and
+    /// never apart from it.
     public private(set) var dimmed: [ShelfQuery: Set<String>] = [:]
     public private(set) var preview: Preview?
 
     private let catalogue: any Catalogue
-    private let charts: (any ChartSource)?
     private let related: (any RelatedSource)?
     private let serversRows: (any RowSource)?
     private let history: any WatchHistory
@@ -162,10 +142,6 @@ public final class BrowseModel {
     /// The catalogue was asked which rows there are, and the server has
     /// none to ask.
     private var hasNoCatalogue = false
-    /// The services were asked for once: until then the page does not
-    /// know whether it has any.
-    private var servicesWereAsked = false
-    @ObservationIgnored private var asksServices = false
     /// The titles the "Because you watched …" rows were last made
     /// from, by their ids; nil before they were made once without a
     /// failure, so that the next return makes them again.
@@ -186,8 +162,6 @@ public final class BrowseModel {
     @ObservationIgnored private var makesBecause = false
     /// Somebody moved the focus: the preview is theirs from then on.
     @ObservationIgnored private var previewIsChosen = false
-    /// The charts' rows are being asked for again: a second return meanwhile asks nothing.
-    @ObservationIgnored private var refreshesCharts = false
     /// What became of telling the server which trailers a row needs: the tests wait on it.
     @ObservationIgnored private(set) var preparing: Task<Void, Never>?
 
@@ -196,11 +170,10 @@ public final class BrowseModel {
     public static let rowKeepsReady = 6
 
     /// `viewer`: whose history and list these are, where there is more
-    /// than one. `charts`: where the charts' rows come from; nil: from
-    /// nowhere, and they are left out. `waitList`: what whoever is
-    /// watching asked to be told of, with `arrivals` to find out what
-    /// came; nil: the page has no such row. `missing`: where the pages
-    /// of the titles learn what the charts said has nothing to play.
+    /// than one. `waitList`: what whoever is watching asked to be told
+    /// of, with `arrivals` to find out what came; nil: the page has no
+    /// such row. `missing`: where the pages of the titles learn what
+    /// the server said has nothing to play.
     /// `topShelf`: where the home page leaves a row for the
     /// Apple TV's own home screen; nil: nowhere.
     /// `trailers`: where the rows' trailers are kept ready; nil: nowhere.
@@ -211,7 +184,7 @@ public final class BrowseModel {
     /// the tile that opens their page. `next`: what a press does, as the
     /// server says it: where it says, "Continue watching" and the tile of
     /// what was finished are its answers, and nothing is worked out here.
-    public init(page: BrowsePage, catalogue: any Catalogue, charts: (any ChartSource)? = nil,
+    public init(page: BrowsePage, catalogue: any Catalogue,
                 related: (any RelatedSource)? = nil, serversRows: (any RowSource)? = nil,
                 history: any WatchHistory, list: any MyList,
                 waitList: (any WaitList)? = nil, arrivals: Arrivals? = nil,
@@ -227,7 +200,6 @@ public final class BrowseModel {
         listHeading = viewer.map(phrases.browse.list(of:)) ?? phrases.browse.myList
         arrivedHeading = viewer.map(phrases.browse.hereNow(for:)) ?? phrases.browse.hereNow
         self.catalogue = catalogue
-        self.charts = charts
         self.related = related
         self.serversRows = page == .home ? serversRows : nil
         self.history = history
@@ -239,10 +211,9 @@ public final class BrowseModel {
         self.topShelf = topShelf
         self.log = log
         // The catalogue's rows come once the catalogue named them.
-        awaitsShelves = BrowseLayout.asked(for: page) != nil
-        let first = BrowseLayout.chartRows(for: page)
-        shelves = BrowseLayout.worded(first, in: phrases.browse)
-        logNames = Dictionary(BrowseLayout.worded(first).map { ($0.query, $0.name) }, uniquingKeysWith: { first, _ in first })
+        awaitsShelves = true
+        shelves = []
+        logNames = [:]
         listed = Self.titles(of: list, on: page)
         arrived = page == .home ? waitList?.arrived() ?? [] : []
     }
@@ -278,9 +249,7 @@ public final class BrowseModel {
         // No row was asked for: the page waits, unless the catalogue was
         // asked and named none.
         guard !rows.isEmpty else { return shelves.isEmpty && !awaitsShelves ? phrases.browse.catalogueHasNothing : nil }
-        // The catalogue's reason before a chart's: a page is never
-        // bare for want of its charts alone.
-        for shelf in shelves.filter({ $0.query.chart == nil }) + shelves.filter({ $0.query.chart != nil }) {
+        for shelf in shelves {
             if case .failed(let why)? = rows[shelf.query] { return why }
         }
         return phrases.browse.catalogueHasNothing
@@ -311,7 +280,8 @@ public final class BrowseModel {
     /// that could not be asked, or a server that has none, is asked
     /// again at `retry()`, and at the page's next showing.
     public func lookForShelves() async {
-        guard awaitsShelves, !asksShelves, let asked = BrowseLayout.asked(for: page) else { return }
+        guard awaitsShelves, !asksShelves else { return }
+        let asked = BrowseLayout.asked(for: page)
         asksShelves = true
         defer { asksShelves = false }
         var exact: String?
@@ -357,13 +327,8 @@ public final class BrowseModel {
         guard rows[shelf.query] == nil, !shelf.query.isLikeAnother, !shelf.query.isTheServers else { return }
         rows[shelf.query] = .loading
         var exact: String?
-        let listed = Recorder<ChartTitles>()
-        let outcome = await Loadable.outcome(in: phrases.failures, exactly: { exact = $0 }) { [catalogue, charts] in
-            guard let chart = shelf.query.chart else { return try await catalogue.titles(on: shelf.query) }
-            guard let charts else { throw Failure("Nothing here keeps the charts.", .rowNotAskable, from: .server) }
-            let list = try await charts.titles(of: chart)
-            listed.keep(list)
-            return list.titles(of: shelf.query.kind)
+        let outcome = await Loadable.outcome(in: phrases.failures, exactly: { exact = $0 }) { [catalogue] in
+            try await catalogue.titles(on: shelf.query)
         }
         let name = logNames[shelf.query] ?? shelf.name
         guard let outcome else {
@@ -374,8 +339,7 @@ public final class BrowseModel {
         leaveTopShelf()
         switch outcome {
         case .loaded(let titles):
-            let notHere = dim(titles, of: shelf, by: listed.kept)
-            log.note("\(Self.name(page)) row \"\(name)\": \(titles.count) titles" + (notHere > 0 ? ", \(notHere) not here yet" : ""))
+            log.note("\(Self.name(page)) row \"\(name)\": \(titles.count) titles")
             if preview == nil, let first = titles.first { preview = Preview(title: first, caption: nil, notHere: isNotHere(first, on: shelf)) }
             keepReady(titles, of: shelf)
         case .failed(let why):
@@ -385,21 +349,10 @@ public final class BrowseModel {
         }
     }
 
-    /// A chart's row as its list has it: which of the row's titles have
-    /// nothing to play yet, for the row to dim and for their pages to
-    /// know. It answers how many of the row's are so.
-    @discardableResult
-    private func dim(_ titles: [Title], of shelf: Shelf, by list: ChartTitles?) -> Int {
-        guard let list else { return 0 }
-        missing?.note(list)
-        let notHere = list.notHere.intersection(titles.map(\.id))
-        dimmed[shelf.query] = notHere.isEmpty ? nil : notHere
-        return notHere.count
-    }
-
     /// Whether a card of a row is drawn dimmed: its title has nothing
-    /// to play yet. Only a chart's row knows; and one the server has
-    /// since said came is not dimmed by a list read before that.
+    /// to play yet. Only a row the server brings knows; and one the
+    /// server has since said came is not dimmed by a row read before
+    /// that.
     public func isNotHere(_ title: Title, on shelf: Shelf) -> Bool {
         dimmed[shelf.query]?.contains(title.id) == true && missing?.hasCome(title.id) != true
     }
@@ -417,39 +370,6 @@ public final class BrowseModel {
         preparing = Task {
             await before?.value
             await trailers.prepare(Array(first), soon: false)
-        }
-    }
-
-    /// The charts' rows that are on the page, asked for again: at every
-    /// return to the page.
-    /// The source answers at once from what it keeps, and with a list
-    /// past its hour it fetches a newer one behind that answer: so a
-    /// row is never waited for twice, and what it shows is at most one
-    /// return behind the server. A row is changed only where the list
-    /// differs, and never under the focus: the row of the card that had
-    /// the focus last stays as it is until a return finds the focus
-    /// elsewhere. A list that cannot be had, or comes back empty,
-    /// changes nothing.
-    public func refreshCharts(lastFocusOn card: BrowseCard?) async {
-        guard let charts, !refreshesCharts else { return }
-        refreshesCharts = true
-        defer { refreshesCharts = false }
-        for shelf in shelves {
-            guard let chart = shelf.query.chart, card?.row != .shelf(shelf.query),
-                  case .loaded(let shown)? = rows[shelf.query], !shown.isEmpty,
-                  let list = try? await charts.titles(of: chart) else { continue }
-            let titles = list.titles(of: shelf.query.kind)
-            let notHere = list.notHere.intersection(titles.map(\.id))
-            // A title that came, or one found to have nothing, changes
-            // its row as a new list does.
-            guard !titles.isEmpty, titles != shown || notHere != dimmed[shelf.query] ?? [],
-                  case .loaded(shown)? = rows[shelf.query] else { continue }
-            rows[shelf.query] = .loaded(titles)
-            dim(titles, of: shelf, by: list)
-            leaveTopShelf()
-            log.note("\(Self.name(page)) row \"\(logNames[shelf.query] ?? shelf.name)\": made anew, \(titles.count) titles"
-                + (notHere.isEmpty ? "" : ", \(notHere.count) not here yet"))
-            if titles != shown { keepReady(titles, of: shelf) }
         }
     }
 
@@ -533,67 +453,10 @@ public final class BrowseModel {
         }
     }
 
-    // MARK: the streaming services
-
-    /// The home page's tiles, asked for once when the page first shows:
-    /// every service's list at once (its source keeps them, and the
-    /// service's own page then opens from what was kept). A service
-    /// whose list cannot be had, or holds nothing, has no tile.
-    public func loadServices() async {
-        guard page == .home, !servicesWereAsked, !asksServices else { return }
-        asksServices = true
-        defer { asksServices = false }
-        let tiles = await askServices()
-        guard !Task.isCancelled else { return }
-        services = tiles
-        servicesWereAsked = true
-        log.note("home: \(tiles.count) streaming service(s) as tiles, \(tiles.filter { $0.logo != nil }.count) with a logo")
-        // A page with nothing to go on with opens on its first tile.
-        if preview == nil, let first = tiles.first { preview = Preview(of: first) }
-        leaveTopShelf()
-    }
-
-    /// The tiles, asked for again at every return to the home page, as
-    /// the charts' rows are: a service's logo or its first titles may
-    /// have changed, and a service that had no list may have one. Never
-    /// while the focus was last on a tile, and a time when no service
-    /// can be had changes nothing.
-    public func refreshServices(lastFocusOn card: BrowseCard?) async {
-        guard page == .home, servicesWereAsked, !asksServices, card?.row != .services else { return }
-        asksServices = true
-        defer { asksServices = false }
-        let tiles = await askServices()
-        guard !Task.isCancelled, !tiles.isEmpty, tiles != services else { return }
-        services = tiles
-        log.note("home: the streaming services made anew, \(tiles.count) as tiles, \(tiles.filter { $0.logo != nil }.count) with a logo")
-    }
-
-    private func askServices() async -> [ServiceTile] {
-        guard let charts else { return [] }
-        let lists = await withTaskGroup(of: (Chart, ChartTitles?).self) { group in
-            for chart in Chart.services {
-                group.addTask { (chart, try? await charts.titles(of: chart)) }
-            }
-            var found: [Chart: ChartTitles] = [:]
-            for await (chart, list) in group {
-                if let list { found[chart] = list }
-            }
-            return found
-        }
-        return Chart.services.compactMap { chart in
-            guard let list = lists[chart] else { return nil }
-            missing?.note(list)
-            let leads = list.titles(of: nil).filter { !list.notHere.contains($0.id) }
-            guard !leads.isEmpty else { return nil }
-            return ServiceTile(chart: chart, name: phrases.browse.service(chart), logo: list.logo,
-                               leads: Array(leads.prefix(ServiceTile.named)))
-        }
-    }
-
     // MARK: what was finished
 
     /// The first card of the row of tiles; nil while it has none.
-    private var firstTile: BrowseCard? { services.first?.card ?? watched?.card ?? (hasHistoryTile ? Self.historyCard : nil) }
+    private var firstTile: BrowseCard? { watched?.card ?? (hasHistoryTile ? Self.historyCard : nil) }
 
     /// The home page's tile of what was finished, made at every return
     /// to the page: a film may have been played to its credits since.
@@ -602,7 +465,7 @@ public final class BrowseModel {
     /// Never while the focus was last in the row of tiles: no row is
     /// changed under the focus.
     public func refreshWatched(lastFocusOn card: BrowseCard?) async {
-        guard page == .home, card?.row != .services else { return }
+        guard page == .home, card?.row != .tiles else { return }
         let found: WatchedTitles
         switch await next?.watched() ?? .saysNone {
         case .said(let titles): found = WatchedTitles(said: titles, known: history.entries())
@@ -774,7 +637,7 @@ public final class BrowseModel {
         if !continuing.isEmpty {
             shelf = TopShelf(heading: continueHeading, continuing: continuing)
             what = "\(shelf.cards.count) to continue watching"
-        } else if !servicesWereAsked || !becauseWasMade || awaitsShelves {
+        } else if !becauseWasMade || awaitsShelves {
             return
         } else if let first = visibleShelves.first(where: { !$0.query.isTheServers }) {
             // (Not one of the server's: their titles have a picture only
@@ -865,8 +728,8 @@ public final class BrowseModel {
         case .series: return list.titles().filter { $0.kind == .series }
         case .films: return list.titles().filter { $0.kind == .film }
         // A kept title does not say where it was made: the anime
-        // page has no row of the list. Nor has a service's page.
-        case .anime, .service: return []
+        // page has no row of the list.
+        case .anime: return []
         }
     }
 
@@ -883,7 +746,7 @@ public final class BrowseModel {
         if !arrived.isEmpty { return .arrived }
         if !continuing.isEmpty { return .continuing }
         if let collection { return .shelf(collection.query) }
-        if hasTiles { return .services }
+        if hasTiles { return .tiles }
         if !listed.isEmpty { return .list }
         return visibleShelves.first.map { .shelf($0.query) }
     }
@@ -894,8 +757,6 @@ public final class BrowseModel {
     /// had the focus last, also while a menu or the tabs have it now;
     /// nil before any card had it.
     public func showsTabs(lastFocusOn card: BrowseCard?) -> Bool {
-        // A service's page stands over the tabs, as a title's does.
-        if case .service = page { return false }
         guard let card else { return true }
         return card.row == topRow
     }
@@ -909,7 +770,7 @@ public final class BrowseModel {
         switch topRow {
         case .arrived: first = arrived.first?.id
         case .continuing: first = continuing.first?.title.id
-        case .services: first = firstTile?.titleID
+        case .tiles: first = firstTile?.titleID
         case .list: first = listed.first?.id
         case .shelf(let query): first = rows[query]?.value?.first?.id
         case .found: first = nil
@@ -926,8 +787,6 @@ public final class BrowseModel {
         case .series: return .series
         case .films: return .films
         case .anime: return .anime
-        // Opened from the home page, and closed back to it.
-        case .service: return .home
         }
     }
 
@@ -936,9 +795,7 @@ public final class BrowseModel {
     /// From the eighth row the tabs are eight presses up; the side bar
     /// is one press to the left of any row's first card.
     public func showsSideBar(lastFocusOn card: BrowseCard?) -> Bool {
-        // A service's page is left by Menu, as every page over the tabs.
-        if case .service = page { return false }
-        return !showsTabs(lastFocusOn: card)
+        !showsTabs(lastFocusOn: card)
     }
 
     /// What a press on one of the side bar's entries does: the page's
@@ -961,7 +818,7 @@ public final class BrowseModel {
         case .arrived: return arrived.map(\.id)
         case .continuing: return continuing.map(\.title.id)
         case .list: return listed.map(\.id)
-        case .services, .shelf, .found: return nil
+        case .tiles, .shelf, .found: return nil
         }
     }
 
@@ -1003,32 +860,12 @@ public final class BrowseModel {
         if preview != next { preview = next }
     }
 
-    /// The focus is on a service's tile: the preview is the service's.
-    public func focus(_ tile: ServiceTile) {
-        previewIsChosen = true
-        let next = Preview(of: tile)
-        if preview != next { preview = next }
-    }
-
     private static func name(_ page: BrowsePage) -> String {
         switch page {
         case .home: return "home"
         case .series: return "series"
         case .films: return "films"
         case .anime: return "anime"
-        case .service(let chart): return "\(Phrasebook.english.browse.service(chart))'s page"
         }
-    }
-}
-
-/// What a closure that runs elsewhere found beside what it returns.
-private final class Recorder<Value: Sendable>: @unchecked Sendable {
-    private let lock = NSLock()
-    private var value: Value?
-
-    var kept: Value? { lock.withLock { value } }
-
-    func keep(_ value: Value) {
-        lock.withLock { self.value = value }
     }
 }

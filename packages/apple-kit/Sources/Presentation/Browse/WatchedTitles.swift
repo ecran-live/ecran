@@ -33,10 +33,9 @@ public struct WatchedTitles: Equatable, Sendable {
     }
 }
 
-/// The home page's tile of what was finished, the last of the
-/// streaming services' row. Like a service's tile it opens its page
-/// only when pressed: the page of them (`WatchedModel`). There is no
-/// tile while nothing was finished.
+/// The home page's tile of what was finished, in its row of tiles. It
+/// opens its page only when pressed: the page of them (`WatchedModel`).
+/// There is no tile while nothing was finished.
 public struct WatchedTile: Equatable, Sendable {
     public let films: Int
     public let series: Int
@@ -44,18 +43,21 @@ public struct WatchedTile: Equatable, Sendable {
     /// preview, the first few are named in it. Never empty.
     public let leads: [Title]
 
+    /// How many of them the preview names.
+    public static let named = 4
+
     public init?(of watched: WatchedTitles) {
         guard !watched.isEmpty else { return nil }
         films = watched.films.count
         series = watched.series.count
-        leads = Array(watched.newest.prefix(ServiceTile.named))
+        leads = Array(watched.newest.prefix(Self.named))
     }
 
-    /// What the tile is called among the row's cards: no service's name.
+    /// What the tile is called among the row's cards.
     public static let cardID = "watched"
 
     /// The tile's card among the page's cards.
-    public var card: BrowseCard { BrowseCard(row: .services, titleID: Self.cardID) }
+    public var card: BrowseCard { BrowseCard(row: .tiles, titleID: Self.cardID) }
 
     public var leadNames: String {
         leads.map(\.name).joined(separator: " · ")

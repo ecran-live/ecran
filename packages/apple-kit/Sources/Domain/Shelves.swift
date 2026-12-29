@@ -3,9 +3,8 @@ import Foundation
 /// One row to browse: which titles, in which order. A row of the
 /// catalogue's own (what is popular, new, best rated or trending, of one
 /// kind), which a server that keeps a catalogue names itself (`named`),
-/// a chart's (`Order.chart`: what a list kept elsewhere says is
-/// watched now, of one kind or of both), or the titles like one that
-/// was watched (`Order.like`: "Because you watched …").
+/// the titles like one that was watched (`Order.like`: "Because you
+/// watched …"), or a row the server brings (`Order.server`).
 public struct ShelfQuery: Hashable, Sendable {
     public enum Order: Hashable, Sendable {
         /// What people watch now, by the catalogue's own count.
@@ -16,8 +15,6 @@ public struct ShelfQuery: Hashable, Sendable {
         case new(year: Int)
         /// What people looked at this week.
         case trending
-        /// As a chart ranks them. Not the catalogue's to answer.
-        case chart(Chart)
         /// The titles like the one with this id, the likeliest first.
         /// Not the catalogue's to answer.
         case like(String)
@@ -26,8 +23,8 @@ public struct ShelfQuery: Hashable, Sendable {
         case server(String)
     }
 
-    /// Series or films; nil: both (a chart's row by turns, the titles
-    /// like another as they come).
+    /// Series or films; nil: both (the titles like another, a row the
+    /// server brings, each as it comes).
     public let kind: Title.Kind?
     public let order: Order
     /// One of the catalogue's genres, by the server's word for it; nil
@@ -37,8 +34,8 @@ public struct ShelfQuery: Hashable, Sendable {
     public let anime: Bool
     /// The server's own word for the row, where the server's catalogue
     /// named it: its titles are asked for by it, and nothing in it is
-    /// read. Nil for a row that is not the catalogue's (a chart's, the
-    /// titles like another, a row the server brings).
+    /// read. Nil for a row that is not the catalogue's (the titles like
+    /// another, a row the server brings).
     public let named: String?
 
     /// A row a server's catalogue named, with what the server says it is.
@@ -48,15 +45,6 @@ public struct ShelfQuery: Hashable, Sendable {
         self.genre = genre
         self.anime = anime
         named = id
-    }
-
-    /// A chart's row: its titles of one kind, or (nil) of both.
-    public init(chart: Chart, kind: Title.Kind? = nil) {
-        self.kind = kind
-        order = .chart(chart)
-        genre = nil
-        anime = false
-        named = nil
     }
 
     /// The titles like one that was watched.
@@ -87,12 +75,6 @@ public struct ShelfQuery: Hashable, Sendable {
     public var isLikeAnother: Bool {
         if case .like = order { return true }
         return false
-    }
-
-    /// The chart whose row this is; nil for a row of the catalogue's.
-    public var chart: Chart? {
-        if case .chart(let chart) = order { return chart }
-        return nil
     }
 }
 

@@ -132,6 +132,26 @@ import TestSupport
         #expect(asked.all.count == 4)
     }
 
+    /// A title the server's row says has nothing to play yet is drawn
+    /// dimmed, and the preview says so of the card under the focus; one
+    /// the server has since said came is not dimmed by the row read
+    /// before that.
+    @Test func aRowDimsTheTitlesItSaysHaveNothingToPlayUntilTheServerSaysOneCame() async {
+        let titles = bare(1, 3), missing = MissingTitles()
+        let answer = ServerRows([plugins("new", titles, notHere: [titles[1].id])])
+        let home = BrowseModel(page: .home, catalogue: FakeCatalogue(), serversRows: FakeRows { answer }, history: MemoryWatchHistory(),
+                               list: MemoryMyList(), missing: missing, log: RecordingLog())
+        await home.refreshRows(lastFocusOn: nil)
+        let row = home.shelves[0]
+        #expect(titles.filter { home.isNotHere($0, on: row) } == [titles[1]])
+        home.focus(titles[1], notHere: home.isNotHere(titles[1], on: row))
+        #expect(home.preview == BrowseModel.Preview(title: titles[1], caption: nil, notHere: true))
+        home.focus(titles[0])
+        #expect(home.preview?.notHere == false)
+        missing.came([titles[1].id])
+        #expect(titles.filter { home.isNotHere($0, on: row) }.isEmpty)
+    }
+
     @Test func onAServerWithNoCatalogueTheHomePageSaysSoOnlyOnceItKnowsThatTheServerBringsNoRows() async {
         let none = FakeCatalogue(onShelves: { _ in throw NoCatalogue() })
         let answer = Box(ServerRows([]))
@@ -171,7 +191,6 @@ import TestSupport
         await home.lookForShelves()
         await home.refreshRows(lastFocusOn: nil)
         for shelf in home.shelves { await home.load(shelf) }
-        await home.loadServices()
         await home.refreshBecause(lastFocusOn: nil)
         await home.refreshContinuing()
         #expect(shelf.shelf()?.heading == "Popular series")

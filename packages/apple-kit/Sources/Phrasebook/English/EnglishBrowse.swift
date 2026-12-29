@@ -28,16 +28,10 @@ struct EnglishBrowse: BrowsePhrases {
         case .topRatedAnime(let kind): return "Top rated anime \(noun(kind))"
         case .animeGenre(let genre): return "\(genre) anime"
         case .trendingThisWeek(let kind): return "Trending \(noun(kind)) this week"
-        case .service(let chart): return ServiceNames.name(of: chart)
-        case .trending(let kind, let chart): return "Trending \(noun(kind)) on \(ServiceNames.name(of: chart))"
         case .becauseYouWatched(let name): return "Because you watched \(name)"
         }
     }
 
-    let services = "Streaming services"
-    func service(_ chart: Chart) -> String { ServiceNames.name(of: chart) }
-    let trendingNow = "Trending series and films"
-    func serviceTile(_ name: String) -> String { "\(name), what is trending there" }
     let watchedTitles = "Watched"
     func watched(by viewer: String) -> String { "Watched by \(viewer)" }
     var finishedOnThisDevice: String { "Finished on \(device.this)" }

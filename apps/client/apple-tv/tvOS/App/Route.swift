@@ -11,8 +11,6 @@ enum Route: Hashable {
     case trailer(Trailer, name: String)
     /// Everything on "My List".
     case myList
-    /// One streaming service's own page, opened from its tile.
-    case service(Chart)
     /// What whoever is watching has finished, opened from its tile.
     case watched
     /// The plays of whoever is watching, as the server keeps them, opened

@@ -535,10 +535,10 @@ import TestSupport
 
     // MARK: a title that is not here yet
 
-    @Test func aTitleTheChartsSaidHasNothingToPlayOffersToTellInPlaysPlace() async {
+    @Test func aTitleTheServerSaidHasNothingToPlayOffersToTellInPlaysPlace() async {
         let film = Title(id: "tt0204714", kind: .film, name: "Ultraman", poster: URL(string: "https://images.test/p/ultraman"))
         let missing = MissingTitles()
-        missing.note(ChartTitles(series: [], films: [film], notHere: [film.id]))
+        missing.note(RelatedTitles(similar: [film], notHere: [film.id]))
         let list = MemoryWaitList()
         let log = RecordingLog()
         let model = TitleModel(title: film, catalogue: FakeCatalogue(), history: MemoryWatchHistory(), list: MemoryMyList(),
@@ -557,12 +557,12 @@ import TestSupport
         #expect(log.lines.last == "title tt0204714: no longer waited for (0 waited for)")
     }
 
-    @Test func aTitleThatIsHerePlaysAsBeforeAndOneStillWaitedForDoesNotWhateverTheChartsSay() {
+    @Test func aTitleThatIsHerePlaysAsBeforeAndOneStillWaitedForDoesNotWhateverWasSaidOfIt() {
         let film = Title(id: "tt0083658", kind: .film, name: "Blade Runner")
         let here = TitleModel(title: film, catalogue: FakeCatalogue(), history: MemoryWatchHistory(), list: MemoryMyList(),
                               waitList: MemoryWaitList(), missing: MissingTitles(), log: RecordingLog())
         #expect(!here.notHere && here.playLabel == "Play" && here.playDetail == nil)
-        // Opened from the list or the search after a new launch: no chart was read yet, and it is still waited for.
+        // Opened from the list or the search after a new launch: nothing was said of it yet, and it is still waited for.
         let waited = TitleModel(title: film, catalogue: FakeCatalogue(), history: MemoryWatchHistory(), list: MemoryMyList(),
                                 waitList: MemoryWaitList(waiting: [film]), missing: MissingTitles(), log: RecordingLog())
         #expect(waited.notHere && waited.isWaitedFor)
@@ -574,7 +574,7 @@ import TestSupport
     @Test func theServerFoundItWhileThePageWasUnderneathAndItPlaysAtTheReturn() {
         let film = Title(id: "tt0204714", kind: .film, name: "Ultraman")
         let missing = MissingTitles()
-        missing.note(ChartTitles(series: [], films: [film], notHere: [film.id]))
+        missing.note(RelatedTitles(similar: [film], notHere: [film.id]))
         let list = MemoryWaitList(waiting: [film])
         let model = TitleModel(title: film, catalogue: FakeCatalogue(), history: MemoryWatchHistory(), list: MemoryMyList(),
                                waitList: list, missing: missing, log: RecordingLog())
@@ -601,7 +601,7 @@ import TestSupport
     @Test func aPageOpenedByItsIdAloneWaitsOnlyOnceItKnowsTheTitlesName() async {
         let known = Title(id: "tt0108778", kind: .series, name: "Friends")
         let missing = MissingTitles()
-        missing.note(ChartTitles(series: [known], films: [], notHere: [known.id]))
+        missing.note(RelatedTitles(similar: [known], notHere: [known.id]))
         let list = MemoryWaitList()
         let detail = TitleDetail(title: known, episodes: [episode(1, 1)])
         let model = TitleModel(title: series, catalogue: FakeCatalogue(onDetail: { _ in detail }), history: MemoryWatchHistory(),

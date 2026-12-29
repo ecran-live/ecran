@@ -23,33 +23,14 @@ import TestSupport
     @Test func aTitleTheServerSaysIsHereMovesToTheArrivedAndIsNoLongerMissing() async {
         let list = MemoryWaitList(waiting: [miraculous, ultraman])
         let missing = MissingTitles()
-        missing.note(ChartTitles(series: [miraculous], films: [ultraman], notHere: ["tt0204714", "tt2580046"]))
+        missing.note(RelatedTitles(similar: [miraculous, ultraman], notHere: ["tt0204714", "tt2580046"]))
         let releases = FakeReleases { _ in ["tt0204714": false, "tt2580046": true] }
         let log = RecordingLog()
-        let renewed = Counter()
-        let charts = RenewedCharts(renewed)
-        await Arrivals(waitList: list, releases: releases, charts: charts, missing: missing, log: log).look()
-        // The lists kept on the device still mark it: they are asked for anew.
-        #expect(renewed.value == 1)
+        await Arrivals(waitList: list, releases: releases, missing: missing, log: log).look()
         #expect(releases.asked == [["tt2580046", "tt0204714"]])
         #expect(list.arrived() == [miraculous] && list.waiting() == [ultraman])
         #expect(!missing.contains("tt2580046") && missing.contains("tt0204714"))
         #expect(log.lines == ["waiting: here now: tt2580046 (1 still waited for)"])
-    }
-
-    /// Counts the times its kept lists were said to be old.
-    private struct RenewedCharts: ChartSource {
-        let renewed: Counter
-        init(_ renewed: Counter) { self.renewed = renewed }
-        func titles(of chart: Chart) async throws -> ChartTitles { ChartTitles(series: [], films: []) }
-        func renew() { renewed.bump() }
-    }
-
-    @Test func withNothingComeTheKeptListsStay() async {
-        let renewed = Counter()
-        let list = MemoryWaitList(waiting: [ultraman])
-        await Arrivals(waitList: list, releases: FakeReleases { _ in ["tt0204714": false] }, charts: RenewedCharts(renewed), log: RecordingLog()).look()
-        #expect(renewed.value == 0 && list.waiting() == [ultraman])
     }
 
     @Test func theServerIsAskedAgainOnlyAfterTenMinutesOrForAnotherTitle() async {
@@ -94,18 +75,18 @@ import TestSupport
         let two = Title(id: "tt2", kind: .film, name: "Two")
         let missing = MissingTitles()
         #expect(!missing.contains("tt1"))
-        missing.note(ChartTitles(series: [one], films: [two], notHere: ["tt1"]))
+        missing.note(RelatedTitles(similar: [one, two], notHere: ["tt1"]))
         #expect(missing.contains("tt1") && !missing.contains("tt2"))
         // Another list knows nothing of it: it stays as it was said.
-        missing.note(ChartTitles(series: [], films: [two], notHere: ["tt2"]))
+        missing.note(RelatedTitles(similar: [two], notHere: ["tt2"]))
         #expect(missing.contains("tt1") && missing.contains("tt2"))
         // A later list of the first no longer marks it.
-        missing.note(ChartTitles(series: [one], films: []))
+        missing.note(RelatedTitles(similar: [one]))
         #expect(!missing.contains("tt1"))
         missing.came(["tt2"])
         #expect(!missing.contains("tt2") && missing.hasCome("tt2") && !missing.hasCome("tt1"))
         // A list kept from before it came still marks it, and is not believed.
-        missing.note(ChartTitles(series: [], films: [two], notHere: ["tt2"]))
+        missing.note(RelatedTitles(similar: [two], notHere: ["tt2"]))
         #expect(!missing.contains("tt2"))
     }
 }

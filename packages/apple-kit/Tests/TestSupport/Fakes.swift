@@ -71,20 +71,6 @@ public extension FakeNext {
     }
 }
 
-/// The charts as a closure answers them; with none given, a server
-/// that has no such lists.
-public struct FakeCharts: ChartSource {
-    public var onChart: @Sendable (Chart) async throws -> ChartTitles
-
-    public init(onChart: @escaping @Sendable (Chart) async throws -> ChartTitles = { _ in
-        throw Failure("The server answered HTTP 404.", .status(404), from: .server)
-    }) {
-        self.onChart = onChart
-    }
-
-    public func titles(of chart: Chart) async throws -> ChartTitles { try await onChart(chart) }
-}
-
 /// The server's own rows, as a closure answers them; it counts the askings.
 public final class FakeRows: RowSource, @unchecked Sendable {
     private let lock = NSLock()

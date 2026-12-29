@@ -27,16 +27,10 @@ struct RomanianBrowse: BrowsePhrases {
         case .topRatedAnime(let kind): return "Cele mai apreciate \(noun(kind).lowercased()) anime"
         case .animeGenre(let genre): return "Anime \(RomanianGenres.after(genre))"
         case .trendingThisWeek(let kind): return "\(noun(kind)) în tendințe săptămâna aceasta"
-        case .service(let chart): return ServiceNames.name(of: chart)
-        case .trending(let kind, let chart): return "\(noun(kind)) în tendințe pe \(ServiceNames.name(of: chart))"
         case .becauseYouWatched(let name): return "Pentru că ai vizionat \(name)"
         }
     }
 
-    let services = "Servicii de streaming"
-    func service(_ chart: Chart) -> String { ServiceNames.name(of: chart) }
-    let trendingNow = "Seriale și filme în tendințe"
-    func serviceTile(_ name: String) -> String { "\(name), ce este în tendințe acolo" }
     let watchedTitles = "Văzute"
     func watched(by viewer: String) -> String { "Văzute de \(viewer)" }
     var finishedOnThisDevice: String { "Terminate pe \(device.acest)" }

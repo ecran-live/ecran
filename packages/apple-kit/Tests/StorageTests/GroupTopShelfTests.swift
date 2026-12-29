@@ -9,7 +9,7 @@ import Testing
                      picture: URL(string: "https://images.test/still/friends-10-12"), fraction: 0.26),
         TopShelfCard(opens: .play(.film(titleID: "tt0083658")), line: "Blade Runner · 1 h 47 min left"),
     ])
-    private let posters = TopShelf(heading: "Top 10 on Netflix this week", shape: .posters, cards: [
+    private let posters = TopShelf(heading: "Popular series", shape: .posters, cards: [
         TopShelfCard(opens: .title(id: "tt4154796", isSeries: false), line: "Avengers: Endgame",
                      picture: URL(string: "https://images.test/poster/tt4154796")),
     ])

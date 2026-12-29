@@ -92,7 +92,6 @@ struct BrowseView: View {
         }
         .animation(.easeOut(duration: 0.2), value: model.showsSideBar(lastFocusOn: last))
         .task { await model.refreshContinuing() }
-        .task { await model.loadServices() }
         // Which rows the catalogue has for this page is the catalogue's
         // to say, where the server keeps one: asked once.
         .task { await model.lookForShelves() }
@@ -101,8 +100,6 @@ struct BrowseView: View {
             Task { await model.refreshContinuing() }
             Task { await model.refreshArrived() }
             Task { await model.refreshRows(lastFocusOn: last) }
-            Task { await model.refreshCharts(lastFocusOn: last) }
-            Task { await model.refreshServices(lastFocusOn: last) }
             Task { await model.refreshWatched(lastFocusOn: last) }
             Task { await model.refreshBecause(lastFocusOn: last) }
             Task { await dependencies.lookAtWhoWatches() }
@@ -237,8 +234,8 @@ struct BrowseView: View {
                     }
                     if let collection = model.collection { row(collection, identifier: "browse.collection") }
                     if model.hasTiles {
-                        ServiceRow(tiles: model.services, focus: model.focus, watched: model.watched, focusWatched: model.focus,
-                                   hasHistory: model.hasHistoryTile, focusHistory: model.focusHistoryTile, focused: $focused)
+                        TileRow(watched: model.watched, focusWatched: model.focus,
+                                hasHistory: model.hasHistoryTile, focusHistory: model.focusHistoryTile, focused: $focused)
                     }
                     if !model.listed.isEmpty {
                         ShelfRow(heading: model.listHeading, titles: model.listed, focus: { model.focus($0) }, identifier: "browse.mylist",
@@ -282,22 +279,7 @@ private struct HeroInfo: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            if let service = preview?.service {
-                // A streaming service's tile has the focus: the
-                // service by its name, and what its page holds.
-                Text(service.name)
-                    .font(.system(size: 76, weight: .heavy))
-                    .lineLimit(1)
-                    .shadow(color: .black.opacity(0.6), radius: 12, y: 4)
-                Text(phrases.browse.trendingNow)
-                    .font(.system(size: 27, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.7))
-                Text(service.leadNames)
-                    .font(.system(size: 27))
-                    .foregroundStyle(.white.opacity(0.85))
-                    .lineLimit(2)
-                    .frame(maxWidth: 820, alignment: .leading)
-            } else if let watched = preview?.watched {
+            if let watched = preview?.watched {
                 // The tile of what was finished has the focus: its
                 // page by its name, how much it holds, and the ones
                 // finished last.

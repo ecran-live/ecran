@@ -1,12 +1,10 @@
 import SwiftUI
 
-/// The tile of what whoever is watching has finished, after the
-/// streaming services': a tick and its name on a dark
-/// ground, so that it is told from the services' light tiles at a
-/// glance.
+/// The tile of what whoever is watching has finished: a tick and its
+/// name on a dark ground.
 struct WatchedTileCard: View {
     @Environment(\.phrases) private var phrases
-    var size = Layout.service
+    var size = Layout.tile
 
     var body: some View {
         VStack(spacing: 8) {

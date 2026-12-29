@@ -8,14 +8,8 @@ enum Layout {
     static let poster = CGSize(width: 210, height: 315)
     /// A card of "Continue watching".
     static let wide = CGSize(width: 400, height: 225)
-    /// A streaming service's tile: seven of them, with the rows' spacing
-    /// between, are as wide as the screen between its gutters.
-    static let service = CGSize(width: 229, height: 129)
-    /// The same where the row has an eighth tile (what was finished):
-    /// eight are then as wide as the screen between its gutters.
-    static let serviceOfEight = CGSize(width: 197, height: 111)
-    /// A tile of a row of so many: the row is never moved along.
-    static func service(among count: Int) -> CGSize { count > 7 ? serviceOfEight : service }
+    /// A tile of the home page's row of tiles.
+    static let tile = CGSize(width: 229, height: 129)
     /// An episode's picture in a series' rail.
     static let still = CGSize(width: 360, height: 202)
     static let corner: CGFloat = 12

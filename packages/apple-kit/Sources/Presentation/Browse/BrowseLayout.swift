@@ -9,9 +9,6 @@ public enum BrowsePage: Hashable, Sendable {
     case films
     /// Anime, series and films: animation made in Japan.
     case anime
-    /// One streaming service's own page, opened from its tile on the
-    /// home page: what is trending there, its series and its films.
-    case service(Chart)
 }
 
 enum BrowseLayout {
@@ -32,39 +29,19 @@ enum BrowseLayout {
         rows.map { Shelf(browse.heading($0.heading), $0.query) }
     }
 
-    /// The pages of one kind lead with the charts: a row for each
-    /// service. The home page has the services as one row of tiles
-    /// instead, each opening the service's own page, which has its series
-    /// in one row and its films in another; and under the tiles the rows
-    /// of the titles like what was watched, which the page makes itself
-    /// (`BrowseModel`), so none is listed here. What the catalogue ranks
-    /// (popular, new, best rated, trending, the genres) the catalogue
-    /// names itself (`rows(named:on:)`): the app lists none of its own.
+    /// What the catalogue ranks (popular, new, best rated, trending, the
+    /// genres) the catalogue names itself (`rows(named:on:)`): the app
+    /// lists none of its own. The rows of the titles like what was
+    /// watched the home page makes itself (`BrowseModel`), so none is
+    /// listed here.
 
-    /// The page's rows that are no catalogue's to rank: the charts'.
-    static func chartRows(for page: BrowsePage) -> [Row] {
-        switch page {
-        case .home, .anime:
-            return []
-        case .service(let chart):
-            return [Row(.trending(.series, on: chart), ShelfQuery(chart: chart, kind: .series)),
-                    Row(.trending(.films, on: chart), ShelfQuery(chart: chart, kind: .film))]
-        case .series:
-            return charts(of: .series)
-        case .films:
-            return charts(of: .film)
-        }
-    }
-
-    /// The page a catalogue is asked the rows of; nil for a page that
-    /// has none of a catalogue's.
-    static func asked(for page: BrowsePage) -> ShelfPage? {
+    /// The page a catalogue is asked the rows of.
+    static func asked(for page: BrowsePage) -> ShelfPage {
         switch page {
         case .home: return .home
         case .series: return .series
         case .films: return .films
         case .anime: return .anime
-        case .service: return nil
         }
     }
 
@@ -98,10 +75,5 @@ enum BrowseLayout {
         case (.trending, nil): return .trendingThisWeek(kind)
         default: return nil
         }
-    }
-
-    /// The charts' rows of one kind, in their order: each service.
-    private static func charts(of kind: Title.Kind) -> [Row] {
-        Chart.services.map { Row(.service($0), ShelfQuery(chart: $0, kind: kind)) }
     }
 }

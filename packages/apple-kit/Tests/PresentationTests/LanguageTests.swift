@@ -116,13 +116,6 @@ import TestSupport
                                 history: MemoryWatchHistory(), list: MemoryMyList(), log: log, phrases: .romanian)
         await films.lookForShelves()
         #expect(films.shelves.map(\.name).contains("Groază"))
-        // A service's own page says the kind and the service in the language; the log in English.
-        let service = BrowseModel(page: .service(.netflix), catalogue: FakeCatalogue(),
-                                  charts: FakeCharts { _ in ChartTitles(series: found, films: []) },
-                                  history: MemoryWatchHistory(), list: MemoryMyList(), log: log, phrases: .romanian)
-        #expect(service.shelves.map(\.name) == ["Seriale în tendințe pe Netflix", "Filme în tendințe pe Netflix"])
-        await service.load(service.shelves[0])
-        #expect(log.lines.contains("Netflix's page row \"Trending series on Netflix\": 1 titles"))
     }
 
     @Test func aRowThatFailsSaysSoInTheLanguageAndTheLogHasTheExactWords() async {

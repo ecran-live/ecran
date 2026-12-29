@@ -13,18 +13,16 @@ public struct NoServer: ServerWays {
     public func tap(on link: ServerLink) -> any PlaybackTap { Nothing() }
     public func skips(on link: ServerLink) -> any SkipSource { Nothing() }
     public func trailers(on link: ServerLink) -> any TrailerSource { Nothing() }
-    public func charts(on link: ServerLink) -> any ChartSource { Nothing() }
     public func releases(on link: ServerLink, patience: TimeInterval?) -> any ReleaseSource { Nothing() }
     public func related(on link: ServerLink) -> any RelatedSource { Nothing() }
     public func phrases(in language: AppLanguage) -> (any ServerPhrases)? { nil }
     public func refusal(answered: URL?, requested: URL) -> ServerRefusal? { nil }
 
-    private struct Nothing: StreamSource, PlaybackTap, SkipSource, TrailerSource, ChartSource, ReleaseSource, RelatedSource {
+    private struct Nothing: StreamSource, PlaybackTap, SkipSource, TrailerSource, ReleaseSource, RelatedSource {
         func rows(for playable: Playable) async throws -> [StreamRow] { throw NoServer.failure }
         func started(_ request: PlaybackRequest) async throws { throw NoServer.failure }
         func times(for request: PlaybackRequest) async throws -> SkipTimes? { nil }
         func trailer(of title: Title) -> Trailer? { nil }
-        func titles(of chart: Chart) async throws -> ChartTitles { throw NoServer.failure }
         func here(_ titleIDs: [String]) async throws -> [String: Bool] { [:] }
         func related(to title: Title) async throws -> RelatedTitles? { nil }
     }

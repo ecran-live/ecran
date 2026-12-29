@@ -126,9 +126,6 @@ struct MainView: View {
             TrailerPage(model: dependencies.trailerPageModel(for: trailer, name: name))
         case .myList:
             MyListPage(model: dependencies.myListModel())
-        case .service(let chart):
-            BrowseView(model: dependencies.browseModel(.service(chart), on: link), trailers: dependencies.trailerModel(on: link))
-                .toolbar(.hidden, for: .navigationBar)
         case .watched:
             WatchedPage(model: dependencies.watchedModel())
         case .history:

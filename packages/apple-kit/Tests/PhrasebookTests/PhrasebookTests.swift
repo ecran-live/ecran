@@ -144,17 +144,7 @@ import Testing
             (.genreHere("Sci-Fi & Fantasy"), "Sci-Fi & Fantasy", "SF și fantasy"),
             (.animeGenre("Action & Adventure"), "Action & Adventure anime", "Anime de acțiune și aventură"),
             (.animeGenre("Sci-Fi & Fantasy"), "Sci-Fi & Fantasy anime", "Anime SF și fantasy"),
-            (.trending(.series, on: .netflix), "Trending series on Netflix", "Seriale în tendințe pe Netflix"),
-            (.trending(.films, on: .skyShowtime), "Trending films on SkyShowtime", "Filme în tendințe pe SkyShowtime"),
             (.becauseYouWatched("Friends"), "Because you watched Friends", "Pentru că ai vizionat Friends"),
-            // A service's own name is nobody's to translate.
-            (.service(.netflix), "Netflix", "Netflix"),
-            (.service(.hboMax), "HBO Max", "HBO Max"),
-            (.service(.disneyPlus), "Disney+", "Disney+"),
-            (.service(.primeVideo), "Prime Video", "Prime Video"),
-            (.service(.appleTVPlus), "Apple TV+", "Apple TV+"),
-            (.service(.paramountPlus), "Paramount+", "Paramount+"),
-            (.service(.skyShowtime), "SkyShowtime", "SkyShowtime"),
         ]
         for (heading, inEnglish, inRomanian) in rows {
             #expect(english.browse.heading(heading) == inEnglish)

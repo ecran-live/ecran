@@ -2,11 +2,10 @@ import SwiftUI
 
 /// The tile of the plays of whoever is watching, after the one of what
 /// was finished: a clock that runs back and its name on the same dark
-/// ground, so that the two are told from the services' light tiles at a
-/// glance.
+/// ground.
 struct HistoryTileCard: View {
     @Environment(\.phrases) private var phrases
-    var size = Layout.service
+    var size = Layout.tile
 
     var body: some View {
         VStack(spacing: 8) {

@@ -45,10 +45,10 @@ import TestSupport
 
     /// A page whose catalogue has named its rows, on a server that says what there is to go on with.
     private func model(_ page: BrowsePage = .home, history: MemoryWatchHistory = MemoryWatchHistory(), list: MemoryMyList = MemoryMyList(),
-                       log: RecordingLog = RecordingLog(), catalogue: FakeCatalogue, charts: FakeCharts? = nil) async -> BrowseModel {
+                       log: RecordingLog = RecordingLog(), catalogue: FakeCatalogue) async -> BrowseModel {
         var naming = catalogue
         naming.onShelves = { page in Self.rows(of: page) }
-        let model = BrowseModel(page: page, catalogue: naming, charts: charts, history: history, list: list, next: said(of: history), log: log)
+        let model = BrowseModel(page: page, catalogue: naming, history: history, list: list, next: said(of: history), log: log)
         await model.lookForShelves()
         return model
     }
@@ -64,22 +64,16 @@ import TestSupport
 
     // MARK: the rows
 
-    @Test func thePagesOfOneKindHaveTheChartsOverTheCataloguesRowsAndThePageListsNoRowOfItsOwn() async {
-        let services = ["Netflix", "HBO Max", "Disney+", "Prime Video", "Apple TV+", "Paramount+", "SkyShowtime"]
-        // Before the catalogue named its rows a page lists the charts' alone, and the home page none:
-        // it has the services as tiles and makes its own rows.
-        let now = BrowseModel(page: .series, catalogue: FakeCatalogue(), history: MemoryWatchHistory(), list: MemoryMyList(), log: RecordingLog())
-        #expect(now.shelves.map(\.name) == services)
-        #expect(BrowseModel(page: .home, catalogue: FakeCatalogue(), history: MemoryWatchHistory(), list: MemoryMyList(), log: RecordingLog()).shelves.isEmpty)
-        // The catalogue's rows stand under the charts', as the catalogue named them.
+    @Test func aPageListsNoRowOfItsOwnAndHasTheCataloguesAsTheCatalogueNamedThem() async {
+        // Before the catalogue named its rows a page lists none.
+        for page in [BrowsePage.home, .series, .films, .anime] {
+            #expect(BrowseModel(page: page, catalogue: FakeCatalogue(), history: MemoryWatchHistory(), list: MemoryMyList(), log: RecordingLog()).shelves.isEmpty)
+        }
         let series = await model(.series, catalogue: FakeCatalogue())
-        #expect(series.shelves.prefix(10).map(\.name) == services + ["Popular", "New this year", "Top rated"])
+        #expect(series.shelves.prefix(3).map(\.name) == ["Popular", "New this year", "Top rated"])
         #expect(series.shelves.allSatisfy { $0.query.kind == .series })
-        #expect(series.shelves.prefix(7).map(\.query.chart) == Chart.allCases)
         #expect(series.shelves.contains { $0.query.genre == "Comedy" })
         #expect(await self.model(.films, catalogue: FakeCatalogue()).shelves.allSatisfy { $0.query.kind == .film })
-        // The anime page has no chart: nobody keeps one of anime.
-        #expect(await self.model(.anime, catalogue: FakeCatalogue()).shelves.allSatisfy { $0.query.chart == nil })
         #expect(await self.model(catalogue: FakeCatalogue()).shelves.map(\.name) == ["Popular series", "Popular films"])
     }
 
@@ -105,12 +99,10 @@ import TestSupport
             if query.genre == "Comedy" { throw Failure("The server did not answer within 15 s.") }
             return query.order == .topRated ? [] : found
         }))
-        for shelf in model.shelves.prefix(11) { await model.load(shelf) }
+        for shelf in model.shelves.prefix(4) { await model.load(shelf) }
         let visible = model.visibleShelves.map(\.name)
         #expect(visible.contains("Popular") && visible.contains("New this year"))
         #expect(!visible.contains("Comedy") && !visible.contains("Top rated"))
-        // The charts, which nothing here keeps, are left out like any row that fails.
-        #expect(!visible.contains("Netflix") && !visible.contains("SkyShowtime"))
         // Rows still to come stay, as empty cards.
         #expect(visible.contains("Drama"))
         #expect(model.problem == nil)
@@ -123,10 +115,9 @@ import TestSupport
             // Each of the catalogue's five rows fails once.
             if calls.bump() <= 5 { throw Failure("Could not reach the server: offline") }
             return found
-        }), charts: FakeCharts())
+        }))
         for shelf in model.shelves { await model.load(shelf) }
         #expect(model.visibleShelves.isEmpty)
-        // The catalogue's reason, not that the server has no charts.
         #expect(model.problem == "Could not reach the server: offline")
         await model.retry()
         #expect(model.problem == nil)
@@ -135,191 +126,7 @@ import TestSupport
         #expect(model.titles(on: popular) == found)
     }
 
-    // MARK: the charts
-
-    private func chart(_ series: Int, _ films: Int) -> ChartTitles {
-        ChartTitles(series: (0..<series).map { Title(id: "tt1\($0)", kind: .series, name: "Series \($0)") },
-                    films: (0..<films).map { Title(id: "tt2\($0)", kind: .film, name: "Film \($0)") })
-    }
-
-    @Test func aChartsRowIsTheServersListOfThePagesKind() async {
-        let asked = Recorder<Chart>()
-        let lists = chart(3, 2)
-        let charts = FakeCharts { chart in
-            asked.add(chart)
-            return lists
-        }
-        let log = RecordingLog()
-        let series = await model(.series, log: log, catalogue: FakeCatalogue(), charts: charts)
-        let netflix = shelf(ShelfQuery(chart: .netflix, kind: .series), of: series)
-        await series.load(netflix)
-        await series.load(netflix)
-        #expect(asked.all == [.netflix])
-        #expect(series.titles(on: netflix) == lists.series)
-        #expect(series.preview?.title == lists.series[0])
-        #expect(log.lines.contains("series row \"Netflix\": 3 titles"))
-
-        let hbo = shelf(ShelfQuery(chart: .hboMax, kind: .series), of: series)
-        await series.load(hbo)
-        #expect(series.titles(on: hbo) == lists.series)
-        let films = await model(.films, catalogue: FakeCatalogue(), charts: charts)
-        let disney = shelf(ShelfQuery(chart: .disneyPlus, kind: .film), of: films)
-        await films.load(disney)
-        #expect(films.titles(on: disney) == lists.films)
-        #expect(asked.all == [.netflix, .hboMax, .disneyPlus])
-    }
-
-    @Test func aChartsRowHasItsFirstPostersTrailersAskedForAheadLikeAnyRow() async {
-        let source = RecordingTrailers()
-        let lists = ChartTitles(series: [Title(id: "tt1", kind: .series, name: "One", trailer: "trailer00001")],
-                                films: [Title(id: "tt2", kind: .film, name: "Two", trailer: "trailer00002")])
-        let model = BrowseModel(page: .films, catalogue: FakeCatalogue(), charts: FakeCharts { _ in lists }, history: MemoryWatchHistory(),
-                                list: MemoryMyList(), trailers: source, log: RecordingLog())
-        await model.load(model.shelves[0])
-        await model.preparing?.value
-        #expect(source.told == [RecordingTrailers.Told(["trailer00002"], soon: false)])
-    }
-
-    /// The server's lists, which a test makes anew.
-    private final class Lists: @unchecked Sendable {
-        private let lock = NSLock()
-        private var kept: ChartTitles
-        private var fails = false
-        init(_ lists: ChartTitles) { kept = lists }
-        func become(_ lists: ChartTitles) { lock.withLock { kept = lists } }
-        func fail() { lock.withLock { fails = true } }
-        func now() throws -> ChartTitles {
-            try lock.withLock {
-                if fails { throw Failure("The server did not answer within 15 s.") }
-                return kept
-            }
-        }
-    }
-
-    @Test func aChartsRowOnThePageIsAskedForAgainAtAReturnAndChangedWhereItsListWasMadeAnew() async {
-        let lists = Lists(chart(3, 2))
-        let asked = Recorder<Chart>()
-        let source = RecordingTrailers()
-        let log = RecordingLog()
-        let home = BrowseModel(page: .series, catalogue: FakeCatalogue(), charts: FakeCharts { chart in
-            asked.add(chart)
-            return try lists.now()
-        }, history: MemoryWatchHistory(), list: MemoryMyList(), trailers: source, log: log)
-        let netflix = shelf(ShelfQuery(chart: .netflix, kind: .series), of: home)
-        let hbo = shelf(ShelfQuery(chart: .hboMax, kind: .series), of: home)
-        // Before a row came there is nothing to ask again.
-        await home.refreshCharts(lastFocusOn: nil)
-        #expect(asked.all.isEmpty)
-        await home.load(netflix)
-        await home.load(hbo)
-
-        // The same list again: the rows that are there are asked for, the others are not, and nothing changes.
-        await home.refreshCharts(lastFocusOn: nil)
-        #expect(asked.all == [.netflix, .hboMax, .netflix, .hboMax])
-        #expect(!log.lines.contains { $0.contains("made anew") })
-
-        // The server made its lists anew.
-        let newer = ChartTitles(series: [Title(id: "tt90", kind: .series, name: "New", trailer: "trailer00090")], films: chart(0, 2).films)
-        lists.become(newer)
-        await home.refreshCharts(lastFocusOn: nil)
-        #expect(home.titles(on: netflix)?.map(\.id) == ["tt90"])
-        #expect(home.titles(on: hbo)?.map(\.id) == ["tt90"])
-        #expect(log.lines.contains("series row \"Netflix\": made anew, 1 titles"))
-        // The new first posters' trailers are asked for ahead, like a row's that came.
-        await home.preparing?.value
-        #expect(source.told.last == RecordingTrailers.Told(["trailer00090"], soon: false))
-    }
-
-    @Test func theRowUnderTheFocusStaysAsItIsUntilAReturnFindsTheFocusElsewhere() async {
-        let lists = Lists(chart(3, 2))
-        let home = await model(.series, catalogue: FakeCatalogue(), charts: FakeCharts { _ in try lists.now() })
-        let netflix = shelf(ShelfQuery(chart: .netflix, kind: .series), of: home)
-        let hbo = shelf(ShelfQuery(chart: .hboMax, kind: .series), of: home)
-        await home.load(netflix)
-        await home.load(hbo)
-        let before = home.titles(on: netflix)
-        lists.become(chart(1, 1))
-        // A title's page was opened from a Netflix card and closed again: that row does not move under it.
-        await home.refreshCharts(lastFocusOn: BrowseCard(row: .shelf(netflix.query), titleID: "tt11"))
-        #expect(home.titles(on: netflix) == before)
-        #expect(home.titles(on: hbo)?.map(\.id) == ["tt10"])
-        // The focus is in another row at the next return.
-        await home.refreshCharts(lastFocusOn: BrowseCard(row: .shelf(hbo.query), titleID: "tt10"))
-        #expect(home.titles(on: netflix)?.map(\.id) == ["tt10"])
-    }
-
-    @Test func aListThatCannotBeHadOrComesBackEmptyChangesNothing() async {
-        let lists = Lists(chart(3, 2))
-        let log = RecordingLog()
-        let home = await model(.series, log: log, catalogue: FakeCatalogue(), charts: FakeCharts { _ in try lists.now() })
-        let netflix = shelf(ShelfQuery(chart: .netflix, kind: .series), of: home)
-        await home.load(netflix)
-        let before = home.titles(on: netflix)
-        lists.become(ChartTitles(series: [], films: []))
-        await home.refreshCharts(lastFocusOn: nil)
-        #expect(home.titles(on: netflix) == before)
-        lists.fail()
-        await home.refreshCharts(lastFocusOn: nil)
-        #expect(home.titles(on: netflix) == before && home.visibleShelves.contains(netflix))
-        #expect(!log.lines.contains { $0.contains("failed") || $0.contains("made anew") })
-        // A page that nothing keeps charts for asks nothing.
-        await model(catalogue: FakeCatalogue()).refreshCharts(lastFocusOn: nil)
-    }
-
-    // MARK: what has nothing to play yet, and what came
-
-    @Test func aChartsRowDimsTheTitlesItsListSaysHaveNothingToPlayAndTheirPagesKnow() async {
-        let lists = ChartTitles(series: chart(3, 0).series, films: chart(0, 2).films, notHere: ["tt11", "tt21"])
-        let log = RecordingLog()
-        let missing = MissingTitles()
-        let series = BrowseModel(page: .series, catalogue: FakeCatalogue(), charts: FakeCharts { _ in lists },
-                                 history: MemoryWatchHistory(), list: MemoryMyList(), missing: missing, log: log)
-        let netflix = shelf(ShelfQuery(chart: .netflix, kind: .series), of: series)
-        await series.load(netflix)
-        let row = series.titles(on: netflix)!
-        #expect(row.filter { series.isNotHere($0, on: netflix) }.map(\.id) == ["tt11"])
-        #expect(log.lines.contains("series row \"Netflix\": 3 titles, 1 not here yet"))
-        // The whole list is noted, the other kind's titles too: their pages know.
-        #expect(missing.contains("tt11") && missing.contains("tt21") && !missing.contains("tt10"))
-        // A row that was not asked for dims nothing, and a page of one kind dims its own only.
-        #expect(!series.isNotHere(row[1], on: shelf(ShelfQuery(chart: .hboMax, kind: .series), of: series)))
-        let films = BrowseModel(page: .films, catalogue: FakeCatalogue(), charts: FakeCharts { _ in lists },
-                                history: MemoryWatchHistory(), list: MemoryMyList(), missing: missing, log: log)
-        let disney = shelf(ShelfQuery(chart: .disneyPlus, kind: .film), of: films)
-        await films.load(disney)
-        #expect(films.dimmed[disney.query] == ["tt21"])
-        #expect(log.lines.contains("films row \"Disney+\": 2 titles, 1 not here yet"))
-        // One the server has since said came is not dimmed by the list read before.
-        missing.came(["tt21"])
-        #expect(films.titles(on: disney)!.filter { films.isNotHere($0, on: disney) }.isEmpty)
-        #expect(row.filter { series.isNotHere($0, on: netflix) }.map(\.id) == ["tt11"])
-        // The preview says it of the card under the focus.
-        series.focus(row[1], notHere: series.isNotHere(row[1], on: netflix))
-        #expect(series.preview == BrowseModel.Preview(title: row[1], caption: nil, notHere: true))
-        series.focus(row[0])
-        #expect(series.preview?.notHere == false)
-    }
-
-    @Test func aTitleThatCameIsNoLongerDimmedAtAReturnButNeverUnderTheFocus() async {
-        let lists = Lists(ChartTitles(series: chart(2, 0).series, films: [], notHere: ["tt11"]))
-        let log = RecordingLog()
-        let home = await model(.series, log: log, catalogue: FakeCatalogue(), charts: FakeCharts { _ in try lists.now() })
-        let netflix = shelf(ShelfQuery(chart: .netflix, kind: .series), of: home)
-        await home.load(netflix)
-        #expect(home.dimmed[netflix.query] == ["tt11"])
-        // The same titles, and the server has found a release of the second.
-        lists.become(chart(2, 0))
-        await home.refreshCharts(lastFocusOn: BrowseCard(row: .shelf(netflix.query), titleID: "tt11"))
-        #expect(home.dimmed[netflix.query] == ["tt11"])
-        await home.refreshCharts(lastFocusOn: nil)
-        #expect(home.dimmed[netflix.query] == nil)
-        #expect(log.lines.last == "series row \"Netflix\": made anew, 2 titles")
-        // And one found to have nothing is dimmed at the next return.
-        lists.become(ChartTitles(series: chart(2, 0).series, films: [], notHere: ["tt10"]))
-        await home.refreshCharts(lastFocusOn: nil)
-        #expect(home.dimmed[netflix.query] == ["tt10"])
-        #expect(log.lines.last == "series row \"Netflix\": made anew, 2 titles, 1 not here yet")
-    }
+    // MARK: what came
 
     @Test func whatCameLeadsTheHomePageUntilItsPageWasOpened() async {
         let waited = Title(id: "tt0204714", kind: .film, name: "Ultraman")
@@ -517,9 +324,8 @@ import TestSupport
         let card = BrowseCard(row: .list, titleID: friends.id)
         // No row of the catalogue has come yet: nothing to give it to.
         #expect(model.heir(of: card, leaving: [friends.id]) == nil)
-        await model.loadServices()
         for shelf in model.shelves { await model.load(shelf) }
-        // No service is kept here, and "Popular series" came back empty and is left out: the films' row is the first.
+        // "Popular series" came back empty and is left out: the films' row is the first.
         #expect(model.heir(of: card, leaving: [friends.id]) == BrowseCard(row: .shelf(popularFilms), titleID: "tt1"))
     }
 
@@ -547,7 +353,6 @@ import TestSupport
         let found = titles(3)
         let list = MemoryMyList([film])
         let model = await model(list: list, catalogue: FakeCatalogue(onShelf: { _ in found }))
-        await model.loadServices()
         for shelf in model.shelves { await model.load(shelf) }
         let listed = BrowseCard(row: .list, titleID: film.id)
         let lower = BrowseCard(row: .shelf(popularSeries), titleID: found[1].id)
@@ -585,7 +390,7 @@ import TestSupport
         #expect(log.lines.contains("series row \"Popular\": 5 trailers asked to be kept ready"))
         // Asked for once, like the row itself; the next row is another ask.
         await model.load(popular)
-        await model.load(model.shelves[9])
+        await model.load(model.shelves[2])
         await model.preparing?.value
         #expect(source.told.count == 2)
         // A page without a source of trailers asks nothing; nor does a row with none to name.

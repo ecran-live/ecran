@@ -11,7 +11,6 @@ import Testing
     @Test func whatWouldListOrTellFailsInWordsAndWhatMayKnowNothingKnowsNothing() async throws {
         let none = NoServer()
         await #expect(throws: Failure.self) { _ = try await none.streams(on: link).rows(for: episode) }
-        await #expect(throws: Failure.self) { _ = try await none.charts(on: link).titles(of: .netflix) }
         #expect(try await none.releases(on: link, patience: nil).here(["tt0108778"]).isEmpty)
         #expect(try await none.releases(on: link, patience: 2).here(["tt0108778"]).isEmpty)
         #expect(try await none.related(on: link).related(to: friends) == nil)

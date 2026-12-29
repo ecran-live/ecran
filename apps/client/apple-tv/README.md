@@ -11,12 +11,10 @@ release to watch something.
 on the home's network or takes a typed address, is paired with it by a
 code ("The server the app is joined to"), asks it what there is to play
 of a title, and plays it. What the contract has and the app does not ask
-for yet is under "Not built yet". What it has nothing for (the services'
-charts, what is released, the titles like another, trailers) is not on
-the screens: the home page shows the catalogue's rows in the charts'
-place (what is trending this week, as the server names them). What this
-record says of those is what the screens do where the ways to a server
-know them (`ServerWays`).
+for yet is under "Not built yet". What it has nothing for (what is
+released, the titles like another, trailers) is not on the screens. What
+this record says of those is what the screens do where the ways to a
+server know them (`ServerWays`).
 Titles, artwork, episodes, the rows to browse and the search are asked
 of the server, and of nobody else ("The catalogue, through the
 server"); where it keeps no catalogue, a page says so in one sentence.
@@ -25,8 +23,8 @@ server"); where it keeps no catalogue, a page says so in one sentence.
 
 | screen | what it does |
 |---|---|
-| **Home** | The app's first screen, for whoever watched last. "Continue watching" first (one press resumes; a finished episode puts the next one there; with more than one profile it says whose it is, with their picture), then **"My collection"**, the films and series in the server's own folders, where it has any, then **the streaming services as one row of tiles** (Netflix, HBO Max, Disney+, Prime Video, Apple TV+, Paramount+, SkyShowtime: a press opens the service's own page, its trending series and its trending films; after them the tile "Watched" once something was finished, and the tile **"History"** where the server keeps the plays of its people), then **"My List"**, then the rows the server's plugins bring, then up to three rows **"Because you watched …"**, the titles like what was finished last (the catalogue's "Popular series" and "Popular films" where nothing was finished yet). Holding a poster offers to put it on the list, or to take it off, and a poster that is on it has a tick. The page opens previewing what was being watched; after that the title under the focus is previewed across the top. **Once the focus has rested on a title for a moment, its trailer plays in that large picture, without sound**, and the artwork is back when it ends or the focus moves on (Series and Films too). The tabs stay while the focus is in the first row and leave further down; Menu goes back to the first row. **Where the tabs are gone, the same sections stand down the left edge as a column of symbols** (Series and Films too): left from a row's first poster reaches it, it opens to their names, a press opens that section, or goes back to the top of the page on the page's own; right or Menu goes back to the poster. |
-| **Series**, **Films** | The same page for one kind: the list's titles of that kind first, then a row per streaming service with that kind alone, then what the catalogue ranks itself: popular, new this year, top rated, and a row per genre. |
+| **Home** | The app's first screen, for whoever watched last. "Continue watching" first (one press resumes; a finished episode puts the next one there; with more than one profile it says whose it is, with their picture), then **"My collection"**, the films and series in the server's own folders, where it has any, then **a row of tiles** (the tile "Watched" once something was finished, and the tile **"History"** where the server keeps the plays of its people: a press opens the tile's page), then **"My List"**, then the rows the server's plugins bring, then up to three rows **"Because you watched …"**, the titles like what was finished last (the catalogue's "Popular series" and "Popular films" where nothing was finished yet). Holding a poster offers to put it on the list, or to take it off, and a poster that is on it has a tick. The page opens previewing what was being watched; after that the title under the focus is previewed across the top. **Once the focus has rested on a title for a moment, its trailer plays in that large picture, without sound**, and the artwork is back when it ends or the focus moves on (Series and Films too). The tabs stay while the focus is in the first row and leave further down; Menu goes back to the first row. **Where the tabs are gone, the same sections stand down the left edge as a column of symbols** (Series and Films too): left from a row's first poster reaches it, it opens to their names, a press opens that section, or goes back to the top of the page on the page's own; right or Menu goes back to the poster. |
+| **Series**, **Films** | The same page for one kind: the list's titles of that kind first, then what the catalogue ranks itself: popular, new this year, top rated, and a row per genre. |
 | **Anime** | The same page for anime, series and films: popular and top rated of each, then a row per genre of anime series (action, adventure, fantasy, comedy, drama, sci-fi, mystery). Anime is what the catalogue files as animation made in Japan. No row of the list there. |
 | **Search** | Type a name, get series and films while the letters are typed, with nothing pressed to send them, and names to pick: before anything is typed the viewer's own (the list, then what was watched), then the ones that finish what was typed ("fr" offers Friends, Fringe, From). A long name is shown short ("JoJo's Bizarre…") and a press types the whole of it. **The keys are the app's own, in a typewriter's order** (the digits, then q w e r t y; delete, a space bar and "clear"), at the left of the screen with what is typed over them; the names and the posters are beside them. Right from the keys lands on the first poster, whichever key had the focus, and left from the posters goes back to the keys. The settings change it to the Apple TV's own keyboard (from A to Z; down from it lands on the first poster). What is on the list has a tick, and holding a poster puts it on or takes it off. |
 | **My List, all of it** | Behind "See all", the last card of a list's row that is longer than the screen is wide: every title as a wall of posters, the one added last first. Over them, one press shows the list from A to Z instead, or the series or the films alone, and the page opens that way the next time. A press opens a poster, holding it takes it off. |
@@ -47,7 +45,7 @@ data races are compile errors.
 
 | target | what it is | may import |
 |---|---|---|
-| `Domain` | the app's own words (`Title`, `Episode`, `Season`, `Playable`, `StreamRow`, `ShelfQuery`, `WatchEntry`, `PlayIntent`, `ServerLink`, `Failure`, `Profile`; for a play `PlaybackRequest`, `FileKey`, `EngineEvent`, `EngineSample`, `MediaTrack`, `TrackChoice`, `SubtitleLanguage`, `SubtitleLook`, `Chapter`, `SkipTimes`; `ListArrangement`; `Trailer`; `SearchKeyboard`; `RelatedTitles`) and the **ports**: `Catalogue`, `ChartSource`, `ReleaseSource`, `RelatedSource`, `StreamSource`, `SkipSource`, `TrailerSource`, `ServerLinkStore`, `WatchHistory`, `MyList`, `WaitList`, `ListArrangementStore`, `TrackChoices`, `SubtitleLanguageStore`, `SubtitleLookStore`, `IntroSkippingStore`, `SearchKeyboardStore`, `ProfileStore`, `ProfileMemory`, `ProfileKeeping` (the profiles a server keeps), `ProfileTellingStore`, `PlaybackEngine`, `PlaybackHost`, `PlaybackTap`, `ServerFinding`, `ServerPairing`, `EventLog`, `HandoverSource`, `HandoverKeep`; `ServerAddress` (where a server answers, as it is typed and which may be asked over plain HTTP); `TopShelf` and `AppLink` (the home screen's row and the address a card of it opens); **`ServerWays`**, every port of the server as one thing the composition root is handed, with `ServerPhrases` (the words a server brings), `ServerRefusal` (what it sends in place of a file) and `NoServer` (the ways to none) | nothing |
+| `Domain` | the app's own words (`Title`, `Episode`, `Season`, `Playable`, `StreamRow`, `ShelfQuery`, `WatchEntry`, `PlayIntent`, `ServerLink`, `Failure`, `Profile`; for a play `PlaybackRequest`, `FileKey`, `EngineEvent`, `EngineSample`, `MediaTrack`, `TrackChoice`, `SubtitleLanguage`, `SubtitleLook`, `Chapter`, `SkipTimes`; `ListArrangement`; `Trailer`; `SearchKeyboard`; `RelatedTitles`) and the **ports**: `Catalogue`, `ReleaseSource`, `RelatedSource`, `StreamSource`, `SkipSource`, `TrailerSource`, `ServerLinkStore`, `WatchHistory`, `MyList`, `WaitList`, `ListArrangementStore`, `TrackChoices`, `SubtitleLanguageStore`, `SubtitleLookStore`, `IntroSkippingStore`, `SearchKeyboardStore`, `ProfileStore`, `ProfileMemory`, `ProfileKeeping` (the profiles a server keeps), `ProfileTellingStore`, `PlaybackEngine`, `PlaybackHost`, `PlaybackTap`, `ServerFinding`, `ServerPairing`, `EventLog`, `HandoverSource`, `HandoverKeep`; `ServerAddress` (where a server answers, as it is typed and which may be asked over plain HTTP); `TopShelf` and `AppLink` (the home screen's row and the address a card of it opens); **`ServerWays`**, every port of the server as one thing the composition root is handed, with `ServerPhrases` (the words a server brings), `ServerRefusal` (what it sends in place of a file) and `NoServer` (the ways to none) | nothing |
 | `Networking` | one HTTP GET with a deadline (`HTTPClient`), the same with answers kept on disk (`CachingHTTPClient`), one request whose status is part of the answer (`HTTPExchange`, for Trakt and a server; `held(to:)`, the same to the one server that shows a key, `HeldKey`), and lenient JSON helpers | nothing |
 | `Trakt` | adapter: `HistorySharing` over Trakt (`TraktSharing`: the sign-in by a code, a play told, what was played elsewhere read back). The one target that knows Trakt ("History on other devices", below) | `Domain`, `Networking` |
 | `Storage` | adapters: `KeychainItem`, one item of the Keychain, which the ways to a server keep what opens it in; `WatchHistory`, `MyList`, `WaitList`, `ListArrangementStore`, `TrackChoices`, `SubtitleLanguageStore`, `SubtitleLookStore` and `IntroSkippingStore` in the preferences, each with a scope (`KeptTitles` is how a list of titles is written, for the two that are one); `ConnectionDetailsStore` and `SearchKeyboardStore` and `LanguageStore` (`DefaultsLanguage`) there too, one answer each for the device; `ProfileStore`, and `ProfileMemory`, which hands out those eight per profile; `ProfileTellingStore` (`DefaultsProfileTelling`: to which server this device's profiles went up, and what it was not told yet); `TopShelfStore` in the preferences shared with the Top Shelf extension (`GroupTopShelf`); `HandoverSource` over another app's App Group and Keychain items (`GroupHandover`) and `HandoverKeep` over this app's own (`DefaultsHandoverKeep`), "Replacing another app" | `Domain` |
@@ -55,7 +53,7 @@ data races are compile errors.
 | `EcranServer` | adapter: the ways to an Ecran server over the contract (`EcranWays`; `EcranStreamSource`), finding one (`BonjourFinder`), pairing with it (`EcranPairing`, `PairingCode`) and what is kept of it (`EcranLink`, `KeychainServerStore`). The one target that knows the contract's shapes (`Wire.swift`, `WireVersions.swift`), held by its tests to the contract's own example files: every good one is read, every bad one refused ("The server the app is joined to", below) | `Domain`, `Networking`, `Pairing`, `Storage` |
 | `Playback` | the bytes of a play: `ByteStore` (the file on disk that is the buffer), `Downloader` (one connection, the watchdog, the three-way test; what a server sends in place of a file it is told, `Tuning.refusal`, and knows none itself; a server that says when to ask again, `Retry-After` on a 429 or a 503, is asked then, at most half a minute later), who may answer is its maker's to say, `Trust`; a file too large is kept a part at a time), `Ahead`, `DiskBudget`; and of the play after it: `FileShelf` (one file kept between plays) with `KeptFile`. Foundation only, no player. **It depends on nothing else of the app, so a tool that measures a play can link this same target** | nothing |
 | `Phrasebook` | **everything the app says, once per language** ("The languages", below): `Phrasebook` (one value per language), a page per screen under `Pages/` (a protocol: `BrowsePhrases`, `PlayerPhrases`, …), and a file per page and language under `English/` and `Romanian/`; one page is not the app's own, `server`, which the ways to a server bring (`ServerPhrases`). No logic of a screen | `Domain` |
-| `Presentation` | `LanguageModel` (which language, and the phrasebook the rest is given), and one model per screen (`SessionModel`, `FindServerModel`, `PairModel`, `ProfilesModel`, `ProfileEditModel`, `BrowseModel`, `TrailerModel`, `TrailerPageModel`, `SearchModel`, `MyListModel`, `TitleModel`, `StreamsModel`, `LaunchModel`, `PlayerModel`, `SubtitleStyleModel`, `IntroSkippingModel`, `ConnectionDetailsModel`, `SearchKeyboardModel`): what the screen knows and does, against the ports only. Rules are pieces of their own: `ContinueWatching`, `VersionChoice`, `NextEpisode`, `VersionWords`, `BrowseCard` with where the focus goes when a card leaves its row, `MissingTitles` (what the charts said has nothing to play, for the pages of the titles) and `Arrivals` (what came of the titles waited for), `TitleRows` with `TitleRow` (which rows a title's page has under its buttons, and what a poster of them says across its foot), `AppSection` (the app's sections in the tabs' order, for the tabs and a browse page's side bar alike), `LogoInk` (when a title's logo is too dark to read), `TrailerQuality` (the name a picture's size goes by), `ProfileAvatars` (the pictures and names a profile is offered), `SearchKeys` (the keys of the app's own keyboard, their rows, and what a press of one types); for the player `StallCounter`, `StartGate`, `ResumePoint`, `PlainWords`, `IntroSkip` and `RecapSkip` (which of a file's chapters is its intro, its recap), `SkipPlan` (whose word on them counts: the file's, then the server's by sound, then the crowd's) with `Skippable`, `SkipsByItself` (when an intro is gone past with no press), `EndCredits` (where its credits begin by the file's own chapters) and `CreditsPlan` with `CreditsMark` (whose word on the credits counts: the file's, then what the server read off the picture, which offers the next episode and starts nothing by itself), and for its tracks `TrackSelection`, `TrackMatch`, `TrackWords`, `PreferredSubtitles` (the languages the household reads, and which of them whoever is watching does); `TopShelfRow` (what the home page leaves for the Apple TV's home screen) and `OpenedLink` (what an address from outside the app opens); `TakingOver`, what an app that replaces another does at its start | `Domain`, `Phrasebook` |
+| `Presentation` | `LanguageModel` (which language, and the phrasebook the rest is given), and one model per screen (`SessionModel`, `FindServerModel`, `PairModel`, `ProfilesModel`, `ProfileEditModel`, `BrowseModel`, `TrailerModel`, `TrailerPageModel`, `SearchModel`, `MyListModel`, `TitleModel`, `StreamsModel`, `LaunchModel`, `PlayerModel`, `SubtitleStyleModel`, `IntroSkippingModel`, `ConnectionDetailsModel`, `SearchKeyboardModel`): what the screen knows and does, against the ports only. Rules are pieces of their own: `ContinueWatching`, `VersionChoice`, `NextEpisode`, `VersionWords`, `BrowseCard` with where the focus goes when a card leaves its row, `MissingTitles` (what the server said has nothing to play, for the pages of the titles) and `Arrivals` (what came of the titles waited for), `TitleRows` with `TitleRow` (which rows a title's page has under its buttons, and what a poster of them says across its foot), `AppSection` (the app's sections in the tabs' order, for the tabs and a browse page's side bar alike), `LogoInk` (when a title's logo is too dark to read), `TrailerQuality` (the name a picture's size goes by), `ProfileAvatars` (the pictures and names a profile is offered), `SearchKeys` (the keys of the app's own keyboard, their rows, and what a press of one types); for the player `StallCounter`, `StartGate`, `ResumePoint`, `PlainWords`, `IntroSkip` and `RecapSkip` (which of a file's chapters is its intro, its recap), `SkipPlan` (whose word on them counts: the file's, then the server's by sound, then the crowd's) with `Skippable`, `SkipsByItself` (when an intro is gone past with no press), `EndCredits` (where its credits begin by the file's own chapters) and `CreditsPlan` with `CreditsMark` (whose word on the credits counts: the file's, then what the server read off the picture, which offers the next episode and starts nothing by itself), and for its tracks `TrackSelection`, `TrackMatch`, `TrackWords`, `PreferredSubtitles` (the languages the household reads, and which of them whoever is watching does); `TopShelfRow` (what the home page leaves for the Apple TV's home screen) and `OpenedLink` (what an address from outside the app opens); `TakingOver`, what an app that replaces another does at its start | `Domain`, `Phrasebook` |
 
 - A service's JSON never leaves its adapter (`EcranServer`'s
   `Wire.swift`, `TraktWire.swift`), nor does the shape of what is kept
@@ -803,8 +801,9 @@ body is read, for two seconds at most, and no byte of it is the file's.
 
 ## What was finished, and what comes next
 
-- **"Watched", the last tile of the services' row on Home**
-  (`WatchedTile`, `WatchedTileCard`, `BrowseModel.watched`): there
+- **"Watched", the first of the row of tiles on Home**
+  (`TileRow`, `WatchedTile`, `WatchedTileCard`, `BrowseModel.watched`;
+  the row has no heading, its tiles say what they are): there
   once anything was finished, made at every return to the page and
   never under the focus. It opens **the page of what was finished**
   (`WatchedModel`, `WatchedPage`, `Route.watched`; `-autoOpen watched`
@@ -813,8 +812,7 @@ body is read, for two seconds at most, and no byte of it is the file's.
   (`NextKeeping.watched`): a film played to its credits; a series whose
   newest play is an episode played to its credits with nothing shown
   after it (`WatchedTitles`). A title is on this page or
-  under "Continue watching", never both. Eight tiles fit the screen
-  (`Layout.service(among:)`).
+  under "Continue watching", never both.
 - **A collection's row says the years and marks the next film**
   (`TitleModel.caption`, `nextFilm`, `TitleRow.Mark.next`,
   `ShelfRow.caption`): the film after the one finished last, in the
@@ -1334,77 +1332,6 @@ at the left edge.
   page or the settings (none of them hides the tabs for long, or has a
   way back that is one press); a side bar that stays open.
 
-## The charts: the services' tiles, and their rows
-
-What trends is shown per streaming service, not as one row of
-everything: an overall "Trending" row and Netflix's weekly top ten
-were tried and taken out again. On the home page tiles took the
-rows' place, each with the service's wordmark as TMDB has it.
-
-- **What a chart is** (`Chart`, Domain): a list somebody else keeps of
-  what is watched now on one streaming service. Seven of them, in
-  their order: Netflix, HBO Max, Disney+, Prime Video, Apple TV+,
-  Paramount+ and SkyShowtime. The catalogue has none of this; the
-  server makes the lists and the app asks
-  for them by the `ChartSource` port (one request per
-  list). A list also says where the service's wordmark is
-  (`ChartTitles.logo`), where the server knows one.
-- **On the home page the services are one row of tiles** under
-  "Continue watching" (`ServiceRow`, `ServiceTileCard`; the row's
-  type is `ServiceTile`, its card `BrowseCard.Row.services`): all
-  seven fit the screen, so the row is never moved along to see what
-  there is. How others do it was looked up first: Google TV and the
-  Apple TV app keep one row of service tiles near the top, each
-  opening a page of that service alone. A tile is the service's
-  wordmark on a light ground (the marks are dark or in the brand's
-  colour, drawn for a white page: HBO's black letters would vanish on
-  the app's dark one); its name in type until the wordmark arrives
-  and where the server handed none on; a wordmark drawn in white is
-  drawn in black there, as a shape (`LogoInk.isTooLight`, the mirror
-  of the rule for a title's logo). While the focus is on a tile the
-  large preview is the service's: its name, "Trending series and
-  films", the names of the first four titles there, and the first
-  one's picture behind; no trailer plays behind a service.
-- **A press opens the service's own page**, which is a browse page
-  like the others (`BrowsePage.service`, `Route.service`): "Trending
-  series on Netflix", then "Trending films on Netflix", fifty each,
-  the preview following the focus. It stands over the tabs as a
-  title's page does: no tabs and no side bar; Menu goes from its
-  second row to its first card, and from there closes it, back onto
-  the tile it was opened from.
-- **The tiles are asked for once when the home page first shows**
-  (`BrowseModel.loadServices`: the seven lists at once, which are the
-  ones a service's page then opens from), and again at every return
-  (`refreshServices`), never changed while the focus was last on a
-  tile. A service whose list cannot be had, or holds nothing, has no
-  tile: `home: 7 streaming service(s) as tiles, 7 with a logo`.
-- **A list is never waited for twice.** Its answer is kept
-  on disk (`CachingHTTPClient`): for an hour nothing is asked; past
-  the hour and under a day the kept list is given at once and a newer
-  one is fetched behind it, for whoever asks next; past a day it is
-  waited for, and the old one stands in when the server cannot be
-  reached. A row that is on a page is asked for again at every return
-  to the page (`BrowseModel.refreshCharts`): from the disk, at once,
-  and the row changes only where the list was made anew, never under
-  the focus (the row of the last focused card waits for a later
-  return): `series row "Netflix": made anew, 50 titles`.
-- **Which rows** (`BrowseLayout`): Series and Films have a row for
-  each service with that kind alone, then the catalogue's own rows;
-  a service's page has its two; Anime has none; the home page lists
-  none (its tiles and the rows of its own making are the model's). A
-  chart's row is a `ShelfQuery` like any other (`Order.chart`), so the
-  page loads, hides and logs it as it does the rest.
-- **Under its tiles and the rows of its own making the home page has
-  the rows the catalogue names** (what is trending this week), shown
-  whether or not a service has a list.
-- **A service's name is its own** in every language (`ServiceNames`,
-  in the phrasebook).
-- **Tests:** `ChartsTests` (Domain), `CachingHTTPClientTests`, the charts' tests in
-  `BrowseModelTests`, `HomeRowsTests` (the tiles, a service's page),
-  `LogoInkTests`; the remote's `ChartRowsTests` (skipped where the
-  server keeps no charts). A remote test that has to know the home
-  page finds its large preview by name (`browse.hero.home`).
-
 ## The server's own rows
 
 An Ecran server brings rows to the home page (`RowSource`,
@@ -1430,8 +1357,8 @@ that brings none (`ServerWays.rows` is nil) is asked for none.
   and neither does a plugin that did not answer (`partial`).
 - A server that took this Apple TV back says so here, so it is found out
   as the app opens and not at the next press of Play.
-- A title the server says has nothing to play is dimmed, as a chart's is.
-  Its page does not know it, and Play asks the server.
+- A title the server says has nothing to play is dimmed ("A title that is
+  not here yet"). Its page does not know it, and Play asks the server.
 - The Apple TV's home screen is left none of these rows: their titles have
   a picture only where their cards were on the screen.
 - **Lines:** `home: the server's rows: "My collection" 2, "Out of
@@ -1473,21 +1400,19 @@ Up to three rows, one for each of the titles finished last.
   shows the home page's first row of posters, which is now the first
   of these (or "Popular series" where there is none).
 - **Tests:** `BecauseYouWatchedTests` (Domain), `HomeRowsTests`,
-  `TopShelfRowTests`; the remote's `ChartRowsTests`.
+  `TopShelfRowTests`.
 
 ## A title that is not here yet
 
-About one title in twenty of the charts has nothing to play on the
-server (3 of 60 when it was measured). Such a poster is kept, dimmed; its
-page has "Tell me when it is here" in Play's place; and the household
-is told that one came by a row that leads the home page.
+A title a server names may have nothing to play yet. Such a poster is
+kept, dimmed; its page has "Tell me when it is here" in Play's place; and
+the household is told that one came by a row that leads the home page.
 
-- **Who knows.** The server looks for the charts'
-  titles by itself, in idle hours, and
-  marks in a list each title it found nothing of
-  (`ChartTitles.notHere`). The app starts no search, and a title the
-  server has not looked for yet is not marked.
-- **In a chart's row** such a poster is drawn without colour and
+- **Who knows.** The server: a row it brings marks each title it has
+  nothing of (`ServerRow.notHere`), and so does what a title's page
+  leads to (`RelatedTitles.notHere`). The app starts no search, and a
+  title the server said nothing of is not marked.
+- **In a row the server brings** such a poster is drawn without colour and
   dimmed, with "Not here yet" across its foot (`ShelfRow.isNotHere`,
   `NotHereMark`); under the focus the large preview says the same
   (`BrowseModel.Preview.notHere`). Which posters are dimmed is the
@@ -1498,14 +1423,15 @@ is told that one came by a row that leads the home page.
   here yet." A press and it reads "You will be told", with "Not here
   yet. When it is, it will be first on Home."; a second press takes
   the asking back. A series' episodes stay listed. The page knows from
-  `MissingTitles` (what the charts last said, for as long as the app
-  runs: a page is opened with its title alone) or because the title is
+  `MissingTitles` (what the server last said of the titles another
+  title's page leads to, for as long as the app runs: a page is opened
+  with its title alone) or because the title is
   still waited for (`TitleModel.notHere`).
 - **What is waited for** is kept per profile on this Apple TV
   (`WaitList`, `DefaultsWaitList`: the titles themselves, the newest 50),
   and the server is told the titles' IMDb ids and nothing else
   (`ReleaseSource`), so that
-  it goes on looking for them once they have left the charts. It is
+  it goes on looking for them. It is
   asked at a return to the home page, at most once in ten minutes for
   the same titles (`Arrivals`).
 - **When one comes** it moves from the waited to the arrived, and the
@@ -1513,34 +1439,26 @@ is told that one came by a row that leads the home page.
   with more than one profile; `BrowseCard.Row.arrived`), over "Continue
   watching". The title leaves the row once its page was opened
   (`TitleModel.loadIfNeeded`); the focus goes to the row under it.
-- **A list kept on the disk does not outvote the server.** The lists
-  are kept for an hour and given for a day; one read after a title came
-  would still mark it. So when the server says a title came, the kept
-  lists are asked for anew (`ChartSource.renew`,
-  `CachingHTTPClient.outdate`: every kept answer is waited for again,
-  across launches too), and for the rest of the run the title is not
-  dimmed by a list read before (`MissingTitles.hasCome`). Without it
-  the title under "Here now" had "Tell me when it is here" on its page
-  at the next launch (seen in the simulator).
+- **What was read before does not outvote the server.** Once the
+  server says a title came, for the rest of the run the title is not
+  dimmed by a row read before that (`MissingTitles.hasCome`).
 - **An older server** marks nothing and has no waiting route: no poster
   is dimmed, and nothing can be waited for.
-- **Lines:** `home row "Netflix": 100 titles, 3 not here yet`, `home
-  row "Netflix": made anew, 100 titles, 2 not here yet`, `title
+- **Lines:** `title
   tt0204714: waited for (1 waited for)`, `title tt0204714: no longer
   waited for (0 waited for)`, `waiting: here now: tt0204714 (0 still
   waited for)`, `waiting: the server could not be asked about 1
   title(s) waited for`, `home: 1 here now`, `title tt0204714: it came
   and its page was opened`.
-- **Tests:** `ArrivalsTests` and `MissingTitlesTests`, the tests of
-  the dimmed row and of the "Here now" row in `BrowseModelTests`, of
-  the page in `TitleModelTests`, `DefaultsWaitListTests`,
-  `outdate` in
-  `CachingHTTPClientTests`; the remote's `NotHereTests`, which needs
+- **Tests:** `ArrivalsTests` and `MissingTitlesTests`, the test of
+  the dimmed row in `ServerRowsTests` and of the "Here now" row in
+  `BrowseModelTests`, of the page in `TitleModelTests`,
+  `DefaultsWaitListTests`; the remote's `NotHereTests`, which needs
   a stand-in server that marks a title so and is skipped
   against any other.
 - **Not built:** a waited title's own page of all that is waited for
   (the asking is taken back on the title's page); a mark on a poster
-  outside the charts' rows (My List, the search, the catalogue's own
+  outside the server's rows (My List, the search, the catalogue's own
   rows); for a series, whether the episode somebody is at is there
   (the server asks of the series as a whole).
 
@@ -1561,8 +1479,8 @@ told so where it goes on watching.
   ("S6 · E13"); the large preview says "New episode · S6 · E13". One
   press plays it.
 - **On a poster** of the series, wherever it is drawn (the list, a
-  service's row, the search, a title's own rows, the page of the whole
-  list), the same words in its corner (`ShelfRow`, `MyListPage`;
+  row of the catalogue's, the search, a title's own rows, the page of
+  the whole list), the same words in its corner (`ShelfRow`, `MyListPage`;
   `Dependencies.hasNewEpisode`, which reads
   `BrowseModel.hasNewEpisode`): the series whose card to go on with
   says so, as the row was last said. A series on the list that nobody
@@ -1605,8 +1523,8 @@ that play.
 - **A press.** On a card of what is being watched, the centre and the
   remote's Play button do the same: the app opens straight into the
   play, resumed where it stopped, and Menu from the player leads to the
-  app's home page, as from the app's own row. On a poster of the
-  charts both open the title's page. The play, or the page, takes the
+  app's home page, as from the app's own row. On a poster both open
+  the title's page. The play, or the page, takes the
   place of whatever stood over the tabs; a play of the same thing left
   paused there is started again rather than shown paused.
 - **How it gets there.** tvOS runs the Top Shelf as an extension apart
@@ -2348,7 +2266,7 @@ they stand before them.
   here" in Play's place.
 - **Where it comes from.** `RelatedSource`. The server makes a title's rows the first time
   they are asked for (a second or two) and keeps them a week; the app
-  keeps the answer as it keeps a chart (an hour, and a day when the
+  keeps the answer on disk (an hour, and a day when the
   server cannot be reached), so a page opened again has its rows at
   once. A collection needs the server to have a TMDB key; without one
   there is "More like this" alone.
@@ -2631,17 +2549,13 @@ unless `handoverTaken` is set there.
 ## What browsing costs the server
 
 **Browsing starts no search and no download, and costs the server one
-small file per trailer, one kept list per chart row and one kept
+small file per trailer and one kept
 answer per title's page** (what the title leads to, which the server
 makes the first time by asking JustWatch, TMDB and the catalogue,
 never one of its sources; "A title's page leads to other titles") (and, where
 somebody waits for a title, one small request at a return to the home
 page that names the waited titles' ids, answered from what the server
-found by itself: "A title that is not here yet"). The charts are lists
-the server makes by itself every few hours and answers from
-memory: a page asks for each of its nine once, as
-its row comes onto the screen, and keeps the answer on disk for an
-hour; the request names a list and nothing else. A trailer played in
+found by itself: "A title that is not here yet"). A trailer played in
 the large picture is one request to the server's trailer route (2.5 s
 after the focus rested, never while it moves): the first time for a
 title the server fetches 4 to 30 MB from YouTube and keeps them; after
@@ -2848,7 +2762,7 @@ and Romanian. That is in the code, not in a setting:
   and follows the Apple TV's own.
 - **The subtitles offered first** are English and Romanian, whatever
   language the app speaks (`PreferredSubtitles`).
-- **The charts and the related titles** are the server's, read for
+- **The related titles** are the server's, read for
   Romania.
 
 A setting for the languages and one for the country are among what is

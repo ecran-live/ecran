@@ -84,7 +84,6 @@ struct BrowseView: View {
     private func lookAgain() {
         model.refreshListed()
         Task { await model.refreshRows(lastFocusOn: nil) }
-        Task { await model.refreshCharts(lastFocusOn: nil) }
         Task { await model.refreshWatched(lastFocusOn: nil) }
         Task { await dependencies.lookAtWhoWatches() }
         // What whoever is watching played on other devices, where their

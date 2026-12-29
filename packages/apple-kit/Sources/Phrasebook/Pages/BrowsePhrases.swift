@@ -28,13 +28,6 @@ public enum ShelfHeading: Hashable, Sendable {
     /// What people looked at this week, as a server's catalogue ranks
     /// it: "Trending series this week".
     case trendingThisWeek(Kind)
-    /// What is watched now on one streaming service, under the
-    /// service's own name, which no language changes: "Netflix". On
-    /// Series and on Films, where the page says the kind.
-    case service(Chart)
-    /// On a service's own page, one row for each kind: "Trending
-    /// series on Netflix".
-    case trending(Kind, on: Chart)
     /// The titles like one that was watched, by that one's name:
     /// "Because you watched Friends".
     case becauseYouWatched(String)
@@ -60,17 +53,8 @@ public protocol BrowsePhrases: Sendable {
     /// The last card of a row that is longer than it shows.
     var seeAll: String { get }
     func heading(_ shelf: ShelfHeading) -> String
-    /// Over the home page's row of the streaming services' tiles.
-    var services: String { get }
-    /// A streaming service by its own name, the same in every language.
-    func service(_ chart: Chart) -> String
-    /// Under a service's name in the large preview, while the focus is
-    /// on its tile: what its page holds.
-    var trendingNow: String { get }
-    /// Read aloud for a service's tile: "Netflix, what is trending there".
-    func serviceTile(_ name: String) -> String
-    /// The tile after the services', and the heading of the page it
-    /// opens: what whoever is watching has finished. "Watched", or
+    /// A tile of the home page, and the heading of the page it opens:
+    /// what whoever is watching has finished. "Watched", or
     /// "Watched by Ana" where the Apple TV has more than one profile.
     var watchedTitles: String { get }
     func watched(by viewer: String) -> String

@@ -44,7 +44,7 @@ public final class TitleModel {
     public private(set) var marks: [String: Double] = [:]
     /// On "My List".
     public private(set) var isOnMyList: Bool
-    /// The title has nothing to play yet: the charts said so, or
+    /// The title has nothing to play yet: the server said so, or
     /// somebody on this Apple TV still waits for it. The page then
     /// offers to tell when it is here, in Play's place.
     public private(set) var notHere = false
@@ -97,7 +97,7 @@ public final class TitleModel {
 
     /// `trailers`: where a title's trailer is had from; nil: the page
     /// offers none. `waitList`: what whoever is watching asked to be
-    /// told of, and `missing`: what the charts said has nothing to
+    /// told of, and `missing`: what the server said has nothing to
     /// play; with neither, every title's page offers to play it.
     /// `related`: where the titles the page leads to are had from;
     /// nil: the page has no rows of them. `next`: what a press does, as

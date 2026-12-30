@@ -30,6 +30,28 @@ struct RomanianSetup: SetupPhrases {
     let copyTheCode = "Copiază codul"
     let codeCopied = "Copiat"
 
+    let makeThisServerYours = "Fă acest server al tău"
+    let typeTheServersWord = "Acest server nu are încă un proprietar. Scrie cuvântul pe care l-a spus la pornire: opt grupuri de câte patru litere și cifre, la sfârșitul instalării sau în jurnalul lui."
+    let theServersWord = "Cuvântul serverului"
+    let paste = "Lipește"
+    let continueWithTheWord = "Continuă"
+    let notTheServersWord = "Acesta nu este cuvântul serverului sau altcineva a răspuns în locul lui. Nu s-a mai trimis nimic."
+    let takesNoWordNow = "Serverul nu mai primește niciun cuvânt acum. Pornește-l din nou pentru unul nou."
+    func didNotAnswer(_ who: String) -> String { "\(who) nu a răspuns. Încearcă din nou." }
+    /// Nothing offers a password by itself in a page an app shows: on a
+    /// Mac one is made in the manager and pasted, on an iPhone or an iPad
+    /// the manager is behind the keyboard's own key.
+    var passwordManagersWay: String? {
+        switch device.kind {
+        case .mac: "Creează o parolă în managerul tău de parole și lipește-o în ambele câmpuri. În această fereastră nu se oferă niciuna."
+        case .iPhone, .iPad: "Managerul tău de parole este în spatele tastei de deasupra tastaturii."
+        case .appleTV: nil
+        }
+    }
+    let noOwnerYet = "Acest server nu are încă un proprietar"
+    /// The Apple TV's own, which shows no page: said of it in so many words.
+    let makeItYoursElsewhere = "Fă-l al tău din Ecran pe un Mac, un iPhone sau un iPad, sau într-un browser pe calculatorul serverului. Acest Apple TV îi arată apoi codul."
+
     func noLongerPaired(with who: String) -> String { "\(device.acestFirst) nu mai este asociat cu \(who)" }
     let whyNoLongerPaired = "A fost scos din lista de dispozitive a serverului. Asociază-l din nou ca să vizionezi mai departe; ce ai vizionat este tot aici."
     func anotherAnswers(for who: String) -> String { "Alt server răspunde în locul lui \(who)" }

@@ -12,7 +12,10 @@ public struct ServerPages: Equatable, Sendable {
     /// What the server is called over its pages: the name it gave itself
     /// where it was found, or the address it was typed by.
     public let name: String
-    /// The first page: `https://` and the server's address, always.
+    /// The first page: `https://` and the server's address, always. It is
+    /// the page the server opens with, or, where a server with no owner
+    /// was just paired with, the one its owner is made at
+    /// (`FirstStarting.page(for:of:)`).
     public let address: URL
     /// The server's public key, as the pairing handed it over: at an
     /// address of the home's, whoever answers has to show it before

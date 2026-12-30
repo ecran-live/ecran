@@ -7,7 +7,9 @@
 # file's bytes over a connection held to the server's key, and who is
 # refused. Then the same against a stage whose server was given no key
 # for its catalogue (`KeylessStageTests`): what it says of the titles its
-# own folders hold, and that it says so of everything else.
+# own folders hold, and that it says so of everything else. Then against
+# a stage left at its first start (`NoOwnerStageTests`): a server with no
+# owner made a device's by its word, which the stage hands on unseen.
 #
 #     apps/client/mac/UITests/kit.sh [arguments for swift test]
 #
@@ -27,4 +29,13 @@ ECRAN_STAGE_SERVER=$stage_server ECRAN_STAGE_CONTROL=$stage_control \
     . "$here/UITests/stage.sh"
     ECRAN_STAGE_KEYLESS=1 ECRAN_STAGE_SERVER=$stage_server ECRAN_STAGE_CONTROL=$stage_control \
         swift test --package-path "$here/../../../packages/apple-kit" --filter KeylessStageTests "$@"
+)
+
+# A third, left at its first start: its word goes from the stage to the
+# tests, and is said nowhere.
+(
+    ECRAN_STAGE_NO_OWNER=1
+    . "$here/UITests/stage.sh"
+    ECRAN_STAGE_NO_OWNER=1 ECRAN_STAGE_WORD=$stage_word ECRAN_STAGE_SERVER=$stage_server ECRAN_STAGE_CONTROL=$stage_control \
+        swift test --package-path "$here/../../../packages/apple-kit" --filter NoOwnerStageTests "$@"
 )

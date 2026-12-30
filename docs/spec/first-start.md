@@ -118,8 +118,11 @@ itself. It is answered on the home's network alone, and
 `GET /v1/server`, which is answered everywhere, still says none of it.
 It proves nothing: whoever answers at an address may say any of it.
 
-No app of the repository's takes this way yet: what is here is the
-server's side of it, and the contract's.
+No app of the repository's takes this way yet. What is here is the
+server's side of it, the contract's, and the device's side in the Swift
+package the apps are built over (`EcranFirstStart`, with the page's
+model, `FirstStartModel`): held to the contract's vector value by value,
+and run by the package's tests against a server left at its first start.
 
 ## Why each part
 

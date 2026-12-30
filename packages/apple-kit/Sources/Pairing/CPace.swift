@@ -10,6 +10,10 @@ enum CPace {
     /// into the generator, so a message made for anything else proves
     /// nothing here.
     static let channel = Array("ecran pairing 1: a device asks, a server answers".utf8)
+    /// What a first start from an app is: a channel of its own, so that
+    /// nothing said in a pairing proves anything in a first start, or the
+    /// other way round.
+    static let firstStartChannel = Array("ecran first start 1: a device asks, a server answers".utf8)
 
     static let sessionBytes = 16
     static let messageBytes = 32
@@ -22,10 +26,16 @@ enum CPace {
         return elligator2(Array(SHA512.hash(data: string).prefix(32)))
     }
 
-    /// A side's message: its scalar times the generator.
+    /// A side's message in a pairing: its scalar times the generator.
     static func share(code: String, sid: [UInt8], scalar: [UInt8]) throws(PairingError) -> [UInt8] {
+        try share(secret: Array(code.utf8), channel: channel, sid: sid, scalar: scalar)
+    }
+
+    /// A side's message: its scalar times the generator that the secret
+    /// the two share makes on that channel.
+    static func share(secret: [UInt8], channel: [UInt8], sid: [UInt8], scalar: [UInt8]) throws(PairingError) -> [UInt8] {
         guard sid.count == sessionBytes else { throw .notAMessage }
-        return try multiply(scalar, generator(prs: Array(code.utf8), ci: channel, sid: sid))
+        return try multiply(scalar, generator(prs: secret, ci: channel, sid: sid))
     }
 
     /// A scalar times a point, as X25519 does it: the scalar is made a

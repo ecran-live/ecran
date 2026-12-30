@@ -282,6 +282,26 @@ import Testing
     /// device from an Apple TV and beside the app on a Mac; on an iPhone
     /// and an iPad it opens on the device itself, over the app, and the
     /// page that shows the code says so and has a button that copies it.
+    /// Nothing offers a password by itself in a page an app shows, so each
+    /// device that shows the server's page says its own way to a password
+    /// manager, and one that shows no page says none.
+    @Test func howAPasswordManagerIsReachedIsSaidAsItIsOnEachDevice() {
+        for device in Device.allCases {
+            let english = Phrasebook.of(.english, on: device).setup.passwordManagersWay
+            let romanian = Phrasebook.of(.romanian, on: device).setup.passwordManagersWay
+            switch device {
+            case .appleTV:
+                #expect(english == nil && romanian == nil)
+            case .mac:
+                #expect(english == "Make a password in your password manager and paste it into both fields. Nothing offers one in this window.")
+                #expect(romanian == "Creează o parolă în managerul tău de parole și lipește-o în ambele câmpuri. În această fereastră nu se oferă niciuna.")
+            case .iPhone, .iPad:
+                #expect(english == "Your password manager is behind the key over the keyboard.")
+                #expect(romanian == "Managerul tău de parole este în spatele tastei de deasupra tastaturii.")
+            }
+        }
+    }
+
     @Test func whereTheCodeIsTypedIsSaidAsItIsOnEachDevice() {
         for device in Device.allCases {
             let english = Phrasebook.of(.english, on: device), romanian = Phrasebook.of(.romanian, on: device)
@@ -319,14 +339,15 @@ import Testing
     }
 
     /// What the Apple TV alone has (its own keyboard, its setting that
-    /// matches the TV to a film) is said of the Apple TV in so many
+    /// matches the TV to a film) or alone says (that it shows no page to
+    /// make a server somebody's at) is said of the Apple TV in so many
     /// words, whichever device the phrasebook is for: no other device's
     /// app shows those sentences.
     @Test func whatTheAppleTVAloneHasNamesIt() {
         for language in AppLanguage.allCases {
             for device in Device.allCases where device != .appleTV {
                 let book = Phrasebook.of(language, on: device)
-                for said in [book.settings.tvDoesNotFollow, book.settings.searchKeyboard, book.settings.tvMatching] {
+                for said in [book.settings.tvDoesNotFollow, book.settings.searchKeyboard, book.settings.tvMatching, book.setup.makeItYoursElsewhere] {
                     #expect(said.contains("Apple TV"), "\(language) on \(device): \(said)")
                 }
             }

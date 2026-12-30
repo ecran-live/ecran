@@ -14,6 +14,13 @@ struct ServersSide {
         session = PairingSession(sid: ask.session, k: k, asked: ask.message, answered: message)
     }
 
+    /// Answers a first start with what it kept of its word.
+    init(word: String, to ask: PairingAsk, scalar: [UInt8]) throws {
+        message = try CPace.share(secret: PairingAsk.held(of: word), channel: CPace.firstStartChannel, sid: ask.session, scalar: scalar)
+        let k = try CPace.multiply(scalar, ask.message)
+        session = PairingSession(sid: ask.session, k: k, asked: ask.message, answered: message)
+    }
+
     var proof: [UInt8] {
         Array(HMAC<SHA512>.authenticationCode(for: session.answered, using: session.proofKey))
     }

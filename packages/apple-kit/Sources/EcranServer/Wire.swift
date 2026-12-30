@@ -1,3 +1,4 @@
+import Domain
 import Foundation
 
 // The contract's kinds, as this app reads and writes them
@@ -51,6 +52,23 @@ struct FailureWord: Decodable {
 struct PairingAskSent: Encodable {
     let session: WireBytes
     let message: WireBytes
+}
+
+/// `first-start`: where a server stands with its owner.
+struct FirstStartStands: Decodable {
+    let state: FirstStartState
+
+    enum CodingKeys: CodingKey { case state }
+
+    init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        switch try container.decode(String.self, forKey: .state) {
+        case "open": state = .open
+        case "closed": state = .closed
+        case "owned": state = .owned
+        default: throw refuse("no state of a first start", at: container.codingPath)
+        }
+    }
 }
 
 /// `pairing-answer`.

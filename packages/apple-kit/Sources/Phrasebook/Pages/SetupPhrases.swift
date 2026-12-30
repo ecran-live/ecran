@@ -37,6 +37,27 @@ public protocol SetupPhrases: Sendable {
     var copyTheCode: String { get }
     var codeCopied: String { get }
 
+    // A server with no owner yet: its word, typed here.
+    var makeThisServerYours: String { get }
+    var typeTheServersWord: String { get }
+    /// What the field is called.
+    var theServersWord: String { get }
+    var paste: String { get }
+    var continueWithTheWord: String { get }
+    /// A wrong word, and something that answered in the server's place:
+    /// the two cannot be told apart.
+    var notTheServersWord: String { get }
+    var takesNoWordNow: String { get }
+    func didNotAnswer(_ who: String) -> String
+    /// Said over the server's own page where its owner's password is
+    /// chosen: how a password manager is reached there, on this device.
+    /// Nil on a device that shows no page.
+    var passwordManagersWay: String? { get }
+    // The same server, on an Apple TV, which shows no page to make it
+    // somebody's at: no other device's app says these.
+    var noOwnerYet: String { get }
+    var makeItYoursElsewhere: String { get }
+
     // A server that took this device back.
     func noLongerPaired(with who: String) -> String
     var whyNoLongerPaired: String { get }

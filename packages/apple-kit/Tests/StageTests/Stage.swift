@@ -16,7 +16,9 @@ import TestSupport
 /// by itself starts nothing and asks nobody. A third variable says that
 /// the stage's server was given no key for its catalogue
 /// (`ECRAN_STAGE_KEYLESS`): the tests of such a server are run against
-/// it, and no others.
+/// it, and no others. A fourth, that the stage was left at its first
+/// start (`ECRAN_STAGE_NO_OWNER`), with its word in a fifth
+/// (`ECRAN_STAGE_WORD`): the first start from an app is run against it.
 struct Stage: Sendable {
     /// Where the server listens, as an app is pointed at it: `127.0.0.1:50123`.
     let server: String
@@ -34,8 +36,16 @@ struct Stage: Sendable {
     /// without the stand-in, so nobody gave it a key.
     static let keyless: Stage? = ProcessInfo.processInfo.environment["ECRAN_STAGE_KEYLESS"] == "1" ? here : nil
 
-    /// The stage whose server has a catalogue: the stand-in's.
-    static let withACatalogue: Stage? = keyless == nil ? here : nil
+    /// The same stage, where its server was left at its first start: it
+    /// has no owner, and nothing of an owner's doing is there.
+    static let withNoOwner: Stage? = ProcessInfo.processInfo.environment["ECRAN_STAGE_NO_OWNER"] == "1" ? here : nil
+
+    /// The word such a server said as it started, as the stage handed it
+    /// on: made up for that start, and said nowhere.
+    static let word: String? = ProcessInfo.processInfo.environment["ECRAN_STAGE_WORD"]
+
+    /// The stage whose server has its owner and a catalogue: the stand-in's.
+    static let withACatalogue: Stage? = keyless == nil && withNoOwner == nil ? here : nil
 
     /// A device paired with the stage: a code made here and typed by the
     /// stage as the server's owner.

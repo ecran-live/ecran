@@ -29,6 +29,28 @@ struct EnglishSetup: SetupPhrases {
     let copyTheCode = "Copy the code"
     let codeCopied = "Copied"
 
+    let makeThisServerYours = "Make this server yours"
+    let typeTheServersWord = "This server has no owner yet. Type the word it said when it started: eight groups of four letters and digits, at the end of its install or in its log."
+    let theServersWord = "The server's word"
+    let paste = "Paste"
+    let continueWithTheWord = "Continue"
+    let notTheServersWord = "That is not this server's word, or something else answered in its place. Nothing more was sent."
+    let takesNoWordNow = "This server takes no word now. Start it again for a new one."
+    func didNotAnswer(_ who: String) -> String { "\(who) did not answer. Try again." }
+    /// Nothing offers a password by itself in a page an app shows: on a
+    /// Mac one is made in the manager and pasted, on an iPhone or an iPad
+    /// the manager is behind the keyboard's own key.
+    var passwordManagersWay: String? {
+        switch device.kind {
+        case .mac: "Make a password in your password manager and paste it into both fields. Nothing offers one in this window."
+        case .iPhone, .iPad: "Your password manager is behind the key over the keyboard."
+        case .appleTV: nil
+        }
+    }
+    let noOwnerYet = "This server has no owner yet"
+    /// The Apple TV's own, which shows no page: said of it in so many words.
+    let makeItYoursElsewhere = "Make it yours from Ecran on a Mac, an iPhone or an iPad, or in a browser on the server's own machine. This Apple TV then shows its code."
+
     func noLongerPaired(with who: String) -> String { "\(device.thisFirst) is no longer paired with \(who)" }
     let whyNoLongerPaired = "It was taken off the server's list of devices. Pair it again to go on watching; what you watched is still here."
     func anotherAnswers(for who: String) -> String { "Another server answers in place of \(who)" }

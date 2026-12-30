@@ -55,6 +55,41 @@ import TestSupport
         #expect(model.problem == nil && model.asking == nil)
     }
 
+    /// Where a server stands with its owner, as the test says.
+    private struct Standing: FirstStarting {
+        var stands: FirstStartState?
+        let asked = Recorder<ServerAddress>()
+        func state(at address: ServerAddress) async throws -> FirstStartState {
+            asked.add(address)
+            guard let stands else { throw JoiningFault.noServer }
+            return stands
+        }
+        func start(at address: ServerAddress, named name: String?, word: FirstStartWord) async throws -> ServerLink { throw FirstStartFault.noAnswer }
+        func page(for word: FirstStartWord, of pages: ServerPages) -> ServerPages { pages }
+    }
+
+    @Test(arguments: [FirstStartState.open, .closed, .owned])
+    func aServerThatWasPressedSaysWhetherItHasAnOwner(stands: FirstStartState) async {
+        let standing = Standing(stands: stands)
+        let model = FindServerModel(finder: Finder(lists: []), pairing: Pairing(), firstStart: standing, log: RecordingLog(), settle: {})
+        let chosen = await model.choose(FoundServer(name: "Ecran", address: home))
+        #expect(chosen == .init(address: home, name: "Ecran", stands: stands))
+        #expect(standing.asked.all == [home])
+    }
+
+    /// Only one that is known for a server is asked, and one that does
+    /// not say is paired by a code, as one that was not asked.
+    @Test func aServerIsAskedOfItsOwnerOnlyOnceItIsKnownForOne() async {
+        let unknown = Standing(stands: .open)
+        let refused = FindServerModel(finder: Finder(lists: []), pairing: Pairing(fault: .noServer), firstStart: unknown, log: RecordingLog(), settle: {})
+        #expect(await refused.choose(typed: "10.0.0.2") == nil)
+        #expect(unknown.asked.all.isEmpty)
+
+        let silent = FindServerModel(finder: Finder(lists: []), pairing: Pairing(), firstStart: Standing(stands: nil), log: RecordingLog(), settle: {})
+        #expect(await silent.choose(typed: "10.0.0.2")?.stands == .owned)
+        #expect(await finding().choose(typed: "10.0.0.2")?.stands == .owned)
+    }
+
     @Test func oneThatLostItsPowerIsStillInTheListAndSaysSoWhenPressed() async {
         let pairing = Pairing(), model = finding([], pairing)
         #expect(await model.choose(FoundServer(name: "Ecran", address: nil)) == nil)

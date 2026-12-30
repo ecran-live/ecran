@@ -1,6 +1,6 @@
 import Foundation
 
-/// The contract's two files of vectors, read where they are in the
+/// The contract's files of vectors, read where they are in the
 /// repository: the server's tests are held to the same ones.
 struct DraftVectors: Decodable {
     struct Strings: Decodable {
@@ -38,6 +38,18 @@ struct WholePairing: Decodable {
     let sealed: Sealed
 
     static func read() throws -> WholePairing { try readVectors("pairing.json") }
+}
+
+/// One whole first start from an app: the pairing's own shape, with the
+/// word in the code's place and what a server keeps of it.
+struct WholeFirstStart: Decodable {
+    let word: String
+    let held: Hex, channel: Hex, session: Hex, key: Hex
+    let device: WholePairing.Side, server: WholePairing.Side
+    let proofs: WholePairing.Proofs
+    let sealed: WholePairing.Sealed
+
+    static func read() throws -> WholeFirstStart { try readVectors("first-start.json") }
 }
 
 /// Bytes, written as hex in the files.

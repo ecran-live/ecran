@@ -19,8 +19,14 @@ else
     (cd "$here/../../server/core" && go build -tags stage -o "$programs/" ./cmd/ecran-server ./cmd/ecran-standin ./cmd/ecran-stage)
 fi
 
+# With ECRAN_STAGE_NO_OWNER=1 the stage makes no owner: the server is left
+# at its first start, and `stage_word` is the word it said, in the
+# password's place.
+no_owner=""
+if [ "${ECRAN_STAGE_NO_OWNER:-}" = 1 ]; then no_owner="-no-owner"; fi
+
 work=$(mktemp -d)
-"$programs/ecran-stage" "$work" > "$work/where" 2> "$work/said" &
+"$programs/ecran-stage" $no_owner "$work" > "$work/where" 2> "$work/said" &
 stage=$!
 trap 'kill "$stage" 2>/dev/null || true; wait "$stage" 2>/dev/null || true; rm -rf "$work"' EXIT INT TERM
 
@@ -40,3 +46,5 @@ stage_control=$(value control)
 # The owner's password, which the stage makes up anew at each start for
 # whoever signs in at its server's page: a spec does.
 stage_password=$(value password)
+# The word of a server left at its first start: handed on, and said nowhere.
+stage_word=$(value word)

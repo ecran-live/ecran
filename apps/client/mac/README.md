@@ -888,7 +888,15 @@ pnpm --filter @ecran/mac e2e:kit    # or apps/client/mac/UITests/kit.sh
    is answered with everything, the owner's page says how many and
    never which, and a profile that goes takes its places;
 9. the server's own pages answer over a connection held to its key,
-   and are not taken from whoever shows another.
+   and are not taken from whoever shows another;
+10. against a stage of its own, left at its first start: a server with
+    no owner says so, another word than its own proves nothing and
+    pairs nothing, its word pairs this device as its first and hands
+    over a key and a credential the server takes, the page its owner
+    is made at answers over a connection held to that key with the
+    word in its field, the server still has no owner, and no second
+    device is answered. The word goes from the stage to the tests in
+    a variable, and is said nowhere.
 
 They take seconds, and neither the pointer nor the keyboard. The
 package itself starts no server: its tests are told where one is, in

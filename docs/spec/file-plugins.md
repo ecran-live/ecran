@@ -705,8 +705,10 @@ whoever reads what it says: so none of that is in a sentence.
   leads, among the internet's addresses, and what it answers.
 - **The home's name server sees the name of every host that is asked.**
 - **The password crosses the home's network with the approval**, as it
-  does at every page that asks for it, in the clear where the page is
-  opened by the server's address ([owner.md](owner.md)).
+  does at every page that asks for it: encrypted in an app that shows
+  the pages, and in the clear only where the operator let the pages
+  through in plain HTTP ([encryption.md](encryption.md), "The operator
+  may let them through").
 - **Nothing is held between the showing and the approval**, so the
   approval is of what the owner's browser sends back. A browser that is
   not the owner's own to trust shows what it likes.

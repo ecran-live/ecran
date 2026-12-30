@@ -262,15 +262,20 @@ says are not so, and it cannot know:
   everybody where it runs without root's rights, for what comes in
   over IPv6 to a container that has no IPv6, and for everybody where
   the engine is itself inside another machine, as it is on a Mac and
-  on Windows. Everybody is then at home: the owner's pages and the
-  first start are answered to whoever reaches the port, and nothing
-  counts a caller from outside apart.
+  on Windows. Everybody is then at home, and nobody on the server's
+  own machine: the first start from an app and the owner's pages over
+  TLS are answered to whoever reaches the port, nothing counts a caller
+  from outside apart, and no browser is shown the owner's pages in
+  plain HTTP, not the one on the machine that runs the container
+  ([encryption.md](encryption.md), "Plain HTTP is refused to a browser
+  on another machine").
 - **Whether devices find it.** What the server announces stays in the
   engine's network. The page says that the server is found there, and
   no device of the home sees it.
-- **Where it is opened.** A first start names the container's own
-  address, which nothing outside the machine reaches, and the server's
-  own port, whatever port was sent on to it.
+- **Where it is opened.** A first start names `localhost` and the
+  server's own port, whatever port was sent on to it; and a browser on
+  the machine that opens the port sent on comes to the server from the
+  engine's address, not the machine's.
 
 On the machine's network the server sees what a server installed on
 the machine sees. **Where a container must stand on the engine's
@@ -336,9 +341,10 @@ of a release built there, and holds each to what this page says.
   of another kind is given the program by hand, as above, or the
   container; a 32-bit system has no program.
 - **A machine that runs containers has their networks too**, and the
-  server cannot tell them from the home's: a first start names their
-  addresses among "another machine of your home", and the server is
-  announced on them.
+  server cannot tell them from the home's: the server is announced on
+  them, and where its operator let its pages through in plain HTTP a
+  first start names their addresses among "another machine of your
+  home".
 - **A system that confines its services further** (SELinux, AppArmor)
   was not looked at: the unit is all that bounds the service here.
 - **The package is not as Debian's own are**: the program is one file

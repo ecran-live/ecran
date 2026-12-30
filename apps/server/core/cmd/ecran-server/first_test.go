@@ -32,31 +32,41 @@ func TestAFirstStartNamesWhereItIsOpened(t *testing.T) {
 	}
 	none := func() ([]announce.Network, error) { return nil, errors.New("the machine's networks cannot be read") }
 	unasked := func() ([]announce.Network, error) {
-		t.Error("the machine's networks were looked at for a server that listens on one address")
+		t.Error("the machine's networks were looked at where no address of theirs is named")
 		return nil, nil
 	}
 	for _, c := range []struct {
 		name     string
 		listens  string
 		networks func() ([]announce.Network, error)
-		here     string
-		at       []string
+		// plain: the pages are answered in plain HTTP to another machine.
+		plain bool
+		here  string
+		at    []string
 	}{
-		{"every address", "[::]:32726", home, "http://localhost:32726/",
+		// A browser on another machine is shown the ways in, and not the
+		// page that takes the word: no address of the home's is named.
+		{"every address", "[::]:32726", unasked, false, "http://localhost:32726/", nil},
+		{"every address of IPv4", "0.0.0.0:8080", unasked, false, "http://localhost:8080/", nil},
+		{"this machine alone", "127.0.0.1:32726", unasked, false, "", []string{"http://127.0.0.1:32726/"}},
+		{"this machine alone, over IPv6", "[::1]:32726", unasked, false, "", []string{"http://[::1]:32726/"}},
+		{"one address of the home", "192.168.1.20:32726", unasked, false, "", nil},
+		// Where whoever runs the server said the pages are answered in plain
+		// HTTP at home, the home's addresses are named as they were.
+		{"every address, in plain HTTP at home", "[::]:32726", home, true, "http://localhost:32726/",
 			[]string{"http://192.168.1.20:32726/", "http://10.0.0.7:32726/", "http://10.0.0.8:32726/"}},
-		{"every address of IPv4", "0.0.0.0:8080", home, "http://localhost:8080/",
+		{"every address of IPv4, in plain HTTP at home", "0.0.0.0:8080", home, true, "http://localhost:8080/",
 			[]string{"http://192.168.1.20:8080/", "http://10.0.0.7:8080/", "http://10.0.0.8:8080/"}},
-		{"networks that cannot be read", "[::]:32726", none, "http://localhost:32726/", nil},
-		{"a machine of many addresses", "[::]:32726", many, "http://localhost:32726/",
+		{"networks that cannot be read", "[::]:32726", none, true, "http://localhost:32726/", nil},
+		{"a machine of many addresses", "[::]:32726", many, true, "http://localhost:32726/",
 			[]string{"http://10.0.0.1:32726/", "http://10.0.0.2:32726/", "http://10.0.0.3:32726/", "http://10.0.0.4:32726/"}},
-		{"this machine alone", "127.0.0.1:32726", unasked, "", []string{"http://127.0.0.1:32726/"}},
-		{"this machine alone, over IPv6", "[::1]:32726", unasked, "", []string{"http://[::1]:32726/"}},
-		{"one address of the home", "192.168.1.20:32726", unasked, "", []string{"http://192.168.1.20:32726/"}},
+		{"this machine alone, in plain HTTP at home", "127.0.0.1:32726", unasked, true, "", []string{"http://127.0.0.1:32726/"}},
+		{"one address of the home, in plain HTTP at home", "192.168.1.20:32726", unasked, true, "", []string{"http://192.168.1.20:32726/"}},
 		// The word is not taken from these: a browser sent there is refused.
-		{"an address of the internet", "203.0.113.5:32726", unasked, "", nil},
-		{"an address carriers and overlay networks share", "100.64.0.5:32726", unasked, "", nil},
+		{"an address of the internet", "203.0.113.5:32726", unasked, true, "", nil},
+		{"an address carriers and overlay networks share", "100.64.0.5:32726", unasked, true, "", nil},
 	} {
-		here, at := openedAt(net.TCPAddrFromAddrPort(netip.MustParseAddrPort(c.listens)), c.networks)
+		here, at := openedAt(net.TCPAddrFromAddrPort(netip.MustParseAddrPort(c.listens)), c.networks, c.plain)
 		if here != c.here || !slices.Equal(at, c.at) {
 			t.Errorf("%s: here %q, at %q", c.name, here, at)
 		}

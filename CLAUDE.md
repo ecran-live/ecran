@@ -395,6 +395,19 @@ README (`apps/server/core/README.md`) has the layers and their rules;
   before anything it carries is looked at; only a name of `ECRAN_ORIGINS`
   with `https://`, from the proxy named in `ECRAN_PROXY`, is taken as
   encrypted.
+- **The owner's pages are answered in plain HTTP to the server's own
+  machine alone** (`docs/spec/encryption.md`, "Plain HTTP is refused to
+  a browser on another machine"): the loopback and nothing else
+  (`domain.From.Here`), and of what the proxy passed on only where the
+  proxy is on the machine too (`domain.PassedOn`). A browser on another
+  machine is shown one page in the pages' place (`drawNotInTheClear`,
+  the page `plain`): the ways in that are encrypted, the same whatever
+  was asked for, **before a cookie, a password or a word is read**, and
+  nothing of the server but its port. `ECRAN_PLAIN_PAGES=home` lets the
+  pages through wherever they are answered at all, and **every page
+  that then crosses a network in plain HTTP says so** (`call.clear`, in
+  the layout). A first start names no address of the home's network to
+  a browser unless that word is set.
 - **Where a request came from is found once, by `web.Callers`**
   (`docs/spec/outside.md`): the connection's address, or the last address
   the named proxy wrote, and no header from anybody else. A route is
@@ -1190,6 +1203,7 @@ built yet"), and of its own:
 | A file plugin's head | the file's first lines, each a line comment: `// ==ecran-plugin==`, then one JSON object in lines that begin with `//` (`name`, `version`, `kinds`, `hosts`), then `// ==/ecran-plugin==`; its schema `file-plugin.json` |
 | A plugin's key | one line of 32 visible characters or more, in its file; sent as `Authorization: Bearer …`, to the plugin alone |
 | The stand-in plugin | `ecran-standin`, on `127.0.0.1:32727` unless told; its source `internal/standin` |
+| The word that lets the owner's pages through in plain HTTP | `ECRAN_PLAIN_PAGES=home`: the one word the variable takes. Unset, a browser on another machine than the server's own is shown the ways in and no page; the page it is shown is `plain` (`templates/plain.html`) |
 | The owner's cookie | `__Host-ecran` over HTTPS, `ecran` over plain HTTP |
 | A device's credential | `<id>.<secret>`, in the header `Authorization: Bearer …`; never in an address |
 | A pairing's code | eight digits, shown `1234 5678` |

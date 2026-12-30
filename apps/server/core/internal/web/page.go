@@ -5,7 +5,9 @@ import (
 	"errors"
 	"html/template"
 	"mime"
+	"net"
 	"net/http"
+	"net/netip"
 	"strconv"
 	"time"
 	"unicode"
@@ -31,7 +33,7 @@ var brief string
 
 var pages = func() map[string]*template.Template {
 	all := map[string]*template.Template{}
-	for _, name := range []string{"claim", "closed", "sign-in", "home", "confirm", "password", "devices", "pair", "plugins", "plugins-on", "file", "file-approve", "collection", "folder-add", "catalogue", "server", "guests", "guests-new", "guest", "people", "invite", "invite-over"} {
+	for _, name := range []string{"claim", "closed", "sign-in", "home", "confirm", "password", "devices", "pair", "plugins", "plugins-on", "file", "file-approve", "collection", "folder-add", "catalogue", "server", "guests", "guests-new", "guest", "people", "invite", "invite-over", "plain"} {
 		all[name] = template.Must(template.New(name).Funcs(said).ParseFS(files, "templates/layout.html", "templates/marks.html", "templates/guest-form.html", "templates/"+name+".html"))
 	}
 	return all
@@ -90,8 +92,9 @@ var platforms = map[string]string{
 
 // ways says, for each page that is drawn with the ways round the owner's
 // pages beside it, which of them it stands under. A page that is not here
-// is drawn alone: the first start, the sign-in, and what a guest's link
-// opens, which carries no address of the server's but its own.
+// is drawn alone: the first start, the sign-in, what a guest's link opens,
+// which carries no address of the server's but its own, and what a browser
+// that asks in plain HTTP from another machine is shown.
 var ways = map[string]string{
 	"home":         "overview",
 	"devices":      "devices",
@@ -132,7 +135,13 @@ type view struct {
 	Word string
 	// Handed says that the word in the field came with the page's address,
 	// and was typed by nobody: the page says so only where it is so.
-	Handed  bool
+	Handed bool
+	// Clear says that the page crosses a network in plain HTTP, which only
+	// a server whose operator said so answers: the page says it.
+	Clear bool
+	// Local is where a browser on the server's own machine opens it, as
+	// the page that is shown in the pages' place says it; or nothing.
+	Local   string
 	Then    string
 	Version string
 	Since   time.Time
@@ -252,6 +261,7 @@ func (s *Server) draw(w http.ResponseWriter, c *call, status int, name string, v
 	v.NameMost = domain.ServerNameMostBytes
 	v.KeyMost = domain.CatalogueKeyMost
 	v.At, v.Ways = ways[name]
+	v.Clear = c != nil && c.clear
 	if v.Ways && c != nil {
 		if state, err := s.self.State(c.token); err == nil {
 			v.Shell = shellOf(state)
@@ -317,6 +327,30 @@ func (s *Server) asksOf(c *call, state acts.ServerState) map[string]int {
 	}
 	asks["more"] = asks["plugins"] + asks["server"] + asks["catalogue"]
 	return asks
+}
+
+// drawNotInTheClear answers a browser that asked for a page of the owner's
+// in plain HTTP from another machine: one page, the same whatever was asked
+// for and whatever the server holds, which says the ways in that are
+// encrypted. Nothing the request carries was read, and the page says nothing
+// of the server but where a browser on its own machine opens it.
+func (s *Server) drawNotInTheClear(w http.ResponseWriter, r *http.Request) {
+	s.draw(w, nil, http.StatusForbidden, "plain", view{Title: "This is an Ecran server", Local: localOf(r)})
+}
+
+// localOf is where a browser on the server's own machine opens it: by the
+// port the request's connection came in on, which is the server's own to
+// know, and by nothing the request says.
+func localOf(r *http.Request) string {
+	listens, _ := r.Context().Value(http.LocalAddrContextKey).(net.Addr)
+	if listens == nil {
+		return ""
+	}
+	at, err := netip.ParseAddrPort(listens.String())
+	if err != nil {
+		return ""
+	}
+	return "http://localhost:" + strconv.Itoa(int(at.Port())) + "/"
 }
 
 // home is the one address of the page: what it shows is where the server

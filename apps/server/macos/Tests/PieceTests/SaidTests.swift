@@ -29,7 +29,7 @@ let theWord = "ABCD-EFGH-2345-6723-ABCD-EFGH-2345-6723"
 
 @Test func theWordIsInNothingThatIsKept() throws {
     let lines = read(try said("first-start.txt"))
-    #expect(lines.count == 10)
+    #expect(lines.count == 9)
     for line in lines {
         #expect(!line.written.contains("ABCD"))
         #expect(!line.written.contains("6723"))

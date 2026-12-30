@@ -16,15 +16,33 @@ type From struct {
 	// Home says that the address is this machine's or one of the home's
 	// network.
 	Home bool
+	// Here says that the caller is on this machine itself: its connection
+	// came from the loopback, which no other machine's does. What such a
+	// caller is sent, and sends, crosses no network.
+	Here bool
 }
 
 // CameFrom is a caller at an address: at home when the address is this
 // machine's, a private one or a link's own, and nowhere else. Not the range
 // carriers and overlay networks share (100.64.0.0/10): who is there is not
 // in the home.
+//
+// It is on this machine itself when the address is the loopback's.
 func CameFrom(address netip.Addr) From {
 	address = address.Unmap()
-	return From{Address: address, Home: address.IsLoopback() || address.IsPrivate() || address.IsLinkLocalUnicast()}
+	return From{Address: address, Home: address.IsLoopback() || address.IsPrivate() || address.IsLinkLocalUnicast(), Here: address.IsLoopback()}
+}
+
+// PassedOn is a caller the operator's proxy passed on, at the address the
+// proxy wrote for it: at home as any caller at that address is.
+//
+// It is on this machine itself only where the proxy is too: a loopback the
+// proxy wrote is the proxy's own machine's, and from a proxy on another
+// machine the request then crossed a network to come here.
+func PassedOn(caller, proxy netip.Addr) From {
+	from := CameFrom(caller)
+	from.Here = from.Here && proxy.Unmap().IsLoopback()
+	return from
 }
 
 // PassedOnBy is a caller of whom a proxy said nothing that can be read:

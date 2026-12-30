@@ -14,12 +14,17 @@ server that answers.
   its name, to be sent the credential.
 - **A device is brought back to plain HTTP** by whoever is in between,
   or by what is announced on the network.
+- **The owner signs in from a browser on another machine of the home**:
+  the password, the sign-in itself and everything typed into the
+  server's pages cross the network as they are.
 
 ## One port, two ways
 
 ```
  the port 32726
-   a browser at home      plain HTTP   the owner's page (not a guest's link)
+   a browser on the       plain HTTP   the owner's pages: nothing crosses a
+   server's own machine                network
+   a browser elsewhere    plain HTTP   one page that says the ways in
    a device, unpaired     plain HTTP   what the server is; the pairing; a first start from an app
    a device, paired       TLS          everything else
    the operator's proxy   plain HTTP   as it passes on what came over HTTPS,
@@ -82,6 +87,58 @@ same two steps over the first start's word and, before them, what the
 server's page says of its owner to anybody at home
 ([first-start.md](first-start.md), "From an app").
 
+## Plain HTTP is refused to a browser on another machine
+
+**The owner's pages are answered in plain HTTP to the server's own
+machine alone.** There nothing crosses a network. A browser on any other
+machine that asks for one of them in plain HTTP is answered `403` and
+one page, the same whatever it asked for:
+
+- **It says the ways in that are encrypted**: Ecran on a Mac, an iPhone
+  or an iPad, which shows the server's pages held to the key ("What an
+  app does", below); a browser on the server's own machine, at
+  `http://localhost:` and the server's port; and the server's name,
+  where its operator gave it one with a certificate.
+- **It says nothing of the server**: not whether it has an owner, not
+  what it is called, not which name it has, not its version. It is the
+  same on every server but for the port.
+- **Nothing the request carried is read.** No cookie is looked up, no
+  password is tried, no word of a first start is counted, and nothing
+  is signed in or out. By then it has crossed the network once, as a
+  device's credential has: the refusal is there so that it is not typed
+  there again, and so that no browser is handed a sign-in to send in
+  the clear with every page.
+
+**The server's own machine is the loopback and nothing else**: no other
+machine's connection comes from it. A browser on that machine that opens
+the machine's address on the home's network is another caller to the
+server, and is shown the same page, which names `localhost`. What the
+operator's proxy passed on is on the machine only where the proxy
+connected from the loopback itself: a loopback that a proxy on another
+machine wrote is that machine's own, and the request crossed a network
+to come here ([outside.md](outside.md)).
+
+What is the pages' own and opens nothing stays as it was: the style
+sheet. A guest's link was taken over HTTPS alone already
+([guests.md](guests.md)).
+
+### The operator may let them through
+
+A home with no Ecran app that shows a page, and no name with a
+certificate, has the server's own machine and nothing else. For it,
+whoever runs the server may set `ECRAN_PLAIN_PAGES=home`
+([configuration](../server/configuration.md)): the owner's pages are
+then answered in plain HTTP wherever they are answered at all, the
+home's network and what `ECRAN_OWNER_FROM` names
+([outside.md](outside.md)).
+
+**Every page that then crosses a network in plain HTTP says so**, above
+everything else on it: that it came unencrypted, that what is typed
+into it will, and where nothing is sent so. A page that did not cross
+one (on the machine itself, over the server's own TLS, through the
+proxy under a name with `https://`) does not say it. A server told
+another word than `home` does not start.
+
 ## What an app does
 
 - **An address of the home's is held to the key; a name with a
@@ -117,14 +174,24 @@ server's page says of its owner to anybody at home
 
 ## What stays open, and is said
 
-- **The owner's page is on plain HTTP at home, in a browser.** A browser
-  holds to no key: it would show a page-wide warning of a certificate
-  nobody vouches for, and teach its reader to press on. Whoever listens
-  on the home's network while the owner signs in there reads the
-  password. Two things stand against it: the same pages opened in an app
-  that is paired with the server, which holds to its key ("What an app
-  does", above), and a name with a certificate, by a proxy
-  ([running](../server/running.md)).
+- **A browser on another machine has no way in that asks nobody.** A
+  browser holds to no key: at the server's own TLS it would show a
+  page-wide warning of a certificate nobody vouches for, and teach its
+  reader to press on, so no page of the server's points there. What is
+  left to it is a name with a certificate, by a proxy
+  ([running](../server/running.md)), or the server's own machine reached
+  through SSH ([installing](../server/installing.md)).
+- **Where the operator let the pages through** (`ECRAN_PLAIN_PAGES`),
+  whoever listens on the home's network while the owner is at them reads
+  the password, the sign-in, a pairing's code as it is typed, the
+  catalogue's key as it is pasted, a guest's link as it is shown, and
+  every page. The pages say so; they cannot keep anybody from it.
+- **A browser that passed the warning is answered**: the server's own
+  TLS is one door, and the server cannot tell an app that holds to its
+  key from a browser that holds to none.
+- **What was typed before the refusal has crossed the network.** A form
+  sent in plain HTTP from another machine is not read, and whoever
+  listened read it.
 - **What a device is told is hidden, and that it is told is not**: whoever
   listens sees how much goes to which device, and when.
 - **Whoever reads the records has the key**, and can be this server to

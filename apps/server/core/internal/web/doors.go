@@ -121,6 +121,9 @@ type call struct {
 	device domain.Device
 	// from is where the request came from.
 	from domain.From
+	// clear says that the request came in plain HTTP from another machine:
+	// the page that answers it crosses a network in the clear, and says so.
+	clear bool
 }
 
 // bearer is the credential a device sends: in a header, never in an address.
@@ -147,6 +150,15 @@ func (s *Server) through(route Route) http.Handler {
 			fail(w, r, http.StatusForbidden, "refused", "This is an Ecran server. Its own pages are opened from its home's network.")
 			return
 		}
+		// Before anything is read of it: in plain HTTP, to another machine,
+		// a page of the owner's and what is typed into it would cross a
+		// network in the clear. It is not shown there, unless whoever runs
+		// the server said so.
+		clear := !from.Here && !s.origins.Secure(r)
+		if route.AtHomeAlone() && clear && !s.callers.plain {
+			s.drawNotInTheClear(w, r)
+			return
+		}
 		if changes {
 			if !fromOwnPage(r, s.origins.Own(r)) {
 				fail(w, r, http.StatusForbidden, "refused", "That request did not come from this server's own page.")
@@ -160,7 +172,7 @@ func (s *Server) through(route Route) http.Handler {
 			fail(w, r, http.StatusForbidden, "refused", "An invitation opens over https only. Ask whoever invited you for the link as it was made.")
 			return
 		}
-		c := &call{token: s.token(r), from: from}
+		c := &call{token: s.token(r), from: from, clear: clear}
 		var signedIn bool
 		c.session, signedIn = s.owner.Who(c.token)
 		switch route.Door {

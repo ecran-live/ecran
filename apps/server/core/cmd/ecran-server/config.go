@@ -91,7 +91,7 @@ func readConfig(getenv func(string) string) (config, error) {
 		return config{}, errors.New("ECRAN_ORIGINS: " + err.Error())
 	}
 	cfg.origins = origins
-	if cfg.callers, err = readCallers(getenv("ECRAN_PROXY"), getenv("ECRAN_OWNER_FROM"), origins); err != nil {
+	if cfg.callers, err = readCallers(getenv("ECRAN_PROXY"), getenv("ECRAN_OWNER_FROM"), getenv("ECRAN_PLAIN_PAGES"), origins); err != nil {
 		return config{}, err
 	}
 	cfg.plugins, err = readPlugins(getenv("ECRAN_PLUGINS"), getenv("ECRAN_PLUGIN_KEYS"))
@@ -128,13 +128,14 @@ func readConfig(getenv func(string) string) (config, error) {
 	return cfg, nil
 }
 
-// readCallers reads where the proxy connects from and from where else the
-// owner's pages are answered. A name given with https:// says that a proxy
+// readCallers reads where the proxy connects from, from where else the
+// owner's pages are answered, and whether they are answered in plain HTTP to
+// another machine. A name given with https:// says that a proxy
 // holds its certificate: the server does not start until it is told where
 // that proxy connects from, since it would otherwise have to take anybody
 // who says the name for it.
-func readCallers(proxy, ownerFrom string, origins web.Origins) (web.Callers, error) {
-	callers, err := web.ParseCallers(proxy, ownerFrom)
+func readCallers(proxy, ownerFrom, plainPages string, origins web.Origins) (web.Callers, error) {
+	callers, err := web.ParseCallers(proxy, ownerFrom, plainPages)
 	if err != nil {
 		return web.Callers{}, err
 	}

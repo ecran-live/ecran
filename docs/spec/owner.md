@@ -52,7 +52,10 @@ with a cookie.
   (no other site's request carries it) and for the path `/`. Over
   HTTPS it is named `__Host-ecran` and marked `Secure`, which binds it
   to the one host and to HTTPS; over plain HTTP, where a browser
-  refuses that name, it is named `ecran`.
+  refuses that name, it is named `ecran`. In plain HTTP it is handed to
+  a browser on the server's own machine alone, unless the operator let
+  the pages through ([encryption.md](encryption.md), "Plain HTTP is
+  refused to a browser on another machine").
 - **It ends**: when the owner signs out; thirty days after it was
   made; seven days after it was last used; when the password is
   changed in another sign-in; when the server stops.

@@ -137,12 +137,21 @@ func TestTheServerRefusesAnHTTPSNameWithoutItsProxy(t *testing.T) {
 	if err := with(map[string]string{"ECRAN_OWNER_FROM": "everywhere"}); err == nil || !strings.Contains(err.Error(), "ECRAN_OWNER_FROM") {
 		t.Errorf("the owner's pages from a word that is not the one: %v", err)
 	}
+	// The pages in plain HTTP are let through by one word, and a server told
+	// another does not start: it would otherwise run as its operator did
+	// not mean it to.
+	for _, word := range []string{"on", "off", "anywhere", "Home", "192.168.0.0/16"} {
+		if err := with(map[string]string{"ECRAN_PLAIN_PAGES": word}); err == nil || !strings.Contains(err.Error(), "ECRAN_PLAIN_PAGES") {
+			t.Errorf("the pages in plain HTTP by the word %q: %v", word, err)
+		}
+	}
 	for name, values := range map[string]map[string]string{
 		"nothing":                 {},
 		"a plain name":            {"ECRAN_ORIGINS": "http://nas.example.net:32726"},
 		"an https name, a proxy":  {"ECRAN_ORIGINS": "https://ecran.example.com", "ECRAN_PROXY": "127.0.0.1"},
 		"a network, a tailnet":    {"ECRAN_ORIGINS": "https://ecran.example.com", "ECRAN_PROXY": "172.18.0.0/16, ::1", "ECRAN_OWNER_FROM": "100.64.0.0/10"},
 		"the owner from anywhere": {"ECRAN_OWNER_FROM": "anywhere"},
+		"the pages in plain HTTP": {"ECRAN_PLAIN_PAGES": "home"},
 	} {
 		if err := with(values); err != nil {
 			t.Errorf("%s: %v", name, err)

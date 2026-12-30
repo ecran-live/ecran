@@ -120,7 +120,6 @@ This server has no owner yet. To make it yours, open Ecran on a Mac, an iPhone o
     ABCD-EFGH-IJKL-MNOP-QRST-UVWX-YZ23-4567
 
 On this machine, open it at http://localhost:32726/
-From another machine of your home, at http://192.0.2.10:32726/
 
 The word is taken for 10 minutes. After that, start the server again for a new one.
 ```
@@ -129,25 +128,31 @@ A dated line follows, which says where the server listens; every
 later start writes that line and no address to open, since the server
 is where it was.
 
-Open one of those addresses in a browser, type the word and choose a
-password of twelve characters or more. The server is then yours, and
-that browser is signed in.
+**On the server's own machine**, open that address in a browser, type
+the word and choose a password of twelve characters or more. The
+server is then yours, and that browser is signed in.
 
 **Or from Ecran on a Mac, an iPhone or an iPad of your home**: choose
 the server, type the word at "Make this server yours", and choose the
 password in the server's own page, which the app shows next. The app
-is then the server's first device, with no code typed. **From a browser
-on another machine the word and the password cross your home's network
-readable; from the app neither does**: the word is proved and never
-sent, and the page is shown encrypted, held to the server's key
-([first-start.md](../spec/first-start.md), "From an app"). An Apple TV
-shows no page, and says that the server is to be made yours from one
-of the others.
+is then the server's first device, with no code typed. The word is
+proved and never sent, and the page is shown encrypted, held to the
+server's key ([first-start.md](../spec/first-start.md), "From an
+app"). An Apple TV shows no page, and says that the server is to be
+made yours from one of the others.
 
-- **It names where the word is taken from**: its own machine, and the
-  addresses it has on your home's network. From anywhere else the page
-  is refused. In a container the addresses are the container's own:
-  open the machine's.
+**A browser on another machine is not shown the page**: the word and
+the password would cross your home's network readable. It is shown one
+page that says these ways in ("Reaching it at home", below). For a
+machine with no screen and no Ecran app at hand,
+[installing.md](installing.md) has a line of SSH that brings the
+machine's own page to another computer.
+
+- **It names `localhost`, and no address of your home's network**,
+  unless you let the pages through in plain HTTP ("Reaching it at
+  home", below): then it names the addresses the machine has there
+  too. In a container those are the container's own: open the
+  machine's.
 
 - The word is taken for ten minutes and ten wrong tries. After either,
   the page says so, and the server is started again for a new word.
@@ -254,7 +259,10 @@ Open Ecran on the device and choose the server, or type its address:
 the machine's own on your home's network, as the first start wrote it
 and as your router lists it (`192.0.2.10`; the port is filled in). The device
 shows a code of eight digits. On the server's page, signed in, open
-"Devices", then "Pair a device", and type the code. The page names the
+"Devices", then "Pair a device", and type the code. (The server's
+pages are opened in an Ecran that is paired already, at "Manage this
+server…" in its settings, or in a browser on the server's own machine:
+"Reaching it at home", below.) The page names the
 device once it is paired; it takes a few seconds, since the device
 asks the server every few seconds whether its code was typed.
 
@@ -516,13 +524,35 @@ name of the home's own network.
 
 **At home nothing has to be set for a device**: once it is paired it speaks to the server encrypted, on the
 same port, and holds it to the key it was handed
-([encryption.md](../spec/encryption.md)). A browser holds to no key,
-and opens the page over plain HTTP.
+([encryption.md](../spec/encryption.md)).
 
-**Over plain HTTP, whoever is on the network between the browser and
-the server reads the password as it is typed.** On a home's own network
-that is the people of the home. A device's requests over plain HTTP are
-refused.
+**Your own pages are opened where nothing crosses the network
+readable:**
+
+- **In Ecran on a Mac, an iPhone or an iPad** that is paired with the
+  server: "Manage this server…" in its settings. The app shows the
+  server's own pages encrypted, held to the same key.
+- **In a browser on the server's own machine**, at
+  `http://localhost:32726/`. From another computer the same page is
+  reached through SSH ([installing.md](installing.md), "A machine with
+  no screen").
+- **By a name with a certificate**, where you set one up ("From outside
+  the home", below).
+
+**A browser on another machine that opens the server's address is shown
+none of them**, and one page that says these ways. A browser holds to
+no key: over plain HTTP, whoever is on the network between it and the
+server reads the password as it is typed, the sign-in, a code you type
+for a device, and every page.
+
+**A home with none of the three** (no Ecran that shows a page, nobody at
+the server's machine, no name) can have the pages as they were: start
+the server with `ECRAN_PLAIN_PAGES=home`
+([configuration.md](configuration.md)). They are then answered in plain
+HTTP on your home's network, each page says that it crossed the network
+unencrypted, and whoever listens there while you are at them reads
+what you type. A device's requests over plain HTTP are refused either
+way.
 
 **A server set up anew is another server to its devices**: its key went
 with its records. Each device says so and is paired again; or the records'
@@ -569,9 +599,10 @@ server. A guest is sent their link, which is made under that name
 
 - **Your own pages are not answered outside your home.** From anywhere
   else the server answers an app and a guest's link, and refuses its
-  sign-in, its pages and the first start's word. At home, open them by
-  the machine's address as before, or by the name where your router
-  leads it back inside. To have them from elsewhere, say from where:
+  sign-in, its pages and the first start's word. At home, open them as
+  before ("Reaching it at home", above), or by the name where your
+  router leads it back inside. To have them from elsewhere, say from
+  where:
   `ECRAN_OWNER_FROM=100.64.0.0/10` for a private network laid over the
   internet, or `ECRAN_OWNER_FROM=anywhere`, after which your password is
   all that stands there.
@@ -644,7 +675,11 @@ ECRAN_ORIGINS=https://server.example.ts.net ECRAN_PROXY=127.0.0.1 \
 - **Not its `funnel`**, which opens the same to the internet: it limits
   how much may pass, and does not say by how much.
 - Callers come from `100.64.0.0/10`, which is not the home: add
-  `ECRAN_OWNER_FROM=100.64.0.0/10` to open your own pages there.
+  `ECRAN_OWNER_FROM=100.64.0.0/10` to open your own pages there. That
+  says from where and not how: they are answered there under the name
+  with its certificate, and in plain HTTP at the machine's address only
+  with `ECRAN_PLAIN_PAGES=home` beside it, since the server cannot know
+  that a network encrypts by itself.
 
 ### A play through a proxy
 

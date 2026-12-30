@@ -63,7 +63,9 @@ What the server stands against is judged from here.
 - **On a home's network, by its address**, where a paired device speaks
   to it encrypted, held to the key it was handed
   ([docs/spec/encryption.md](docs/spec/encryption.md)), and a browser
-  opens its page over plain HTTP; **from anywhere else, behind a proxy
+  on the server's own machine opens its pages over plain HTTP, a
+  browser on another machine only where the operator said so
+  (`ECRAN_PLAIN_PAGES`); **from anywhere else, behind a proxy
   of the operator's that holds a certificate**, by a name given to it in
   `ECRAN_ORIGINS`, the proxy named to it in `ECRAN_PROXY`
   ([docs/server/running.md](docs/server/running.md)). From outside the
@@ -253,9 +255,12 @@ What the server stands against is judged from here.
   it on the server's machine or a container's network.
 - **A guest's link used by whoever it was passed on to.** It pairs one
   device, the owner's page names it, and the docs say so.
-- **The owner's password read off the network over plain HTTP.** A
-  browser holds to no key of the server's. The docs say to use HTTPS
-  wherever the network is not the home's own.
+- **The owner's password read off the network over plain HTTP, where
+  the operator let the server's pages through** (`ECRAN_PLAIN_PAGES`).
+  A browser holds to no key of the server's, so the server shows its
+  pages in plain HTTP to its own machine alone unless it is told
+  otherwise; told so, every page says that it crosses the network
+  unencrypted.
 - **What a flood costs.** The server fails no paired device under one
   machine's worth of requests, and gives no caller less than another:
   the processor a flood asks for is the proxy's or the router's to

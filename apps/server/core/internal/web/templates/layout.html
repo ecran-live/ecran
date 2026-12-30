@@ -30,6 +30,7 @@
 </nav>
 <main class="page" id="page">
 <h1>{{.Title}}</h1>
+{{if .Clear}}<p class="problem" role="note">This page crossed your network unencrypted, and so will what you type into it: whoever listens there reads both. Whoever runs this server let its pages through that way (<code>ECRAN_PLAIN_PAGES</code>). In Ecran on a Mac, an iPhone or an iPad, and in a browser on the server's own machine, nothing crosses unencrypted.</p>{{end}}
 {{if .Error}}<p class="problem" role="alert">{{.Error}}</p>{{end}}
 <div class="matter{{if .Wide}} wide{{end}}">
 {{template "body" .}}
@@ -47,6 +48,7 @@
 <p class="lockup">{{template "tile"}}{{template "word"}}<span class="unseen">Ecran</span></p>
 <div class="matter">
 <h1>{{.Title}}</h1>
+{{if .Clear}}<p class="problem" role="note">This page crossed your network unencrypted, and so will what you type into it: whoever listens there reads both. Whoever runs this server let its pages through that way (<code>ECRAN_PLAIN_PAGES</code>). In Ecran on a Mac, an iPhone or an iPad, and in a browser on the server's own machine, nothing crosses unencrypted.</p>{{end}}
 {{if .Error}}<p class="problem" role="alert">{{.Error}}</p>{{end}}
 {{template "body" .}}
 </div>

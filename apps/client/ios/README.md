@@ -450,10 +450,12 @@ theirs, by rules written once.
 
 ## The server's own pages
 
-The server draws the pages its owner manages it by, and a browser on
-the home's network is shown them over plain HTTP: whoever listens there
-while the owner signs in reads the password
-([encryption.md](../../../docs/spec/encryption.md), "What stays open").
+The server draws the pages its owner manages it by, and shows them in
+plain HTTP to a browser on its own machine alone: from another machine
+the owner's password would cross the home's network readable, and a
+browser there is shown the ways in and no page
+([encryption.md](../../../docs/spec/encryption.md), "Plain HTTP is
+refused to a browser on another machine").
 **The app shows the same pages encrypted, and sure of who answers**,
 since it holds the server's key from its pairing. Nothing of the server
 is changed for it, and the app reads nothing of a page. It is built as

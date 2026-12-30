@@ -48,7 +48,7 @@ func unstamped(t *testing.T, line string) string {
 }
 
 func TestAFirstStartsWordsAreTheFilesOwn(t *testing.T) {
-	written := firstWords("ABCD-EFGH-2345-6723-ABCD-EFGH-2345-6723", domain.FirstStartLife, "http://localhost:32726/", []string{"http://192.0.2.10:32726/"})
+	written := firstWords("ABCD-EFGH-2345-6723-ABCD-EFGH-2345-6723", domain.FirstStartLife, "http://localhost:32726/", nil)
 	if kept := said(t, "first-start.txt"); written != kept {
 		t.Fatalf("the server writes:\n%q\nand testdata/said/first-start.txt has:\n%q\nChange the file, and then what reads it.", written, kept)
 	}

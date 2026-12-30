@@ -293,8 +293,10 @@ reaches nothing beyond the folder.
   then plays to the devices. The account the server runs as is the
   bound: one that reads the films and little else reads little else.
 - **The names of the machine's folders cross the home's network in the
-  clear** where the page is opened over plain HTTP, as the password
-  does.
+  clear** where the page is opened over plain HTTP from another machine,
+  as the password does: only where the operator let the pages through
+  ([encryption.md](encryption.md), "The operator may let them
+  through").
 - **Where a system asks its person before a program reads a folder**,
   as macOS does for some, the question comes up on the server's own
   machine. Until it is answered the page waits, and may be cut; a

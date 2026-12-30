@@ -1,9 +1,11 @@
 package web_test
 
 import (
+	"context"
 	"crypto/tls"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/netip"
@@ -35,9 +37,14 @@ const (
 	own  = "http://" + host
 	// Where the operator's proxy connects from, a browser or a device on the
 	// home's network, and somebody on the internet.
-	proxyAt  = "10.0.0.80"
-	atHome   = "192.168.0.20"
-	stranger = "203.0.113.7"
+	proxyAt = "10.0.0.80"
+	atHome  = "192.168.0.20"
+	// onTheMachine is where a browser on the server's own machine asks from.
+	onTheMachine = "127.0.0.1"
+	// proxyHere is where a proxy on the server's own machine connects from:
+	// the operator named two, that one and the one on another machine.
+	proxyHere = "127.0.0.2"
+	stranger  = "203.0.113.7"
 )
 
 // bench is a server over a real records file, a clock the test moves and a
@@ -139,7 +146,15 @@ func startCalled(t *testing.T, dir, origins, ownerFrom string, named []domain.Na
 func startCatalogued(t *testing.T, dir, origins, ownerFrom string, named []domain.NamedPlugin, times plugins.Times, playTimes plugins.PlayTimes,
 	limits web.Limits, collection []string, files bool, name string, catalogueOn bool) *bench {
 	t.Helper()
-	callers, err := web.ParseCallers(proxyAt, ownerFrom)
+	return startInPlain(t, dir, origins, ownerFrom, named, times, playTimes, limits, collection, files, name, catalogueOn, "")
+}
+
+// startInPlain is the same, told what ECRAN_PLAIN_PAGES says: whether the
+// owner's pages are answered in plain HTTP to another machine.
+func startInPlain(t *testing.T, dir, origins, ownerFrom string, named []domain.NamedPlugin, times plugins.Times, playTimes plugins.PlayTimes,
+	limits web.Limits, collection []string, files bool, name string, catalogueOn bool, plainPages string) *bench {
+	t.Helper()
+	callers, err := web.ParseCallers(proxyAt+", "+proxyHere, ownerFrom, plainPages)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -240,7 +255,8 @@ func ownedAt(t *testing.T, origins string) (*bench, *http.Cookie) {
 }
 
 // ask is one request. By default it is what a browser on the server's own
-// page sends.
+// machine sends from the server's own page, or, of the contract's, what a
+// device at home sends.
 type ask struct {
 	method  string
 	path    string
@@ -250,11 +266,16 @@ type ask struct {
 	headers map[string]string
 	cookie  *http.Cookie
 	plain   bool // an app's question sent over plain HTTP
-	bare    bool // send neither Sec-Fetch-Site nor a Content-Type of its own
-	noHost  bool // send no Host at all
+	// encrypted asks for a page over the server's own TLS, as an app that
+	// shows the server's pages does.
+	encrypted bool
+	bare      bool // send neither Sec-Fetch-Site nor a Content-Type of its own
+	noHost    bool // send no Host at all
 	// lines are headers sent on several lines each.
 	lines map[string][]string
-	// from is the address of who asks: somebody at home unless said.
+	// from is the address of who asks. Unless said: this machine for a page,
+	// which another machine is not shown in plain HTTP, and somebody at home
+	// for what is the contract's or comes through the proxy.
 	from string
 	// straight sends a request under an https:// name to the server itself,
 	// and not through the proxy as such a request comes.
@@ -279,12 +300,19 @@ func (b *bench) do(a ask) *httptest.ResponseRecorder {
 	}
 	// Under a name given with https:// a request comes through the proxy,
 	// which says where it came from; any other comes from there itself.
+	passed := slices.Contains(b.encrypted, "https://"+strings.ToLower(r.Host)) && !a.straight
 	from := atHome
+	if !strings.HasPrefix(a.path, "/v1/") && !passed {
+		from = onTheMachine
+	}
 	if a.from != "" {
 		from = a.from
 	}
 	r.RemoteAddr = netip.AddrPortFrom(netip.MustParseAddr(from), 50000).String()
-	if slices.Contains(b.encrypted, "https://"+strings.ToLower(r.Host)) && !a.straight {
+	// The connection came in where the server listens, which is its own to
+	// know.
+	r = r.WithContext(context.WithValue(r.Context(), http.LocalAddrContextKey, net.Addr(net.TCPAddrFromAddrPort(netip.MustParseAddrPort(host)))))
+	if passed {
 		r.RemoteAddr = proxyAt + ":50000"
 		r.Header.Set("X-Forwarded-For", from)
 	}
@@ -305,7 +333,7 @@ func (b *bench) do(a ask) *httptest.ResponseRecorder {
 	}
 	// A device speaks to its server encrypted; what it asks before it is
 	// paired goes either way.
-	if strings.HasPrefix(a.path, "/v1/") && !a.plain {
+	if strings.HasPrefix(a.path, "/v1/") && !a.plain || a.encrypted {
 		r.TLS = &tls.ConnectionState{Version: tls.VersionTLS13}
 	}
 	w := httptest.NewRecorder()
@@ -335,6 +363,18 @@ func (b *bench) recordsFile() string {
 		b.t.Fatal(err)
 	}
 	return string(data)
+}
+
+// signedInEncrypted is the owner's sign-in as a browser holds it that signed
+// in over the server's own TLS, which an app that shows the server's pages
+// does: the cookie's other name.
+func (b *bench) signedInEncrypted() *http.Cookie {
+	b.t.Helper()
+	answer := b.do(ask{method: http.MethodPost, path: "/sign-in", encrypted: true, form: url.Values{"password": {password}}})
+	if answer.Code != http.StatusSeeOther {
+		b.t.Fatalf("signing in encrypted: %d %s", answer.Code, answer.Body)
+	}
+	return cookieOf(b.t, answer)
 }
 
 func cookieOf(t *testing.T, answer *httptest.ResponseRecorder) *http.Cookie {

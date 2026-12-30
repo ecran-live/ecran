@@ -4,7 +4,6 @@ This server has no owner yet. To make it yours, open Ecran on a Mac, an iPhone o
     ABCD-EFGH-2345-6723-ABCD-EFGH-2345-6723
 
 On this machine, open it at http://localhost:32726/
-From another machine of your home, at http://192.0.2.10:32726/
 
 The word is taken for 10 minutes. After that, start the server again for a new one.
 

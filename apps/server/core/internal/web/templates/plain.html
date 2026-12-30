@@ -1,0 +1,10 @@
+{{define "body"}}
+<p>Its pages are not shown at this address. From here they would cross the home's network unencrypted, and the owner's password with them.</p>
+<p>They are opened one of these ways:</p>
+<ul>
+<li><strong>In Ecran</strong>, on a Mac, an iPhone or an iPad of the home: in its settings, "Manage this server…". A server that has no owner yet is made somebody's there too.</li>
+<li><strong>On the server's own machine</strong>, in a browser{{if .Local}}: <code>{{.Local}}</code>{{else}}.{{end}}</li>
+<li><strong>At the server's name</strong>, where whoever runs it gave it one with a certificate.</li>
+</ul>
+<p class="quiet">Whoever runs this server can have its pages answered here unencrypted, as they were, with <code>ECRAN_PLAIN_PAGES</code>. The server's guide says what that gives away.</p>
+{{end}}

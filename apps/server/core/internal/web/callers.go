@@ -11,25 +11,39 @@ import (
 )
 
 // Callers is what the operator said of where requests come from: where the
-// proxy in front of the server connects from, and from where, beside the
-// home's network, the owner's pages are answered.
+// proxy in front of the server connects from, from where, beside the
+// home's network, the owner's pages are answered, and whether they are
+// answered there in plain HTTP.
 //
 // Without a proxy named, a caller is who its connection says it is, and no
 // header says otherwise.
 type Callers struct {
 	proxies []netip.Prefix
 	owner   []netip.Prefix
+	// plain says that the owner's pages are answered in plain HTTP to
+	// another machine too, wherever they are answered at all.
+	plain bool
 }
 
 // everywhere is the word that opens the owner's pages to any address.
 const everywhere = "anywhere"
 
+// plainAtHome is the one word ECRAN_PLAIN_PAGES takes.
+const plainAtHome = "home"
+
 // ParseCallers reads the two lists, ECRAN_PROXY's and ECRAN_OWNER_FROM's, a
 // comma between two entries: an address or a network, as in 127.0.0.1 or
-// 172.18.0.0/16.
-func ParseCallers(proxy, ownerFrom string) (Callers, error) {
+// 172.18.0.0/16; and ECRAN_PLAIN_PAGES's one word, or nothing.
+func ParseCallers(proxy, ownerFrom, plainPages string) (Callers, error) {
 	var callers Callers
 	var err error
+	switch strings.TrimSpace(plainPages) {
+	case "":
+	case plainAtHome:
+		callers.plain = true
+	default:
+		return Callers{}, fmt.Errorf("ECRAN_PLAIN_PAGES: %q is not %s, the one word it takes", plainPages, plainAtHome)
+	}
 	if callers.proxies, err = parseNetworks(proxy); err != nil {
 		return Callers{}, fmt.Errorf("ECRAN_PROXY: %v", err)
 	}
@@ -117,7 +131,7 @@ func (c Callers) of(r *http.Request) (from domain.From, passed bool, err error) 
 	if !said {
 		return domain.PassedOnBy(address), true, nil
 	}
-	return domain.CameFrom(caller), true, nil
+	return domain.PassedOn(caller, address), true, nil
 }
 
 // lastOf is the last address of a header's lines, each a list with commas:
@@ -134,6 +148,10 @@ func lastOf(lines []string) (netip.Addr, bool) {
 	caller, err := netip.ParseAddr(strings.TrimSpace(last))
 	return caller, err == nil
 }
+
+// PlainPages says whether the owner's pages are answered in plain HTTP to
+// another machine: the operator's word for it, ECRAN_PLAIN_PAGES.
+func (c Callers) PlainPages() bool { return c.plain }
 
 // ownerMay says whether the owner's pages are answered to a caller: at home,
 // or from where the operator said beside it.

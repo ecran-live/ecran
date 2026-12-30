@@ -43,7 +43,40 @@ func TestWhereTheHomeEnds(t *testing.T) {
 	if passed.Home || passed.Network() != "127.0.0.1" || passed.String() != "127.0.0.1" {
 		t.Errorf("what a proxy passed on: %+v, counted as %q", passed, passed.Network())
 	}
-	if nowhere := (domain.From{}); nowhere.Home || nowhere.Network() != "" || nowhere.String() != "" {
+	if nowhere := (domain.From{}); nowhere.Home || nowhere.Here || nowhere.Network() != "" || nowhere.String() != "" {
 		t.Errorf("no address: %+v", nowhere)
+	}
+}
+
+// On this machine itself is the loopback and nothing else: no other
+// machine's connection comes from it. What a proxy passed on is there only
+// where the proxy is too.
+func TestThisMachineIsTheLoopbackAlone(t *testing.T) {
+	at := netip.MustParseAddr
+	for address, here := range map[string]bool{
+		"127.0.0.1": true, "127.8.9.10": true, "::1": true, "::ffff:127.0.0.1": true,
+		"192.168.0.20": false, "10.0.0.1": false, "169.254.1.1": false, "fe80::1": false, "fd12:3456::1": false,
+		"100.64.0.5": false, "203.0.113.7": false, "0.0.0.0": false, "::": false, "::ffff:192.168.0.20": false,
+	} {
+		if from := domain.CameFrom(at(address)); from.Here != here || here && !from.Home {
+			t.Errorf("%s: on this machine %v, at home %v", address, from.Here, from.Home)
+		}
+	}
+	for _, c := range []struct {
+		caller, proxy string
+		here, home    bool
+	}{
+		{"127.0.0.1", "127.0.0.1", true, true}, {"::1", "::ffff:127.0.0.1", true, true}, {"127.0.0.1", "::1", true, true},
+		// A proxy on another machine says its own loopback: at home, as it
+		// was, and not here.
+		{"127.0.0.1", "10.0.0.80", false, true}, {"::1", "192.168.0.2", false, true}, {"127.0.0.1", "203.0.113.7", false, true},
+		{"192.168.0.20", "127.0.0.1", false, true}, {"203.0.113.7", "127.0.0.1", false, false},
+	} {
+		if from := domain.PassedOn(at(c.caller), at(c.proxy)); from.Here != c.here || from.Home != c.home || from.String() != at(c.caller).Unmap().String() {
+			t.Errorf("%s, passed on by %s: %+v", c.caller, c.proxy, from)
+		}
+	}
+	if passed := domain.PassedOnBy(at("127.0.0.1")); passed.Here {
+		t.Error("a caller of whom a proxy said nothing is on this machine")
 	}
 }

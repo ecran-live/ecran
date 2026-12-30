@@ -135,35 +135,33 @@ For Debian and what is built on it. Which of the two files:
    This server has no owner yet. To make it yours, open Ecran on a Mac, an iPhone or an iPad, or open the server in a browser, and type this word:
        ABCD-EFGH-2345-6723-ABCD-EFGH-2345-6723
    On this machine, open it at http://localhost:32726/
-   From another machine of your home, at http://192.0.2.10:32726/
    The word is taken for 10 minutes. After that, start the server again for a new one.
    (To read this again: sudo journalctl -u ecran-server)
    ```
 
-3. **Open the server in a browser.** On the machine itself that is
-   the first of the two addresses. A machine with no screen is opened
-   from another computer of your home, at the address the words give
-   for one. At "Make this server yours" type the word into its
-   field, "The word from the log", choose a password of twelve
-   characters or more, type it twice, and press "Make this server
-   mine".
+3. **Open the server in a browser on the machine itself**, at the
+   address the words give. At "Make this server yours" type the word
+   into its field, "The word from the log", choose a password of
+   twelve characters or more, type it twice, and press "Make this
+   server mine".
 
    **Or from Ecran, where you have the app** on a Mac, an iPhone or
    an iPad of your home: choose the server there, type the word at
    "Make this server yours", and choose the password in the server's
-   page, which the app shows next. From a browser on another computer
-   the word and the password cross your home's network readable; from
-   the app neither does ([first-start.md](../spec/first-start.md),
-   "From an app").
+   page, which the app shows next. The word and the password cross
+   your home's network encrypted
+   ([first-start.md](../spec/first-start.md), "From an app").
+
+   **A browser on another computer is not shown that page**: there
+   the word and the password would cross your home's network readable.
+   It is shown one page that names the ways in.
 
 Then [name your films' folders](#name-your-films-folders).
 
-- **A machine with no screen, and nothing in the clear**: opened from
-  another computer at the machine's address, the word and the password
-  you choose cross your home's network as you type them, and whoever
-  listens there at that moment reads both. To keep them from it, run
-  this on the other computer, with your own account on the machine and
-  the machine's address:
+- **A machine with no screen**, and no Ecran on a Mac, an iPhone or an
+  iPad at hand: its own page is brought to another computer through
+  SSH. Run this on the other computer, with your own account on the
+  machine and the machine's address:
 
   ```
   ssh -L 32726:localhost:32726 you@192.0.2.10
@@ -243,17 +241,14 @@ line here has `sudo` before it.
    They begin "This server has no owner yet", each line behind the
    container's name, and say the word, the addresses to open the
    server at, and for how long the word is taken.
-4. **Open the server in a browser.** On the machine itself that is
-   the first address the words name. From another computer of your
-   home it is the address your router gave the machine, which the
-   router's list of its devices has: the words name Docker's own
-   networks among the others, and those lead nowhere from another
-   computer. At "Make this server yours" type the word into
-   its field, "The word from the log", choose a password of twelve
-   characters or more, type it twice, and press "Make this server
-   mine". From another computer the word and the password cross your
-   home's network as you type them: the line of SSH under
-   [On Linux](#on-linux) keeps them from it here too.
+4. **Open the server in a browser on the machine itself**, at the
+   address the words name; or from Ecran on a Mac, an iPhone or an
+   iPad of your home, as under [On Linux](#on-linux). At "Make this
+   server yours" type the word into its field, "The word from the
+   log", choose a password of twelve characters or more, type it
+   twice, and press "Make this server mine". A browser on another
+   computer is not shown that page: the line of SSH under
+   [On Linux](#on-linux) brings the machine's own page to it here too.
 
 Then [name your films' folders](#name-your-films-folders). **The list
 of folders there is the container's own**, and not the machine's: your

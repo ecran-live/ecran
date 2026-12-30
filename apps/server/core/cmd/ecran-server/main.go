@@ -148,7 +148,7 @@ func run(ctx context.Context, getenv func(string) string, out io.Writer, listeni
 	if first != nil {
 		// Written once it listens, so that where it says to open it, it
 		// answers.
-		here, at := openedAt(listener.Addr(), announce.Machine{Listens: netip.IPv4Unspecified()}.Now)
+		here, at := openedAt(listener.Addr(), announce.Machine{Listens: netip.IPv4Unspecified()}.Now, cfg.callers.PlainPages())
 		fmt.Fprint(out, firstWords(word, domain.FirstStartLife, here, at))
 	}
 	logger.Printf("ecran-server %s listens on %s", domain.Version, listener.Addr())

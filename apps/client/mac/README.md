@@ -383,10 +383,12 @@ theirs, by rules written once.
 
 ## The server's own pages
 
-The server draws the pages its owner manages it by, and a browser on
-the home's network is shown them over plain HTTP: whoever listens there
-while the owner signs in reads the password
-([encryption.md](../../../docs/spec/encryption.md), "What stays open").
+The server draws the pages its owner manages it by, and shows them in
+plain HTTP to a browser on its own machine alone: from another machine
+the owner's password would cross the home's network readable, and a
+browser there is shown the ways in and no page
+([encryption.md](../../../docs/spec/encryption.md), "Plain HTTP is
+refused to a browser on another machine").
 **The app shows the same pages encrypted, and sure of who answers**,
 since it holds the server's key from its pairing. Nothing of the server
 is changed for it, and the app reads nothing of a page.
@@ -450,9 +452,9 @@ typed a password into it or clicked a link that leads elsewhere.
 ## A server with no owner
 
 A server that was just installed has no owner, and says a long word
-once as it starts. Typed at the server's page in a browser on another
-machine, that word and the new password cross the home's network
-readable. **From the app neither does**
+once as it starts. A browser on another machine is not shown the page
+where it is typed: the word and the new password would cross the home's
+network readable. **From the app neither does**
 ([first-start.md](../../../docs/spec/first-start.md), "From an app").
 
 - **A server is asked whether it has an owner once it is clicked, and

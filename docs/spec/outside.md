@@ -65,6 +65,16 @@ from having what is there for several.
 | A guest's link, and the style sheet its page is drawn with | answered | answered |
 | **The owner's pages, the sign-in, the first start's word, and a first start from an app** (the three routes of the contract's that are not answered everywhere) | answered | **refused (`403`)**, before a cookie, a password or a word is read |
 
+**At home is not on the server's own machine.** Of the home's callers
+the server tells one more apart: the loopback, from which no other
+machine's connection comes. The owner's pages are answered in plain
+HTTP to that one alone; to another machine of the home they are
+answered encrypted, or not at all
+([encryption.md](encryption.md), "Plain HTTP is refused to a browser on
+another machine"). The refusal from outside the home comes first: who
+asks from there is told that the pages are opened from the home's
+network, whatever way they asked.
+
 So a server that has no owner yet is nobody's to take from the internet,
 and nobody there spends the word's ten tries
 ([first-start.md](first-start.md)).
@@ -72,7 +82,10 @@ and nobody there spends the word's ten tries
 **The operator may open the owner's pages to more**, in
 `ECRAN_OWNER_FROM`: networks, as `100.64.0.0/10` for a tailnet, or the
 word `anywhere`. The sign-in then stands alone against whoever is
-there.
+there. **It says from where, and not how**: from there too the pages
+are answered encrypted, and in plain HTTP only where the operator set
+`ECRAN_PLAIN_PAGES` as well. The server cannot know that a network
+encrypts by itself.
 
 ## What asking without end cannot take
 
@@ -122,9 +135,14 @@ a sign-in. The owner reads it on their own page.
   certificate's name is written into public logs by whoever issued it.
 - **A proxy that hides itself** (it sends none of those headers, and
   rewrites the `Host` to the server's address) cannot be told from a
-  caller on its machine. The guide names what a proxy must send.
+  caller on its machine. On the server's own machine everybody it
+  passes on is then on that machine, and is answered the owner's pages
+  in plain HTTP. The guide names what a proxy must send.
 - **A container's engine that sends a port on may hide the caller the
   same way**: the server is shown the engine's own address, a private
-  one, for whoever asked, and everybody is at home. A container of the
-  server is run on the machine's own network for that
+  one, for whoever asked, and everybody is at home. Nobody is then on
+  the server's own machine, a browser on the machine that runs the
+  container least of all: its pages are opened from an app, or let
+  through by `ECRAN_PLAIN_PAGES`. A container of the server is run on
+  the machine's own network for that
   ([on-linux.md](on-linux.md), "The machine's own network, and why").

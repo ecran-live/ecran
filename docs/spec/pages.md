@@ -59,6 +59,16 @@ and no tool but Go's builds them.
   sign-in and the page a [guest's link](guests.md) opens stand alone: the
   mark, the word, and what the page is for. The guest's page names no
   address of the server's but its own.
+- **A browser that asks in plain HTTP from another machine is shown one
+  page in the pages' place**, which stands alone too: that this is an
+  Ecran server, and the ways in that are encrypted
+  ([encryption.md](encryption.md), "Plain HTTP is refused to a browser
+  on another machine"). The address it names for the server's own
+  machine is words and no link: from where the page is read, it leads
+  nowhere.
+- **A page that crossed a network in plain HTTP says so before anything
+  else on it**, in the place of what asks to be heeded: only a server
+  whose operator let the pages through answers one so.
 - **A way is a link, and signing out a form**: a `GET` changes nothing
   here either.
 

@@ -116,8 +116,13 @@ func TestOnlyTheNamedRoutesAreAnsweredOutside(t *testing.T) {
 
 // At home is this machine, a private address, a link's own; and what the
 // proxy says came from one. Nothing else, unless the operator said so.
+//
+// It is asked over the server's own TLS, as an app that shows the server's
+// pages asks: in plain HTTP another machine of the home is shown none of them
+// (TestThePagesAreNotShownInTheClear).
 func TestTheOwnersPagesAreAnsweredAtHome(t *testing.T) {
-	b, cookie := reached(t, "https://ecran.example.com", "")
+	b, _ := reached(t, "https://ecran.example.com", "")
+	cookie := b.signedInEncrypted()
 	page := func(a ask) bool {
 		t.Helper()
 		a.method, a.path, a.cookie = http.MethodGet, "/devices", cookie
@@ -132,7 +137,7 @@ func TestTheOwnersPagesAreAnsweredAtHome(t *testing.T) {
 		"169.254.10.10": true, "fe80::1": true, "::ffff:192.168.0.20": true,
 		stranger: false, tailnet: false, "172.32.0.1": false, "2001:db8::1": false, "0.0.0.0": false,
 	} {
-		if got := page(ask{from: from}); got != answered {
+		if got := page(ask{from: from, encrypted: true}); got != answered {
 			t.Errorf("from %s: answered %v", from, got)
 		}
 	}
@@ -171,9 +176,10 @@ func TestTheOwnersPagesAreAnsweredFromWhereTheOperatorSaid(t *testing.T) {
 		"203.0.113.7, 100.64.0.0/10": {atHome, tailnet, stranger},
 		"anywhere":                   {atHome, tailnet, stranger, "198.51.100.9", "2001:db8::1"},
 	} {
-		b, cookie := reached(t, "", ownerFrom)
+		b, _ := reached(t, "", ownerFrom)
+		cookie := b.signedInEncrypted()
 		for _, from := range []string{atHome, tailnet, stranger, "198.51.100.9", "2001:db8::1"} {
-			got := b.do(ask{method: http.MethodGet, path: "/devices", cookie: cookie, from: from}).Code == http.StatusOK
+			got := b.do(ask{method: http.MethodGet, path: "/devices", cookie: cookie, from: from, encrypted: true}).Code == http.StatusOK
 			if got != slices.Contains(answered, from) {
 				t.Errorf("ECRAN_OWNER_FROM=%q, from %s: answered %v", ownerFrom, from, got)
 			}
@@ -257,7 +263,7 @@ func TestWhatAnUnnamedProxyPassedOnIsRefused(t *testing.T) {
 func TestWrongPasswordsFromOutsideMakeNobodyAtHomeWait(t *testing.T) {
 	b, _ := reached(t, "", "anywhere")
 	signIn := func(from, typed string) int {
-		return b.do(ask{method: http.MethodPost, path: "/sign-in", from: from, form: url.Values{"password": {typed}}}).Code
+		return b.do(ask{method: http.MethodPost, path: "/sign-in", from: from, encrypted: true, form: url.Values{"password": {typed}}}).Code
 	}
 	for range 3 {
 		signIn(stranger, "not the password")
@@ -340,23 +346,28 @@ func TestAFloodOfAskersLeavesTheDeviceItsAnswer(t *testing.T) {
 }
 
 func TestWhereRequestsComeFromIsRead(t *testing.T) {
-	for _, bad := range [][2]string{
-		{"the proxy", ""}, {"127.0.0.1/40", ""}, {"0.0.0.0/0", ""}, {"::/0", ""}, {"127.0.0.1, 0.0.0.0/0", ""}, {"127.0.0.1;::1", ""},
-		{"", "everywhere"}, {"", "100.64.0.0" + "/99"}, {"", "anywhere, 10.0.0.0/8"},
+	for _, bad := range [][3]string{
+		{"the proxy", "", ""}, {"127.0.0.1/40", "", ""}, {"0.0.0.0/0", "", ""}, {"::/0", "", ""}, {"127.0.0.1, 0.0.0.0/0", "", ""}, {"127.0.0.1;::1", "", ""},
+		{"", "everywhere", ""}, {"", "100.64.0.0" + "/99", ""}, {"", "anywhere, 10.0.0.0/8", ""},
+		{"", "", "on"}, {"", "", "off"}, {"", "", "anywhere"}, {"", "", "Home"}, {"", "", "home, anywhere"}, {"", "", "192.168.0.0/16"},
 	} {
-		if _, err := web.ParseCallers(bad[0], bad[1]); err == nil {
-			t.Errorf("%q and %q were read", bad[0], bad[1])
+		if _, err := web.ParseCallers(bad[0], bad[1], bad[2]); err == nil {
+			t.Errorf("%q, %q and %q were read", bad[0], bad[1], bad[2])
 		}
 	}
-	for _, good := range [][2]string{
-		{"", ""}, {"127.0.0.1", ""}, {" 127.0.0.1 , ::1,172.18.0.0/16 ", "100.64.0.0/10"}, {"", "anywhere"}, {"", " anywhere "}, {"::ffff:127.0.0.1", ""},
+	for _, good := range [][3]string{
+		{"", "", ""}, {"127.0.0.1", "", ""}, {" 127.0.0.1 , ::1,172.18.0.0/16 ", "100.64.0.0/10", ""}, {"", "anywhere", ""}, {"", " anywhere ", ""}, {"::ffff:127.0.0.1", "", ""},
+		{"", "", "home"}, {"127.0.0.1", "anywhere", " home "},
 	} {
-		callers, err := web.ParseCallers(good[0], good[1])
+		callers, err := web.ParseCallers(good[0], good[1], good[2])
 		if err != nil {
-			t.Errorf("%q and %q: %v", good[0], good[1], err)
+			t.Errorf("%q, %q and %q: %v", good[0], good[1], good[2], err)
 		}
 		if callers.HaveProxy() != (good[0] != "") {
 			t.Errorf("%q: a proxy is named: %v", good[0], callers.HaveProxy())
+		}
+		if callers.PlainPages() != (strings.TrimSpace(good[2]) != "") {
+			t.Errorf("%q: the pages in plain HTTP: %v", good[2], callers.PlainPages())
 		}
 	}
 }

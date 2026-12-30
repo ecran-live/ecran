@@ -31,9 +31,13 @@ browser there cross the network as they are typed.
    **Before the word it names the two ways it is typed**, an app
    first ("From an app", below), then a browser at the server's page.
    **With the word it writes where a browser opens the server**:
-   `localhost` on its own machine and the addresses it has on the
-   home's network, or the one address it listens on. An address the
-   word is not taken from (7, below) is not written.
+   `localhost` on its own machine, or the one address it listens on
+   where that is the machine's own. The addresses it has on the home's
+   network are written only where its operator let its pages through
+   in plain HTTP ([encryption.md](encryption.md), "The operator may let
+   them through"): a browser there is otherwise shown no page that
+   takes the word. An address the word is not taken from (7, below) is
+   never written.
 4. **The word and a password make the owner.** The page asks for both.
    The owner's record is written, the first start is closed for good,
    and the browser is signed in.
@@ -45,7 +49,11 @@ browser there cross the network as they are typed.
 7. **The word is taken from the home's network alone**, unless the
    operator said from where else: from anywhere else the page is
    refused before the word is read, and no try is spent
-   ([outside.md](outside.md)).
+   ([outside.md](outside.md)). **And in plain HTTP, from the server's
+   own machine alone**: a browser on another machine of the home is
+   shown the page that says the ways in, and the word it sent is not
+   read ([encryption.md](encryption.md), "Plain HTTP is refused to a
+   browser on another machine").
 8. **A word may come with the page's address**, as `/?word=…`: it is
    written into the page's field, and that is all. No word that came so
    is tried, and none costs a try: only the form tries a word. Only
@@ -56,9 +64,10 @@ browser there cross the network as they are typed.
 ## From an app
 
 A server on a machine with no screen is made its owner's from another
-machine. In a browser there, the word and the password cross the home's
-network in the clear. An app that can show the server's pages has
-another way, in which neither does.
+machine. A browser there is not shown the first start's page in plain
+HTTP: the word and the password would cross the home's network in the
+clear. An app that can show the server's pages has a way in which
+neither does.
 
 ```
  an app, on the home's network                                  the server, no owner yet
@@ -113,8 +122,8 @@ another way, in which neither does.
 7. **Whatever is refused is refused the same**: the word `refused`.
 
 **What an app is told before any word** (`GET /v1/first-start`) is what
-the server's page says to any browser that opens it there: that it has
-no owner and takes its word, that it takes none until it is started
+the server's page says to a browser that opens it on the server's own
+machine: that it has no owner and takes its word, that it takes none until it is started
 again, or that it has its owner. An app then shows the right page by
 itself. It is answered on the home's network alone, and
 `GET /v1/server`, which is answered everywhere, still says none of it.
@@ -231,11 +240,13 @@ with a password manager.
 
 ## What stays open, and is said
 
-- **A first start from another machine in a browser is in the clear.**
-  The word is used up by then, and the password is not: whoever listened
-  has it. The ways without it are a browser on the server's own machine,
-  that machine's page reached through SSH from another
-  ([installing](../server/installing.md)), and an app ("From an app").
+- **A first start in a browser from another machine is in the clear,
+  where the operator let the pages through** (`ECRAN_PLAIN_PAGES`). The
+  word is used up by then, and the password is not: whoever listened
+  has it. Otherwise it is refused, and the ways are a browser on the
+  server's own machine, that machine's page reached through SSH from
+  another ([installing](../server/installing.md)), and an app ("From an
+  app").
 - **Somebody on the home's network can spend the ten tries**, at the
   page or by asking as an app does. The server is started again, and
   they gained nothing.

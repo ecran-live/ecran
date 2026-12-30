@@ -107,6 +107,13 @@ server's page says of its owner to anybody at home
   ([the Mac's app](../../apps/client/mac/README.md), "The server's own
   pages"): only `https://` at the paired address, never plain HTTP, a
   store of its own for each server's sign-in, and no script.
+- **It makes a server with no owner somebody's with nothing in the
+  clear, where it can show a page.** The server's word is typed into
+  the app and proved, never sent; the proof that holds hands the app
+  the server's key, and the page where the owner's password is chosen
+  is opened over TLS held to that key, the word in its address
+  ([first-start.md](first-start.md), "From an app"). The app reads no
+  password, and keeps the word nowhere.
 
 ## What stays open, and is said
 

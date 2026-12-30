@@ -13,11 +13,11 @@ repository by a script ([installing.md](installing.md)); the server by
 itself is built with one command, below. This page begins at nothing.
 
 **And nothing plays from it yet without an app that is built too.**
-The Apple TV app is the one app so far, and it is in no store: it is
-built from this repository with Xcode, for an Apple TV of the
-builder's own ("Pair a device", below). Without it, what this page
-leads to is a server that is yours and knows your films, seen in its
-own pages.
+There is an app for an Apple TV, one for a Mac and one for an iPhone
+and an iPad, and none is in a store: each is built from this
+repository with Xcode ("Pair a device", below). Without one, what this
+page leads to is a server that is yours and knows your films, seen in
+its own pages.
 
 ## From nothing
 
@@ -115,7 +115,7 @@ only whoever started it reads: its own output, which is the terminal,
 the service's log, or `docker logs`.
 
 ```
-This server has no owner yet. To make it yours, open it in a browser and type this word:
+This server has no owner yet. To make it yours, open Ecran on a Mac, an iPhone or an iPad, or open the server in a browser, and type this word:
 
     ABCD-EFGH-IJKL-MNOP-QRST-UVWX-YZ23-4567
 
@@ -132,6 +132,17 @@ is where it was.
 Open one of those addresses in a browser, type the word and choose a
 password of twelve characters or more. The server is then yours, and
 that browser is signed in.
+
+**Or from Ecran on a Mac, an iPhone or an iPad of your home**: choose
+the server, type the word at "Make this server yours", and choose the
+password in the server's own page, which the app shows next. The app
+is then the server's first device, with no code typed. **From a browser
+on another machine the word and the password cross your home's network
+readable; from the app neither does**: the word is proved and never
+sent, and the page is shown encrypted, held to the server's key
+([first-start.md](../spec/first-start.md), "From an app"). An Apple TV
+shows no page, and says that the server is to be made yours from one
+of the others.
 
 - **It names where the word is taken from**: its own machine, and the
   addresses it has on your home's network. From anywhere else the page
@@ -256,12 +267,14 @@ asks the server every few seconds whether its code was typed.
   back** a device that is gone or that you do not know: it is refused
   from its next request on, and what it plays stops at once.
 
-The Apple TV app ([apps/client/apple-tv](../../apps/client/apple-tv/README.md)) is the one
-app that pairs so far. Today it is built
-from this repository with Xcode, by whoever has an account of Apple's
-for developers, for an Apple TV of their own (its README, "Build and
-test"). **Until a device has the app, the server has nothing to play
-to**: what can be seen without it is the server's own pages.
+Three apps pair: the Apple TV's
+([apps/client/apple-tv](../../apps/client/apple-tv/README.md)), the Mac's
+([apps/client/mac](../../apps/client/mac/README.md)) and the one for iPhone and iPad
+([apps/client/ios](../../apps/client/ios/README.md)). Today each is built from this
+repository with Xcode, and for a device, by whoever has an account of
+Apple's for developers (each README has how). **Until a device has the
+app, the server has nothing to play to**: what can be seen without it
+is the server's own pages.
 
 ## Keeping it running
 

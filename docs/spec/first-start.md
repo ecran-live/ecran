@@ -28,6 +28,8 @@ browser there cross the network as they are typed.
    random bits, writes it once to its own output, and keeps only a
    hash of it. The word is written as eight groups of four letters and
    digits; it is taken in either case, with or without the dashes.
+   **Before the word it names the two ways it is typed**, an app
+   first ("From an app", below), then a browser at the server's page.
    **With the word it writes where a browser opens the server**:
    `localhost` on its own machine and the addresses it has on the
    home's network, or the one address it listens on. An address the
@@ -118,11 +120,28 @@ itself. It is answered on the home's network alone, and
 `GET /v1/server`, which is answered everywhere, still says none of it.
 It proves nothing: whoever answers at an address may say any of it.
 
-No app of the repository's takes this way yet. What is here is the
-server's side of it, the contract's, and the device's side in the Swift
-package the apps are built over (`EcranFirstStart`, with the page's
-model, `FirstStartModel`): held to the contract's vector value by value,
-and run by the package's tests against a server left at its first start.
+**The apps for a Mac, an iPhone and an iPad take this way**
+([the Mac's app](../../apps/client/mac/README.md), "A server with no
+owner"): a server that says it has no owner has the page of its word
+in the code's place. The device's side is in the Swift package the apps
+are built over (`EcranFirstStart`, with the page's model,
+`FirstStartModel`): held to the contract's vector value by value, and
+run by the package's tests against a server left at its first start.
+**An Apple TV shows no page, and makes no owner**: it says so in one
+sentence, asks the server again every few seconds, and shows its code
+once there is an owner.
+
+**The password is chosen in the server's page, as the app shows it, and
+a password manager is not offered it by itself there.** To the systems
+the apps run on, a page an app shows is no browser's: a manager fills
+and offers to save by itself only for a domain the app has proved to be
+its own, which a home's address cannot be. So each app says one line of
+its own over that page, and over no other: on a Mac that a password is
+made in the manager and pasted, on an iPhone and an iPad that the
+manager is behind the key over the keyboard. The page's fields are
+named for a manager all the same ("A password manager finds the
+fields", below), and a browser on the server's own machine is offered
+what a browser is.
 
 ## Why each part
 

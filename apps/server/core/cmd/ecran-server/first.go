@@ -12,8 +12,12 @@ import (
 )
 
 // firstWords is what a server without an owner writes when it starts: the
-// word, where a browser opens the server to type it, and for how long it is
-// taken.
+// word, the two ways it is typed (into an app, which proves it and sends
+// none of it, and at the server's page in a browser), where a browser opens
+// the server, and for how long the word is taken.
+//
+// The line before the word ends as it always did: what starts the server on
+// a Mac and on Windows knows the word by it.
 func firstWords(word string, life time.Duration, here string, at []string) string {
 	var where strings.Builder
 	switch {
@@ -28,7 +32,7 @@ func firstWords(word string, life time.Duration, here string, at []string) strin
 	if where.Len() > 0 {
 		where.WriteString("\n")
 	}
-	return fmt.Sprintf("\nThis server has no owner yet. To make it yours, open it in a browser and type this word:\n\n    %s\n\n"+
+	return fmt.Sprintf("\nThis server has no owner yet. To make it yours, open Ecran on a Mac, an iPhone or an iPad, or open the server in a browser, and type this word:\n\n    %s\n\n"+
 		"%sThe word is taken for %d minutes. After that, start the server again for a new one.\n\n",
 		word, where.String(), int(life.Minutes()))
 }

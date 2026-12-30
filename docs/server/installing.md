@@ -15,8 +15,9 @@ has the two commands). A server can also be had with none of them,
 built and started by hand: [running.md](running.md).
 
 **And nothing plays from it yet without an app that is built too.**
-The Apple TV app is the one app so far, and it is in no store
-([running.md](running.md#pair-a-device), "Pair a device"). Without it,
+There is an app for an Apple TV, one for a Mac and one for an iPhone
+and an iPad, and none is in a store
+([running.md](running.md#pair-a-device), "Pair a device"). Without one,
 what this page leads to is a server that is yours and knows your films,
 seen in its own pages.
 
@@ -131,7 +132,7 @@ For Debian and what is built on it. Which of the two files:
 2. **The install ends with the server's own first words**:
 
    ```
-   This server has no owner yet. To make it yours, open it in a browser and type this word:
+   This server has no owner yet. To make it yours, open Ecran on a Mac, an iPhone or an iPad, or open the server in a browser, and type this word:
        ABCD-EFGH-2345-6723-ABCD-EFGH-2345-6723
    On this machine, open it at http://localhost:32726/
    From another machine of your home, at http://192.0.2.10:32726/
@@ -146,6 +147,14 @@ For Debian and what is built on it. Which of the two files:
    field, "The word from the log", choose a password of twelve
    characters or more, type it twice, and press "Make this server
    mine".
+
+   **Or from Ecran, where you have the app** on a Mac, an iPhone or
+   an iPad of your home: choose the server there, type the word at
+   "Make this server yours", and choose the password in the server's
+   page, which the app shows next. From a browser on another computer
+   the word and the password cross your home's network readable; from
+   the app neither does ([first-start.md](../spec/first-start.md),
+   "From an app").
 
 Then [name your films' folders](#name-your-films-folders).
 
@@ -450,6 +459,10 @@ as its script builds one.
 - **The line of SSH for a machine with no screen**: followed by
   nobody. It is SSH's own way of reaching a machine's port from
   another, and the server then sees a browser on its own machine.
+- **Making a server yours from Ecran**: followed by nobody, and no
+  hand typed a word into an app. The project's tests prove a word to a
+  server left at its first start, as an app does, and are handed its
+  page.
 - **Seen by nobody on any system**: a device finding an installed
   server on a home's network; a second computer opening it; a machine
   started again, to see the server come back by itself; a release that

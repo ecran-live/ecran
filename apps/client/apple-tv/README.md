@@ -2403,6 +2403,23 @@ typed.
   address that sends on to another is none: what is sent to a server goes
   nowhere else (`URLSessionHTTPExchange`, `followsRedirects`).
 - The name proves nothing, and neither does the address: the code does.
+- **A server that was pressed is asked whether it has an owner**
+  (`FindServerModel`, by the kit's `FirstStarting`), on the home's
+  network, and no server before it is pressed.
+
+**A server with no owner** (`NoOwnerPage`;
+[first-start.md](../../../docs/spec/first-start.md), "From an app"). Its
+owner is made by the server's word and a password, at a page. An Apple
+TV shows no page, so it has nowhere to take a password: in the code's
+place it says that the server has no owner yet, and that it is made
+somebody's from Ecran on a Mac, an iPhone or an iPad, or in a browser
+on the server's own machine. The server is asked again every five
+seconds (`FirstStartModel.watch`), and its code shows by itself once
+it has an owner. No word is typed on the Apple TV, and none is proved
+from it.
+The remote's tests run with no server and hold nothing of this page:
+what it says, and when it gives way to the code, is held by the
+tests of the kit's model, and the page itself was seen by nobody.
 
 **The code** (`PairPage`; [pairing.md](../../../docs/spec/pairing.md)).
 Eight digits in two groups, with where to type them as words and as a

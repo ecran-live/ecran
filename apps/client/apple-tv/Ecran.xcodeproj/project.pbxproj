@@ -43,6 +43,7 @@
 		6E38038C7CADF9ACA232A85E /* HistoryTileCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = E387AFAE60154B1EAD6486B2 /* HistoryTileCard.swift */; };
 		744151D666D0CF0B39743856 /* SharingSignInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD67F7442E9065586F229E42 /* SharingSignInView.swift */; };
 		747A5F6BEFC05D2332735D60 /* ArrowHolds.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE045312A0B4BD7D52EE1F65 /* ArrowHolds.swift */; };
+		7C144C0900DE77E3B71CF3CA /* NoOwnerPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC1E74AE92C648603CEEA981 /* NoOwnerPage.swift */; };
 		7D76D0A0C2AD6A56842E8BA5 /* MainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7613185C3A32D41487155E1 /* MainView.swift */; };
 		7EEE35ECACA9EA8E6B86F137 /* NextFilmView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23F9B6AE3352D16DF5271FD1 /* NextFilmView.swift */; };
 		81424A61B1C953E72C4D3490 /* QwertySearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBC974C99A2AD913EC1800FE /* QwertySearch.swift */; };
@@ -203,6 +204,7 @@
 		BA6C23A02E4D18512AD5AFB3 /* Brand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Brand.swift; sourceTree = "<group>"; };
 		BB6B56AA3797316EDDB8550B /* SearchFound.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchFound.swift; sourceTree = "<group>"; };
 		BC74562DC7D7BBF5CF7FF323 /* PretendedDisplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PretendedDisplay.swift; sourceTree = "<group>"; };
+		CC1E74AE92C648603CEEA981 /* NoOwnerPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoOwnerPage.swift; sourceTree = "<group>"; };
 		CD52D05A966021645E19C75B /* ContentProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentProvider.swift; sourceTree = "<group>"; };
 		CDD6CD498B60EDCF8A869DDD /* ProfilePicture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfilePicture.swift; sourceTree = "<group>"; };
 		D6208ACD5043809BC78B7F31 /* apple-player */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "apple-player"; path = "../../../packages/apple-player"; sourceTree = SOURCE_ROOT; };
@@ -449,6 +451,7 @@
 			children = (
 				5745A3EDB42CA676130BDC34 /* FindServerPage.swift */,
 				81CF252B8DE8AD8400186CD3 /* JoinServerPage.swift */,
+				CC1E74AE92C648603CEEA981 /* NoOwnerPage.swift */,
 				301FD3001A364C6BC8105780 /* PairPage.swift */,
 				091D80428C5D349049A1B80E /* PartedPage.swift */,
 			);
@@ -666,6 +669,7 @@
 				93CDAE6C07A19F81DB62BEE5 /* MyListPage.swift in Sources */,
 				A3822C2D9AEE5CF3CAA301B7 /* NewEpisodeTag.swift in Sources */,
 				7EEE35ECACA9EA8E6B86F137 /* NextFilmView.swift in Sources */,
+				7C144C0900DE77E3B71CF3CA /* NoOwnerPage.swift in Sources */,
 				8D6157B68F57E8D27E46A36F /* OpenRoute.swift in Sources */,
 				0C1FB8C6DE422C2419B6E3ED /* OpenSection.swift in Sources */,
 				FDF4F9F21931864BAB6A60E8 /* PairPage.swift in Sources */,

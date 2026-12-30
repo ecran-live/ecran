@@ -66,15 +66,18 @@ written.
   TV's home screen. Its README is its design record: what each screen
   does, how it is built, and why a number is what it is.
 - **The Mac app** ([apps/client/mac](apps/client/mac/README.md)): it finds a server,
-  is paired with it by a code, and shows its library in a window, under
+  is paired with it by a code, or makes a new server its owner's by the
+  server's word with nothing readable on the network, and shows its
+  library in a window, under
   a pointer and a keyboard: a title's page and its versions, a search,
   a list, profiles, settings in a window of their own, and a player
   with a Mac's manners. A script builds it for other Macs as a signed
   disk image, a file of a release (`tools/release.sh mac-app`); its
   README says what is still to come.
 - **The app for iPhone and iPad** ([apps/client/ios](apps/client/ios/README.md)),
-  one app for the two: it finds a server, is paired with it by a code,
-  and shows its library under a finger, with a bar of tabs on an iPhone
+  one app for the two: it finds a server, is paired with it by a code
+  or makes a new one its owner's as the Mac's app does, and shows its
+  library under a finger, with a bar of tabs on an iPhone
   and a side bar on an iPad: a title's page and its versions, a search,
   a list, the history of a person's plays, profiles, settings, and a
   player with a phone's manners. It was run in simulators alone, and no

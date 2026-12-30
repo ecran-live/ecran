@@ -42,7 +42,6 @@ public protocol SetupPhrases: Sendable {
     var typeTheServersWord: String { get }
     /// What the field is called.
     var theServersWord: String { get }
-    var paste: String { get }
     var continueWithTheWord: String { get }
     /// A wrong word, and something that answered in the server's place:
     /// the two cannot be told apart.

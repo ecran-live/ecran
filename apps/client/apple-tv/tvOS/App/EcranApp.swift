@@ -33,6 +33,9 @@ extension ServerJoining {
         let log = Dependencies.eventLog
         let finder = BonjourFinder(log: log)
         let pairing = EcranPairing(http: http, device: UIDevice.current.name, log: log)
+        // Asked where a server stands with its owner, and nothing else:
+        // an Apple TV proves no word.
+        let firstStart = EcranFirstStart(http: http, device: UIDevice.current.name, log: log)
         if UserDefaults.standard.bool(forKey: "forgetServer"), let service = Bundle.main.bundleIdentifier {
             KeychainServerStore(service: service).save(nil)
         }
@@ -42,13 +45,14 @@ extension ServerJoining {
             ways: { _, _ in EcranWays(http: http) },
             store: { KeychainServerStore(service: $0) },
             page: { onCancel, onJoined in
-                AnyView(JoinServerPage(finder: finder, pairing: pairing, log: log, beginningAt: onCancel == nil ? begun : nil,
+                AnyView(JoinServerPage(finder: finder, pairing: pairing, firstStart: firstStart, log: log, beginningAt: onCancel == nil ? begun : nil,
                                        onCancel: onCancel, onJoined: onJoined))
             },
             launched: { _, _ in nil },
             parted: { link, another in
-                guard let server = JoinedServer(link) else { return AnyView(JoinServerPage(finder: finder, pairing: pairing, log: log)) }
-                return AnyView(PartedPage(server: .init(address: server.address, name: server.name), another: another, finder: finder, pairing: pairing, log: log))
+                guard let server = JoinedServer(link) else { return AnyView(JoinServerPage(finder: finder, pairing: pairing, firstStart: firstStart, log: log)) }
+                return AnyView(PartedPage(server: .init(address: server.address, name: server.name), another: another, finder: finder, pairing: pairing, firstStart: firstStart,
+                                          log: log))
             })
     }
 }

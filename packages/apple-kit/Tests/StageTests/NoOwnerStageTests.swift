@@ -50,6 +50,10 @@ struct NoOwnerStageTests {
         let page = try await Self.http.held(to: key).send("GET", first.address, headers: ["Accept": "text/html"], body: nil, timeout: 8)
         let drawn = String(decoding: page.body, as: UTF8.self)
         #expect(page.status == 200 && drawn.contains("Make this server yours") && drawn.contains(word.written))
+        // Its form is answered where the kit says the page is still that
+        // one: the app reads no page, and this test holds the two together.
+        #expect(drawn.contains("action=\"\(EcranFirstStart.formsPath)\""))
+        #expect(first.ownerIsMadeAt == [EcranFirstStart.formsPath])
         #expect(try await way.state(at: address) == .open)
 
         // One device a first start: no other is answered, the word or not.

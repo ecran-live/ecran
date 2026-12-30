@@ -77,3 +77,24 @@ struct Stage {
         case notRead(String)
     }
 }
+
+/// A second server, left at its first start: it has no owner, and the
+/// word it said as it started is handed to the spec by the script that
+/// started it, and said nowhere. A server has one first start: this
+/// stage is for the one test that makes it somebody's.
+struct StageWithNoOwner {
+    /// Where the server listens, as it is typed into the app.
+    let server: String
+    /// The server's word, as it wrote it.
+    let word: String
+
+    init() throws {
+        let environment = ProcessInfo.processInfo.environment
+        guard let server = environment["ECRAN_STAGE_NO_OWNER_SERVER"], let word = environment["ECRAN_STAGE_WORD"],
+              !server.isEmpty, !word.isEmpty else {
+            throw XCTSkip("no stage left at its first start: this spec is run by `pnpm --filter @ecran/ios e2e` (UITests/run.sh), which starts one")
+        }
+        self.server = server
+        self.word = word
+    }
+}

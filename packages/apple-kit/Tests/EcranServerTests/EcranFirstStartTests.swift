@@ -115,6 +115,10 @@ import TestSupport
         let first = way(FirstStartServer(word: word.plain)).page(for: word, of: pages)
         #expect(first.address.absoluteString == "https://192.0.2.10:32726/?word=\(Self.written)")
         #expect(first.name == pages.name && first.heldTo == pages.heldTo && first.store == pages.store)
+        // The page is known again where the server sends its form back.
+        #expect(first.ownerIsMadeAt == ["/claim"] && pages.ownerIsMadeAt == nil)
+        #expect(PagesRule(first).makesTheOwner(at: first.address) && PagesRule(first).makesTheOwner(at: URL(string: "https://192.0.2.10:32726/claim")))
+        #expect(!PagesRule(first).makesTheOwner(at: pages.address))
         #expect(PagesRule(first).way(to: first.address) == .here && PagesRule(first).way(to: pages.address) == .here)
         #expect(PagesRule(first).way(to: URL(string: "http://192.0.2.10:32726/?word=\(Self.written)")) == .nowhere)
     }

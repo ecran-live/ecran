@@ -32,6 +32,14 @@ public final class ServerPagesModel {
     /// How many times the page that shows was asked for again: the view
     /// loads it anew whenever this changes.
     public private(set) var reloads = 0
+    /// What the app says over the page that shows, in its own words: a
+    /// line about a password manager over the page the server's owner is
+    /// made at, where the pages began there. Nil over every other page,
+    /// and for good once another page of the server came.
+    public var saysOverThePage: String? { state == .shown && makesTheOwner ? overTheOwnersPage : nil }
+    /// The pages began where the server's owner is made: the page that
+    /// shows them has a way on to the app from there.
+    public var beganAtTheOwnersMaking: Bool { pages.ownerIsMadeAt != nil }
 
     private let rule: PagesRule
     /// Whether whoever answers shows a key: the system's own check of what
@@ -47,16 +55,24 @@ public final class ServerPagesModel {
     /// An address was turned away since a page last came: the system says
     /// of it that a page failed, and none did.
     private var turnedAway = false
+    private let overTheOwnersPage: String?
+    /// The page that shows is the one the server's owner is made at.
+    private var makesTheOwner = false
+    /// Another page of the server's came since: the owner's making is
+    /// behind, whatever address is shown after.
+    private var wentOn = false
 
-    /// `anotherAnswers`: told that another server answers where this one
+    /// `overTheOwnersPage`: what the app says over the page the server's
+    /// owner is made at, where it says anything. `anotherAnswers`: told that another server answers where this one
     /// did. `openOutside`: hands an address that is no page of the
     /// server's to the system's own browser.
-    public init(pages: ServerPages, phrases: any SettingsPhrases, log: any EventLog,
+    public init(pages: ServerPages, phrases: any SettingsPhrases, overTheOwnersPage: String? = nil, log: any EventLog,
                 shows: @escaping @Sendable (_ key: [UInt8], _ shown: SecTrust) -> Bool,
                 anotherAnswers: @escaping @MainActor () -> Void, openOutside: @escaping @MainActor (URL) -> Void) {
         self.pages = pages
         rule = PagesRule(pages)
         self.phrases = phrases
+        self.overTheOwnersPage = overTheOwnersPage
         self.log = log
         self.shows = shows
         self.anotherAnswers = anotherAnswers
@@ -99,9 +115,14 @@ public final class ServerPagesModel {
         }
     }
 
-    /// A page of the server's is drawn.
-    public func came() {
+    /// A page of the server's is drawn. `address`: the one it was drawn
+    /// from, which says whether the page is still the one the server's
+    /// owner is made at. It is written nowhere: a first page's address
+    /// carries the server's word.
+    public func came(at address: URL?) {
         turnedAway = false
+        makesTheOwner = !wentOn && rule.makesTheOwner(at: address)
+        if !makesTheOwner { wentOn = true }
         state = .shown
     }
 

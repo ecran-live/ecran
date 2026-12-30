@@ -317,6 +317,13 @@ final class Dependencies {
         joining.page(onCancel, onJoined)
     }
 
+    /// What an Apple TV says of a server that has no owner yet, and asks
+    /// it by: `firstStart` says where such a server stands. No word is
+    /// proved here, and no page shown.
+    func firstStartModel(of chosen: FindServerModel.Chosen, by firstStart: any FirstStarting) -> FirstStartModel {
+        FirstStartModel(server: chosen, firstStart: firstStart, log: log, phrases: language.phrasebook)
+    }
+
     /// Whether the server the app is connected to has pages of its own,
     /// which its owner manages it by, and this Apple TV is no guest's. An
     /// Apple TV can show no such page: its settings say where one is

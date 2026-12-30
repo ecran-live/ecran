@@ -50,8 +50,9 @@ struct EcranApp: App {
 
 extension ServerJoining {
     /// An Ecran server: found on the home's network or by its address,
-    /// paired with by a code, and spoken to over the contract. The one
-    /// place that says which server the app speaks to.
+    /// paired with by a code, or made its owner's by its word where it
+    /// has none, and spoken to over the contract. The one place that says
+    /// which server the app speaks to.
     ///
     /// For a run from a terminal or from Xcode, two launch arguments:
     ///
@@ -65,6 +66,7 @@ extension ServerJoining {
         let log = Dependencies.eventLog
         let finder = BonjourFinder(log: log)
         let pairing = EcranPairing(http: http, device: ThisApp.device, log: log)
+        let firstStart = EcranFirstStart(http: http, device: ThisApp.device, log: log)
         // A run apart begins with no server, as it begins with nothing else.
         if UserDefaults.standard.bool(forKey: "forgetServer") || ThisApp.apart != nil {
             KeychainServerStore(service: ThisApp.keychain).save(nil)
@@ -75,12 +77,13 @@ extension ServerJoining {
             ways: { _, _ in EcranWays(http: http) },
             store: { KeychainServerStore(service: $0) },
             page: { onCancel, onJoined in
-                AnyView(JoinServerPage(finder: finder, pairing: pairing, log: log, beginningAt: onCancel == nil ? begun : nil,
+                AnyView(JoinServerPage(finder: finder, pairing: pairing, firstStart: firstStart, log: log, beginningAt: onCancel == nil ? begun : nil,
                                        onCancel: onCancel, onJoined: onJoined))
             },
             parted: { link, another in
-                guard let server = JoinedServer(link) else { return AnyView(JoinServerPage(finder: finder, pairing: pairing, log: log)) }
-                return AnyView(PartedPage(server: .init(address: server.address, name: server.name), another: another, finder: finder, pairing: pairing, log: log))
+                guard let server = JoinedServer(link) else { return AnyView(JoinServerPage(finder: finder, pairing: pairing, firstStart: firstStart, log: log)) }
+                return AnyView(PartedPage(server: .init(address: server.address, name: server.name), another: another, finder: finder, pairing: pairing, firstStart: firstStart,
+                                          log: log))
             })
     }
 }

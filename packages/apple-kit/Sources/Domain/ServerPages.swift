@@ -27,12 +27,18 @@ public struct ServerPages: Equatable, Sendable {
     /// one store for all, the sign-in of one server would be sent to the
     /// next one paired at the same address.
     public let store: UUID
+    /// Where the page that shows is the one the server's owner is made
+    /// at, the first page's own address aside: the paths at which the
+    /// server answers that page's form when it sends it back. Nil where
+    /// the first page is any other.
+    public let ownerIsMadeAt: [String]?
 
-    public init(name: String, address: URL, heldTo: [UInt8]?, store: UUID) {
+    public init(name: String, address: URL, heldTo: [UInt8]?, store: UUID, ownerIsMadeAt: [String]? = nil) {
         self.name = name
         self.address = address
         self.heldTo = heldTo
         self.store = store
+        self.ownerIsMadeAt = ownerIsMadeAt
     }
 }
 
@@ -85,6 +91,17 @@ public struct PagesRule: Equatable, Sendable {
     public func answerer(shows: (_ key: [UInt8]) -> Bool) -> Answerer {
         guard let key = pages.heldTo else { return .theSystems }
         return shows(key) ? .theServer : .another
+    }
+
+    /// Whether the page at an address is the one the server's owner is
+    /// made at: the first page as it was handed over, or that page sent
+    /// back by the server. It is told by the address alone, since nothing
+    /// in a page is read; false for every page where the first is any
+    /// other.
+    public func makesTheOwner(at shown: URL?) -> Bool {
+        guard let paths = pages.ownerIsMadeAt, let shown, way(to: shown) == .here else { return false }
+        if shown.path == pages.address.path, shown.query == pages.address.query { return true }
+        return shown.query == nil && paths.contains(shown.path)
     }
 
     /// Of the stores this device keeps, those that are no longer a server's

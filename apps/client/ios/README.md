@@ -488,6 +488,44 @@ and the pages laid out for a phone. **The page itself was seen by
 nobody**: its part of the spec is written and was not run, on an
 iPhone or an iPad, and nobody typed a password into it.
 
+## A server with no owner
+
+A server that was just installed has no owner, and says a long word
+once as it starts. **The app makes it its owner's with nothing in the
+clear**, as the Mac's app does, whose README has the whole of it ("A
+server with no owner"); in short, and what is this app's own:
+
+- **A server is asked whether it has an owner once it is tapped**, and
+  one that has none has the word's page in the code's place
+  (`FirstStartPage`, over the kit's `FirstStartModel`): a field for
+  the word, "Continue", dimmed until a whole word stands, iOS's own
+  "Paste", and "Choose another server".
+- **"Paste" is iOS's own button** (SwiftUI's `PasteButton`): the app
+  is handed what is pasted on that press, and iOS asks nothing. The
+  clipboard is read at no other moment.
+- **The word is proved, never sent**; the proof that holds pairs the
+  device, and what is kept of the server is kept at once
+  (`Dependencies.began`).
+- **The server's own page, where its owner is made, comes over the
+  library** (`RootView`, the cover of "The server's own pages"), the
+  word in its field, over TLS held to the server's key. The password
+  is typed into the server's page, and the app reads none of it.
+  "Done" is the library. Where the settings were the way to that
+  server ("Use another server"), they are closed first: iOS shows one
+  thing over a page at a time.
+- **Over that page the app says one line of its own**: that the
+  password manager is behind the key over the keyboard. Nothing offers
+  a password by itself in a page an app shows, at a home's address.
+  The line is gone for good once another page of the server's came.
+
+**What was run, and what was not.** The kit's way is run against a
+server left at its first start, by the package's tests. **The page and
+the cover after it were seen by nobody**, on an iPhone or an iPad:
+their part of the spec is written and was not run, and no hand typed
+or pasted a word into the app. That a key over the keyboard leads to
+passwords was seen in a simulator, with no manager behind it; what a
+manager shows there, and whether it offers to save, was seen by nobody.
+
 ## What the app may do on a device
 
 - **The local network**: it looks for `_ecran._tcp` there, and speaks
@@ -505,7 +543,9 @@ iPhone or an iPad, and nobody typed a password into it.
   system's web view in the app's own container, a store a server. The
   owner's password is kept nowhere.
 - **The clipboard, to write**: the pairing's code, when its button is
-  tapped. Nothing is read from it.
+  tapped. **And to read, on one press**: what is pasted into the field
+  of a server's word, by iOS's own paste button ("A server with no
+  owner", above). Nothing is read from it at any other moment.
 - **The screen kept awake** while a film plays, and no longer.
 - **"Now Playing"**: iOS is told what plays, where it is and how long,
   and the app hears a headset's button for it, while it is in front.
@@ -678,6 +718,24 @@ not find finished.
    overview comes; "Done" leaves for the settings, and the pages opened
    again come with no sign-in.
 
+`FirstStartTests.swift`, a server with no owner, against a second
+stage that the script leaves at its first start, whose word it hands
+to the spec and says nowhere (**written, and run by nobody**):
+
+1. the stage's address is typed, and "Make this server yours" comes in
+   the code's place, "Continue" dimmed;
+2. a part of a word leaves it dimmed; a whole word that is not the
+   server's is answered with one sentence, and the page stays;
+3. the server's own word brings the server's page over the app, where
+   its owner is made, the app's line about a password manager over it;
+4. a password made up for the run, typed twice into the server's page,
+   makes the owner: the overview comes, and the app's line is gone;
+5. "Done" is the library.
+
+No picture is kept while the server's word shows; Xcode's own
+recording of a test that failed would show it, the word of a stage
+that ends with the run. iOS's "Paste" is pressed by nothing there.
+
 `WidthsTests.swift`, the library at the sizes a place is made (named
 to run after the classes above, as `WithAKeyboardTests` is):
 
@@ -720,8 +778,9 @@ apps/client/ios/UITests/run.sh -only-testing:Ecran-iOSUITests/GroundTests/testFr
 
 `UITests/run.sh` starts the server's stage on the Mac
 (`apps/server/core/cmd/ecran-stage`: the real server and the stand-in
-plugin, the owner made, a code typed for whoever asks) and then the
-spec, and ends the stage whatever the spec found. **It takes nothing of
+plugin, the owner made, a code typed for whoever asks), a second one
+left at its first start, and then the spec, and ends both whatever the
+spec found. **It takes nothing of
 the Mac's screen, pointer or keyboard**: the simulator needs no window.
 The spec asks the stage over a plain socket (`Stage`): iOS lets no app
 load an `http://` address that has not said it may, and the program

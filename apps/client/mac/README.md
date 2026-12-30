@@ -447,6 +447,84 @@ host where the two shared a store. **The window itself was seen by
 nobody**: its part of the spec is written and was not run, and nobody
 typed a password into it or clicked a link that leads elsewhere.
 
+## A server with no owner
+
+A server that was just installed has no owner, and says a long word
+once as it starts. Typed at the server's page in a browser on another
+machine, that word and the new password cross the home's network
+readable. **From the app neither does**
+([first-start.md](../../../docs/spec/first-start.md), "From an app").
+
+- **A server is asked whether it has an owner once it is clicked, and
+  never before** (`FindServerModel`, by the kit's `FirstStarting`): the
+  list marks no server as new, and no server on the network is asked
+  anything until somebody chose it. One that says nothing of it is
+  paired by a code, as ever.
+- **The word's page stands in the code's place** (`FirstStartPage`,
+  over the kit's `FirstStartModel`): "Make this server yours", a field
+  for the word, the system's own "Paste", "Continue" and "Choose
+  another server". The word is taken in either case, with or without
+  its dashes. **"Continue" is dimmed until a whole word stands**: a
+  slip of the hand is caught by the app, and costs none of the
+  server's ten tries; a whole word that is wrong costs one.
+- **The word is proved, never sent** (`EcranFirstStart`): the pairing's
+  proof, over what the server kept of the word. What answers and does
+  not prove that it holds the word is sent nothing more, and the page
+  says one sentence for a wrong word and for something that answered
+  in the server's place, since the two cannot be told apart. A server
+  that takes no word any more says so, and is asked again every few
+  seconds: started again, it takes a word again; made somebody's
+  elsewhere, its code is shown.
+- **A proof that holds has paired this Mac, the server's first device,
+  and what is kept of the server is kept at once**
+  (`Dependencies.began`), before any page of the server's is shown: a
+  server pairs one device by its word, and an app that was quit before
+  the password was chosen would otherwise have lost it. The library
+  opens, empty.
+- **The owner is made at the server's own page, in the window of its
+  pages** ("The server's own pages", above), which opens by itself at
+  that page, over TLS held to the key the proof handed over, the word
+  in the page's field. The password is typed into the server's page:
+  **the app reads none of it.** "Done" in that window's bar closes it
+  for the library.
+- **The word goes from the field into the proof and into the one
+  address that page is opened at, and into nothing that is kept**: no
+  preference, no line of the log, no Keychain item. The field is
+  emptied once the word was proved; the address is handed once to
+  the window that shows that page (`Dependencies.serverPagesModel`),
+  and is in nothing that outlasts it. The server's pages ask that
+  nothing of them is stored (`Cache-Control: no-store`); what the web
+  view's store holds on the disk after a first start was looked at by
+  nobody.
+- **Over that page the app says one line of its own, about a password
+  manager** (`ServerPagesModel.saysOverThePage`): that a password is
+  made in the manager and pasted into both fields, since nothing
+  offers one in that window. To macOS a page an app shows is no
+  browser's: a manager is offered such a page by itself only for a
+  domain the app has proved its own, which a home's address cannot be.
+  The line is told by the page's address alone, since the app reads no
+  page (`PagesRule.makesTheOwner`): it stands over the first page and
+  over that page sent back with a slip, and is gone for good once
+  another page of the server's came.
+- **"Paste" is the system's own button** (SwiftUI's `PasteButton`): the
+  app is handed what is pasted on that press, and reads the clipboard
+  at no other moment, so macOS asks nothing about it. Its word is the
+  system's, in the system's language, whatever the app speaks.
+
+**A first start that is left before the password** leaves this Mac
+paired with a server that has no owner. "Manage this server…" then
+opens the server's first page with an empty field: the word is typed
+there by hand, since the app kept none, and the app's line about a
+password manager is not over it.
+
+**What was run, and what was not.** The kit's way from a word to a
+paired device and to the server's page is run against a server left at
+its first start, by the package's tests (`NoOwnerStageTests`), with
+another word, the server's own, and a second device after it. **The
+page and the window after it were seen by nobody**: their part of the
+spec is written and was not run, no hand typed or pasted a word into
+the app, and no password was chosen through it.
+
 ## What the app may do on a Mac
 
 It runs in Apple's sandbox from its first build
@@ -476,6 +554,10 @@ An entitlement is added with what it is for.
 - **The owner's sign-in at the server's own pages** is kept by the
   system's web view in the app's container, a store a server ("The
   server's own pages", above). The owner's password is kept nowhere.
+- **The clipboard, to read, on one press**: what is pasted into the
+  field of a server's word, by the system's own paste button ("A
+  server with no owner", above). Nothing is read from it at any other
+  moment, and nothing is written to it.
 - **What it can fetch again** (the catalogue's answers, pictures, the
   file of a play, its log) is in its container's caches. A play's file
   is the downloader's, as on the Apple TV: mpv reads it from there and
@@ -781,7 +863,28 @@ stage made up for its owner at that start:
 3. the window is closed and opened again: the overview comes with no
    sign-in.
 
-**That eleventh and the twelfth were written and run by nobody**, and
+And of a server with no owner, in a class of its own
+(`UITests/FirstStartTests.swift`), against a second stage that the
+script leaves at its first start, whose word it hands to the spec and
+says nowhere:
+
+1. the stage's address is typed, and "Make this server yours" comes in
+   the code's place, "Continue" dimmed;
+2. a part of a word leaves it dimmed; a whole word that is not the
+   server's is answered with one sentence, and the page stays;
+3. the server's own word opens the window of the server's pages at the
+   page where its owner is made, the word in its field, the app's line
+   about a password manager over it, and the library under it;
+4. a password made up for the run, typed twice into the server's page,
+   makes the owner: the overview comes, and the app's line is gone;
+5. "Done" closes the window for the library.
+
+**No picture is kept while the server's word shows**, in the app's
+field or in the server's page. Xcode's own recording of a test that
+failed would show it: the word of a stage that ends with the run.
+
+**That eleventh, the twelfth and the class of a server with no owner
+were written and run by nobody**, and
 neither was the line of the sixth that holds the settings to TMDB's
 logo. What they say was held without a screen: the kit's ways to a
 server against the stage (its own pages among them, over a connection

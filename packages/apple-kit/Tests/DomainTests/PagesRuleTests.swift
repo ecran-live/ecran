@@ -63,6 +63,30 @@ import Testing
         #expect(!asked)
     }
 
+    /// Pages that begin where the server's owner is made: the first page
+    /// with what its address carries, and that page sent back at the path
+    /// its form is answered at. The page the server opens with once it has
+    /// its owner is at the same path with nothing after it, and is another.
+    @Test func thePageTheOwnerIsMadeAtIsToldByItsAddress() {
+        let first = URL(string: "https://192.0.2.10:32726/?word=ABCD-EFGH")!
+        let begun = PagesRule(ServerPages(name: "Ecran", address: first, heldTo: [1, 2, 3], store: Self.store, ownerIsMadeAt: ["/claim"]))
+        #expect(begun.makesTheOwner(at: first))
+        #expect(begun.makesTheOwner(at: URL(string: "https://192.0.2.10:32726/claim")))
+        for another in ["https://192.0.2.10:32726/", "https://192.0.2.10:32726/?word=ABCD-EFGJ", "https://192.0.2.10:32726/devices",
+                        "https://192.0.2.10:32726/claim?word=ABCD-EFGH", "https://192.0.2.10:32726/claim/more",
+                        "http://192.0.2.10:32726/?word=ABCD-EFGH", "https://192.0.2.11:32726/?word=ABCD-EFGH", "https://www.example.com/claim"] {
+            #expect(!begun.makesTheOwner(at: URL(string: another)), "\(another)")
+        }
+        #expect(!begun.makesTheOwner(at: nil))
+    }
+
+    /// Pages that begin anywhere else say of no page that the owner is
+    /// made at it: what a page is, is read nowhere.
+    @Test func pagesThatBeginElsewhereHaveNoSuchPage() {
+        #expect(!atHome.makesTheOwner(at: URL(string: "https://192.0.2.10:32726/")))
+        #expect(!atHome.makesTheOwner(at: URL(string: "https://192.0.2.10:32726/claim")))
+    }
+
     @Test func theStoresOfServersThisDeviceIsPairedWithNoLongerAreLeft() {
         let other = UUID(), third = UUID()
         #expect(PagesRule.left(of: [Self.store, other, third], besides: Self.store) == [other, third])

@@ -33,7 +33,6 @@ struct RomanianSetup: SetupPhrases {
     let makeThisServerYours = "Fă acest server al tău"
     let typeTheServersWord = "Acest server nu are încă un proprietar. Scrie cuvântul pe care l-a spus la pornire: opt grupuri de câte patru litere și cifre, la sfârșitul instalării sau în jurnalul lui."
     let theServersWord = "Cuvântul serverului"
-    let paste = "Lipește"
     let continueWithTheWord = "Continuă"
     let notTheServersWord = "Acesta nu este cuvântul serverului sau altcineva a răspuns în locul lui. Nu s-a mai trimis nimic."
     let takesNoWordNow = "Serverul nu mai primește niciun cuvânt acum. Pornește-l din nou pentru unul nou."

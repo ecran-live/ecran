@@ -40,6 +40,9 @@ final class Dependencies {
     /// are kept on this device.
     private let catalogueTogether: CatalogueTogether
     private let serverPictures: ServerPictures
+    /// The pages a first start from this Mac left to show, until the
+    /// window of the server's pages takes them (`serverPagesModel`).
+    @ObservationIgnored private var pagesToBeginAt: ServerPages?
     private let log: any EventLog
     /// On stderr for whoever started the app there, and in a file in the
     /// app's caches for afterwards. One for the app: the ways that join
@@ -274,13 +277,38 @@ final class Dependencies {
         return server.pages(on: link)
     }
 
+    /// The page of a server that has no owner yet, where its word is
+    /// typed: `firstStart` is how such a server is made somebody's.
+    func firstStartModel(of chosen: FindServerModel.Chosen, by firstStart: any FirstStarting) -> FirstStartModel {
+        let server = server
+        return FirstStartModel(server: chosen, firstStart: firstStart, pages: { server.pages(on: $0) }, log: log, phrases: language.phrasebook)
+    }
+
+    /// A word that was proved has paired this Mac, the server's first
+    /// device. **What is kept of the server is kept at once**: a server
+    /// pairs one device by its word, and an app that ended before the
+    /// password was chosen would have lost it. Its pages then begin where
+    /// its owner is made.
+    func began(_ joined: FirstStartModel.Joined) {
+        pagesToBeginAt = joined.pages
+        session.connect(joined.link)
+    }
+
     /// The page of the server's own pages; nil where there is no way to
     /// them. `openOutside` hands an address that is no page of the
     /// server's to the system's own browser.
+    ///
+    /// The pages a first start left begin where the server's owner is
+    /// made, once: the first page's address carries the server's word,
+    /// and is handed to the one page that shows it and held nowhere after.
     func serverPagesModel(openOutside: @escaping @MainActor (URL) -> Void) -> ServerPagesModel? {
-        guard let link = session.link, let pages = managedServer else { return nil }
+        let begun = pagesToBeginAt
+        pagesToBeginAt = nil
+        guard let link = session.link, let managed = managedServer else { return nil }
+        let pages = begun.flatMap { $0.store == managed.store ? $0 : nil } ?? managed
         let session = session
-        return ServerPagesModel(pages: pages, phrases: language.phrasebook.settings, log: log,
+        return ServerPagesModel(pages: pages, phrases: language.phrasebook.settings,
+                                overTheOwnersPage: language.phrasebook.setup.passwordManagersWay, log: log,
                                 shows: { key, shown in HeldKey(key)?.isShown(by: shown) ?? false },
                                 anotherAnswers: { session.anotherAnswers(on: link) }, openOutside: openOutside)
     }

@@ -920,6 +920,24 @@ a number is what it is. Until each has a change of its own:
   (`ServerPagesWeb`, which decides nothing). **A guest's device has no
   way in, and an Apple TV says one sentence in the button's place.** A
   run apart takes no store away.
+- **A server that says it has no owner has the page of its word in the
+  code's place** (`FirstStartPage`, over the kit's `FirstStartModel`;
+  each README's "A server with no owner"): asked once it is chosen and
+  never before, the word proved and never sent (`EcranFirstStart`).
+  **A proof that holds has paired the device, and the link is kept at
+  once** (each root's `began`), before the server's page is shown: a
+  server pairs one device by its word. **The owner is made at the
+  server's own page, shown as its pages are, and the app reads no
+  password**; the word goes from the field into the proof and into the
+  one address that page is opened at, handed on once and kept nowhere,
+  in no line of a log. **The app's own line about a password manager
+  stands over that page alone, told by the page's address**
+  (`PagesRule.makesTheOwner`, `ServerPagesModel.saysOverThePage`): the
+  app reads no page. **"Paste" there is the system's own button**
+  (`PasteButton`): the clipboard is read on that press and at no other
+  moment. **An Apple TV shows no page and makes no owner**: it says one
+  sentence (`NoOwnerPage`), asks again by itself, and shows the code
+  once there is an owner.
 - **The sound's level is the Mac's player's own** (`Sound`, kept by a
   `SoundStore` for the app): the player's model is handed where it is
   kept only on a device whose app has a say in the sound, and has no
@@ -1100,7 +1118,8 @@ built yet"), and of its own:
 - **On these devices the server's page opens over the app**, so the
   pairing's page copies the code (`CodeCopy`): on that device alone,
   never handed to the person's other devices, gone after five minutes.
-  Nothing is read from the clipboard, and nothing else is written to it.
+  Nothing else is written to the clipboard, and it is read on one
+  press alone: the system's own "Paste" at the page of a server's word.
 - **The device's name is iOS's own word for it** ("iPhone", "iPad"):
   the app asks Apple for no grant, so it is handed no name of its
   owner's.
@@ -1174,7 +1193,7 @@ built yet"), and of its own:
 | The owner's cookie | `__Host-ecran` over HTTPS, `ecran` over plain HTTP |
 | A device's credential | `<id>.<secret>`, in the header `Authorization: Bearer …`; never in an address |
 | A pairing's code | eight digits, shown `1234 5678` |
-| A first start from an app | how a server with no owner is made somebody's from an app that can show a page: the word typed there, proved with the pairing's proof over what the server kept of it, the app paired as the server's first device, and the first start's own page opened in the app. In the contract `GET /v1/first-start` (the kind `first-start`: its one member `state` says `open`, `closed` or `owned`), `POST /v1/first-start` and `POST /v1/first-start/proof`, which carry the pairing's own kinds (`pairing-ask`, `pairing-answer`, `pairing-proof`, `pairing-done`); answered at home alone. Its vector `first-start.json`. In Swift `FirstStarting` (the way), `EcranFirstStart` (its adapter), `FirstStartModel` (the page) |
+| A first start from an app | how a server with no owner is made somebody's from an app that can show a page: the word typed there, proved with the pairing's proof over what the server kept of it, the app paired as the server's first device, and the first start's own page opened in the app. In the contract `GET /v1/first-start` (the kind `first-start`: its one member `state` says `open`, `closed` or `owned`), `POST /v1/first-start` and `POST /v1/first-start/proof`, which carry the pairing's own kinds (`pairing-ask`, `pairing-answer`, `pairing-proof`, `pairing-done`); answered at home alone. Its vector `first-start.json`. In Swift `FirstStarting` (the way), `EcranFirstStart` (its adapter), `FirstStartModel` (the page's model); in the apps for a Mac and for iPhone and iPad `FirstStartPage` (the word's page), and on an Apple TV `NoOwnerPage` (the one sentence); where the page that shows is the one the owner is made at, `ServerPages.ownerIsMadeAt` and `PagesRule.makesTheOwner` |
 | The user name a password manager saves the owner's sign-in under | `owner`: a field the pages carry beside a password that is chosen or asked at the sign-in, and the server reads nowhere |
 | A guest | somebody the owner lets in, until a last day; their device is a guest's device |
 | A guest's link | `https://<a name of the server's>/invite/<secret>`; a page, no part of the contract |

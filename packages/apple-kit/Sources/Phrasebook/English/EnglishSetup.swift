@@ -32,7 +32,6 @@ struct EnglishSetup: SetupPhrases {
     let makeThisServerYours = "Make this server yours"
     let typeTheServersWord = "This server has no owner yet. Type the word it said when it started: eight groups of four letters and digits, at the end of its install or in its log."
     let theServersWord = "The server's word"
-    let paste = "Paste"
     let continueWithTheWord = "Continue"
     let notTheServersWord = "That is not this server's word, or something else answered in its place. Nothing more was sent."
     let takesNoWordNow = "This server takes no word now. Start it again for a new one."

@@ -1,8 +1,10 @@
 #!/bin/sh
 # Runs the end-to-end spec of the app for iPhone and iPad: starts a stage
 # (`stage.sh`: the real server and the stand-in plugin on this Mac alone,
-# the server's owner made), runs the spec against it in a simulator, and
-# ends it, whatever the spec found.
+# the server's owner made) and a second left at its first start, runs
+# the spec against them in a simulator, and ends them, whatever the spec
+# found. The second's word goes from the stage to the spec, and is said
+# nowhere.
 #
 #     apps/client/ios/UITests/run.sh [arguments for xcodebuild, as -only-testing:…]
 #
@@ -18,11 +20,22 @@
 set -eu
 
 here=$(cd "$(dirname "$0")/.." && pwd)
+
+# Two stages: one left at its first start, for the part of the spec that
+# makes a server with no owner its owner's, and the one every other part
+# is driven against. Each start of `stage.sh` says how its own stage is
+# ended; here both are, whatever the spec found.
+ECRAN_STAGE_NO_OWNER=1
 . "$here/UITests/stage.sh"
+new_stage=$stage new_work=$work new_server=$stage_server new_word=$stage_word
+ECRAN_STAGE_NO_OWNER=
+. "$here/UITests/stage.sh"
+trap 'kill "$stage" "$new_stage" 2>/dev/null || true; wait "$stage" "$new_stage" 2>/dev/null || true; rm -rf "$work" "$new_work"' EXIT INT TERM
 
 # xcodebuild hands what begins with TEST_RUNNER_ to the spec, without it.
 TEST_RUNNER_ECRAN_STAGE_SERVER=$stage_server TEST_RUNNER_ECRAN_STAGE_CONTROL=$stage_control \
     TEST_RUNNER_ECRAN_STAGE_PASSWORD=$stage_password \
+    TEST_RUNNER_ECRAN_STAGE_NO_OWNER_SERVER=$new_server TEST_RUNNER_ECRAN_STAGE_WORD=$new_word \
     xcodebuild -project "$here/Ecran.xcodeproj" -scheme Ecran-iOS \
     -destination "${ECRAN_SIMULATOR:-platform=iOS Simulator,name=iPhone 16,OS=18.6}" \
     -derivedDataPath "$here/build/DerivedData" test "$@"

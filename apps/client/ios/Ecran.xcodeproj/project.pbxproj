@@ -96,8 +96,10 @@
 		EDE339583CF606BC16CDFF71 /* ProfilePicture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D976F5C859C5A162FC489AC /* ProfilePicture.swift */; };
 		EFD5B65B246B2F38CE6034A9 /* EcranApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 113141B57D8C920840F17FEE /* EcranApp.swift */; };
 		F03CD6A5D134412184E6BD94 /* OnTheScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 183F5F2F862884E13C2AC0BA /* OnTheScreen.swift */; };
+		F164A66F3C5C2EEF8BD07B28 /* FirstStartTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B885C20862FEA1FAE573ECED /* FirstStartTests.swift */; };
 		F1DAF8AA27B62A1CA8B0C864 /* PartedPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70D33E2D6D26A027E8654D0A /* PartedPage.swift */; };
 		FC023585D8811248EC6753DD /* RowScroller.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB39DA3F2A85EACBF9135E1F /* RowScroller.swift */; };
+		FDE32A57196336AB5F8EE2C2 /* FirstStartPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE4CB9D3C034405714FBB717 /* FirstStartPage.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -186,6 +188,7 @@
 		B30665671F13326970C46877 /* Layout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Layout.swift; sourceTree = "<group>"; };
 		B44C42D58486D8D221734C5D /* SceneOverLine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneOverLine.swift; sourceTree = "<group>"; };
 		B707DDCC29A62B1070C17DC2 /* JumpMarkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JumpMarkView.swift; sourceTree = "<group>"; };
+		B885C20862FEA1FAE573ECED /* FirstStartTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirstStartTests.swift; sourceTree = "<group>"; };
 		BE4B8DE659754EC144B808A8 /* OutlineText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutlineText.swift; sourceTree = "<group>"; };
 		C42BE68E1E5BB1E4ADDF7A26 /* FindServerPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FindServerPage.swift; sourceTree = "<group>"; };
 		C909BABDF2E65FF70830EB0C /* ServerPagesWeb.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerPagesWeb.swift; sourceTree = "<group>"; };
@@ -204,6 +207,7 @@
 		EB39DA3F2A85EACBF9135E1F /* RowScroller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RowScroller.swift; sourceTree = "<group>"; };
 		EE14A3CC5494EBCA89CFD1FB /* ServerPagesCover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerPagesCover.swift; sourceTree = "<group>"; };
 		F73CD3602809BA4243F48671 /* PlayerPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerPage.swift; sourceTree = "<group>"; };
+		FE4CB9D3C034405714FBB717 /* FirstStartPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirstStartPage.swift; sourceTree = "<group>"; };
 		FEB9448DDAD2C917BC82D57B /* PosterTile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PosterTile.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -342,6 +346,7 @@
 			children = (
 				78AACF71861F5FC2883868C8 /* CodeCopy.swift */,
 				C42BE68E1E5BB1E4ADDF7A26 /* FindServerPage.swift */,
+				FE4CB9D3C034405714FBB717 /* FirstStartPage.swift */,
 				46326F00D9A6CC2C4530117D /* JoinServerPage.swift */,
 				796CF01B4E8B0202391CE137 /* PairPage.swift */,
 				70D33E2D6D26A027E8654D0A /* PartedPage.swift */,
@@ -421,6 +426,7 @@
 		A97400656491A3ED8E147940 /* UITests */ = {
 			isa = PBXGroup;
 			children = (
+				B885C20862FEA1FAE573ECED /* FirstStartTests.swift */,
 				42B6866BBF71EA617E30107D /* GroundTests.swift */,
 				3D5CC15B88307C946045CC9F /* PlayTests.swift */,
 				A459EAE895FA0A4D9EB98099 /* Stage.swift */,
@@ -644,6 +650,7 @@
 				C546C643B1F7CCE2614CD259 /* EcranCommands.swift in Sources */,
 				CF25322806D2C83C2ACEB710 /* EpisodeList.swift in Sources */,
 				AC7EBB4807712E736B8B20C0 /* FindServerPage.swift in Sources */,
+				FDE32A57196336AB5F8EE2C2 /* FirstStartPage.swift in Sources */,
 				0FBA28F006ADACC81D321A26 /* Hero.swift in Sources */,
 				3A97DBE7221A3E72F160A84C /* HistoryPage.swift in Sources */,
 				8EA7B06F23A886152E8AAF3C /* HomeHead.swift in Sources */,
@@ -716,6 +723,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F164A66F3C5C2EEF8BD07B28 /* FirstStartTests.swift in Sources */,
 				4A0418BFDD2720198A472C7D /* GroundTests.swift in Sources */,
 				A099DF757880C8F70A8353AD /* PlayTests.swift in Sources */,
 				AF1C9C6514FA8E1F0A98671B /* Stage.swift in Sources */,

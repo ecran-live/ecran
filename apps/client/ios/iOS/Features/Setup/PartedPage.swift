@@ -13,12 +13,13 @@ struct PartedPage: View {
     var another = false
     let finder: any ServerFinding
     let pairing: any ServerPairing
+    let firstStart: (any FirstStarting)?
     let log: any EventLog
     @State private var pairsAgain = false
 
     var body: some View {
         if pairsAgain {
-            JoinServerPage(finder: finder, pairing: pairing, log: log, beginningAt: server)
+            JoinServerPage(finder: finder, pairing: pairing, firstStart: firstStart, log: log, beginningAt: server)
         } else {
             VStack(spacing: 16) {
                 BrandMark()

@@ -93,8 +93,12 @@ public struct EcranFirstStart: FirstStarting {
         parts.path = "/"
         parts.queryItems = [URLQueryItem(name: "word", value: word.written)]
         guard let first = parts.url else { return pages }
-        return ServerPages(name: pages.name, address: first, heldTo: pages.heldTo, store: pages.store)
+        return ServerPages(name: pages.name, address: first, heldTo: pages.heldTo, store: pages.store, ownerIsMadeAt: [Self.formsPath])
     }
+
+    /// Where the server answers the form of the page its owner is made
+    /// at: sent back with a slip, the page that shows is still that one.
+    static let formsPath = "/claim"
 
     /// One step, sent as it is until it is answered or refused. What the
     /// server refuses in the contract's words is its answer: it takes no

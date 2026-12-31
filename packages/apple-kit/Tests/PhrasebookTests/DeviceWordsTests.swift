@@ -313,6 +313,26 @@ import Testing
         }
     }
 
+    /// At an address of the home's the page names the ways to the server's
+    /// pages: the settings' button by its very words, and no address, which
+    /// the page's model says after the last of them.
+    @Test func atHomeTheWaysToTheServersPagesAreSaidTheSameOnEveryDevice() {
+        for device in Device.allCases {
+            for book in [Phrasebook.of(.english, on: device), Phrasebook.of(.romanian, on: device)] {
+                #expect(book.setup.thePagesOpenInEcran.contains(book.settings.manageThisServer))
+                #expect(book.setup.typeThisCodeAtThePages.contains("Devices") && book.setup.typeThisCodeAtThePages.contains("Pair a device"))
+                for sentence in [book.setup.typeThisCodeAtThePages, book.setup.thePagesOpenInEcran, book.setup.orOnTheServersOwnMachine] {
+                    #expect(!sentence.isEmpty && !sentence.contains("http") && !sentence.contains("localhost"))
+                }
+            }
+            let english = Phrasebook.of(.english, on: device), romanian = Phrasebook.of(.romanian, on: device)
+            #expect(english.setup.typeThisCodeAtThePages == "Type this code at the server's pages, under Devices, then Pair a device")
+            #expect(english.setup.orOnTheServersOwnMachine == "Or in a browser on the server's own machine, at")
+            #expect(romanian.setup.orOnTheServersOwnMachine == "Sau într-un browser pe calculatorul serverului, la")
+            #expect(romanian.setup.thePagesOpenInEcran != english.setup.thePagesOpenInEcran)
+        }
+    }
+
     @Test func noSentenceOfWhatAHandDoesIsEmptyOrLeftInEnglish() {
         for device in Device.allCases {
             let english = Phrasebook.of(.english, on: device), romanian = Phrasebook.of(.romanian, on: device)

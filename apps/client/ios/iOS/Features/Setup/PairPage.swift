@@ -3,10 +3,14 @@ import Phrasebook
 import Presentation
 import SwiftUI
 
-/// The code that pairs this device, and where to type it. The server's
-/// page opens in the browser, over this one: the page has a button that
-/// copies the code for a paste there, and one that opens the server's
-/// page. The code is typed or pasted there by a hand, and never sent.
+/// The code that pairs this device, and where to type it, as the kit says
+/// (`CodePlace`). At a name with a certificate the server's page opens in
+/// the browser, over this one: the page has a button that copies the code
+/// for a paste there, and one that opens the server's page. At an address
+/// of the home's no browser on this device is shown a page of the
+/// server's: the page says the ways to them, the code is typed on another
+/// device, and neither button is there. The code is typed or pasted by a
+/// hand, and never sent.
 struct PairPage: View {
     @Environment(\.phrases) private var phrases
     @Environment(\.openURL) private var openURL
@@ -28,39 +32,52 @@ struct PairPage: View {
                 Text(phrases.setup.pairThisDevice)
                     .font(.title2.weight(.bold))
                     .padding(.bottom, 8)
-                Text(phrases.setup.onAPhoneOrComputerOpen)
-                    .foregroundStyle(.secondary)
-                Text(model.opens)
-                    .font(.body.weight(.semibold))
-                    .multilineTextAlignment(.center)
-                    .textSelection(.enabled)
-                    .accessibilityIdentifier("pair.address")
-                Text(phrases.setup.thenTypeThisCode)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.top, 6)
-                Text(model.code ?? " ")
-                    .font(.system(size: 44, weight: .heavy, design: .monospaced))
-                    .minimumScaleFactor(0.6)
-                    .lineLimit(1)
-                    .accessibilityIdentifier("pair.code")
+                if let opens = model.place.opens {
+                    Text(phrases.setup.onAPhoneOrComputerOpen)
+                        .foregroundStyle(.secondary)
+                    address(opens)
+                    Text(phrases.setup.thenTypeThisCode)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .padding(.top, 6)
+                    code
+                } else {
+                    Text(phrases.setup.typeThisCodeAtThePages)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                    code
+                    Text(phrases.setup.thePagesOpenInEcran)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .accessibilityIdentifier("pair.in-ecran")
+                    if let onItsMachine = model.place.onItsMachine {
+                        Text(phrases.setup.orOnTheServersOwnMachine)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                            .padding(.top, 4)
+                        address(onItsMachine)
+                            .padding(.bottom, 6)
+                    }
+                }
                 Text(phrases.setup.ifYouWereInvited)
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                 VStack(spacing: 10) {
-                    // First, since the page it is pasted at covers this one.
-                    Button { copy() } label: {
-                        Label(copied != nil && copied == model.code ? phrases.setup.codeCopied : phrases.setup.copyTheCode,
-                              systemImage: copied != nil && copied == model.code ? "checkmark" : "doc.on.doc")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(.white)
-                    .foregroundStyle(.black)
-                    .disabled(model.code == nil)
-                    .accessibilityIdentifier("pair.copy")
-                    if let page = model.picture {
+                    // Only where the server's page opens on this device:
+                    // the copy is for a paste there, and stays here alone.
+                    if let page = model.place.opensHere {
+                        // First, since the page it is pasted at covers this one.
+                        Button { copy() } label: {
+                            Label(copied != nil && copied == model.code ? phrases.setup.codeCopied : phrases.setup.copyTheCode,
+                                  systemImage: copied != nil && copied == model.code ? "checkmark" : "doc.on.doc")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(.white)
+                        .foregroundStyle(.black)
+                        .disabled(model.code == nil)
+                        .accessibilityIdentifier("pair.copy")
                         Button { openURL(page) } label: {
                             Text(phrases.setup.openTheServersPage).frame(maxWidth: .infinity)
                         }
@@ -94,6 +111,22 @@ struct PairPage: View {
         .scrollBounceBehavior(.basedOnSize)
         .background(Brand.ground.ignoresSafeArea())
         .task { if let link = await model.run() { onJoined(link) } }
+    }
+
+    private var code: some View {
+        Text(model.code ?? " ")
+            .font(.system(size: 44, weight: .heavy, design: .monospaced))
+            .minimumScaleFactor(0.6)
+            .lineLimit(1)
+            .accessibilityIdentifier("pair.code")
+    }
+
+    private func address(_ words: String) -> some View {
+        Text(words)
+            .font(.body.weight(.semibold))
+            .multilineTextAlignment(.center)
+            .textSelection(.enabled)
+            .accessibilityIdentifier("pair.address")
     }
 
     private func copy() {

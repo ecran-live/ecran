@@ -67,6 +67,9 @@ extension ServerJoining {
         let finder = BonjourFinder(log: log)
         let pairing = EcranPairing(http: http, device: ThisApp.device, log: log)
         let firstStart = EcranFirstStart(http: http, device: ThisApp.device, log: log)
+        // A server can run on a Mac: the page with a code is told this
+        // Mac's own addresses, read from the system and asked of nobody.
+        let own = SystemAddresses()
         // A run apart begins with no server, as it begins with nothing else.
         if UserDefaults.standard.bool(forKey: "forgetServer") || ThisApp.apart != nil {
             KeychainServerStore(service: ThisApp.keychain).save(nil)
@@ -77,13 +80,13 @@ extension ServerJoining {
             ways: { _, _ in EcranWays(http: http) },
             store: { KeychainServerStore(service: $0) },
             page: { onCancel, onJoined in
-                AnyView(JoinServerPage(finder: finder, pairing: pairing, firstStart: firstStart, log: log, beginningAt: onCancel == nil ? begun : nil,
+                AnyView(JoinServerPage(finder: finder, pairing: pairing, firstStart: firstStart, own: own, log: log, beginningAt: onCancel == nil ? begun : nil,
                                        onCancel: onCancel, onJoined: onJoined))
             },
             parted: { link, another in
-                guard let server = JoinedServer(link) else { return AnyView(JoinServerPage(finder: finder, pairing: pairing, firstStart: firstStart, log: log)) }
+                guard let server = JoinedServer(link) else { return AnyView(JoinServerPage(finder: finder, pairing: pairing, firstStart: firstStart, own: own, log: log)) }
                 return AnyView(PartedPage(server: .init(address: server.address, name: server.name), another: another, finder: finder, pairing: pairing, firstStart: firstStart,
-                                          log: log))
+                                          own: own, log: log))
             })
     }
 }

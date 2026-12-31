@@ -19,6 +19,9 @@ struct EnglishSetup: SetupPhrases {
     /// On an iPhone or an iPad the page is opened on the device itself.
     var onAPhoneOrComputerOpen: String { device.kind.isTouched ? "In a browser, open" : "On a phone or computer, open" }
     let thenTypeThisCode = "Sign in, choose Devices, then Pair a device, and type this code"
+    let typeThisCodeAtThePages = "Type this code at the server's pages, under Devices, then Pair a device"
+    let thePagesOpenInEcran = "The server's pages open in Ecran on a Mac, an iPhone or an iPad of the home: in its settings, “Manage this server…”"
+    let orOnTheServersOwnMachine = "Or in a browser on the server's own machine, at"
     let ifYouWereInvited = "Invited by somebody? Type it on the page your link opened."
     let orPointACamera = "Or point a phone's camera here"
     let waitingForTheCode = "Waiting for the code to be typed"

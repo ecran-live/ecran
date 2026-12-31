@@ -28,7 +28,7 @@ what a Mac does differently, and why.
 | page | what it does |
 |---|---|
 | **Connect to your server** | The app's first page while it has no server. The servers found on the home's network, each to click, and under them an address to type, with a button beside it. A server found later moves nothing that is there. macOS asks whoever uses the Mac, once, whether Ecran may look on the local network. |
-| **Pair this Mac** | The address of the server's own page and a code of eight digits. Whoever owns the server signs in there and types the code; the Mac sends it nowhere. **"Open the server's page" opens that page in the Mac's browser**, since on a Mac it is one click away; the code is still typed by a hand. "Choose another server" goes back. |
+| **Pair this Mac** | A code of eight digits, and where it is typed: at the server's own pages, under Devices, "Pair a device". Whoever owns the server signs in there and types the code; the Mac sends it nowhere. **The page says where those pages open** (the kit's `CodePlace`; "Where the code is typed", below). Chosen at a name with a certificate, it names that address, and **"Open the server's page" opens it in the Mac's browser**. Chosen at an address of the home's, where a browser on another machine is shown no page of the server's, it names the two ways that are open: Ecran on a Mac, an iPhone or an iPad of the home, at "Manage this server…" in its settings, and a browser on the server's own machine, at `http://localhost:` and the server's port. **The button is then there only on the Mac the server runs on, and opens `localhost`.** The code is typed by a hand. "Choose another server" goes back. |
 | **The library** | One window. Down its left edge, the brand's word, the search's field, and what there is to open: Home, Series, Films, Anime, then My List and, where the server keeps one, History; at its foot the server, who is watching, and the way to the settings. Beside them the page of the one that is open. A section's page: a large picture of a title across the top, then rows of posters. The page moves up and down as one, and is as wide as the window. A click on a card of "Continue watching" plays it from where it was left. **A click on a poster opens its title's page**; a right-click offers Play, its versions, and to put it on My List or take it off. Under the large picture's words the same two things stand as buttons (Play, or Resume where it was left; My List), and a click anywhere else on it opens its title's page. |
 | **A title's page** | In the library's place, with the way back in the window's bar (and ⌘[). At its top the title's wide picture, its name as artwork, when it is from, how long it runs, what it is about; then its buttons: **Play** (or "Resume", or "Play S1 · E1": what is next for whoever watches), "From the beginning" where a play was left, My List, Versions; and under them how far the play is. **A series has its seasons to choose from and the chosen one's episodes one under another**, each with its picture, its name, what it is about and how much of it was watched: a click plays one, a right-click offers its versions. A film has what the catalogue knows of it, each under its heading. The page moves up and down as one. |
 | **The search** | The field at the side bar's head, typed into from the keyboard; a click in it, "Search" under View (⌘F) or a first letter opens its page in the library's place. **The series and the films that fit come while the letters are typed**, a row of each. Over them, names to pick, each typed whole by a click: before anything is typed the ones of whoever is watching (their list, what they watched), then the ones that finish what was typed. What is on My List is marked. Esc, or the cross at the field's end, empties it; what was typed stays while another section is open. |
@@ -381,6 +381,38 @@ theirs, by rules written once.
   whose card to go on with says so has the tag on its poster wherever
   it is drawn, on every page, as the row was last said.
 
+## Where the code is typed
+
+A device is paired by a code typed at the server's own pages, and since
+the server shows those in plain HTTP to its own machine alone ("The
+server's own pages", below), the page with the code cannot point a
+browser at the server's address on the home's network: a browser there
+is turned away. **A Mac that is not paired yet shows none of the
+server's pages itself**: it holds no key of the server's, and could not
+tell it from another that answers in its place.
+
+- **Which page shows is the kit's rule** (`CodePlace`, of the address
+  the server was chosen at), and the view draws what it says. At a name
+  with a certificate the page is as a browser anywhere opens it. At an
+  address of the home's nothing on the page leads a browser to that
+  address, and a test of the kit holds that.
+- **Whether this Mac is the server's own machine is read from the Mac's
+  own addresses** (`OwnAddresses`, by the kit's `SystemAddresses`, which
+  the entry point hands the page): the system's list of its network
+  interfaces, which a sandboxed app is handed. Nobody on a network is
+  asked, and no entitlement is added for it. The loopback is this Mac
+  whatever the list says; **a name is not looked up**, so a server
+  chosen by a name of the home's (`server.local`) has no button, and the
+  words stand alone.
+- **The button opens `http://localhost:<port>/devices/pair`**, the port
+  the server was chosen at: nothing leaves the Mac. A server that
+  listens on one address of the machine alone and not on its loopback
+  does not answer there; the address in words is then wrong too, and
+  whoever set it so knows where their server answers.
+- **The app does not know whether whoever runs the server let its pages
+  through in plain HTTP** (`ECRAN_PLAIN_PAGES=home`), and asks nothing
+  to find out: the page says the ways that are open on every server.
+
 ## The server's own pages
 
 The server draws the pages its owner manages it by, and shows them in
@@ -711,7 +743,11 @@ tools/release.sh mac-app 0.1.0 <the folder a release was built into> "Developer 
 `UITests/PlayTests.swift` drives the app itself, as a person does and
 with nobody's hand, against a real server:
 
-1. the page with the code comes, and says "Pair this Mac";
+1. the page with the code comes, and says "Pair this Mac"; the stage
+   runs on this Mac at an address of its own, so the page names the two
+   ways to the server's pages, the second at `http://localhost:` and the
+   stage's port, and has "Open the server's page", which is not clicked:
+   it would open the Mac's browser;
 2. the server's owner types the code at the server, and the library
    comes, with the server's collection as a row of it;
 3. a right-click on the collection's film, then Play: the picture
@@ -1035,9 +1071,11 @@ shows is the spec's.
 - **In the large picture**: a title's trailer, for the same reason.
 - **"Because you watched"**, the rows of the titles like what was
   finished last.
-- **A picture of the pairing's address for a phone's camera**: on a
-  Mac the button opens the page; a guest with a phone reads the
-  address.
+- **A picture of the pairing's address for a phone's camera**, where
+  the server was chosen at a name with a certificate: on a Mac the
+  button opens the page; a guest with a phone reads the address. At an
+  address of the home's there is none to make: a phone's browser is
+  shown no page there.
 - **A release.** The script that builds one for other Macs is here; no
   release is out, and nothing is published to download.
 - **Some lines of the log name an Apple TV** where they mean the

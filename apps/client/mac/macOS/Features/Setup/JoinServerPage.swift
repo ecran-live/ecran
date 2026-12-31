@@ -14,19 +14,24 @@ struct JoinServerPage: View {
     private let finder: any ServerFinding
     private let pairing: any ServerPairing
     private let firstStart: (any FirstStarting)?
+    private let own: any OwnAddresses
     private let log: any EventLog
     private let onCancel: (() -> Void)?
     private let onJoined: () -> Void
     @State private var chosen: FindServerModel.Chosen?
 
     /// `firstStart`: how a server with no owner is made somebody's from
-    /// this Mac; nil for a kind of server that is not. `onCancel`: there
+    /// this Mac; nil for a kind of server that is not. `own`: this Mac's
+    /// own addresses, by which the page with the code knows whether the
+    /// server's machine is this one. `onCancel`: there
     /// where the page may be left, a server being joined already.
-    init(finder: any ServerFinding, pairing: any ServerPairing, firstStart: (any FirstStarting)?, log: any EventLog, beginningAt chosen: FindServerModel.Chosen? = nil,
+    init(finder: any ServerFinding, pairing: any ServerPairing, firstStart: (any FirstStarting)?, own: any OwnAddresses, log: any EventLog,
+         beginningAt chosen: FindServerModel.Chosen? = nil,
          onCancel: (() -> Void)? = nil, onJoined: @escaping () -> Void = {}) {
         self.finder = finder
         self.pairing = pairing
         self.firstStart = firstStart
+        self.own = own
         self.log = log
         self.onCancel = onCancel
         self.onJoined = onJoined
@@ -47,7 +52,9 @@ struct JoinServerPage: View {
                            })
                            .id(chosen.address)
         } else if let chosen {
-            PairPage(model: PairModel(server: chosen, pairing: pairing, log: log, phrases: phrases),
+            // A server can run on a Mac: the model is told this Mac's own
+            // addresses, by which it knows the server's own machine.
+            PairPage(model: PairModel(server: chosen, pairing: pairing, own: own, log: log, phrases: phrases),
                      onLeave: { self.chosen = nil },
                      onJoined: { link in
                          dependencies.session.connect(link)

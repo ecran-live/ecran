@@ -700,6 +700,14 @@ final class PlayTests: XCTestCase {
         let code = app.staticTexts["pair.code"]
         XCTAssertTrue(code.waitForExistence(timeout: 20), "the pairing's page did not come")
         XCTAssertTrue(app.staticTexts["Pair this Mac"].exists, "a Mac's pairing page says Mac")
+        // The stage is at an address of the home's, and on this very Mac:
+        // the page names the ways to the server's pages, and its button
+        // leads to `localhost`. It is not clicked: it opens the browser.
+        XCTAssertFalse(app.staticTexts["On a phone or computer, open"].exists, "the page sends a browser to an address of the home's")
+        XCTAssertTrue(app.staticTexts["pair.in-ecran"].label.contains("Manage this server…"), "the page does not name the way through an Ecran that is paired")
+        let port = stage.server.split(separator: ":").last.map(String.init) ?? ""
+        XCTAssertEqual(app.staticTexts["pair.address"].label, "http://localhost:\(port)", "the page does not name the server's own machine at its port")
+        XCTAssertTrue(app.buttons["pair.open"].exists, "on the server's own Mac the page has no way to its pages")
         keep("the page that pairs this Mac")
         let shown = try wait(20, "a code on the page") { self.digits(of: code).count == 8 ? self.digits(of: code) : nil }
         XCTAssertEqual(try stage.type(code: shown), 303, "the server did not take the code its owner typed")

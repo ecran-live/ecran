@@ -53,6 +53,33 @@ public struct ServerAddress: Hashable, Sendable {
         isPlain ? ServerAddress(text: "https://" + text.dropFirst("http://".count), shown: shown) : self
     }
 
+    /// The host as it is asked, an IPv6 address without its brackets, and
+    /// the port.
+    private var parts: (host: String, port: Int)? {
+        guard let parts = URLComponents(string: text), var host = parts.host?.lowercased(), !host.isEmpty else { return nil }
+        if host.hasPrefix("["), host.hasSuffix("]") { host = String(host.dropFirst().dropLast()) }
+        return (host, parts.port ?? (isPlain ? Self.usualPort : 443))
+    }
+
+    /// The same server as a browser on its own machine is given it:
+    /// `http://localhost:32726`, the port it answers at. Nil at a name with
+    /// a certificate, which is opened as it is from everywhere.
+    public var onItsOwnMachine: ServerAddress? {
+        guard isPlain, let port = parts?.port else { return nil }
+        return ServerAddress(text: "http://localhost:\(port)", shown: port == Self.usualPort ? "localhost" : "localhost:\(port)")
+    }
+
+    /// Whether an address of the home's is this very machine's: the
+    /// loopback, or an address in numbers that the machine has. A name is
+    /// not looked up, and is nobody's.
+    public func isOf(thisMachine own: any OwnAddresses) -> Bool {
+        guard isPlain, let host = parts?.host else { return false }
+        if host == "localhost" || host == "::1" { return true }
+        let between = host.split(separator: ".", omittingEmptySubsequences: false)
+        if between.count == 4, between.compactMap({ UInt8($0) }).count == 4, between[0] == "127" { return true }
+        return own.holds(host)
+    }
+
     /// The address of a path of the contract's: `/v1/server`.
     public func url(_ path: String) -> URL? { URL(string: text + path) }
 

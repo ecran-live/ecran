@@ -4,7 +4,8 @@ import Observation
 import Phrasebook
 
 /// The page that shows a code, until somebody typed it at the server's own
-/// page. Nothing is typed here.
+/// page. Nothing is typed here, and the page says where it is typed
+/// (`CodePlace`): a view draws what that says and decides nothing.
 @MainActor
 @Observable
 public final class PairModel {
@@ -15,11 +16,10 @@ public final class PairModel {
     /// The server is there and waited for: the page shows that it waits.
     public private(set) var isAnswering = true
 
-    /// What somebody opens on a phone or a computer, in words.
-    public let opens: String
-    /// The same page's address for a phone's camera, at the place where
-    /// the code is typed.
-    public let picture: URL?
+    /// Where the code is typed: the server's page at a name with a
+    /// certificate; at an address of the home's, the ways to the server's
+    /// pages that are open.
+    public let place: CodePlace
 
     private let server: FindServerModel.Chosen
     private let pairing: any ServerPairing
@@ -27,13 +27,16 @@ public final class PairModel {
     private let phrases: Phrasebook
     private var afterAnother = false
 
-    public init(server: FindServerModel.Chosen, pairing: any ServerPairing, log: any EventLog, phrases: Phrasebook = .english) {
+    /// `own`: this machine's own addresses, handed on a device a server
+    /// can run on, where a browser on it may be the one on the server's
+    /// own machine.
+    public init(server: FindServerModel.Chosen, pairing: any ServerPairing, own: (any OwnAddresses)? = nil, log: any EventLog,
+                phrases: Phrasebook = .english) {
         self.server = server
         self.pairing = pairing
         self.log = log
         self.phrases = phrases
-        opens = server.address.text
-        picture = server.address.url("/devices/pair")
+        place = CodePlace(of: server.address, own: own)
         status = phrases.setup.waitingForTheCode
     }
 

@@ -34,7 +34,7 @@ what an iPhone and an iPad do differently, and why.
 | page | what it does |
 |---|---|
 | **Connect to your server** | The app's first page while it has no server. The servers found on the home's network, each to tap, and under them an address to type, with a button beside it. A server found later moves nothing that is there. iOS asks whoever holds the device, once, whether Ecran may look on the local network. The page moves under the keyboard. |
-| **Pair this iPhone**, **Pair this iPad** | The address of the server's own page and a code of eight digits. Whoever owns the server signs in there and types the code; the device sends it nowhere. The page says "In a browser, open": on these devices the server's page is opened on the device itself. **"Copy the code" is the first button**: the browser opens over the app, and the code is out of sight where it is typed; the server's page takes a paste as it is. "Open the server's page" opens it in the browser. "Choose another server" goes back. |
+| **Pair this iPhone**, **Pair this iPad** | A code of eight digits, and where it is typed: at the server's own pages, under Devices, "Pair a device". Whoever owns the server signs in there and types the code; the device sends it nowhere. **The page says where those pages open** (the kit's `CodePlace`). **Chosen at an address of the home's**, where a browser on another machine than the server's own is shown no page of the server's, it names the two ways that are open: Ecran on a Mac, an iPhone or an iPad of the home, at "Manage this server…" in its settings, and a browser on the server's own machine, at `http://localhost:` and the server's port. The code is then typed on another device, and the page has no button but "Choose another server". **Chosen at a name with a certificate**, the page says "In a browser, open" and that address: the server's page is opened on the device itself. **"Copy the code" is then the first button**: the browser opens over the app, and the code is out of sight where it is typed; the server's page takes a paste as it is. "Open the server's page" opens it in the browser. "Choose another server" goes back. |
 | **The library, narrow** | On an iPhone, upright and on its side, and in an iPad's window made as narrow: a bar of tabs at the foot (Home, My List, History where the server keeps one, and the search apart at its end, where iOS puts it). **Series, Films and Anime are chips at the head of Home**, under the brand's word and the picture of whoever is watching: a chip opens its kind's page, the one that is open is filled and has a cross, and a tap on it leads back to Home. A page opened from a tab's own is pushed over it, the tabs still at the foot; **a tap on the tab that is open leads back to its first page**. |
 | **The library, wide** | On an iPad: the Mac's side bar down the left edge (the brand's word, the search's field, Home, Series, Films, Anime, My List and, where the server keeps one, History; at its foot who is watching and the way to the settings), and beside it the page of the one that is open, with the pages opened from it over it. Another entry of the side bar is another page: what was open over the one before goes. **Where the window leaves the page beside the side bar a phone's room, the page is a phone's**: its large picture across the width, its words under it. |
 | **A place that is low** | An iPhone on its side, of every size, and a window made low: the tabs, and **a large picture no taller than leaves the first row in sight**. A title's page has its wide picture lower the same way. |
@@ -118,10 +118,14 @@ what an iPhone and an iPad do differently, and why.
 - **The seasons are chips, where a Mac has a list to choose from**: a
   finger reaches the next season in one tap, and a series of thirty
   moves the row sideways.
-- **The server's page opens over the app.** On a Mac the browser's
-  window stands beside the app's, and the code is read from one and
-  typed into the other. On a phone one app has the screen. So the code
-  can be copied: **the copy stays on that device alone, is not handed
+- **Where the server's page opens on the device, it opens over the
+  app.** That is at a name with a certificate alone: at an address of
+  the home's no browser on the device is shown a page of the server's,
+  the code is typed on another device, and **a copy that stays on this
+  one would be of no use, so the page has no button for it**. On a Mac
+  the browser's window stands beside the app's, and the code is read
+  from one and typed into the other. On a phone one app has the screen,
+  so there the code can be copied: **the copy stays on that device alone, is not handed
   to the person's other devices, and goes by itself after five
   minutes** (`CodeCopy`). For those minutes it is on the clipboard,
   where another app that the person opens and lets paste could read
@@ -545,7 +549,8 @@ manager shows there, and whether it offers to save, was seen by nobody.
   system's web view in the app's own container, a store a server. The
   owner's password is kept nowhere.
 - **The clipboard, to write**: the pairing's code, when its button is
-  tapped. **And to read, on one press**: what is pasted into the field
+  tapped, which the page has at a name with a certificate alone. **And
+  to read, on one press**: what is pasted into the field
   of a server's word, by iOS's own paste button ("A server with no
   owner", above). Nothing is read from it at any other moment.
 - **The screen kept awake** while a film plays, and no longer.
@@ -618,8 +623,12 @@ hand, in a simulator, against a real server on the Mac.
    why; the server's address typed leads to the page with the code,
    which says "Pair this iPhone" or "Pair this iPad"; "Choose another
    server" leads back;
-2. begun at the server, the page with the code says "In a browser,
-   open" and the server's address; "Copy the code" says "Copied";
+2. begun at the server, which the simulator reaches at an address of
+   the home's, the page with the code says the two ways to the server's
+   pages, the second at `http://localhost:` and the stage's port, and
+   has neither "Copy the code" nor "Open the server's page". **The page
+   at a name with a certificate, and its copy, are held by the kit's
+   tests and run by no spec**: the stage has no such name;
 3. the server's owner types the code at the server, and the library
    comes, with the server's collection as a row of it; Play on the
    large picture takes a tap, and so does My List beside it;

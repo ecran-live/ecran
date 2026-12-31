@@ -71,20 +71,20 @@ final class GroundTests: XCTestCase {
     func testFromTheCodeToTheLibraryAndAboutIt() throws {
         launch(at: stage.server)
 
-        // The page with the code says where it is typed: in a browser, on this very device.
+        // The page with the code says where it is typed. The stage is at an
+        // address of the home's, where no browser on this device is shown a
+        // page of the server's: the page names the ways that are open, and
+        // has no button that leads a browser anywhere.
         let code = app.staticTexts["pair.code"]
         XCTAssertTrue(code.waitForExistence(timeout: 20), "the pairing's page did not come")
         XCTAssertTrue(app.staticTexts["Pair this \(device)"].exists, "the pairing's page does not name this \(device)")
-        XCTAssertTrue(app.staticTexts["In a browser, open"].exists, "the page does not say that the server's page is opened here")
-        XCTAssertTrue(app.staticTexts["pair.address"].label.hasPrefix("http://\(stage.server)"), "the page names another address than the server's")
+        XCTAssertFalse(app.staticTexts["In a browser, open"].exists, "the page sends a browser to an address of the home's")
+        XCTAssertTrue(app.staticTexts["pair.in-ecran"].label.contains("Manage this server…"), "the page does not name the way through an Ecran that is paired")
+        let port = stage.server.split(separator: ":").last.map(String.init) ?? ""
+        XCTAssertEqual(app.staticTexts["pair.address"].label, "http://localhost:\(port)", "the page does not name the server's own machine at its port")
         let shown = try wait(20, "a code on the page") { self.digits(of: code).count == 8 ? self.digits(of: code) : nil }
-
-        // The code is copied for the server's page, and the button says so.
-        let copy = app.buttons["pair.copy"]
-        XCTAssertEqual(copy.label, "Copy the code")
-        copy.tap()
-        _ = try wait(5, "the button to say that the code was copied") { copy.label == "Copied" ? true : nil }
-        XCTAssertTrue(app.buttons["pair.open"].exists, "the page has no way to the server's page")
+        XCTAssertFalse(app.buttons["pair.copy"].exists, "a code typed on another device is copied on this one")
+        XCTAssertFalse(app.buttons["pair.open"].exists, "the page opens a browser at an address that shows it no page")
         keep("the page that pairs this \(device)")
 
         // The owner types it at the server.

@@ -20,6 +20,9 @@ struct RomanianSetup: SetupPhrases {
     var onAPhoneOrComputerOpen: String { device.kind.isTouched ? "Într-un browser, deschide" : "Pe un telefon sau calculator, deschide" }
     // The server's page is in English: its words stand as they are there.
     let thenTypeThisCode = "Conectează-te, alege Devices, apoi Pair a device, și scrie acest cod"
+    let typeThisCodeAtThePages = "Scrie acest cod în paginile serverului, la Devices, apoi Pair a device"
+    let thePagesOpenInEcran = "Paginile serverului se deschid în Ecran pe un Mac, un iPhone sau un iPad al casei: în setările lui, „Administrează acest server…”"
+    let orOnTheServersOwnMachine = "Sau într-un browser pe calculatorul serverului, la"
     let ifYouWereInvited = "Te-a invitat cineva? Scrie-l pe pagina deschisă de linkul primit."
     let orPointACamera = "Sau îndreaptă camera telefonului aici"
     let waitingForTheCode = "Se așteaptă scrierea codului"

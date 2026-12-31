@@ -22,14 +22,21 @@ public protocol SetupPhrases: Sendable {
     var pairThisDevice: String { get }
     var onAPhoneOrComputerOpen: String { get }
     var thenTypeThisCode: String { get }
+    /// At an address of the home's, where a browser on another machine is
+    /// shown no page of the server's: where on the server's pages the code
+    /// is typed, and the two ways those pages open. The second is followed
+    /// by the address a browser on the server's own machine opens.
+    var typeThisCodeAtThePages: String { get }
+    var thePagesOpenInEcran: String { get }
+    var orOnTheServersOwnMachine: String { get }
     var ifYouWereInvited: String { get }
     var orPointACamera: String { get }
     var waitingForTheCode: String { get }
     var thatWasAnotherCode: String { get }
     func notAnswering(_ who: String) -> String
     var chooseAnotherServer: String { get }
-    /// On a device that has a browser of its own: the button that opens
-    /// the server's page there, where the code is typed.
+    /// On a device whose own browser is shown the server's page: the
+    /// button that opens it there, where the code is typed.
     var openTheServersPage: String { get }
     /// On a device whose browser opens over the app, so that the code is
     /// out of sight where it is typed: the button that copies it, and

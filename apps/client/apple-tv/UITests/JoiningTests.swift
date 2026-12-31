@@ -32,6 +32,12 @@ final class JoiningTests: XCTestCase {
         let code = app.staticTexts["pair.code"]
         XCTAssertTrue(code.waitForExistence(timeout: 10))
         XCTAssertNotNil(code.label.range(of: "^[0-9]{4} [0-9]{4}$", options: .regularExpression), "eight digits, in two groups")
+        // At an address of the home's: the ways to the server's pages as
+        // words, the server's own machine at the port, and no address of
+        // the home's for a phone or a camera.
+        XCTAssertFalse(app.staticTexts["On a phone or computer, open"].exists, "the page sends a browser to an address of the home's")
+        XCTAssertTrue(app.staticTexts["pair.in-ecran"].label.contains("Manage this server…"), "the page does not name the way through an Ecran that is paired")
+        XCTAssertEqual(app.staticTexts["pair.address"].label, "http://localhost:9")
         XCTAssertTrue(app.staticTexts["127.0.0.1:9 is not answering. This page keeps asking."].waitForExistence(timeout: 15))
         XCTAssertTrue(app.buttons["Choose another server"].hasFocus)
         XCUIRemote.shared.press(.select)

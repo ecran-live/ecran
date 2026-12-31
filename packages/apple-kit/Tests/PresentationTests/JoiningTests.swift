@@ -139,8 +139,31 @@ import TestSupport
         #expect(model.code == nil)
         #expect(await model.run() == nil)
         #expect(model.code == "4829 1357" && model.status == "Waiting for the code to be typed")
-        #expect(model.opens == "http://10.0.0.2:32726")
-        #expect(model.picture?.absoluteString == "http://10.0.0.2:32726/devices/pair")
+        // At an address of the home's a browser is shown the server's
+        // pages on the server's own machine alone: nothing leads elsewhere.
+        #expect(model.place == CodePlace(of: home))
+        #expect(model.place.opens == nil && model.place.picture == nil && model.place.opensHere == nil)
+        #expect(model.place.onItsMachine == "http://localhost:32726")
+    }
+
+    @Test func atANameTheCodeIsTypedAtTheServersPage() throws {
+        let named = try ServerAddress(typed: "https://server.example.com")
+        let model = PairModel(server: .init(address: named, name: nil), pairing: Pairing(steps: []), log: RecordingLog())
+        #expect(model.place.opens == "https://server.example.com" && model.place.onItsMachine == nil)
+        #expect(model.place.opensHere?.absoluteString == "https://server.example.com/devices/pair" && model.place.picture == model.place.opensHere)
+    }
+
+    /// Handed the machine's own addresses, the page has a way for a browser
+    /// on the server's own machine, at `localhost`, and nowhere else.
+    @Test func onTheServersOwnMachineABrowserIsHandedLocalhost() throws {
+        struct Has: OwnAddresses {
+            func holds(_ numbers: String) -> Bool { numbers == "10.0.0.2" }
+        }
+        let mine = PairModel(server: .init(address: home, name: "Ecran"), pairing: Pairing(steps: []), own: Has(), log: RecordingLog())
+        #expect(mine.place.opensHere?.absoluteString == "http://localhost:32726/devices/pair" && mine.place.picture == nil)
+        let another = PairModel(server: .init(address: try ServerAddress(typed: "10.0.0.3"), name: "Ecran"), pairing: Pairing(steps: []), own: Has(),
+                                log: RecordingLog())
+        #expect(another.place.opensHere == nil)
     }
 
     @Test func aNewCodeSaysWhyAndAServerThatIsSilentIsSaidOverIt() async {

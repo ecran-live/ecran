@@ -14,6 +14,7 @@ how it is built.
 | The server is starting / running / stopped | always, first | nothing: it says |
 | The server is not running, and under it why | the server did not start, or ended by itself | nothing: the second line is the server's own last words, cut at 80 characters |
 | Version 0.2.0 is out | the server said so since its last start | opens the server's page "This server", while the server runs |
+| Version 0.2.1 is out, a security fix | the server said that the version it runs has a fault of security, which that one mends | the same |
 | Open the server's page | the server runs | opens `http://localhost:32726/` |
 | Stop the server / Start the server | always | |
 | Open at sign-in, ticked while it is so | always | switches it; where the system wants a word first, its own Login Items are opened |

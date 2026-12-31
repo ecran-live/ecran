@@ -50,7 +50,7 @@ type config struct {
 	every      time.Duration
 	// files is whether the server takes file plugins.
 	files bool
-	// updates is whether the server asks the project's site if a newer
+	// updates is whether the server asks the update feed if a newer
 	// version of it is out.
 	updates bool
 	// catalogue is whether the server asks the catalogue's source, with

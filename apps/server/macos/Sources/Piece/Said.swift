@@ -12,6 +12,8 @@ public enum Said: Equatable, Sendable {
     case listens
     /// A newer version of the server is out.
     case newer(String)
+    /// A version is out that mends a fault of security in the one that runs.
+    case mends(String)
     /// The server did not start, and why.
     case refused(String)
     /// Anything else.
@@ -94,6 +96,11 @@ public struct Reading: Sendable {
                words[2...6].joined(separator: " ") == "of the server is out;" {
                 return Line(said: .newer(words[1]), written: line)
             }
+            // "version 0.2.1 of the server is out, a security fix; this one is 0.2.0"
+            if words.count == 14, words[0] == "version", Self.isVersion(words[1]),
+               words[2...9].joined(separator: " ") == "of the server is out, a security fix;" {
+                return Line(said: .mends(words[1]), written: line)
+            }
         }
         return Line(said: .line, written: line)
     }
@@ -104,9 +111,19 @@ public struct Reading: Sendable {
         return text.utf8.allSatisfy { ($0 >= 0x41 && $0 <= 0x5A) || ($0 >= 0x30 && $0 <= 0x39) || $0 == 0x2D }
     }
 
+    /// A version as the server writes one: three numbers, and of a beta
+    /// "-beta." and its own number after them.
     static func isVersion(_ text: String) -> Bool {
-        let parts = text.split(separator: ".", omittingEmptySubsequences: false)
-        return parts.count == 3 && parts.allSatisfy { !$0.isEmpty && $0.count <= 5 && $0.utf8.allSatisfy { $0 >= 0x30 && $0 <= 0x39 } }
+        func isNumber(_ part: Substring) -> Bool {
+            !part.isEmpty && part.count <= 5 && part.utf8.allSatisfy { $0 >= 0x30 && $0 <= 0x39 }
+        }
+        var numbers = Substring(text)
+        if let beta = text.range(of: "-beta.") {
+            guard isNumber(text[beta.upperBound...]) else { return false }
+            numbers = text[..<beta.lowerBound]
+        }
+        let parts = numbers.split(separator: ".", omittingEmptySubsequences: false)
+        return parts.count == 3 && parts.allSatisfy(isNumber)
     }
 
     static func after(_ start: String, in line: String) -> String? {

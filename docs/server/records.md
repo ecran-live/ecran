@@ -7,11 +7,11 @@ and address ([finding.md](../spec/finding.md)). **Of the internet it asks
 what a file plugin its owner approved wants fetched, from the hosts the
 owner was shown** ([file-plugins.md](../spec/file-plugins.md)), telling
 such a host an address and nothing of the server, a device or a person;
-**and two things by itself**: of the project's site, whether a newer
-version is out ([the-projects-site.md](the-projects-site.md)), and, once
+**and two things by itself**: of the project's update feed, whether a
+newer version is out ([the-update-feed.md](the-update-feed.md)), and, once
 its owner gave it a key, of TMDB what a film or a series is
-([tmdb.md](tmdb.md)). With no file plugin kept, `ECRAN_UPDATES=off` and
-no key, it asks nothing on the internet.
+([tmdb.md](tmdb.md)). With no file plugin kept, `ECRAN_UPDATES=off` or
+"Off" chosen at the page, and no key, it asks nothing on the internet.
 It reads the collection's folders and writes nothing into them.
 
 ## The folder
@@ -65,6 +65,8 @@ places, its list and its choices with what its devices tell
 | An id typed for the collection, one for each | The folder as named, the path below it of a film's file or a series' folder, whether it is a film or a series, its IMDb id, and the moment it was typed. | A file that carries no id in its name or an NFO is known by the one the owner typed ([collection.md](../spec/collection.md)). | The owner forgets it, on the page. At most 2,000. One for a file that went stays until it is forgotten. |
 | A folder of the collection, one for each that the owner named at the page | Its whole path on the server's machine, and the moment it was named. Nothing of what it holds. | To read it at every start, with no variable to name it ([collection.md](../spec/collection.md)). | The owner removes it, on the page. At most 16. While `ECRAN_COLLECTION` is set they stay kept and are not read. |
 | The server's name | The name the owner gave it at the page, and the moment. | To be called so at every start ([finding.md](../spec/finding.md)). | The owner gives it another. While `ECRAN_NAME` is set it stays kept and is not used. |
+| What the owner chose of the updates | What to be told of (every release, security fixes only, nothing) and the channel (stable, beta), and the moment it was chosen. Absent until the owner chooses. | To ask the update feed, and to tell, as its owner chose at every start ([releases.md](../spec/releases.md)). | The owner chooses otherwise. While `ECRAN_UPDATES=off` is set it stays kept and is not used. |
+| The newest release the update feed gave, one of each kind | Of the newest stable release's list and of the newest beta's that the server held: its version, its day and the lowest safe version it said. No file of it, and nothing else of an answer. | A server that starts again tells its owner what it told before, before it asks anybody, and takes no older list in a held one's place. | The feed gives a newer one. |
 | The catalogue's key | The key the owner got from TMDB and pasted at the page "Catalogue", whole, and the moment it was given. **It is a secret of the owner's: whoever reads the records' file reads it.** | The server asks TMDB what a film or a series is, with it ([tmdb.md](tmdb.md)). | The owner takes it out at the page, or gives another in its place. |
 | A profile, one for each of the home's people and for each under a guest | The id its device made, its name, the number of its colour and the name of its picture, as a device said them; the id of the guest it is under, if it is under one; the moment it was first kept. Nothing of what anybody watched: that is beside the records (below). | A profile made on one device is on every device of the same home, or of the same guest ([profiles.md](../spec/profiles.md)). | A device of that home or guest takes it out, or the owner forgets it, on the page. A guest who is taken back takes theirs along; 30 days after a guest's last day ended theirs go by themselves. At most 6 a home, and 6 under each guest. |
 
@@ -128,7 +130,7 @@ network which servers there are.
 | What came of asking a file plugin | The rows it last answered, and when. Of the last ask that failed: when, why in the server's own words, and what the file itself said, at most 4 KiB of it. How many asks failed in a row, and when it is asked next. | Another text is approved under its name; it is taken out; the server stops. |
 | What the collection's folders hold | Each video file's path below its folder, its size and when it last changed; the film or the episode it is, the name and year read from it, its release's words for its picture. For each folder: when it was last read whole, and why the last read failed. | The next read of that folder finds otherwise; the server stops. A folder that cannot be read keeps what the read before found. |
 | How the server stands on the home's network | Each of the machine's networks of a home's by its name there, the machine's addresses on it, whether what the server says of itself last went out there, and if not, which of three reasons. The name it is announced under. | The announcer next does anything; the server stops. |
-| What the project's site said of a newer version | When the site was last asked and when it last gave a list that was held; the version and the day of the newest list held; why the last ask held nothing, in the server's own words. Nothing else of an answer. | The next ask; the server stops, and asks again a minute after it starts ([releases.md](../spec/releases.md)). |
+| What came of asking the update feed | When the feed was last asked and when an ask last ended with nothing amiss; the versions of the lists the last ask was given; why the last ask learnt nothing, in the server's own words. Nothing else of an answer. (The newest list of each kind is in the records, above.) | The next ask; the server stops, and asks again a minute after it starts ([releases.md](../spec/releases.md)). |
 
 ## What is kept of what a device asks: nothing
 

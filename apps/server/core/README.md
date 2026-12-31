@@ -45,9 +45,11 @@ line a play with the device it was on, the titles each put on a list,
 and what each chose to hear and to read: ids and seconds beside the
 records, a file a profile for each, told to the devices of whose it is
 alone, and to its owner as a number or not at all. A server that
-is a release asks the project's site once a day whether a newer version
-is out, holds the answer to the keys it was built with, and tells its
-owner; it installs nothing. For a Linux machine a release has a package
+is a release asks the project's update feed once a day whether a newer
+version is out, of the stable releases or of the betas too as its owner
+chose, holds the answer to the keys it was built with, and tells its
+owner, loudly where the version it runs has a fault of security; it
+installs nothing. For a Linux machine a release has a package
 that brings the server's service, and the image of a container, each
 written by a second program here (`cmd/ecran-linux`) to the same bytes
 on every machine.
@@ -127,8 +129,8 @@ internal/
                       version, and count the plays, cutting them at a taking back;
                       read a pasted file plugin, approve it, ask it for its rows at
                       the owner's word and on the server's clock, take it out; ask
-                      the project's site whether a newer version is out, and hold
-                      what it answers; keep the catalogue's key on the owner's
+                      the update feed whether a newer version is out, and hold
+                      what it answers; keep what the owner chose to be told of; keep the catalogue's key on the owner's
                       password, answer a device from the copy of what the
                       catalogue's source said, and ask the source for what is
                       not there; name the shelves of a page, learn the IMDb id

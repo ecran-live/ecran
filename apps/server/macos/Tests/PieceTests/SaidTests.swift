@@ -68,7 +68,19 @@ let theWord = "ABCD-EFGH-2345-6723-ABCD-EFGH-2345-6723"
 
 @Test func aNewerVersionIsRead() throws {
     #expect(read(try said("newer.txt")).map(\.said) == [.newer("0.2.0")])
+    // A beta's version is one too, and a version that mends a fault of
+    // security is said in a sentence of its own.
+    #expect(read(try said("newer-beta.txt")).map(\.said) == [.newer("0.2.0-beta.3")])
+    #expect(read(try said("security.txt")).map(\.said) == [.mends("0.2.1")])
     for no in [
+        "2026/01/31 12:00:00 version 0.2.0-beta of the server is out; this one is 0.1.0",
+        "2026/01/31 12:00:00 version 0.2.0-beta. of the server is out; this one is 0.1.0",
+        "2026/01/31 12:00:00 version 0.2.0-rc.1 of the server is out; this one is 0.1.0",
+        "2026/01/31 12:00:00 version 0.2.0-beta.x of the server is out; this one is 0.1.0",
+        "2026/01/31 12:00:00 version 0.2-beta.1 of the server is out; this one is 0.1.0",
+        "2026/01/31 12:00:00 version 0.2.1 of the plugin is out, a security fix; this one is 0.2.0",
+        "2026/01/31 12:00:00 version x of the server is out, a security fix; this one is 0.2.0",
+        "version 0.2.1 of the server is out, a security fix; this one is 0.2.0",
         "2026/01/31 12:00:00 version 0.2 of the server is out; this one is 0.1.0",
         "2026/01/31 12:00:00 version <b>x</b> of the server is out; this one is 0.1.0",
         "2026/01/31 12:00:00 the collection's folder version 0.2.0 of the server is out; this one is 0.1.0",

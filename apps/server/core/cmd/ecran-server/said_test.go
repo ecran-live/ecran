@@ -19,9 +19,11 @@ import (
 
 // What starts the server on a machine of somebody's own reads what the
 // server writes: a first start's word and where it is opened, that it
-// listens, that a newer version is out, and why it did not start. The files
+// listens, that a newer version is out or one that mends a fault of security
+// in this one, and why it did not start. The files
 // of testdata/said are those lines as the server writes them, and the tests
-// of what reads them (apps/server/macos) read the same files. A sentence
+// of what reads them (apps/server/macos, apps/server/windows) read the same
+// files. A sentence
 // that changes here fails this test until the file is changed, and the
 // reader's tests then.
 
@@ -73,17 +75,33 @@ func TestThatItListensIsSaidAsTheFileHasIt(t *testing.T) {
 	}
 }
 
+// That a newer version is out, a stable one or a beta, and that one is out
+// which mends a fault of security in the one that runs: three sentences,
+// each as its file has it.
 func TestANewerVersionIsSaidAsTheFileHasIt(t *testing.T) {
-	signer, internet, clock := doubles.NewSigner(), &doubles.Internet{}, doubles.NewClock()
-	internet.Answer = func([]string, string) (domain.Fetched, error) {
-		return domain.Fetched{Status: 200, Body: signer.Newest(domain.ReleaseNamespace, "0.2.0")}, nil
-	}
-	var out bytes.Buffer
-	updates := acts.NewUpdates(true, "0.1.0", signer.Keys(), internet, clock, log.New(&out, "", log.LstdFlags).Printf)
-	clock.Advance(domain.UpdatesFirst)
-	updates.Tick(context.Background())
-	if is, kept := unstamped(t, out.String()), unstamped(t, said(t, "newer.txt")); is != kept {
-		t.Fatalf("the server writes %q and testdata/said/newer.txt has %q", is, kept)
+	for file, c := range map[string]struct{ own, stable, beta, safe string }{
+		"newer.txt":      {"0.1.0", "0.2.0", "", "0.0.1"},
+		"newer-beta.txt": {"0.2.0-beta.1", "", "0.2.0-beta.3", "0.0.1"},
+		"security.txt":   {"0.2.0", "0.2.1", "", "0.2.1"},
+	} {
+		signer, internet, clock := doubles.NewSigner(), &doubles.Internet{}, doubles.NewClock()
+		internet.Answer = func(_ []string, address string) (domain.Fetched, error) {
+			version := c.stable
+			if address == domain.UpdatesAddress(domain.ChannelBeta) {
+				version = c.beta
+			}
+			if version == "" {
+				return domain.Fetched{Status: 404}, nil
+			}
+			return domain.Fetched{Status: 200, Body: signer.NewestSafe(domain.ReleaseNamespace, version, c.safe)}, nil
+		}
+		var out bytes.Buffer
+		updates := acts.NewUpdates(true, c.own, signer.Keys(), &doubles.Records{}, internet, clock, log.New(&out, "", log.LstdFlags).Printf)
+		clock.Advance(domain.UpdatesFirst)
+		updates.Tick(context.Background())
+		if is, kept := unstamped(t, out.String()), unstamped(t, said(t, file)); is != kept {
+			t.Errorf("the server writes %q and testdata/said/%s has %q", is, file, kept)
+		}
 	}
 }
 

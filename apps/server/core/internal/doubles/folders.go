@@ -49,6 +49,36 @@ func (r *Records) ServerName() (string, bool) {
 	return r.name, r.name != ""
 }
 
+// UpdateChoice is what the owner chose of the updates.
+func (r *Records) UpdateChoice() (domain.UpdateChoice, bool) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.updates, r.updates != domain.UpdateChoice{}
+}
+
+// KeepUpdateChoice keeps a choice.
+func (r *Records) KeepUpdateChoice(choice domain.UpdateChoice, _ time.Time) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.updates = choice
+	return nil
+}
+
+// UpdatesHeld is the newest list of each kind that was held.
+func (r *Records) UpdatesHeld() (stable, beta domain.HeldRelease) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.stable, r.beta
+}
+
+// KeepUpdatesHeld keeps them.
+func (r *Records) KeepUpdatesHeld(stable, beta domain.HeldRelease) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.stable, r.beta = stable, beta
+	return nil
+}
+
 // KeepServerName keeps a name.
 func (r *Records) KeepServerName(name string, _ time.Time) error {
 	r.mu.Lock()

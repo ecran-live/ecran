@@ -123,11 +123,12 @@ func run(ctx context.Context, getenv func(string) string, out io.Writer, listeni
 	files := acts.NewFiles(cfg.files, owner, kept, kept, cfg.plugins, plugins.Files{}, box.New(program, box.DefaultTimes), fetch.New(fetch.DefaultTimes),
 		clock, logger.Printf)
 	guests.SeeFiles(kept)
-	// Whether a newer version is out is the one thing the server asks the
-	// internet by itself: where it is a release, and nobody switched it off.
-	// It asks through one fetcher, which says that a server asks.
+	// Whether a newer version is out is the first thing the server asks the
+	// internet by itself: where it is a release, nobody switched it off, and
+	// its owner did not choose to hear nothing. It asks through one fetcher,
+	// which says that a server asks.
 	internet := fetch.NewForTheServer(fetch.DefaultTimes)
-	updates := updatesOf(cfg, domain.Version, signed.Keys(), internet, clock, logger.Printf)
+	updates := updatesOf(cfg, domain.Version, signed.Keys(), kept, internet, clock, logger.Printf)
 	self.ToldBy(updates)
 	// And the catalogue's source, with the key its owner typed at the page:
 	// the second thing it asks by itself, and only once there is a key.
@@ -303,16 +304,18 @@ func sweepCatalogue(ctx context.Context, catalogue *acts.Catalogue) {
 
 // updatesOf is what asks whether a newer version is out, as the server was
 // told: switched off where whoever started it said so.
-func updatesOf(cfg config, version string, keys []signed.Key, internet domain.Internet, clock domain.Clock, logf func(string, ...any)) *acts.Updates {
-	return acts.NewUpdates(cfg.updates, version, keys, internet, clock, logf)
+func updatesOf(cfg config, version string, keys []signed.Key, records domain.UpdateRecords, internet domain.Internet, clock domain.Clock, logf func(string, ...any)) *acts.Updates {
+	return acts.NewUpdates(cfg.updates, version, keys, records, internet, clock, logf)
 }
 
-// askUpdates asks the project's site whether a newer version of the server
-// is out when the time for it has come, until the server ends. The acts hold
-// the times; this looks as often as look says. A server that asks nobody
-// has no clock for it.
+// askUpdates asks the update feed whether a newer version of the server is
+// out when the time for it has come, until the server ends. The acts hold
+// the times; this looks as often as look says, and at once when the acts
+// say that an ask became due, which is its owner's press at the page. A
+// server that may ask nobody, whatever its owner chooses, has no clock for
+// it.
 func askUpdates(ctx context.Context, updates *acts.Updates, look time.Duration) {
-	if !updates.Asks() {
+	if !updates.CouldAsk() {
 		return
 	}
 	ticker := time.NewTicker(look)
@@ -322,8 +325,9 @@ func askUpdates(ctx context.Context, updates *acts.Updates, look time.Duration) 
 		case <-ctx.Done():
 			return
 		case <-ticker.C:
-			updates.Tick(ctx)
+		case <-updates.Wake():
 		}
+		updates.Tick(ctx)
 	}
 }
 

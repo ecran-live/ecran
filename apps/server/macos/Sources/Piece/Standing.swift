@@ -12,8 +12,10 @@ public struct Standing: Equatable, Sendable {
     }
 
     public var server: Server = .stopped
-    /// The version that is out, where the server said one is.
+    /// The version that is out, where the server said one is, and whether
+    /// it mends a fault of security in the one that runs.
     public var newer: String?
+    public var mends = false
     /// Whether the app opens when its person signs in.
     public var atSignIn = false
     private var why: String?
@@ -24,12 +26,14 @@ public struct Standing: Equatable, Sendable {
         server = .starting
         why = nil
         newer = nil
+        mends = false
     }
 
     public mutating func heard(_ said: Said) {
         switch said {
         case .listens: server = .running
-        case .newer(let version): newer = version
+        case .newer(let version): (newer, mends) = (version, false)
+        case .mends(let version): (newer, mends) = (version, true)
         case .refused(let reason): why = reason
         case .word, .opensAt, .line: break
         }
@@ -68,7 +72,8 @@ public struct Face: Equatable, Sendable {
             if let why { items.append(Item(title: Self.short(why), does: nil)) }
         }
         if let newer = standing.newer {
-            items.append(Item(title: "Version \(newer) is out", does: standing.server == .running ? .openVersion : nil))
+            let title = standing.mends ? "Version \(newer) is out, a security fix" : "Version \(newer) is out"
+            items.append(Item(title: title, does: standing.server == .running ? .openVersion : nil))
         }
         items.append(nil)
         if standing.server == .running {

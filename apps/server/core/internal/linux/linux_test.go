@@ -283,9 +283,46 @@ func TestWrittenAgainTheFilesAreTheSameBytes(t *testing.T) {
 	}
 }
 
+// A beta's package says its version with a tilde, which the system's own
+// tools sort before the stable release's; its image is tagged with the
+// version as it stands.
+func TestABetasPackageIsOlderThanItsStableRelease(t *testing.T) {
+	for written, want := range map[string]string{"0.1.0": "0.1.0", "0.1.0-beta.1": "0.1.0~beta.1", "12.0.3-beta.40": "12.0.3~beta.40"} {
+		if got := DebVersion(written); got != want {
+			t.Errorf("%q in a package: %q", written, got)
+		}
+	}
+	beta := of
+	beta.Version = "0.1.0-beta.1"
+	deb, err := Deb(programs["arm64"], "arm64", beta)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range unarchived(t, unpacked(t, members(t, deb)[1].body)) {
+		if e.head.Name == "./control" && !bytes.Contains(e.body, []byte("\nVersion: 0.1.0~beta.1\n")) {
+			t.Fatalf("a beta's package says:\n%s", e.body)
+		}
+	}
+	if _, err := Image(programs["arm64"], "arm64", beta); err != nil {
+		t.Fatalf("a beta's image: %v", err)
+	}
+	// By the system's own tool, where there is one.
+	if dpkg, err := exec.LookPath("dpkg"); err == nil {
+		if err := exec.Command(dpkg, "--compare-versions", DebVersion("0.1.0-beta.2"), "lt", "0.1.0").Run(); err != nil {
+			t.Errorf("dpkg does not sort a beta before its stable release: %v", err)
+		}
+		if err := exec.Command(dpkg, "--compare-versions", DebVersion("0.1.0-beta.2"), "gt", DebVersion("0.1.0-beta.1")).Run(); err != nil {
+			t.Errorf("dpkg does not sort a beta after the one before it: %v", err)
+		}
+		if err := exec.Command(dpkg, "--compare-versions", "0.1.0-beta.2", "lt", "0.1.0").Run(); err == nil {
+			t.Error("dpkg sorts a beta written with a hyphen before its stable release: the tilde is for nothing")
+		}
+	}
+}
+
 // What is no release has no package and no image.
 func TestWhatIsNoReleaseIsNeitherFile(t *testing.T) {
-	for _, version := range []string{"", "0.0.0", "1.0", "v0.1.0", "0.1.0\n"} {
+	for _, version := range []string{"", "0.0.0", "1.0", "v0.1.0", "0.1.0\n", "0.1.0-rc.1", "0.1.0-beta.0", "0.0.0-beta.1", "0.1.0~beta.1"} {
 		no := of
 		no.Version = version
 		if _, err := Deb(programs["arm64"], "arm64", no); !errors.Is(err, ErrNoVersion) {

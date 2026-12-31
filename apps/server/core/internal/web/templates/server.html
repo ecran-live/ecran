@@ -33,18 +33,38 @@
 {{end}}</ul>
 {{if not .Found}}<footer>An app that does not list the server is given its address by hand: {{range $i, $at := .At}}{{if $i}} or {{end}}<code>{{$at}}</code>{{end}}.</footer>
 {{end}}{{end}}</section>
-<section class="card">
-<header><h2>Its version</h2>{{if .Updates.Newer}}<span class="label heed">{{template "icon-heed"}}{{.Updates.Newest}} is out</span>{{end}}</header>
+<section class="card" id="updates">
+<header><h2>Updates</h2>{{if .Updates.Unsafe}}<span class="label fault">{{template "icon-heed"}}{{.Updates.Mends}} is out, a security fix</span>{{else if .Updates.Tells}}<span class="label heed">{{template "icon-heed"}}{{.Updates.Newest}} is out</span>{{end}}</header>
 <div class="inside">
 {{if .Updates.NoRelease}}<p>This server is no release of the project's: it was built from the source, and says it is version <code>{{.Updates.Own}}</code>. It does not ask whether a newer version is out, since it could not tell one.</p>
-{{else}}<p>This server is version <strong>{{.Updates.Own}}</strong>.</p>
-{{if .Updates.Off}}<p>It does not ask whether a newer version is out: whoever started it switched that off (<code>ECRAN_UPDATES=off</code>).</p>
-{{else}}{{if .Updates.Newer}}<p class="problem" role="note">Version <strong>{{.Updates.Newest}}</strong> is out, of <time datetime="{{.Updates.Day.Format "2006-01-02"}}">{{.Updates.Day.Format "2 January 2006"}}</time>. The server installs nothing by itself: the newer version is installed as this one was.</p>
-{{else if and (not .Updates.Heard.IsZero) (not .NoNews)}}<p>No newer version is out.</p>
-{{end}}{{if .Updates.Asked.IsZero}}<p>It has not asked the project's site yet. It asks a little after it starts, and then once a day.</p>
-{{else if .NoNews}}<p>It asked the project's site, <code>{{.Site}}</code>, {{at $.Now .Updates.Asked}}, and learnt nothing: {{.NoNews}}. It asks again within the hour.{{if not .Updates.Heard.IsZero}} What it says above it learnt {{at $.Now .Updates.Heard}}.{{end}}</p>
-{{else}}<p>It asked the project's site, <code>{{.Site}}</code>, {{at $.Now .Updates.Asked}}, and was given the list of version {{.Updates.Newest}}, signed by a key of the project's. It asks once a day.</p>
-{{end}}<p class="quiet">The site is told nothing of this server: it sees the address your home asks from, and when. Started with <code>ECRAN_UPDATES=off</code>, the server does not ask it.</p>
+{{else}}<p>This server is version <strong>{{.Updates.Own}}</strong>{{if .Updates.Own.IsBeta}}, a beta{{end}}.</p>
+{{if .Updates.Off}}<p>It does not ask whether a newer version is out: whoever started it switched that off (<code>ECRAN_UPDATES=off</code>). To choose here what it tells you of, start the server without that variable.</p>
+{{else}}{{if .Updates.Unsafe}}<p class="problem" role="alert">Version <strong>{{.Updates.Own}}</strong>, which this server runs, has a fault of security. Version <strong>{{.Updates.Mends}}</strong> mends it. The server installs nothing by itself: the newer version is installed as this one was.</p>
+{{else if .Updates.Tells}}<p class="problem" role="note">Version <strong>{{.Updates.Newest}}</strong> is out, of <time datetime="{{.Updates.Day.Format "2006-01-02"}}">{{.Updates.Day.Format "2 January 2006"}}</time>. The server installs nothing by itself: the newer version is installed as this one was.</p>
+{{else if and .Updates.Asks (not .Updates.Heard.IsZero) (not .NoNews)}}<p>{{if eq .Updates.Check "security"}}No security fix is out for the version this server runs.{{else}}No newer version is out.{{end}}</p>
+{{end}}<form method="post" action="/server/updates">
+<fieldset>
+<legend>Check for updates</legend>
+<label class="choice"><input name="check" type="radio" value="all"{{if eq .Updates.Check "all"}} checked{{end}}> All releases</label>
+<label class="choice"><input name="check" type="radio" value="security"{{if eq .Updates.Check "security"}} checked{{end}}> Security fixes only</label>
+<label class="choice"><input name="check" type="radio" value="off"{{if eq .Updates.Check "off"}} checked{{end}}> Off</label>
+</fieldset>
+<fieldset>
+<legend>Channel</legend>
+<label class="choice"><input name="channel" type="radio" value="stable"{{if eq .Updates.Channel "stable"}} checked{{end}}> Stable</label>
+<label class="choice"><input name="channel" type="radio" value="beta"{{if eq .Updates.Channel "beta"}} checked{{end}}> Beta</label>
+</fieldset>
+<button type="submit">Keep</button>
+</form>
+{{if not .Updates.Asks}}<p>The server asks nobody whether a newer version is out: you chose to hear of none. It does not hear of a security fix either.</p>
+{{else}}{{if .Updates.Asking}}<p>It is asking the update feed, <code>{{.Feed}}</code>, now.</p>
+{{else if .Updates.Asked.IsZero}}<p>It has not asked the update feed, <code>{{.Feed}}</code>, since it was started. It asks a little after it starts, and then once a day.{{if .Updates.Tells}} What it says above it learnt before.{{end}}</p>
+{{else if .NoNews}}<p>It asked the update feed, <code>{{.Feed}}</code>, {{at $.Now .Updates.Asked}}, and learnt nothing: {{.NoNews}}. It asks again within the hour.{{if not .Updates.Heard.IsZero}} What it says above it learnt {{at $.Now .Updates.Heard}}.{{else if .Updates.Tells}} What it says above it learnt before.{{end}}</p>
+{{else}}<p>It asked the update feed, <code>{{.Feed}}</code>, {{at $.Now .Updates.Asked}}, and {{.Given}}. It asks once a day.</p>
+{{end}}{{if not .Updates.Asking}}<form method="post" action="/server/updates/ask">
+<button type="submit">Ask now</button>
+</form>
+{{end}}{{end}}<p class="quiet">The update feed is told nothing of this server: it sees the address your home asks from, when, and whether it asks for the betas too. Started with <code>ECRAN_UPDATES=off</code>, the server does not ask it.</p>
 {{end}}{{end}}</div>
 </section>
 <section class="card">

@@ -96,10 +96,11 @@ What the server stands against is judged from here.
 - **It tells the home's network that it is there**, by a name, an
   address and a port, and nothing more; `ECRAN_ANNOUNCE=off` turns that
   off ([docs/spec/finding.md](docs/spec/finding.md)).
-- **A server that is a release asks the project's site, once a day,
-  whether a newer version is out**, says nothing of itself as it asks,
-  believes only a list signed by a key it was built with, and installs
-  nothing; `ECRAN_UPDATES=off` turns that off
+- **A server that is a release asks the project's update feed, once a
+  day, whether a newer version is out**, says nothing of itself as it
+  asks, believes only a list signed by a key it was built with, and
+  installs nothing; its owner turns that off at the page, and
+  `ECRAN_UPDATES=off` as it starts
   ([docs/spec/releases.md](docs/spec/releases.md)).
 - **A server whose owner gave it a key asks TMDB what a film or a
   series is**, and for its pictures: the second thing, and the last,
@@ -151,8 +152,9 @@ What the server stands against is judged from here.
   signature by one of the project's keys that holds; a signature made
   for another use, or of other bytes, held; the server telling its
   owner of a version on any other word; the server fetching or
-  installing anything a list names; anything of the server told to the
-  project's site but that a server asks.
+  installing anything a list names; a beta's list taken where the
+  newest stable release's is asked for; anything of the server told to
+  the update feed but that a server asks.
 - The server reaching anything but a plugin's address on this machine
   or the home's network, or sending a plugin's key anywhere else; a
   plugin turned on, or its kinds widened, without the owner's password

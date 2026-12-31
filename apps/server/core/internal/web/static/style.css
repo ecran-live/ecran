@@ -465,7 +465,8 @@ textarea {
 .card textarea {
   background: var(--ground);
 }
-input[type="checkbox"] {
+input[type="checkbox"],
+input[type="radio"] {
   width: 1.125rem;
   height: 1.125rem;
   min-height: 0;

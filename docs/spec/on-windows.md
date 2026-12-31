@@ -114,7 +114,8 @@ server installed again finds its owner.
    word no more.
 4. **It says how the server stands** in its menu: starting, running,
    stopped, or not running and why, in the server's own last words; and
-   that a newer version is out, where the server said so.
+   that a newer version is out, or one that mends a fault of security
+   in the one that runs, where the server said so.
 5. **It opens at sign-in**, and its menu switches that.
 6. **Quit ends the server**: asked first, and ended where it is still
    there ten seconds later. So does a sign-out.

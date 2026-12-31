@@ -222,11 +222,13 @@ type view struct {
 	KeyMost   int
 	// Self is the server, on its own page: its name, how it is found, where
 	// it keeps its records, its version. NotFound, on the home page, says
-	// that devices do not find it now, and Newer that a newer version of
-	// the server is out.
+	// that devices do not find it now, Newer that its owner is told of a
+	// newer version of the server, and Unsafe that the one it runs has a
+	// fault of security.
 	Self     selfView
 	NotFound bool
 	Newer    bool
+	Unsafe   bool
 	NameMost int
 	// Overview is the server at a glance, on the first page.
 	Overview overviewView
@@ -300,7 +302,7 @@ func (s *Server) asksOf(c *call, state acts.ServerState) map[string]int {
 	if state.Finding.Hindered() {
 		asks["server"]++
 	}
-	if state.Updates.Newer() {
+	if state.Updates.Tells() {
 		asks["server"]++
 	}
 	if collection, err := s.collection.State(c.token); err == nil {
@@ -375,7 +377,7 @@ func (s *Server) drawHome(w http.ResponseWriter, status int, c *call, problem, w
 	default:
 		if _, signedIn := s.owner.Who(c.token); signedIn {
 			state, _ := s.self.State(c.token)
-			s.draw(w, c, status, "home", view{Title: "Overview", Error: problem, Since: c.session.Since, Overview: s.overviewOf(c, state), NotFound: state.Finding.Hindered(), Newer: state.Updates.Newer()})
+			s.draw(w, c, status, "home", view{Title: "Overview", Error: problem, Since: c.session.Since, Overview: s.overviewOf(c, state), NotFound: state.Finding.Hindered(), Newer: state.Updates.Tells(), Unsafe: state.Updates.Unsafe()})
 		} else {
 			s.draw(w, c, status, "sign-in", view{Title: "Sign in", Error: problem})
 		}
@@ -521,6 +523,10 @@ func (s *Server) explain(w http.ResponseWriter, err error) (int, string) {
 	case errors.Is(err, domain.ErrNotACatalogueKey), errors.Is(err, domain.ErrCatalogueKeyRefused):
 		return http.StatusBadRequest, sentence(err)
 	case errors.Is(err, domain.ErrCatalogueOff):
+		return http.StatusConflict, sentence(err)
+	case errors.Is(err, domain.ErrNotAnUpdateChoice):
+		return http.StatusBadRequest, sentence(err)
+	case errors.Is(err, domain.ErrUpdatesRuled), errors.Is(err, domain.ErrUpdatesNoRelease):
 		return http.StatusConflict, sentence(err)
 	case errors.Is(err, domain.ErrFilePluginsOff), errors.Is(err, domain.ErrTooManyFiles), errors.Is(err, domain.ErrRecordsFull),
 		errors.Is(err, domain.ErrFileNameTaken), errors.Is(err, domain.ErrPluginNameKept), errors.Is(err, domain.ErrNotTheFileShown):

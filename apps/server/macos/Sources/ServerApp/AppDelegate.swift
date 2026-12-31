@@ -86,7 +86,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 self.word = nil
                 NSWorkspace.shared.open(Opening.page(at: url, word: word))
             }
-        case .listens, .newer, .refused, .line:
+        case .listens, .newer, .mends, .refused, .line:
             break
         }
         standing.heard(line.said)

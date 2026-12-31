@@ -366,11 +366,11 @@ For those the server is started at a terminal, as
 
 ## A newer version
 
-A server that is a release asks the project's site once a day whether
-a newer version is out, and says so: on its page, under "This server",
-and in the mark's menu on a Mac and on Windows. **It installs nothing
-by itself.** The site is told nothing of the server
-([what it sees](the-projects-site.md)).
+A server that is a release asks the project's update feed once a day
+whether a newer version is out, and says so: on its page, under "This
+server", and in the mark's menu on a Mac and on Windows. **It installs
+nothing by itself.** The feed is told nothing of the server
+([what it sees](the-update-feed.md)).
 
 **A server from files that were built from this repository today asks
 nobody**: the repository names no key of the project's yet, so there

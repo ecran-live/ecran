@@ -20,6 +20,9 @@ const (
 	Listens
 	// Newer is that a newer version of the server is out.
 	Newer
+	// Mends is that a version is out which mends a fault of security in the
+	// one that runs.
+	Mends
 	// Refused is that the server did not start, and why.
 	Refused
 )
@@ -113,6 +116,10 @@ func (r *Reading) read(whole string, cut bool) Line {
 		if len(words) == 11 && words[0] == "version" && isVersion(words[1]) && strings.Join(words[2:7], " ") == "of the server is out;" {
 			return Line{Said: Said{Newer, words[1]}, Written: line}
 		}
+		// "version 0.2.1 of the server is out, a security fix; this one is 0.2.0"
+		if len(words) == 14 && words[0] == "version" && isVersion(words[1]) && strings.Join(words[2:10], " ") == "of the server is out, a security fix;" {
+			return Line{Said: Said{Mends, words[1]}, Written: line}
+		}
 	}
 	return Line{Written: line}
 }
@@ -132,12 +139,10 @@ func CouldBeAWord(text string) bool {
 	return true
 }
 
+// isVersion says whether a text is a version as the server writes one: three
+// numbers, and of a beta "-beta." and its own number after them.
 func isVersion(text string) bool {
-	parts := strings.Split(text, ".")
-	if len(parts) != 3 {
-		return false
-	}
-	for _, part := range parts {
+	isNumber := func(part string) bool {
 		if part == "" || len(part) > 5 {
 			return false
 		}
@@ -145,6 +150,20 @@ func isVersion(text string) bool {
 			if part[i] < '0' || part[i] > '9' {
 				return false
 			}
+		}
+		return true
+	}
+	numbers, beta, isBeta := strings.Cut(text, "-beta.")
+	if isBeta && !isNumber(beta) {
+		return false
+	}
+	parts := strings.Split(numbers, ".")
+	if len(parts) != 3 {
+		return false
+	}
+	for _, part := range parts {
+		if !isNumber(part) {
+			return false
 		}
 	}
 	return true

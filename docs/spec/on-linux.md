@@ -53,6 +53,14 @@ install on the machine:
 sudo apt install ./ecran-server-0.1.0-linux-arm64.deb
 ```
 
+**A beta's package says its version with a tilde**: the file
+`ecran-server-0.1.0-beta.1-linux-arm64.deb` is, to the system, version
+`0.1.0~beta.1`. A hyphen there begins a package's own revision, and the
+system would hold `0.1.0-beta.1` to be newer than `0.1.0`; a tilde
+sorts before anything, so the stable release is installed over its beta
+as a newer version and never the other way. A test asks the system's
+own tool for that order, where there is one.
+
 It holds the program (`/usr/bin/ecran-server`, the very program the
 release's list names for that processor), the service's unit
 (`/usr/lib/systemd/system/ecran-server.service`), and the project's

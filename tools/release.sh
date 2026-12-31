@@ -10,7 +10,10 @@
 #                                               that is checked out, and its list held equal to the
 #                                               one given, byte for byte
 #   tools/release.sh held <list> <signature>    a list held to the project's keys, by OpenSSH's own tool
-#   tools/release.sh list <version> <day> <folder>   the list of the programs in a folder, written out
+#   tools/release.sh list <version> <day> <folder> [<floors>]
+#                                               the list of the programs in a folder, written out;
+#                                               the lowest safe version from the file named, or
+#                                               from tools/release-safe.txt
 #   tools/release.sh mac <version> <folder> <identity> <profile>
 #                                               on a Mac: the app and its disk image, from the two
 #                                               macOS programs of the release built into the folder,
@@ -32,6 +35,11 @@
 # it: of its image no second machine wrote any part (apps/client/mac/README.md,
 # "A build for other Macs").
 #
+# A version is stable, as 0.1.0, or a beta's, as 0.1.0-beta.1: the shape is
+# the channel it is released on. A list says the lowest safe version of its
+# kind, which a person writes into tools/release-safe.txt in a commit before
+# the tag: a line for the stable releases and one for the betas.
+#
 # What makes the bytes the same wherever they are built: no cgo, no path of
 # the machine (-trimpath), the Go that go.mod names and no newer one, the
 # version put in by the linker, and a checkout without changes, since Go
@@ -52,29 +60,71 @@ systems="darwin/amd64 darwin/arm64 linux/amd64 linux/arm64 windows/amd64 windows
 
 die() { echo "release: $*" >&2; exit 1; }
 
-# A version is three numbers, as the server reads one, and not 0.0.0, which
-# is what a build that is no release says it is.
+# A version is three numbers, as the server reads one, and of a beta
+# "-beta." and its own number from 1 after them. Not 0.0.0, which is what a
+# build that is no release says it is and has no beta.
+number='(0|[1-9][0-9]{0,4})'
+is_version() {
+  echo "$1" | grep -Eq "^$number\\.$number\\.$number(-beta\\.[1-9][0-9]{0,4})?\$" || return 1
+  case $1 in 0.0.0|0.0.0-*) return 1 ;; esac
+}
 version_of() {
-  echo "$1" | grep -Eq '^(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})$' || die "\"$1\" is no version: three numbers, as 0.1.0"
-  [ "$1" != 0.0.0 ] || die "0.0.0 is the version of no release"
+  is_version "$1" || die "\"$1\" is no version: three numbers, as 0.1.0, or a beta's, as 0.1.0-beta.1, and not 0.0.0"
+}
+
+# The kind of release a version is of: a beta's, or a stable one's.
+kind_of() { case $1 in *-beta.*) echo beta ;; *) echo stable ;; esac; }
+
+# The three numbers of a version, which is all a Mac's bundle says of one.
+numbers_of() { echo "${1%%-beta.*}"; }
+
+# A version as a text that sorts as versions do: every number as wide as the
+# widest, and a stable release after every beta of its three numbers.
+order_of() {
+  beta=100000
+  case $1 in *-beta.*) beta=${1##*-beta.} ;; esac
+  numbers=$(numbers_of "$1")
+  printf '%05d.%05d.%05d.%06d' "${numbers%%.*}" "$(echo "$numbers" | cut -d. -f2)" "${numbers##*.}" "$beta"
+}
+
+# The lowest safe version of a kind, from the file a person writes it into
+# before a tag: two lines, "stable <version>" and "beta <version>". Every
+# version of the kind below it has a fault of security that a newer one
+# mends. Refused: a file written another way, a version above the one that
+# is built, and of the stable releases a beta, since a stable release is
+# held to no beta's number.
+safe_of() {
+  version=$1; floors=$2
+  [ -f "$floors" ] || die "$floors is not there: the lowest safe versions"
+  [ "$(awk 'END { print NR }' "$floors")" = 2 ] && [ "$(awk '{ print $1 }' "$floors" | tr '\n' ' ')" = "stable beta " ] ||
+    die "$floors is two lines: \"stable <version>\", then \"beta <version>\""
+  kind=$(kind_of "$version")
+  safe=$(awk -v kind="$kind" '$1 == kind && NF == 2 { print $2 }' "$floors")
+  is_version "$safe" || die "$floors names no version as the lowest safe one of the $kind releases"
+  [ "$kind" = beta ] || [ "$(kind_of "$safe")" = stable ] || die "the lowest safe version of the stable releases is $safe, a beta"
+  [ "$(order_of "$safe")" \< "$(order_of "$version")" ] || [ "$safe" = "$version" ] || die "the lowest safe version of the $kind releases is $safe, above $version"
+  echo "$safe"
 }
 
 hash_of() {
   if command -v shasum >/dev/null 2>&1; then shasum -a 256 "$1" | cut -d' ' -f1; else sha256sum "$1" | cut -d' ' -f1; fi
 }
 
-# The list: what it is, the version, the day of the commit, and a line a
-# file in the order of their names. One way to write it, since it is
-# signed as its bytes stand. A release's files are the server's, which say
-# so in their names, and an app's, which is the product by its bare name
-# and this version: the list itself is neither, nor is another version's
-# file.
+# The list: what it is, the version, the day of the commit, the lowest safe
+# version, and a line a file in the order of their names. One way to write
+# it, since it is signed as its bytes stand. A release's files are the
+# server's, which say so in their names, and an app's, which is the product
+# by its bare name and this version: the list itself is neither, nor is
+# another version's file, a beta's of the same three numbers least of all.
 list() {
-  version=$1; day=$2; folder=$3
+  version=$1; day=$2; folder=$3; floors=${4:-$root/tools/release-safe.txt}
+  safe=$(safe_of "$version" "$floors") || exit 1
   echo "ecran-release 1"
   echo "version $version"
   echo "day $day"
+  echo "safe $safe"
   for name in $(cd "$folder" && LC_ALL=C ls | LC_ALL=C sort); do
+    case $version in *-beta.*) ;; *) case $name in ecran-"$version"-beta.*) continue ;; esac ;; esac
     case $name in ecran-server-*|ecran-"$version"-*) ;; *) continue ;; esac
     printf '%s  %s  %s\n' "$(hash_of "$folder/$name")" "$(wc -c < "$folder/$name" | tr -d ' ')" "$name"
   done
@@ -207,8 +257,10 @@ mac() {
   cp "$work/icons/mark.png" "$work/icons/mark@2x.png" "$app/Contents/Resources/"
   cp "$root/apps/server/macos/Config/Info.plist" "$app/Contents/Info.plist"
   plutil -replace CFBundleIdentifier -string "$prefix.server" "$app/Contents/Info.plist"
-  plutil -replace CFBundleShortVersionString -string "$version" "$app/Contents/Info.plist"
-  plutil -replace CFBundleVersion -string "$version" "$app/Contents/Info.plist"
+  # A bundle says three numbers and nothing after them: of a beta, its
+  # three numbers.
+  plutil -replace CFBundleShortVersionString -string "$(numbers_of "$version")" "$app/Contents/Info.plist"
+  plutil -replace CFBundleVersion -string "$(numbers_of "$version")" "$app/Contents/Info.plist"
 
   # Signed from the inside out: the two servers, then the app that holds
   # them. The hardened runtime and a time from Apple's own clock are what a
@@ -294,8 +346,10 @@ mac_app() {
   app="$work/image/Ecran.app"
   ditto "$work/derived/Build/Products/Release/Ecran.app" "$app"
   plist="$app/Contents/Info.plist"
-  plutil -replace CFBundleShortVersionString -string "$version" "$plist"
-  plutil -replace CFBundleVersion -string "$version" "$plist"
+  # A bundle says three numbers and nothing after them: of a beta, its
+  # three numbers.
+  plutil -replace CFBundleShortVersionString -string "$(numbers_of "$version")" "$plist"
+  plutil -replace CFBundleVersion -string "$(numbers_of "$version")" "$plist"
 
   # Held, before anything signs for it.
   [ "$(ls "$app/Contents/MacOS")" = Ecran ] || die "the app holds more than its one program: $(ls "$app/Contents/MacOS" | tr '\n' ' ')"
@@ -364,8 +418,8 @@ case ${1:-} in
   build) [ $# -eq 3 ] || die "build <version> <folder>"; build "$2" "$3" ;;
   same)  [ $# -eq 3 ] || die "same <version> <list>"; same "$2" "$3" ;;
   held)  [ $# -eq 3 ] || die "held <list> <signature>"; held "$2" "$3" ;;
-  list)  [ $# -eq 4 ] || die "list <version> <day> <folder>"; version_of "$2"; list "$2" "$3" "$4" ;;
+  list)  [ $# -eq 4 ] || [ $# -eq 5 ] || die "list <version> <day> <folder> [<floors>]"; version_of "$2"; list "$2" "$3" "$4" "${5:-}" ;;
   mac)   [ $# -eq 5 ] || die "mac <version> <folder> <identity> <profile>"; mac "$2" "$3" "$4" "$5" ;;
   mac-app) [ $# -eq 5 ] || die "mac-app <version> <folder> <identity> <profile>"; mac_app "$2" "$3" "$4" "$5" ;;
-  *) die "build <version> <folder> | same <version> <list> | held <list> <signature> | list <version> <day> <folder> | mac <version> <folder> <identity> <profile> | mac-app <version> <folder> <identity> <profile>" ;;
+  *) die "build <version> <folder> | same <version> <list> | held <list> <signature> | list <version> <day> <folder> [<floors>] | mac <version> <folder> <identity> <profile> | mac-app <version> <folder> <identity> <profile>" ;;
 esac

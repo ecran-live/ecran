@@ -47,8 +47,8 @@ and no tool but Go's builds them.
   again at every page; a page anybody is shown says neither.
 - **A way carries a number where something behind it asks for its
   owner**: titles without an id on the collection's, a plugin whose last
-  answer was none on the plugins', a server that is not found or has a
-  newer version out on its own. It is what the first page says in a line
+  answer was none on the plugins', a server that is not found, or
+  whose owner is told of a version that is out, on its own. It is what the first page says in a line
   each, counted again at every page, so that it is seen from any of
   them; a screen reader is told what the number is of.
 - **No page leads "back"**: the ways are beside every page.
@@ -79,8 +79,9 @@ glance, as it is the moment the page is asked.
 
 - **What asks for the owner comes first**, a line each, with where it is
   mended: devices that do not find the server
-  ([finding.md](finding.md)), a newer version that is out
-  ([releases.md](releases.md)), titles in the collection that have no id
+  ([finding.md](finding.md)), a version that mends a fault of security
+  in the one that runs, or else a newer version that is out, where the
+  owner chose to be told of one ([releases.md](releases.md)), titles in the collection that have no id
   and so are shown to no device ([collection.md](collection.md)), a
   plugin whose last answer was none. Where nothing asks, the page says
   that all is well.

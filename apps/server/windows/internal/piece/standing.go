@@ -17,8 +17,10 @@ type Standing struct {
 	Server State
 	// Why is the server's own reason, where it ended by itself and said one.
 	Why string
-	// Newer is the version that is out, where the server said one is.
+	// Newer is the version that is out, where the server said one is, and
+	// Mends whether it mends a fault of security in the one that runs.
 	Newer string
+	Mends bool
 	// AtSignIn is whether the app opens when its person signs in.
 	AtSignIn bool
 	why      string
@@ -27,7 +29,7 @@ type Standing struct {
 // Started is that the app started the server.
 func (s *Standing) Started() {
 	s.Server = Starting
-	s.Why, s.why, s.Newer = "", "", ""
+	s.Why, s.why, s.Newer, s.Mends = "", "", "", false
 }
 
 // Heard is given each line the server wrote.
@@ -36,7 +38,9 @@ func (s *Standing) Heard(said Said) {
 	case Listens:
 		s.Server = Running
 	case Newer:
-		s.Newer = said.Text
+		s.Newer, s.Mends = said.Text, false
+	case Mends:
+		s.Newer, s.Mends = said.Text, true
 	case Refused:
 		s.why = said.Text
 	}
@@ -99,7 +103,11 @@ func Face(standing Standing) []Item {
 		if standing.Server == Running {
 			does = OpenVersion
 		}
-		items = append(items, Item{Title: "Version " + standing.Newer + " is out", Does: does})
+		title := "Version " + standing.Newer + " is out"
+		if standing.Mends {
+			title += ", a security fix"
+		}
+		items = append(items, Item{Title: title, Does: does})
 	}
 	items = append(items, Item{Between: true})
 	if standing.Server == Running {

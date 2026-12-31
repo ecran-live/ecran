@@ -20,7 +20,8 @@ playing by itself the folders its owner names at the page or its
 operator in a variable, telling the home's network that it is there and
 its owner whether it is found, the file plugins its owner pastes and approves, each run in a box and
 fetched for by the server, the text an assistant is given to write one
-from, asking the project's site whether a newer version of it is out,
+from, asking the project's update feed whether a newer version of it is out,
+by the channel its owner chose, and saying loudly when the one it runs has a fault of security,
 the catalogue (what an app shows of a title, asked of TMDB with a key
 its owner gives at the page, and kept), what a press does (what a
 profile has to go on with, what plays next, what it has finished, said
@@ -155,9 +156,10 @@ ecran/
 │  └─ prize-winners/                 a file plugin: its one file, and its page
 ├─ tools/
 │  └─ scan.sh  hooks/  release.sh    the scan and the git hooks that run it; a release's programs and their list
+│     release-safe.txt               the lowest safe versions a release's list is written with, a person's to raise before a tag
 │     installed.sh  installed.ps1    a release's package and image, and its setup for Windows, installed on a machine the CI throws away
 ├─ docs/                             how the repository is worked on
-│  ├─ server/                        how the server is installed and run, its variables, what it keeps, what it asks the project's site
+│  ├─ server/                        how the server is installed and run, its variables, what it keeps, what it asks the update feed
 │  └─ spec/                          what the server does and against what, a subject a file
 ├─ .github/                          the CI's workflow, the Mac's job of it, the release's, the two issue forms
 └─ package.json  pnpm-workspace.yaml  turbo.json  biome.json  tsconfig.base.json
@@ -202,8 +204,8 @@ that changes, changes there), how it is run at a terminal
 subject a file (`docs/spec`; how the owner's pages are drawn, `docs/spec/pages.md`: a page that is drawn anew changes it); `SECURITY.md` says how the server is
 meant to be run. A page for every outside service the server asks by
 itself is written when it asks one: today it asks two, the project's
-own site, whether a newer version is out
-(`docs/server/the-projects-site.md`), and TMDB, what a film or a series
+own update feed, whether a newer version is out
+(`docs/server/the-update-feed.md`), and TMDB, what a film or a series
 is, once its owner gave it a key (`docs/server/tmdb.md`). What the app that starts the
 server on a Mac does, and why, is a page of the spec
 (`docs/spec/on-a-mac.md`) and the app's own README
@@ -565,14 +567,44 @@ README (`apps/server/core/README.md`) has the layers and their rules;
   in no repository, no CI and no session**: a key is made, and a list
   signed, by a person's own hand.
 - **The server asks the internet two things by itself, and the first
-  is whether a newer version is out** (`acts.Updates`): one address of the project's
-  site, through `adapters/fetch` and all it holds, saying nothing of
+  is whether a newer version is out** (`acts.Updates`;
+  `docs/spec/releases.md`, "A newer version"): the update feed, one
+  host, through `adapters/fetch` and all it holds, saying nothing of
   the server, its version least of all. The signature is held first,
   and nothing of an answer that is not signed is read as a list. **It
   tells, and installs nothing**: nothing a list names is fetched. A
   server that is no release (`0.0.0`), or was built with no key, does
   not ask it, so no test's server does; `ECRAN_UPDATES=off` does not
-  either.
+  either, and then rules: the page chooses nothing.
+- **A release is stable or a beta by the shape of its version, and
+  said so nowhere else** (`domain.ReadReleaseVersion`: three numbers,
+  and of a beta `-beta.` and a number from 1; no other word). The
+  script, both apps that start the server and the server read a version
+  the same way, each held by a test; a package for Linux writes a
+  beta's with a tilde (`linux.DebVersion`), and a Mac's bundle says the
+  three numbers. **A list is taken only at the address of its own
+  kind** (`ErrUpdatesOtherKind`): both kinds are signed by the same
+  keys. A server asks for the newest stable release's list, and for the
+  newest beta's too where it follows the betas or runs one; **a stable
+  release overtakes a beta by what the server makes of the two lists**
+  (`domain.Updates.Hearing`, pure), never by a list copied into the
+  other's place.
+- **Every list says the lowest safe version of its kind, and a server
+  is held to that of the kind it runs** (`safe`; `Updates.Hearing`): a
+  stable release to the stable list's, a beta to both. It is a person's
+  to write, into `tools/release-safe.txt` in a commit before the tag,
+  and is never worked out; the script refuses what `domain.ReadRelease`
+  would. **A server below it says so whatever its owner chose but to
+  hear nothing**, on its page, the first page, and in a line of the log
+  the apps that start it read (`testdata/said/security.txt`).
+- **What its owner chose of the updates takes a sign-in and no
+  password** (`acts.Server.ChooseUpdates`): what to be told of, and the
+  channel. Neither widens the server; the acts that do stay four. Until
+  the owner chooses, a server follows the kind it is itself. **The feed
+  is asked once a minute at the most, whoever wants the second ask**
+  (`domain.UpdatesApart`; "Ask now", a channel that changed). **The
+  newest list of each kind that was held is kept in the records**: a
+  start tells what was told before, and takes no older list.
 - **The second is what a title is: the catalogue**
   (`docs/spec/catalogue.md`). A device asks its server for a title's
   words and its pictures, and nobody else; the server asks TMDB, behind
@@ -1254,13 +1286,19 @@ built yet"), and of its own:
 | What a press does | what the server says and an app words: what a profile has to go on with, what plays next, what it has finished. In the contract `GET /v1/profiles/<id>/continuing` (the kind `continuing`: twelve lines at the most, in the order they are drawn in), `POST /v1/profiles/<id>/next` (asked with the kind `next-ask`: a title, and `after` an episode; answered with the kind `next`) and `GET /v1/profiles/<id>/watched` (the kind `watched`). In Go `domain.Continuing`, `ContinuingLine`, `NextPlay`, `WatchedTitle`, and the acts `acts.Next`; in Swift the server's way `NextKeeping`, its lines `ContinuingLine` and `NextPlay`, and what the pages are handed `NextTogether`; in the apps the pages keep their names ("Continue watching", "Watched") |
 | Why a film or an episode is what plays | one word of the contract's: `left` (it goes on at its second), `next` (it follows the episode finished last, or the one asked after), `new` (the same, first shown after the day that one was finished: of what there is to go on with alone), `first` (nothing of the title was played), `again` (it was watched to its end) |
 | The catalogue's stand-in | `internal/standin.Catalogue`, in a server built with the tag `stage`: no part of a release |
-| What the server's ask of TMDB says it is | `Ecran-server (https://ecran.live)`, as its ask of the project's site |
+| What the server's ask of TMDB says it is | `Ecran-server (https://ecran.live)`, as its ask of the update feed |
 | The mark of another that an app must show | `packages/brand/others/<whose>.svg`: its owner's own file, unchanged, and no drawing of Ecran's. The first is `tmdb.svg`, TMDB's logo ("Primary short (blue)" of its own page of logos); in an app's images it is `TMDB`, copied there by the app's `Config/make-icons.swift` |
 | A server's own pages, in an app | what an app that can show a page shows of the pages a server's owner manages it by: the settings' button "Manage this server…" (the Mac's menu, "Manage This Server…"), in Romanian as that language writes it. In Swift `ServerPages` (what an app is handed, by `ServerWays.pages(on:)`), `PagesRule` (who may answer and which addresses are opened), `ServerPagesModel` (the page), and in each app `ServerPagesWeb` (the system's web view) and `PagesStores` (what takes a left server's store away); the Mac's window `server-pages`. An Apple TV, which can show no page, says where a server is managed from |
 | The link scheme | `ecran://` |
 | The User-Agent | `Ecran-<platform>/<version>`: `Ecran-tvOS/1.0`; the server's, to a plugin, is `Ecran-server/<version>`; a tool's says what it is, `EcranRig-dltest` |
-| What the server's own ask of the project's site says it is | `Ecran-server (https://ecran.live)`: that a server asks, and never its version |
-| A release's tag | `v0.1.0`: `v` and the version, three numbers; `0.0.0` is the version of no release |
+| What the server's own ask of the update feed says it is | `Ecran-server (https://ecran.live)`: that a server asks, and never its version |
+| A release, and an update | what is made is a "release": its tag, its script, its list, its signature. What a server asks, is told and chooses of a newer one is an "update": the update feed, the card "Updates", `ECRAN_UPDATES`, `acts.Updates` |
+| A release's tag | `v0.1.0`: `v` and the version, three numbers; of a beta `v0.1.0-beta.1`; `0.0.0` is the version of no release |
+| A beta's version | `0.1.0-beta.1`: the three numbers, `-beta.` and a number from 1. The one word a version has: no `rc`, no `alpha`. A beta is before the stable release of its three numbers. In a file's name and a list whole; inside a package for Linux `0.1.0~beta.1`; in a Mac's bundle the three numbers |
+| A channel | which releases a server follows: `stable`, or `beta`, which is the betas too. It is also the kind a release is, by its version's shape. On the page "Stable" and "Beta"; in Go `domain.UpdateChannel` |
+| What a server's owner is told of | `all` (every newer release), `security` (those alone that mend the version that runs), `off` (nothing, and nobody is asked). On the page "Check for updates": "All releases", "Security fixes only", "Off"; in Go `domain.UpdateCheck` |
+| The update feed | `updates.ecran.live`: the one host a server asks whether a newer version is out. `https://updates.ecran.live/stable.txt` is the newest stable release's list, `https://updates.ecran.live/beta.txt` the newest beta's, each with its signature's lines after it |
+| The lowest safe version | `safe <version>`, the fourth line of a release's list: every version of the list's kind below it has a fault of security that a newer one mends. Written by a person into `tools/release-safe.txt`, two lines, `stable <version>` and `beta <version>` |
 | A release's programs | `ecran-server-<version>-<system>-<arch>`: `macos`, `linux`, `windows`; `arm64`, `amd64`; `.exe` after it for Windows |
 | A release's setup for Windows | `ecran-server-<version>-windows-<arch>-setup.exe`, a processor each |
 | A release's package for Linux | `ecran-server-<version>-linux-<arch>.deb`, a processor each; to the system's own list of what is installed it is `ecran-server` |
@@ -1274,7 +1312,7 @@ built yet"), and of its own:
 | A release's file of an app | `ecran-<version>-<system>…`: the product by its bare name, where the server's files say `server` |
 | A release's image of the app for a Mac | `ecran-<version>-macos.dmg`, one for both processors, the volume "Ecran", made by `tools/release.sh mac-app`; `not-notarized-….dmg` for one that was not sent to Apple, which is in no list |
 | What a built app carries of what others wrote | the folder `Acknowledgements` in its resources, and beside the app in its image; the libraries' own part of it `Licences` (`libraries.json`, `texts/`), kept in `packages/apple-player` |
-| A release's list | `ecran-<version>.txt`, its signature `ecran-<version>.txt.sig`; the newest at the project's site, the signature's lines after it, `https://ecran.live/releases/newest.txt` |
+| A release's list | `ecran-<version>.txt`, its signature `ecran-<version>.txt.sig`; the newest of each kind at the update feed, the signature's lines after it |
 | What a release's signature is made for | the namespace `ecran-release`; its signer is `releases@ecran.live` in the file of keys |
 | What a fetch for a file plugin says it is | `Ecran-plugin/1 (https://ecran.live)`: the contract's version of what a file is, never the server's own version |
 | Kinds of content (in the API and in a plugin's manifest) | `movie`, `series`, and room for `channel` |

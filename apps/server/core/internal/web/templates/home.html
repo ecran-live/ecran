@@ -1,6 +1,7 @@
 {{define "body"}}
 {{if .NotFound}}<p class="problem" role="note">Devices on your network do not find this server by themselves now. <a href="/server">This server</a> says why.</p>
-{{end}}{{if .Newer}}<p class="problem" role="note">A newer version of the server is out. <a href="/server">This server</a> says which.</p>
+{{end}}{{if .Unsafe}}<p class="problem" role="alert">The version this server runs has a fault of security, and a newer one that mends it is out. <a href="/server">This server</a> says which.</p>
+{{else if .Newer}}<p class="problem" role="note">A newer version of the server is out. <a href="/server">This server</a> says which.</p>
 {{end}}{{with .Overview}}{{if .Unknown}}<p class="problem" role="note">{{if eq .Unknown 1}}One title in the collection has no id, so no device is shown it.{{else}}{{.Unknown}} titles in the collection have no id, so no device is shown them.{{end}} <a href="/collection">Collection</a> lists {{if eq .Unknown 1}}it{{else}}them{{end}}.</p>
 {{end}}{{range .Failing}}<p class="problem" role="note">The plugin <strong>{{.}}</strong> did not answer as it should the last time it was asked. <a href="/plugins">Plugins</a> says why.</p>
 {{end}}{{if or .NothingToPlay .NoDevice}}<section class="card first">
@@ -59,7 +60,7 @@
 <dt>Name</dt><dd>{{.Self.Name}}</dd>
 <dt>On your network</dt><dd>{{if .Self.Finding.Alone}}this machine alone{{else if .Self.Finding.Off}}not announced{{else if .Self.Found}}found by itself{{else if .Self.Hindered}}not found{{else}}trying its name{{end}}</dd>
 {{if .Self.At}}<dt>Address</dt><dd>{{range $i, $at := .Self.At}}{{if $i}}<br>{{end}}<code>{{$at}}</code>{{end}}</dd>
-{{end}}<dt>Version</dt><dd>{{$.Version}}{{if $.Newer}} <span class="label heed">{{.Self.Updates.Newest}} is out</span>{{end}}</dd>
+{{end}}<dt>Version</dt><dd>{{$.Version}}{{if $.Unsafe}} <span class="label fault">{{.Self.Updates.Told}} is out, a security fix</span>{{else if $.Newer}} <span class="label heed">{{.Self.Updates.Told}} is out</span>{{end}}</dd>
 <dt>Records</dt><dd><code>{{.Self.Records}}</code></dd>
 </dl>
 <footer><a href="/server">Its name, its network, its version</a></footer>

@@ -63,6 +63,18 @@ func does(_ standing: Standing) -> [Face.Does] {
     // A server started again says it anew, or not.
     standing.started()
     #expect(!titles(standing).contains { $0.contains("is out") })
+    // One that mends a fault of security says so, until the server says
+    // otherwise.
+    standing.heard(.listens)
+    standing.heard(.mends("0.2.1"))
+    #expect(titles(standing)[1] == "Version 0.2.1 is out, a security fix")
+    #expect(does(standing).first == .openVersion)
+    standing.heard(.newer("0.3.0-beta.1"))
+    #expect(titles(standing)[1] == "Version 0.3.0-beta.1 is out")
+    standing.heard(.mends("0.2.1"))
+    standing.started()
+    standing.heard(.newer("0.2.1"))
+    #expect(titles(standing)[1] == "Version 0.2.1 is out")
 }
 
 @Test func aWordAndAnAddressChangeNothingOfTheMenu() {

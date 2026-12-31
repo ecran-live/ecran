@@ -78,6 +78,10 @@ type Records struct {
 	files   []domain.FilePlugin
 	folders []domain.NamedFolder
 	name    string
+	// updates is what the owner chose of the updates, and stable and beta
+	// the lists that were held.
+	updates      domain.UpdateChoice
+	stable, beta domain.HeldRelease
 	// profiles are the people who watch, the home's and those under a guest.
 	profiles []domain.Profile
 	// standings are where each profile's films and episodes stand, and

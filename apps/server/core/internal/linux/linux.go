@@ -47,7 +47,7 @@ const (
 
 // Release is what both files say of the release they are of.
 type Release struct {
-	// Version is the release's, as 0.1.0.
+	// Version is the release's, as 0.1.0, or 0.1.0-beta.1 of a beta.
 	Version string
 	// When is the moment of the commit the release is built from: every
 	// time written into either file is this one.
@@ -69,12 +69,21 @@ var Processors = []string{"amd64", "arm64"}
 
 var (
 	// ErrNoVersion is a release whose version is none.
-	ErrNoVersion = errors.New("a release's version is three numbers, as 0.1.0, and not 0.0.0")
+	ErrNoVersion = errors.New("a release's version is three numbers, as 0.1.0, or a beta's, as 0.1.0-beta.1, and not 0.0.0")
 	// ErrNoProcessor is a processor no release is built for.
 	ErrNoProcessor = errors.New("a release for Linux is built for amd64 and arm64")
 	// ErrNoProgram is a program that is not there.
 	ErrNoProgram = errors.New("there is no program to put into the file")
 )
+
+// DebVersion is a release's version as a package says it. A stable one as
+// it stands. A beta's with a tilde where the release has a hyphen,
+// 0.1.0~beta.1: to the system's own tools a hyphen begins the package's own
+// revision, and 0.1.0-beta.1 would then be newer than 0.1.0, while a tilde
+// sorts before anything, the end of a version too.
+func DebVersion(version string) string {
+	return strings.Replace(version, "-beta.", "~beta.", 1)
+}
 
 func (r Release) held() error {
 	version, ok := domain.ReadReleaseVersion(r.Version)

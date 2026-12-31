@@ -110,6 +110,32 @@ func (s *Server) State(token string) (ServerState, error) {
 	return state, nil
 }
 
+// ChooseUpdates keeps what the owner chose of the updates: what to be told
+// of, and which releases the server follows. It changes what the server
+// tells and whom it asks for it, and takes the sign-in.
+func (s *Server) ChooseUpdates(token, check, channel string) error {
+	if err := s.owner.SignedIn(token); err != nil {
+		return err
+	}
+	updates := s.told()
+	if updates == nil {
+		return domain.ErrUpdatesNoRelease
+	}
+	return updates.Choose(check, channel)
+}
+
+// AskForUpdates has the update feed asked now, for the owner: where the
+// server asks it at all, and not more often than two asks may be.
+func (s *Server) AskForUpdates(token string) error {
+	if err := s.owner.SignedIn(token); err != nil {
+		return err
+	}
+	if updates := s.told(); updates != nil {
+		updates.AskNow()
+	}
+	return nil
+}
+
 // Rename gives the server another name, on the password given with it: it
 // is kept, and told to the home's network at once.
 func (s *Server) Rename(token, password string, from domain.From, given string) error {

@@ -32,7 +32,7 @@ func TestTheServerIsToldWhetherItAsksForANewerVersion(t *testing.T) {
 	signer := doubles.NewSigner()
 	for given, asks := range map[string]bool{"": true, "off": false} {
 		cfg, _ := told(given)
-		if got := updatesOf(cfg, "0.1.0", signer.Keys(), &doubles.Internet{}, doubles.NewClock(), nil).Asks(); got != asks {
+		if got := updatesOf(cfg, "0.1.0", signer.Keys(), &doubles.Records{}, &doubles.Internet{}, doubles.NewClock(), nil).Asks(); got != asks {
 			t.Errorf("ECRAN_UPDATES=%q: a release asks: %v", given, got)
 		}
 	}
@@ -56,7 +56,7 @@ func TestTheProgramAsksForANewerVersionOnItsClock(t *testing.T) {
 	ctx, end := context.WithCancel(context.Background())
 	defer end()
 
-	updates := acts.NewUpdates(true, "0.1.0", signer.Keys(), internet, clock, nil)
+	updates := acts.NewUpdates(true, "0.1.0", signer.Keys(), &doubles.Records{}, internet, clock, nil)
 	clock.Advance(domain.UpdatesFirst)
 	done := make(chan struct{})
 	go func() {
@@ -76,12 +76,27 @@ func TestTheProgramAsksForANewerVersionOnItsClock(t *testing.T) {
 		t.Fatal("the asking outlived the server")
 	}
 
+	// A press at the page is asked for at once, not at the clock's next
+	// look, which here is a day away.
+	pressed := acts.NewUpdates(true, "0.1.0", signer.Keys(), &doubles.Records{}, internet, clock, nil)
+	waiting, stop := context.WithCancel(context.Background())
+	defer stop()
+	go askUpdates(waiting, pressed, 24*time.Hour)
+	pressed.AskNow()
+	for waited := 0; pressed.State().Asked.IsZero(); waited++ {
+		if waited > 5000 {
+			t.Fatal("a press was not asked for until the clock's next look")
+		}
+		time.Sleep(time.Millisecond)
+	}
+	stop()
+
 	// Switched off, or no release: the function is over at once, and
 	// nobody was asked.
 	before := len(internet.Fetched())
 	for _, nobody := range []*acts.Updates{
-		acts.NewUpdates(false, "0.1.0", signer.Keys(), internet, clock, nil),
-		acts.NewUpdates(true, "0.0.0", signer.Keys(), internet, clock, nil),
+		acts.NewUpdates(false, "0.1.0", signer.Keys(), &doubles.Records{}, internet, clock, nil),
+		acts.NewUpdates(true, "0.0.0", signer.Keys(), &doubles.Records{}, internet, clock, nil),
 	} {
 		clock.Advance(domain.UpdatesEvery)
 		over := make(chan struct{})
@@ -107,7 +122,7 @@ func TestAServerBuiltFromTheSourceAsksNobody(t *testing.T) {
 	if !ok || !version.IsNone() {
 		t.Fatalf("the version a build from the source carries is %q", domain.Version)
 	}
-	if acts.NewUpdates(true, domain.Version, signed.Keys(), &doubles.Internet{}, doubles.NewClock(), nil).Asks() {
+	if acts.NewUpdates(true, domain.Version, signed.Keys(), &doubles.Records{}, &doubles.Internet{}, doubles.NewClock(), nil).Asks() {
 		t.Fatal("a server built from the source asks")
 	}
 }

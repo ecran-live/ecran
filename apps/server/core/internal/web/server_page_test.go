@@ -219,7 +219,7 @@ func TestThePageSaysWhetherANewerVersionIsOut(t *testing.T) {
 	signer, internet := doubles.NewSigner(), &doubles.Internet{}
 	const homeLine, isOut = "A newer version of the server is out", "</strong> is out"
 	// asked is a server of a version, a little after its start, having
-	// asked a site that answers so.
+	// asked a feed that answers so.
 	asked := func(on bool, version string, status int, body []byte) *acts.Updates {
 		internet.Answer = nil
 		if status != 0 {
@@ -227,7 +227,7 @@ func TestThePageSaysWhetherANewerVersionIsOut(t *testing.T) {
 				return domain.Fetched{Status: status, Body: body}, nil
 			}
 		}
-		updates := acts.NewUpdates(on, version, signer.Keys(), internet, b.clock, nil)
+		updates := acts.NewUpdates(on, version, signer.Keys(), &doubles.Records{}, internet, b.clock, nil)
 		b.self.ToldBy(updates)
 		b.clock.Advance(domain.UpdatesFirst)
 		updates.Tick(context.Background())
@@ -255,22 +255,22 @@ func TestThePageSaysWhetherANewerVersionIsOut(t *testing.T) {
 	}
 
 	// A server that nothing asks for, as one built from the source is.
-	shows("no release", false, []string{"is no release of the project", "does not ask whether a newer version is out"}, []string{isOut, "ECRAN_UPDATES", "It asked"})
+	shows("no release", false, []string{"is no release of the project", "does not ask whether a newer version is out"}, []string{isOut, "ECRAN_UPDATES", "It asked", "Ask now", `name="check"`})
 
 	asked(false, "0.1.0", 200, signer.Newest(domain.ReleaseNamespace, "0.2.0"))
-	shows("switched off", false, []string{"version <strong>0.1.0</strong>", "switched that off (<code>ECRAN_UPDATES=off</code>)"}, []string{isOut, "It asked", "has not asked"})
+	shows("switched off", false, []string{"version <strong>0.1.0</strong>", "switched that off (<code>ECRAN_UPDATES=off</code>)", "start the server without that variable"}, []string{isOut, "It asked", "has not asked", "Ask now", `name="check"`, `name="channel"`})
 	if len(internet.Fetched()) != 0 {
 		t.Fatalf("a server switched off asked: %+v", internet.Fetched())
 	}
 
-	b.self.ToldBy(acts.NewUpdates(true, "0.1.0", signer.Keys(), internet, b.clock, nil))
-	shows("not asked yet", false, []string{"version <strong>0.1.0</strong>", "has not asked the project", "is told nothing of this server"}, []string{isOut, "No newer version", "learnt nothing"})
+	b.self.ToldBy(acts.NewUpdates(true, "0.1.0", signer.Keys(), &doubles.Records{}, internet, b.clock, nil))
+	shows("not asked yet", false, []string{"version <strong>0.1.0</strong>", "has not asked the update feed", "is told nothing of this server", "Ask now"}, []string{isOut, "No newer version", "learnt nothing"})
 
 	asked(true, "0.1.0", 0, nil)
-	shows("not reached", false, []string{"<code>ecran.live</code>", "learnt nothing: the host could not be reached", "asks again within the hour"}, []string{isOut, "No newer version", "What it says above"})
+	shows("not reached", false, []string{"<code>updates.ecran.live</code>", "learnt nothing: the host could not be reached", "asks again within the hour"}, []string{isOut, "No newer version", "What it says above"})
 
 	asked(true, "0.1.0", 200, []byte("<b>a page of somebody else's</b>\n"))
-	shows("not signed", false, []string{"learnt nothing: what the project&#39;s site answered is not signed by a key of the project&#39;s"}, []string{isOut, "No newer version", "<b>a page"})
+	shows("not signed", false, []string{"learnt nothing: what the update feed answered is not signed by a key of the project&#39;s"}, []string{isOut, "No newer version", "<b>a page"})
 
 	asked(true, "0.1.0", 200, signer.Newest(domain.ReleaseNamespace, "0.1.0"))
 	shows("its own is the newest", false, []string{"No newer version is out", "was given the list of version 0.1.0, signed by a key of the project", "It asks once a day"}, []string{isOut, "learnt nothing"})
@@ -278,7 +278,7 @@ func TestThePageSaysWhetherANewerVersionIsOut(t *testing.T) {
 	updates := asked(true, "0.1.0", 200, signer.Newest(domain.ReleaseNamespace, "0.2.0"))
 	shows("a newer one", true, []string{"Version <strong>0.2.0" + isOut, "31 January 2026", "installs nothing by itself", "was given the list of version 0.2.0"}, []string{"No newer version", "learnt nothing"})
 
-	// A day on the site is not reached: what was learnt stands, and the page
+	// A day on the feed is not reached: what was learnt stands, and the page
 	// says of when it is.
 	internet.Answer = nil
 	b.clock.Advance(domain.UpdatesEvery)
@@ -291,5 +291,137 @@ func TestThePageSaysWhetherANewerVersionIsOut(t *testing.T) {
 	}
 	if home := b.get("/", nil).Body.String(); strings.Contains(home, homeLine) {
 		t.Fatalf("the home page without a sign-in: %s", home)
+	}
+}
+
+// The card "Updates": what the owner chose, said back as chosen; a version
+// that mends a fault of security in the one that runs, said loudly here and
+// on the home page; and the two forms, the signed-in owner's alone.
+func TestTheOwnerChoosesTheUpdatesAtThePage(t *testing.T) {
+	b, cookie := unnamed(t)
+	signer, internet, kept := doubles.NewSigner(), &doubles.Internet{}, &doubles.Records{}
+	lists := map[string][2]string{}
+	internet.Answer = func(_ []string, address string) (domain.Fetched, error) {
+		list, has := lists[address]
+		if !has {
+			return domain.Fetched{Status: 404}, nil
+		}
+		return domain.Fetched{Status: 200, Body: signer.NewestSafe(domain.ReleaseNamespace, list[0], list[1])}, nil
+	}
+	const stableAt, betaAt = "https://updates.ecran.live/stable.txt", "https://updates.ecran.live/beta.txt"
+	const checked = ` checked> `
+	lists[stableAt], lists[betaAt] = [2]string{"0.2.1", "0.2.1"}, [2]string{"0.3.0-beta.2", "0.0.1"}
+	updates := acts.NewUpdates(true, "0.2.0", signer.Keys(), kept, internet, b.clock, nil)
+	b.self.ToldBy(updates)
+	page := func() string {
+		t.Helper()
+		got := b.get("/server", cookie)
+		if got.Code != http.StatusOK {
+			t.Fatalf("%d", got.Code)
+		}
+		return got.Body.String()
+	}
+	has := func(name, text string, says, not []string) {
+		t.Helper()
+		for _, want := range says {
+			if !strings.Contains(text, want) {
+				t.Errorf("%s: the page lacks %q:\n%s", name, want, text)
+			}
+		}
+		for _, no := range not {
+			if strings.Contains(text, no) {
+				t.Errorf("%s: the page says %q", name, no)
+			}
+		}
+	}
+
+	// As it starts: every release of the stable ones, and nothing chosen.
+	has("as it starts", page(), []string{`<h2>Updates</h2>`, `value="all"` + checked + "All releases", `value="stable"` + checked + "Stable", "Security fixes only", "Beta", `action="/server/updates"`, `action="/server/updates/ask"`},
+		[]string{`value="beta"` + checked, `value="off"` + checked, `value="security"` + checked, "<script"})
+
+	// The version that runs has a fault of security: said loudly, with the
+	// version that mends it, here and on the home page.
+	b.clock.Advance(domain.UpdatesFirst)
+	updates.Tick(context.Background())
+	has("a fault of security", page(), []string{"0.2.1 is out, a security fix", "Version <strong>0.2.0</strong>, which this server runs, has a fault of security", "Version <strong>0.2.1</strong> mends it", `role="alert"`, "installs nothing by itself", "was given the list of version 0.2.1, signed"},
+		[]string{"0.3.0-beta.2", "No newer version"})
+	if home := b.get("/", cookie).Body.String(); !strings.Contains(home, "has a fault of security") || !strings.Contains(home, "0.2.1 is out, a security fix") || strings.Contains(home, "A newer version of the server is out") {
+		t.Errorf("the home page: %s", home)
+	}
+
+	// Without a sign-in neither form does anything, and with another's
+	// origin neither.
+	for _, form := range []string{"/server/updates", "/server/updates/ask"} {
+		if got := b.postAs(form, url.Values{"check": {"off"}, "channel": {"beta"}}, nil); got.Code == http.StatusSeeOther && strings.HasPrefix(got.Header().Get("Location"), "/server") {
+			t.Errorf("%s without a sign-in: %d to %s", form, got.Code, got.Header().Get("Location"))
+		}
+	}
+	if state := updates.State(); state.Chosen || state.Asking || len(internet.Fetched()) != 1 {
+		t.Fatalf("without a sign-in: %+v", state)
+	}
+
+	// A word the page does not offer is refused and nothing is kept.
+	if got := b.postAs("/server/updates", url.Values{"check": {"all"}, "channel": {"nightly"}}, cookie); got.Code != http.StatusBadRequest || !strings.Contains(got.Body.String(), "no choice the page offers") {
+		t.Errorf("a channel that is none: %d %s", got.Code, got.Body)
+	}
+	if _, chosen := kept.UpdateChoice(); chosen {
+		t.Fatal("a choice that is none was kept")
+	}
+
+	// The betas, on the sign-in alone: kept, said back, and the feed is
+	// asked by itself; the page says that it is, and asks again.
+	got := b.postAs("/server/updates", url.Values{"check": {"all"}, "channel": {"beta"}}, cookie)
+	if got.Code != http.StatusSeeOther || got.Header().Get("Location") != "/server#updates" {
+		t.Fatalf("%d to %q: %s", got.Code, got.Header().Get("Location"), got.Body)
+	}
+	if choice, chosen := kept.UpdateChoice(); !chosen || choice != (domain.UpdateChoice{Check: domain.CheckAll, Channel: domain.ChannelBeta}) {
+		t.Fatalf("kept: %+v %v", choice, chosen)
+	}
+	has("the betas chosen", page(), []string{`value="beta"` + checked + "Beta", "It is asking the update feed", `http-equiv="refresh"`}, []string{`value="stable"` + checked, `action="/server/updates/ask"`})
+	b.clock.Advance(domain.UpdatesApart)
+	updates.Tick(context.Background())
+	has("the betas asked", page(), []string{"was given the lists of versions 0.2.1 and 0.3.0-beta.2, each signed", "Version <strong>0.2.1</strong> mends it", `action="/server/updates/ask"`}, []string{`http-equiv="refresh"`})
+
+	// Ask now: a press within the least time between two asks asks nobody.
+	asked := len(internet.Fetched())
+	if got := b.postAs("/server/updates/ask", url.Values{}, cookie); got.Code != http.StatusSeeOther || got.Header().Get("Location") != "/server#updates" {
+		t.Fatalf("%d to %q", got.Code, got.Header().Get("Location"))
+	}
+	updates.Tick(context.Background())
+	if len(internet.Fetched()) != asked || updates.State().Asking {
+		t.Fatalf("a press within the minute asked: %+v", internet.Fetched()[asked:])
+	}
+	b.clock.Advance(domain.UpdatesApart)
+	b.postAs("/server/updates/ask", url.Values{}, cookie)
+	has("asked now", page(), []string{"It is asking the update feed"}, nil)
+	updates.Tick(context.Background())
+	if len(internet.Fetched()) != asked+2 {
+		t.Fatalf("a press after the minute asked %d times", len(internet.Fetched())-asked)
+	}
+
+	// Security fixes only, of a server that is safe: a newer version is
+	// not told, here or at home.
+	safe := acts.NewUpdates(true, "0.2.1", signer.Keys(), &doubles.Records{}, internet, b.clock, nil)
+	b.self.ToldBy(safe)
+	b.postAs("/server/updates", url.Values{"check": {"security"}, "channel": {"beta"}}, cookie)
+	b.clock.Advance(domain.UpdatesFirst)
+	safe.Tick(context.Background())
+	has("security fixes only", page(), []string{`value="security"` + checked, "No security fix is out for the version this server runs"}, []string{"</strong> is out", "has a fault of security", "a security fix</span>"})
+	if home := b.get("/", cookie).Body.String(); strings.Contains(home, "is out") || strings.Contains(home, "fault of security") {
+		t.Errorf("the home page of a safe server that hears of security fixes alone: %s", home)
+	}
+
+	// Off: nobody is asked, the page says so and has no button to ask by.
+	b.postAs("/server/updates", url.Values{"check": {"off"}, "channel": {"stable"}}, cookie)
+	has("off", page(), []string{`value="off"` + checked + "Off", "asks nobody whether a newer version is out", "does not hear of a security fix either"}, []string{`action="/server/updates/ask"`, "It asked", "</strong> is out", "is out</span>", "has a fault of security"})
+
+	// A beta says that it is one.
+	b.self.ToldBy(acts.NewUpdates(true, "0.3.0-beta.1", signer.Keys(), &doubles.Records{}, internet, b.clock, nil))
+	has("a beta", page(), []string{"version <strong>0.3.0-beta.1</strong>, a beta", `value="beta"` + checked}, nil)
+
+	// Where the variable rules, the form's own address refuses too.
+	b.self.ToldBy(acts.NewUpdates(false, "0.2.0", signer.Keys(), &doubles.Records{}, internet, b.clock, nil))
+	if got := b.postAs("/server/updates", url.Values{"check": {"all"}, "channel": {"beta"}}, cookie); got.Code != http.StatusConflict || !strings.Contains(got.Body.String(), "ECRAN_UPDATES") {
+		t.Errorf("chosen where the variable rules: %d %s", got.Code, got.Body)
 	}
 }

@@ -84,6 +84,68 @@ type document struct {
 	Profiles []profileRecord `json:"profiles,omitzero"`
 	// Catalogue is the key the owner typed for the catalogue's source.
 	Catalogue *catalogueRecord `json:"catalogue,omitzero"`
+	// Updates is what the owner chose of the updates, and the newest list
+	// of each kind the server held.
+	Updates *updatesRecord `json:"updates,omitzero"`
+}
+
+// updatesRecord is what is kept of the updates: the owner's choice, where
+// they made one, and the newest stable release's list and the newest beta's
+// that were held, where one was.
+type updatesRecord struct {
+	Check   string      `json:"check,omitzero"`
+	Channel string      `json:"channel,omitzero"`
+	Since   time.Time   `json:"since,omitzero"`
+	Stable  *heldRecord `json:"stable,omitzero"`
+	Beta    *heldRecord `json:"beta,omitzero"`
+}
+
+// heldRecord is a list that was held: its version, its day and the lowest
+// safe version it said, and no file of it.
+type heldRecord struct {
+	Version string    `json:"version"`
+	Day     time.Time `json:"day"`
+	Safe    string    `json:"safe"`
+}
+
+func heldOf(held domain.HeldRelease) *heldRecord {
+	if held.IsNone() {
+		return nil
+	}
+	return &heldRecord{Version: held.Version.String(), Day: held.Day.UTC(), Safe: held.Safe.String()}
+}
+
+// choice is what the owner chose, and whether they chose: both words or
+// neither.
+func (r updatesRecord) choice() (domain.UpdateChoice, bool, error) {
+	if r.Check == "" && r.Channel == "" {
+		return domain.UpdateChoice{}, false, nil
+	}
+	check, isCheck := domain.ReadUpdateCheck(r.Check)
+	channel, isChannel := domain.ReadUpdateChannel(r.Channel)
+	if !isCheck || !isChannel {
+		return domain.UpdateChoice{}, false, errors.New("a choice of the updates that is none the page offers")
+	}
+	return domain.UpdateChoice{Check: check, Channel: channel}, true, nil
+}
+
+// held is the two lists that were held, each of the kind it is kept as.
+func (r updatesRecord) held() (stable, beta domain.HeldRelease, err error) {
+	for _, one := range []struct {
+		kind domain.UpdateChannel
+		kept *heldRecord
+		into *domain.HeldRelease
+	}{{domain.ChannelStable, r.Stable, &stable}, {domain.ChannelBeta, r.Beta, &beta}} {
+		if one.kept == nil {
+			continue
+		}
+		held, ok := domain.ReadHeldRelease(one.kind, one.kept.Version, one.kept.Safe, one.kept.Day)
+		if !ok {
+			return domain.HeldRelease{}, domain.HeldRelease{}, errors.New("a held list of a release that is none of its kind")
+		}
+		*one.into = held
+	}
+	return stable, beta, nil
 }
 
 // folderRecord is a folder of the collection as the owner named it: its
@@ -651,6 +713,59 @@ func (f *File) KeepServerName(name string, since time.Time) error {
 	})
 }
 
+// UpdateChoice is what the owner chose of the updates, and whether they
+// chose.
+func (f *File) UpdateChoice() (domain.UpdateChoice, bool) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.doc.Updates == nil {
+		return domain.UpdateChoice{}, false
+	}
+	choice, chosen, _ := f.doc.Updates.choice()
+	return choice, chosen
+}
+
+// KeepUpdateChoice keeps what the owner chose of the updates, in the place
+// of what they chose before.
+func (f *File) KeepUpdateChoice(choice domain.UpdateChoice, since time.Time) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.change(func(doc *document) {
+		next := updatesRecord{}
+		if doc.Updates != nil {
+			next = *doc.Updates
+		}
+		next.Check, next.Channel, next.Since = string(choice.Check), string(choice.Channel), since.UTC()
+		doc.Updates = &next
+	})
+}
+
+// UpdatesHeld is the newest list of each kind that was held.
+func (f *File) UpdatesHeld() (stable, beta domain.HeldRelease) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.doc.Updates == nil {
+		return domain.HeldRelease{}, domain.HeldRelease{}
+	}
+	stable, beta, _ = f.doc.Updates.held()
+	return stable, beta
+}
+
+// KeepUpdatesHeld keeps the newest list of each kind that was held, in the
+// place of those before.
+func (f *File) KeepUpdatesHeld(stable, beta domain.HeldRelease) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.change(func(doc *document) {
+		next := updatesRecord{}
+		if doc.Updates != nil {
+			next = *doc.Updates
+		}
+		next.Stable, next.Beta = heldOf(stable), heldOf(beta)
+		doc.Updates = &next
+	})
+}
+
 // change writes the records as they would be, and holds them so only once
 // the file is in place.
 func (f *File) change(apply func(*document)) error {
@@ -777,6 +892,14 @@ func (f *File) read() error {
 	}
 	if doc.Catalogue != nil {
 		if _, err := doc.Catalogue.key(); err != nil {
+			return fmt.Errorf("%w: %v", ErrUnreadable, err)
+		}
+	}
+	if doc.Updates != nil {
+		if _, _, err := doc.Updates.choice(); err != nil {
+			return fmt.Errorf("%w: %v", ErrUnreadable, err)
+		}
+		if _, _, err := doc.Updates.held(); err != nil {
 			return fmt.Errorf("%w: %v", ErrUnreadable, err)
 		}
 	}

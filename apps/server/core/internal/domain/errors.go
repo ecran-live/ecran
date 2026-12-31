@@ -222,15 +222,25 @@ var (
 
 	// ErrNotARelease: a text that is no list of a release.
 	ErrNotARelease = errors.New("what was answered is no list of a release")
-	// ErrUpdatesNone: the project's site answered, and gave no list.
-	ErrUpdatesNone = errors.New("the project's site has no list of a release to give")
+	// ErrUpdatesNone: the update feed answered, and gave no list.
+	ErrUpdatesNone = errors.New("the update feed has no list of a release to give")
 	// ErrUpdatesTooLarge: the answer is larger than UpdatesMost.
-	ErrUpdatesTooLarge = fmt.Errorf("the project's site answered more than %d KiB, which is no list of a release", UpdatesMost>>10)
+	ErrUpdatesTooLarge = fmt.Errorf("the update feed answered more than %d KiB, which is no list of a release", UpdatesMost>>10)
 	// ErrUpdatesNotSigned: the answer is not a list with a signature by a
-	// key the server was built with.
-	ErrUpdatesNotSigned = errors.New("what the project's site answered is not signed by a key of the project's")
-	// ErrUpdatesOlder: a list of a version below one the site gave before.
-	ErrUpdatesOlder = errors.New("the project's site answered the list of an older version than it gave before")
+	// key the server was built with. Every way it is not is this one.
+	ErrUpdatesNotSigned = errors.New("what the update feed answered is not signed by a key of the project's")
+	// ErrUpdatesOlder: a list of a version below one the feed gave before.
+	ErrUpdatesOlder = errors.New("the update feed answered the list of an older version than it gave before")
+	// ErrUpdatesOtherKind: a stable release's list where the newest beta's
+	// is asked for, or the other way round.
+	ErrUpdatesOtherKind = errors.New("the update feed answered the list of a release of the other kind than was asked for")
+	// ErrUpdatesRuled: whoever started the server switched the asking off,
+	// and the page chooses nothing of it.
+	ErrUpdatesRuled = errors.New("whether the server asks for updates was said when it was started (ECRAN_UPDATES), and is not chosen here")
+	// ErrUpdatesNoRelease: a server that is no release asks nobody.
+	ErrUpdatesNoRelease = errors.New("this server is no release of the project's, and asks for no updates")
+	// ErrNotAnUpdateChoice: a form's words are not ones the page offers.
+	ErrNotAnUpdateChoice = errors.New("that is no choice the page offers")
 )
 
 // TooMany is the answer to a guest's question past what a guest may ask.

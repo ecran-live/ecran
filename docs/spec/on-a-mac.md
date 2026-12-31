@@ -71,7 +71,8 @@ the folders its owner names, wherever they are.
    password.
 5. **It says how the server stands** in its menu: starting, running,
    stopped, or not running and why, in the server's own last words; and
-   that a newer version is out, where the server said so.
+   that a newer version is out, or one that mends a fault of security
+   in the one that runs, where the server said so.
 6. **It opens at sign-in**: set so the first time it is opened, shown
    and switched in its menu, and under the system's Login Items.
 7. **Quit ends the server**: asked first, and ended where it is still

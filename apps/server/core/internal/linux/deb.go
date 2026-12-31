@@ -29,7 +29,7 @@ func Deb(program []byte, processor string, release Release) ([]byte, error) {
 		return nil, ErrNoProgram
 	}
 	changes, err := packed([]byte(fmt.Sprintf("%s (%s) stable; urgency=medium\n\n  * Version %s of the server.\n\n -- Ecran <releases@ecran.live>  %s\n",
-		Package, release.Version, release.Version, release.When.UTC().Format("Mon, 02 Jan 2006 15:04:05 +0000"))))
+		Package, DebVersion(release.Version), release.Version, release.When.UTC().Format("Mon, 02 Jan 2006 15:04:05 +0000"))))
 	if err != nil {
 		return nil, err
 	}
@@ -72,7 +72,7 @@ Description: server run at home for watching films and series
  Ecran's server plays the films and series in the folders its owner names,
  to the apps that are paired with it. It is one program and one folder of
  records, started with the machine as a service under an account of its own.
-`, Package, release.Version, processor, kib)
+`, Package, DebVersion(release.Version), processor, kib)
 	head := []entry{
 		{name: "control", mode: 0o644, body: []byte(control)},
 		{name: "md5sums", mode: 0o644, body: sums.Bytes()},

@@ -105,12 +105,28 @@ func TestANewerVersionIsRead(t *testing.T) {
 	if lines := read(said(t, "newer.txt")); len(lines) != 1 || lines[0].Said != (Said{Newer, "0.2.0"}) {
 		t.Fatalf("%+v", lines)
 	}
+	// A beta's version is one too, and a version that mends a fault of
+	// security is said in a sentence of its own.
+	if lines := read(said(t, "newer-beta.txt")); len(lines) != 1 || lines[0].Said != (Said{Newer, "0.2.0-beta.3"}) {
+		t.Fatalf("%+v", lines)
+	}
+	if lines := read(said(t, "security.txt")); len(lines) != 1 || lines[0].Said != (Said{Mends, "0.2.1"}) {
+		t.Fatalf("%+v", lines)
+	}
 	for _, other := range []string{
+		"2026/01/31 12:00:00 version 0.2.0-beta of the server is out; this one is 0.1.0",
+		"2026/01/31 12:00:00 version 0.2.0-beta. of the server is out; this one is 0.1.0",
+		"2026/01/31 12:00:00 version 0.2.0-rc.1 of the server is out; this one is 0.1.0",
+		"2026/01/31 12:00:00 version 0.2.0-beta.x of the server is out; this one is 0.1.0",
+		"2026/01/31 12:00:00 version 0.2-beta.1 of the server is out; this one is 0.1.0",
+		"2026/01/31 12:00:00 version 0.2.1 of the plugin is out, a security fix; this one is 0.2.0",
+		"2026/01/31 12:00:00 version x of the server is out, a security fix; this one is 0.2.0",
+		"version 0.2.1 of the server is out, a security fix; this one is 0.2.0",
 		"2026/01/31 12:00:00 version 0.2 of the server is out; this one is 0.1.0",
 		"2026/01/31 12:00:00 version https://example.com of the server is out; this one is 0.1.0",
 		"2026/01/31 12:00:00 version 0.2.0 of the plugin is out; this one is 0.1.0",
 	} {
-		if lines := read([]byte(other + "\n")); lines[0].Said.Kind == Newer {
+		if lines := read([]byte(other + "\n")); lines[0].Said.Kind == Newer || lines[0].Said.Kind == Mends {
 			t.Errorf("read as a newer version: %q", other)
 		}
 	}

@@ -151,6 +151,8 @@ func (s *Server) Routes() []Route {
 		{http.MethodPost, "/catalogue/throw-away", TheOwner, s.catalogueThrowAwayForm},
 		{http.MethodGet, "/server", TheOwner, s.serverPage},
 		{http.MethodPost, "/server/name", TheOwner, s.nameForm},
+		{http.MethodPost, "/server/updates", TheOwner, s.updatesForm},
+		{http.MethodPost, "/server/updates/ask", TheOwner, s.updatesAskForm},
 
 		// The page a guest's link opens.
 		{http.MethodGet, invitePath + "{invitation}", ALink, s.invitePage},

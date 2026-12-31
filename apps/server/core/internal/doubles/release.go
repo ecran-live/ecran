@@ -63,13 +63,24 @@ func (s *Signer) Sign(namespace string, text []byte) []byte {
 }
 
 // ReleaseList is the list of a release of a version, with one made-up file.
+// Its lowest safe version is one below every version a test has.
 func ReleaseList(version string) []byte {
-	return fmt.Appendf(nil, "ecran-release 1\nversion %s\nday 2026-01-31\n%s  28286447  ecran-server-%s-linux-amd64\n", version, strings.Repeat("ab", 32), version)
+	return ReleaseListSafe(version, "0.0.1")
 }
 
-// Newest is what the project's site gives: a list of a version, and its
+// ReleaseListSafe is the same list, saying this lowest safe version.
+func ReleaseListSafe(version, safe string) []byte {
+	return fmt.Appendf(nil, "ecran-release 1\nversion %s\nday 2026-01-31\nsafe %s\n%s  28286447  ecran-server-%s-linux-amd64\n", version, safe, strings.Repeat("ab", 32), version)
+}
+
+// Newest is what the update feed gives: a list of a version, and its
 // signature's lines after it.
 func (s *Signer) Newest(namespace, version string) []byte {
-	list := ReleaseList(version)
+	return s.NewestSafe(namespace, version, "0.0.1")
+}
+
+// NewestSafe is the same, of a list that says this lowest safe version.
+func (s *Signer) NewestSafe(namespace, version, safe string) []byte {
+	list := ReleaseListSafe(version, safe)
 	return append(list, s.Sign(namespace, list)...)
 }

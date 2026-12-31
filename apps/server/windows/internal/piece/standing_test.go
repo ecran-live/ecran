@@ -93,6 +93,23 @@ func TestANewerVersionIsSaidAndOpensThePageOnlyWhileTheServerRuns(t *testing.T) 
 	if does(Face(s), "Version 0.2.0 is out") != -1 {
 		t.Fatal("a version heard before the last start is still said")
 	}
+	// One that mends a fault of security says so, until the server says
+	// otherwise.
+	s.Heard(Said{Kind: Listens})
+	s.Heard(Said{Mends, "0.2.1"})
+	if does(Face(s), "Version 0.2.1 is out, a security fix") != OpenVersion {
+		t.Fatalf("a security fix is not said so: %s", titles(Face(s)))
+	}
+	s.Heard(Said{Newer, "0.3.0-beta.1"})
+	if does(Face(s), "Version 0.3.0-beta.1 is out") != OpenVersion {
+		t.Fatalf("%s", titles(Face(s)))
+	}
+	s.Heard(Said{Mends, "0.2.1"})
+	s.Started()
+	s.Heard(Said{Newer, "0.2.1"})
+	if does(Face(s), "Version 0.2.1 is out") != Says {
+		t.Fatalf("a security fix heard before the last start is still said: %s", titles(Face(s)))
+	}
 }
 
 func TestOpenAtSignInIsTickedWhileItIsSo(t *testing.T) {

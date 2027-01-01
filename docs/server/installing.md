@@ -372,10 +372,10 @@ server", and in the mark's menu on a Mac and on Windows. **It installs
 nothing by itself.** The feed is told nothing of the server
 ([what it sees](the-update-feed.md)).
 
-**A server from files that were built from this repository today asks
-nobody**: the repository names no key of the project's yet, so there
-is nothing such a server could hold an answer to. Its page says so,
-under "This server": that it is no release of the project's.
+**A server built from this repository with no version asks nobody**: it
+says it is version `0.0.0`, which is no release's, and has no version to
+hold an answer's against. Its page says so, under "This server": that
+it is no release of the project's.
 
 | | The newer version is installed |
 |---|---|

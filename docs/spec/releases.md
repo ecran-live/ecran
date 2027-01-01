@@ -452,7 +452,13 @@ for the betas' list whatever its channel says.
   gatekeeper asks for) is beside the list's signature and never in its
   place: Apple's and Microsoft's say who signed, and not that the bytes
   are this release's.
-- **Seen by no run**: Microsoft's signature made here, Apple's
-  certificate in a run's keychain, the notary asked from the CI, and a
-  list signed there. The workflow is written to what each tool's own
-  pages say; a dry run is what shows it.
+- **What a run has seen, and what none has.** A dry run's own jobs saw
+  each signature made and held: Microsoft's on the four files for
+  Windows, each held to the one that was built (`windows`); a signed
+  setup installed, started and taken away on both processors
+  (`installed`); Apple's certificate in the run's keychain, both apps
+  notarized and each image taken by the Mac's own gate (`mac`); the
+  list signed for a dry run's use and held to the keys' file (`sign`).
+  **Seen by no run**: a tag's run, and so a list signed for a release's
+  use, and the draft. And by no job at all: a person who opens a
+  downloaded image or setup on a machine of their own.

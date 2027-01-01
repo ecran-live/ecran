@@ -254,7 +254,9 @@ public final class MPVEngine: PlaybackEngine, @unchecked Sendable {
     /// TV; none before the file is loaded.
     public func picture(near seconds: Double) async -> ScenePicture? {
         let scenes = await withCheckedContinuation { (continuation: CheckedContinuation<FileScenes?, Never>) in
-            queue.async { [self] in continuation.resume(returning: fileLoaded && !stopped ? scenes : nil) }
+            // The engine's own, said in full: the bare word is also the
+            // value this line makes, and an older compiler reads it so.
+            queue.async { [self] in continuation.resume(returning: fileLoaded && !stopped ? self.scenes : nil) }
         }
         return await scenes?.picture(near: seconds)
     }

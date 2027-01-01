@@ -339,9 +339,24 @@ jobs:
           security import "$RUNNER_TEMP/certificate.p12" -k "$keychain" -P "$CERTIFICATE_PASSWORD" -T /usr/bin/codesign > /dev/null
           rm "$RUNNER_TEMP/certificate.p12"
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$word" "$keychain" > /dev/null
+          # A Developer ID is held to Apple through one of Apple's two
+          # certificates between, by the year it was made in, and a machine
+          # may have neither. Both are fetched from Apple's own address, and
+          # each is the file its hash says or the run ends.
+          for between in "DeveloperIDCA 7afc9d01a62f03a2de9637936d4afe68090d2de18d03f29c88cfb0b1ba63587f" "DeveloperIDG2CA f16cd3c54c7f83cea4bf1a3e6a0819c8aaa8e4a1528fd144715f350643d2df3a"; do
+            set -- $between
+            curl -sSfL --retry 3 -o "$RUNNER_TEMP/$1.cer" "https://www.apple.com/certificateauthority/$1.cer"
+            echo "$2  $RUNNER_TEMP/$1.cer" | shasum -a 256 --check --strict - > /dev/null
+            security import "$RUNNER_TEMP/$1.cer" -k "$keychain" > /dev/null
+          done
           security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
           identity=$(security find-identity -v -p codesigning "$keychain" | awk '/Developer ID Application/ { print $2; exit }')
-          [ -n "$identity" ] || { echo "::error::The certificate is no Developer ID Application's"; exit 1; }
+          if [ -z "$identity" ]; then
+            # What is there and why it is not taken, and never whose it is.
+            security find-identity -p codesigning "$keychain" | sed -E 's/"([^:"]*)[^"]*"/"\1"/; s/[0-9A-F]{40}/…/'
+            echo "::error::The keychain holds no Developer ID Application that this machine takes"
+            exit 1
+          fi
           xcrun notarytool store-credentials ecran-notary --apple-id "$NOTARY_APPLE_ID" --team-id "$NOTARY_TEAM_ID" --password "$NOTARY_PASSWORD" --keychain "$keychain" > /dev/null
           echo "keychain=$keychain" >> "$GITHUB_OUTPUT"
           echo "identity=$identity" >> "$GITHUB_OUTPUT"

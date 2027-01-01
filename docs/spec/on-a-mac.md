@@ -148,7 +148,10 @@ commit, and writes the image's line into the list, which is then signed
 ([releases.md](releases.md)). **A release's image is made by the CI**,
 on a Mac of its host's: Apple's certificate and the notary's credential
 are put into a keychain that is made for the run and taken away after
-it, and the script is handed that keychain and reads no secret. The
+it, and the script is handed that keychain and reads no secret. Beside
+them go Apple's two certificates that stand between a Developer ID and
+Apple's own, fetched from Apple's address and each held to its hash: a
+machine may have neither, and takes no Developer ID without its one. The
 notary is asked in two calls, what is sent and the wait for its answer,
 each made again where the network dropped: a wait that ended is not a
 submission that did.

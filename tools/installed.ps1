@@ -4,7 +4,11 @@
 # itself and taken away as Windows' own list of what is installed takes it
 # away, each held to what docs/spec/on-windows.md says of it.
 #
-#   powershell -ExecutionPolicy Bypass -File tools/installed.ps1 <folder>
+#   powershell -ExecutionPolicy Bypass -File tools/installed.ps1 <folder> [signed]
+#
+# With the word `signed`, which the release's run says where Microsoft signed
+# the setup, it holds that Windows takes that signature; without it, that
+# nobody signed the setup.
 #
 # IT CHANGES THE MACHINE IT RUNS ON: it installs the server for whoever runs
 # it, tells the firewall of it, ends every Ecran Server that runs there, and
@@ -13,7 +17,7 @@
 #
 # The server it starts listens as an installed one does. The machine it runs
 # on is in a network that is nobody's home, behind the firewall's rule.
-param([Parameter(Mandatory = $true)][string]$Folder)
+param([Parameter(Mandatory = $true)][string]$Folder, [string]$Signature = '')
 $ErrorActionPreference = 'Stop'
 
 function Die($what) { Write-Host "installed: $what"; exit 1 }
@@ -90,7 +94,13 @@ if (@(Apps).Count -gt 0 -or (Test-Path $programs)) { Die "an Ecran Server is ins
 
 Write-Host "the setup, opened with nobody to ask:"
 Held "the setup is the list's own, byte for byte" { (Sum $setup) -eq $listedSetup }
-Held "nobody signed it, which is said in the docs" { (Get-AuthenticodeSignature $setup).Status -eq 'NotSigned' }
+# A release's setup carries Microsoft's signature, and the release's run
+# says so with the word `signed`; one built anywhere else carries nobody's.
+if ($Signature -eq 'signed') {
+  Held "Windows takes the signature on it, as the docs say of a release's" { (Get-AuthenticodeSignature $setup).Status -eq 'Valid' }
+} elseif ($Signature -eq '') {
+  Held "nobody signed it, as the docs say of a setup that is no release's" { (Get-AuthenticodeSignature $setup).Status -eq 'NotSigned' }
+} else { Die "`"$Signature`" is no word of this script's: nothing, or signed" }
 Install
 Held "the app and the server are in the person's own folder of programs, and nothing else is" {
   (@(Get-ChildItem $programs | ForEach-Object { $_.Name } | Sort-Object) -join ',') -eq "$name.exe,ecran-server.exe"

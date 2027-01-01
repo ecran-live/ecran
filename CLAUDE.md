@@ -72,7 +72,7 @@ packages/apple-player/licences.sh         # the licence texts of what the player
 packages/apple-player/licences.sh held    # the same folder held to its list, asking nobody
 sudo tools/installed.sh package <a folder>   # on a Linux machine that is thrown away after, the CI's: a release's package installed by apt, removed, purged, each held; never where a server is kept
 tools/installed.sh image <a folder>          # where Docker is, on Linux: a release's image loaded, run and removed
-powershell -ExecutionPolicy Bypass -File tools/installed.ps1 <a folder>   # on a Windows machine that is thrown away after, the CI's: a release's setup installed, started and taken away, each held; never where a server is kept
+powershell -ExecutionPolicy Bypass -File tools/installed.ps1 <a folder>   # on a Windows machine that is thrown away after, the CI's: a release's setup installed, started and taken away, each held; `signed` after the folder where Microsoft signed it; never where a server is kept
 
 pnpm --filter @ecran/brand test         # one package's tests
 

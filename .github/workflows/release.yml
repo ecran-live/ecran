@@ -513,9 +513,13 @@ jobs:
           cd "$(cygpath "$RUNNER_TEMP")/release"
           echo "$HANDED" | sha256sum --check --strict -
 
+      # With the word `signed` where Microsoft signed it: the script then
+      # holds that Windows takes the signature, and else that there is none.
       - name: The setup, installed
         shell: powershell
-        run: powershell -ExecutionPolicy Bypass -File tools/installed.ps1 "$env:RUNNER_TEMP\release"
+        env:
+          SIGNATURE: ${{ needs.ready.outputs.windows == 'true' && 'signed' || '' }}
+        run: powershell -ExecutionPolicy Bypass -File tools/installed.ps1 "$env:RUNNER_TEMP\release" $env:SIGNATURE
 
   # The list's own signature: what makes a release the project's. The key
   # is this job's alone, is written into a file for the one command that

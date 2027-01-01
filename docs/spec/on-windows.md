@@ -309,7 +309,10 @@ holds, is Windows' to say.
 
 `tools/installed.ps1`, which the CI runs on a machine it throws away,
 a processor each, installs a setup out of a release built there, and
-holds each step of this page to what Windows then says.
+holds each step of this page to what Windows then says: of a setup
+nobody signed, that nobody did, and in a release's run
+(`tools/installed.ps1 <a folder> signed`) that Windows takes the
+signature on the setup it installs.
 
 ## What this does not answer
 

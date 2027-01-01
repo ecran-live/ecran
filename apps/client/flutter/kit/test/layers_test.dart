@@ -23,4 +23,14 @@ void main() {
       }
     }
   });
+
+  test('the app\'s own words import nothing of a server, a system or a package', () {
+    for (final file in Directory('lib/domain').listSync().whereType<File>()) {
+      for (final line in file.readAsLinesSync().where((l) => l.startsWith('import '))) {
+        final own = line.startsWith("import 'dart:") && !line.contains('dart:io');
+        final beside = RegExp(r"^import '[a-z_]+\.dart'").hasMatch(line);
+        expect(own || beside, isTrue, reason: '${file.path}: $line');
+      }
+    }
+  });
 }

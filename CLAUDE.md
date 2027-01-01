@@ -120,6 +120,7 @@ xcodebuild -project apps/client/ios/Ecran.xcodeproj -scheme Ecran-iOS \
 
 pnpm --filter @ecran/flutter test       # the Flutter app's kit: `flutter test` in apps/client/flutter/kit, where Flutter is installed; seconds, no device
 (cd apps/client/flutter/kit && flutter analyze)
+apps/client/flutter/tool/kit-against-a-stage.sh   # the kit's ways to a server, against a stage it starts: seconds, no device; it needs Go and Flutter
 ```
 
 ## Layout
@@ -197,7 +198,7 @@ Dependencies run from `apps/` to `packages/`, never the other way;
 nothing depends on a tool. The Swift app and the Go server each have a
 thin `package.json` so that `pnpm turbo test` runs their tests with
 the others', and so have the Mac's app for the server and the one for Windows. The server's tests read the contract's files and the brand's, so
-`@ecran/server` names `@ecran/contract` and `@ecran/brand`; and they hold the keys an app carries to the server's own, so it names `@ecran/apple-kit` too; the app for Windows draws its picture from the brand's numbers, so `@ecran/server-windows` names `@ecran/brand`. The Swift package's tests read the contract's files too, so `@ecran/apple-kit` names `@ecran/contract`, and the Apple TV app is built over the package, so `@ecran/apple-tv` names `@ecran/apple-kit`; the Mac app is built over it too and draws the brand from its files, so `@ecran/mac` names `@ecran/apple-kit` and `@ecran/brand`. Both apps play through the player's package, so each names `@ecran/apple-player`, which names `@ecran/apple-kit`; and the Mac app's end-to-end spec starts the server's stage, so `@ecran/mac` names `@ecran/server`. The app for iPhone and iPad is built over the kit, draws the brand from its files and starts the stage for its spec, so `@ecran/ios` names `@ecran/apple-kit`, `@ecran/brand` and `@ecran/server`; and it plays through the player's package, so it names `@ecran/apple-player` as the other two. The Flutter app's kit is held to the contract's files too, so `@ecran/flutter` names `@ecran/contract`.
+`@ecran/server` names `@ecran/contract` and `@ecran/brand`; and they hold the keys an app carries to the server's own, so it names `@ecran/apple-kit` too; the app for Windows draws its picture from the brand's numbers, so `@ecran/server-windows` names `@ecran/brand`. The Swift package's tests read the contract's files too, so `@ecran/apple-kit` names `@ecran/contract`, and the Apple TV app is built over the package, so `@ecran/apple-tv` names `@ecran/apple-kit`; the Mac app is built over it too and draws the brand from its files, so `@ecran/mac` names `@ecran/apple-kit` and `@ecran/brand`. Both apps play through the player's package, so each names `@ecran/apple-player`, which names `@ecran/apple-kit`; and the Mac app's end-to-end spec starts the server's stage, so `@ecran/mac` names `@ecran/server`. The app for iPhone and iPad is built over the kit, draws the brand from its files and starts the stage for its spec, so `@ecran/ios` names `@ecran/apple-kit`, `@ecran/brand` and `@ecran/server`; and it plays through the player's package, so it names `@ecran/apple-player` as the other two. The Flutter app's kit is held to the contract's files too and starts the server's stage for its tests against one, so `@ecran/flutter` names `@ecran/contract` and `@ecran/server`.
 
 ## The docs
 
@@ -1399,6 +1400,15 @@ far it is its kit alone, and no app is built from it.
   **takes the same steps whatever it is given** (`lib/pairing/field.dart`):
   fixed-size numbers, a choice made by a mask, no branch on a value.
   The docs promise nothing of Dart's timing.
+- **`lib/server/wire.dart` alone knows the contract's shapes**, held
+  by its tests to the contract's example files: every good one is
+  read, every bad one refused. **A paired device asks over an exchange
+  held to the pairing's key** (`SocketExchange.heldTo`), which asks
+  nothing in the clear and follows no redirect; a new way to ask the
+  server is held the same way, and comes with its test against the
+  stage (`test/stage`, by `tool/kit-against-a-stage.sh`).
+- **Plain HTTP is for the home's addresses alone, by the kit's own
+  rule** (`ServerAddress`): no system refuses the others to Dart.
 - **Flutter's tools are installed by whoever builds it**: the
   package's `test` script does nothing where they are not, so the CI
   does not run these tests.

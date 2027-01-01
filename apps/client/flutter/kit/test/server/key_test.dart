@@ -1,0 +1,25 @@
+// The key a certificate carries, read out of it by hand: held to a
+// certificate that OpenSSL made for this test (its key was thrown away)
+// and to the key OpenSSL itself says it carries.
+
+import 'package:ecran_kit/server/exchange.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../contract.dart';
+
+const certificate =
+    '3082018b30820131a0030201020214292dc4e890bb5c40891b4a912241cd6497e1c124300a06082a8648ce3d040302301b3119301706035504030c1061206d6164652d757020736572766572301e170d3237303130313230313433315a170d3336313232393230313433315a301b3119301706035504030c1061206d6164652d7570207365727665723059301306072a8648ce3d020106082a8648ce3d030107034200045ce6e60e28319eb351d5f9591418b473f1bd68d56ebea1c55ce13c6d1a70992cdf3333ce78efa58c8aeb87c6ca2d0c67392e6ff9822d5ce25588f17506a5f3bda3533051301d0603551d0e041604147651b5471169b37ec3a478f0fea51405eece8e47301f0603551d230418301680147651b5471169b37ec3a478f0fea51405eece8e47300f0603551d130101ff040530030101ff300a06082a8648ce3d04030203480030450220506ea85191bce41601936234e1139c59833158533dc69f2748015a9cb2a1bd55022100b63ee9ece3594b4876e677d11748bfcdcdb04ef0523665a40899cc09d5615f96';
+const itsKey =
+    '3059301306072a8648ce3d020106082a8648ce3d030107034200045ce6e60e28319eb351d5f9591418b473f1bd68d56ebea1c55ce13c6d1a70992cdf3333ce78efa58c8aeb87c6ca2d0c67392e6ff9822d5ce25588f17506a5f3bd';
+
+void main() {
+  test('the key a certificate carries', () {
+    expect(hex(keyOf(unhex(certificate))!), itsKey);
+  });
+
+  test('what is no certificate carries none', () {
+    expect(keyOf(unhex('3003020101')), isNull);
+    expect(keyOf(unhex(certificate.substring(0, 200))), isNull);
+    expect(keyOf(unhex('')), isNull);
+  });
+}

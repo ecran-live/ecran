@@ -35,6 +35,9 @@ importers:
       '@ecran/contract':
         specifier: workspace:*
         version: link:../../../packages/contract
+      '@ecran/server':
+        specifier: workspace:*
+        version: link:../../server/core
 
   apps/client/ios:
     devDependencies:

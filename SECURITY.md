@@ -34,9 +34,12 @@ effect shown on a running build, is closed without an answer.
 
 ## What is supported
 
-Nothing is released yet: no app is in a store and nothing is published
-to install. The `main` branch is the one supported version. A report is
-tested against it and a fix lands there.
+The releases so far are betas, and no app is in a store. The `main`
+branch is the one supported version: a report is tested against it and
+a fix lands there, and is in the release after. Where a fix mends a
+fault of security in a release, that release's servers are told so by
+the one that follows it ([docs/spec/releases.md](docs/spec/releases.md),
+"The lowest safe version").
 
 ## What is here
 

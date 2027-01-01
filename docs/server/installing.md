@@ -6,20 +6,20 @@ a server that is yours and knows your films. On a Mac and on Windows
 nothing here is typed into a terminal; on Linux one line is, and for a
 container three and a file.
 
-**No release is out yet.** A release's files will be on
+**The releases so far are betas.** A release's files are on
 [the repository's releases page](https://github.com/ecran-live/ecran/releases),
-with the list that names them and its signature. Until one is there,
-the files are built from this repository by whoever has Go and a
-terminal, and handed on as files ([releases.md](../spec/releases.md)
-has the two commands). A server can also be had with none of them,
-built and started by hand: [running.md](running.md).
+with the list that names them and its signature. The same files are
+built from this repository by whoever has Go and a terminal
+([releases.md](../spec/releases.md) has the two commands). A server can
+also be had with none of them, built and started by hand:
+[running.md](running.md).
 
-**And nothing plays from it yet without an app that is built too.**
-There is an app for an Apple TV, one for a Mac and one for an iPhone
-and an iPad, and none is in a store
-([running.md](running.md#pair-a-device), "Pair a device"). Without one,
-what this page leads to is a server that is yours and knows your films,
-seen in its own pages.
+**What plays from it is an app.** Ecran for a Mac is a file of a
+release, as the server's are (`ecran-0.1.0-macos.dmg`). The apps for an
+Apple TV and for an iPhone and an iPad are in no store, and are built
+from this repository ([running.md](running.md#pair-a-device), "Pair a
+device"). Without an app, what this page leads to is a server that is
+yours and knows your films, seen in its own pages.
 
 ## What it takes
 

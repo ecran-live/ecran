@@ -21,9 +21,10 @@ kept), and tells the home's network that it is there. An app finds it
 there, is paired with it, shows its library, plays what it has and says
 in plain words why something cannot play yet. What installs the server
 from one file is written for a Mac, for Windows and for Linux, and is
-built by a script here. Nothing is released: no app is in a store and
-nothing is published to install. The apps for other devices are not
-written.
+built by a script here. **The releases so far are betas**: the server
+for a Mac, for Windows and for Linux, and Ecran for a Mac, on
+[the releases page](https://github.com/ecran-live/ecran/releases). No
+app is in a store, and the apps for other devices are not written.
 
 ## What is here
 
@@ -50,7 +51,8 @@ written.
   container ([docs/spec/on-linux.md](docs/spec/on-linux.md)). Each is a
   file of a release, which a script builds to the same bytes on every
   machine (`tools/release.sh`,
-  [docs/spec/releases.md](docs/spec/releases.md)). No release is out.
+  [docs/spec/releases.md](docs/spec/releases.md)). The releases so far
+  are betas.
 - **The contract** ([packages/contract](packages/contract/README.md)):
   what an app asks a server, and what a server asks a service plugin,
   as two OpenAPI documents, a schema a kind and example answers that

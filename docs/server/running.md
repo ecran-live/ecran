@@ -7,15 +7,16 @@ server installed from a release's one file, which on a Mac and on
 Windows takes no terminal, has a page of its own:
 [installing.md](installing.md).
 
-**Nothing is released yet**: there is nothing to download. What a
-release has for each system is written, and is built from this
-repository by a script ([installing.md](installing.md)); the server by
-itself is built with one command, below. This page begins at nothing.
+**This page downloads nothing.** What a release has for each system is
+on the repository's releases page, and is built from this repository by
+a script ([installing.md](installing.md)); the server by itself is
+built with one command, below. This page begins at nothing.
 
-**And nothing plays from it yet without an app that is built too.**
-There is an app for an Apple TV, one for a Mac and one for an iPhone
-and an iPad, and none is in a store: each is built from this
-repository with Xcode ("Pair a device", below). Without one, what this
+**And nothing plays from it without an app.** There is an app for an
+Apple TV, one for a Mac and one for an iPhone and an iPad, and none is
+in a store: each is built from this repository with Xcode ("Pair a
+device", below), and the one for a Mac is a file of a release too.
+Without one, what this
 page leads to is a server that is yours and knows your films, seen in
 its own pages.
 

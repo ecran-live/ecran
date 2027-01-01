@@ -3,6 +3,8 @@
 
 import 'dart:typed_data';
 
+import 'address.dart';
+
 /// Where a server stands with its owner, as it says at home.
 enum FirstStart {
   /// No owner, and the word it said as it started is taken.
@@ -30,6 +32,21 @@ final class PairingAnswered extends PairingAnswer {
   const PairingAnswered(this.message, this.proof);
   final Uint8List message;
   final Uint8List proof;
+
+  /// The same answer again: what a server tells the same ask while what
+  /// its owner typed stands.
+  bool isTheSameAs(PairingAnswer other) =>
+      other is PairingAnswered && sameBytes(other.message, message) && sameBytes(other.proof, proof);
+}
+
+/// Whether two runs of bytes are the same. For what is no secret: a
+/// server's public key, an answer that anybody on the network saw.
+bool sameBytes(List<int> a, List<int> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
 }
 
 /// What a pairing hands a device. Kept where the system keeps a secret,
@@ -45,6 +62,50 @@ class Handover {
 
   @override
   String toString() => 'a handover';
+}
+
+/// What the app holds of a server it is paired with: where it was paired,
+/// the key the pairing handed over, and the device's credential. It
+/// prints as the host alone: no line and no failure holds more.
+class ServerLink {
+  const ServerLink({required this.address, required this.key, required this.credential, this.name, this.isParted = false});
+
+  /// The address the device was paired at.
+  final ServerAddress address;
+
+  /// What the server calls itself, where it was found by its name. It
+  /// proves nothing.
+  final String? name;
+  final Uint8List key;
+
+  /// Empty once the server took the device back.
+  final String credential;
+
+  /// The server no longer takes this device: what opened it is gone, and
+  /// what is left is enough to say which server it was and to pair with
+  /// it again. Nothing is asked of a server on such a link.
+  final bool isParted;
+
+  /// What the pages call it: its name, or its address.
+  String get called => name ?? address.shown;
+
+  /// The same server, without what opened it.
+  ServerLink get parted => ServerLink(address: address, key: key, credential: '', name: name, isParted: true);
+
+  @override
+  bool operator ==(Object other) =>
+      other is ServerLink &&
+      other.address == address &&
+      other.name == name &&
+      other.credential == credential &&
+      other.isParted == isParted &&
+      sameBytes(other.key, key);
+
+  @override
+  int get hashCode => Object.hash(address, name, credential, isParted);
+
+  @override
+  String toString() => 'server ${address.shown}';
 }
 
 /// A paired device, as its server knows it.
@@ -65,4 +126,6 @@ abstract final class ServerWord {
   static const busy = 'busy';
   static const noCatalogue = 'no-catalogue';
   static const unavailable = 'unavailable';
+  static const refused = 'refused';
+  static const notFound = 'not-found';
 }

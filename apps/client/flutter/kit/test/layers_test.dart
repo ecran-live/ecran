@@ -24,6 +24,52 @@ void main() {
     }
   });
 
+  /// The lines of a folder's files that bring something in, each with
+  /// its file.
+  Iterable<(String, String)> imports(String folder) sync* {
+    final files = Directory(folder).listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'));
+    expect(files, isNotEmpty, reason: folder);
+    for (final file in files) {
+      for (final line in file.readAsLinesSync().where((l) => l.startsWith('import ') || l.startsWith('export '))) {
+        yield (file.path, line);
+      }
+    }
+  }
+
+  /// Whether a line brings in a folder of the kit's, from a file beside
+  /// `lib/<folder>` or one under it.
+  bool brings(String line, String folder) => line.contains("'../$folder/") || line.contains("'../../$folder/");
+
+  test('the phrasebook knows the app\'s own words and nothing else: no server, no system, no package', () {
+    for (final (file, line) in imports('lib/phrasebook')) {
+      final beside = RegExp(r"'(\.\./)?((pages|english|romanian)/)?[a-z_]+\.dart'").hasMatch(line);
+      expect(beside || brings(line, 'domain'), isTrue, reason: '$file: $line');
+    }
+  });
+
+  test('a page\'s model sees the domain and the phrasebook, and no adapter: no server\'s ways, no file, no socket', () {
+    for (final (file, line) in imports('lib/models')) {
+      final beside = RegExp(r"^import '[a-z_]+\.dart'").hasMatch(line);
+      final own = line == "import 'dart:async';";
+      expect(beside || own || brings(line, 'domain') || brings(line, 'phrasebook'), isTrue, reason: '$file: $line');
+    }
+  });
+
+  test('what keeps things on the device knows the domain, and no server\'s ways and no page', () {
+    for (final (file, line) in imports('lib/storage')) {
+      final own = line.startsWith("import 'dart:") || line == "import 'package:crypto/crypto.dart';";
+      expect(own || brings(line, 'domain'), isTrue, reason: '$file: $line');
+    }
+  });
+
+  test('the ways to a server know the domain and the pairing, and no page, no words and no keeping', () {
+    for (final (file, line) in imports('lib/server')) {
+      final own = line.startsWith("import 'dart:");
+      final beside = RegExp(r"^import '[a-z_]+\.dart'").hasMatch(line);
+      expect(own || beside || brings(line, 'domain') || brings(line, 'pairing'), isTrue, reason: '$file: $line');
+    }
+  });
+
   test('the app\'s own words import nothing of a server, a system or a package', () {
     for (final file in Directory('lib/domain').listSync().whereType<File>()) {
       for (final line in file.readAsLinesSync().where((l) => l.startsWith('import '))) {

@@ -12,11 +12,15 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import '../domain/address.dart';
+import '../domain/failure.dart';
 import '../domain/server.dart';
 import '../domain/titles.dart';
 import '../pairing/pairing.dart';
 import 'exchange.dart';
 import 'wire.dart';
+
+export '../domain/failure.dart' show NoCatalogue;
+export '../domain/server.dart' show ServerLink;
 
 /// An answer that is not the one asked for.
 class Refusal implements Exception {
@@ -36,29 +40,26 @@ class NoServerThere implements Exception {
   const NoServerThere();
 }
 
+/// An Ecran server answers, and not to the name it was asked by: one is
+/// asked by its address in numbers unless its operator named it otherwise.
+class NotByThatName implements Exception {
+  const NotByThatName();
+}
+
+/// How long an answer is waited for, by what is asked. A server asks its
+/// plugins for its rows, and its source for what its catalogue has not
+/// kept, before it answers.
+abstract final class Patience {
+  /// What a server is, where it stands, a pairing's steps.
+  static const joining = Duration(seconds: 8);
+  static const device = Duration(seconds: 15);
+  static const catalogue = Duration(seconds: 30);
+  static const rows = Duration(seconds: 65);
+}
+
 /// An Ecran server answers, of a contract this app does not speak.
 class SpeaksAnother implements Exception {
   const SpeaksAnother();
-}
-
-/// The server keeps no catalogue: its owner gave it no key. A page says
-/// one sentence, and nobody is asked in its place.
-class NoCatalogue implements Exception {
-  const NoCatalogue();
-}
-
-/// What the app holds of a server it is paired with. It prints as the
-/// host alone: no line and no failure holds more.
-class ServerLink {
-  const ServerLink({required this.address, required this.key, required this.credential});
-
-  /// The address the device was paired at.
-  final ServerAddress address;
-  final Uint8List key;
-  final String credential;
-
-  @override
-  String toString() => 'server ${address.shown}';
 }
 
 typedef HeldExchange = Exchange Function(Uint8List key);
@@ -83,15 +84,18 @@ class EcranWays {
   final HeldExchange held;
 
   /// Whether an Ecran server that speaks this contract answers there. It
-  /// throws [NoServerThere], [SpeaksAnother] or an [AskFault].
+  /// throws [NoServerThere], [NotByThatName], [SpeaksAnother] or an
+  /// [AskFault].
   Future<void> look(ServerAddress at) async {
     final Answer answer;
     try {
-      answer = await open.send('GET', at.url('/v1/server'), headers: _json);
+      answer = await open.send('GET', at.url('/v1/server'), headers: _json, timeout: Patience.joining);
     } on TooLarge {
       throw const NoServerThere();
     }
-    if (answer.status != 200) throw const NoServerThere();
+    // The one thing a server refuses of that question is the name it was
+    // asked by.
+    if (answer.status != 200) throw _word(answer) == ServerWord.refused ? const NotByThatName() : const NoServerThere();
     final bool speaks;
     try {
       speaks = readServerSpeaks(_text(answer), contract);
@@ -165,16 +169,16 @@ String _text(Answer answer) {
   }
 }
 
-Future<Answer> _answered(Exchange over, String method, Uri url, {String? body, String? credential}) async {
+Future<Answer> _answered(Exchange over, String method, Uri url, {String? body}) async {
   final answer = await over.send(
     method,
     url,
     headers: {
       ..._json,
       if (body != null) 'Content-Type': 'application/json',
-      if (credential != null) 'Authorization': 'Bearer $credential',
     },
     body: body == null ? null : utf8.encode(body),
+    timeout: Patience.joining,
   );
   if (answer.status != 200) throw Refusal(answer.status, _word(answer));
   return answer;
@@ -214,10 +218,11 @@ class PairedWays {
     return query == null ? url : url.replace(queryParameters: query);
   }
 
-  Future<Answer> _ask(Uri url, {Map<String, String> headers = _json, int most = 4 << 20}) async {
+  Future<Answer> _ask(Uri url, {Map<String, String> headers = _json, int most = 4 << 20, Duration timeout = Patience.catalogue}) async {
     final Answer answer;
     try {
-      answer = await _over.send('GET', url, headers: {...headers, 'Authorization': 'Bearer ${link.credential}'}, most: most);
+      answer = await _over.send('GET', url,
+          headers: {...headers, 'Authorization': 'Bearer ${link.credential}'}, most: most, timeout: timeout);
     } on AnotherKey {
       another?.call();
       rethrow;
@@ -235,10 +240,10 @@ class PairedWays {
 
   /// Who this device is to its server: asked to learn whether its
   /// credential still stands.
-  Future<KnownDevice> device() async => readDevice(_text(await _ask(_url('/v1/device'))));
+  Future<KnownDevice> device() async => readDevice(_text(await _ask(_url('/v1/device'), timeout: Patience.device)));
 
   /// The server's own rows: its collection's, and those its plugins bring.
-  Future<ServerRows> rows() async => readRows(_text(await _ask(_url('/v1/rows'))));
+  Future<ServerRows> rows() async => readRows(_text(await _ask(_url('/v1/rows'), timeout: Patience.rows)));
 
   /// Which shelves of the catalogue a page has.
   Future<List<NamedShelf>> shelves(ShelfPage page) async =>

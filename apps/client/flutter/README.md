@@ -5,7 +5,9 @@ then Android phones, Windows and Linux, one app for the four. This page
 is its design record: what each part does, how it is built, and why.
 
 **So far it is the kit alone**, and no app is built from this folder
-yet: nothing here shows a page.
+yet: nothing here shows a page. The kit has what the first pages do and
+say: finding a server, the page with a code, a server with no owner,
+Home, Series, Films and Anime under a remote.
 
 ## How it is built
 
@@ -19,7 +21,21 @@ wherever Dart does and its tests need no device.
 |---|---|---|
 | `lib/domain/` | the app's own words: a title, a row of the server's own, a shelf and a title's page (`titles.dart`); where a server answers and where a pairing's code is typed by that address (`address.dart`: `ServerAddress`, `CodePlace`); a pairing's code (`code.dart`); what a server says of itself and of a device (`server.dart`) | nothing |
 | `lib/pairing/` | the device's side of a pairing's proof ([pairing.md](../../../docs/spec/pairing.md)): `PairingAsk` (from a code, the message that is sent; from the server's message and its proof, a session, and none without the proof) and `PairingSession` (the device's proof; what the device says sealed, what the server hands over opened). It knows no address and keeps nothing | `crypto` |
-| `lib/server/` | the ways to an Ecran server over the contract (`ways.dart`: `EcranWays`, and `PairedWays` for a device that is paired), the one file that knows the contract's shapes (`wire.dart`), and one request whose status is part of the answer, plain or held to a key (`exchange.dart`) | `domain`, `pairing` |
+| `lib/server/` | the ways to an Ecran server over the contract (`ways.dart`: `EcranWays`, and `PairedWays` for a device that is paired), the one file that knows the contract's shapes (`wire.dart`), one request whose status is part of the answer, plain or held to a key (`exchange.dart`), and the two ports the pages are handed over them: joining a server (`joining.dart`) and what a paired device asks to show its library (`library.dart`) | `domain`, `pairing` |
+| `lib/phrasebook/` | everything the app says, in one language: a page per screen (`pages/`), a file per page and language (`english/`, `romanian/`) | `domain` |
+| `lib/models/` | what each page does: finding a server, the page with a code, a server with no owner, which server the app is joined to, a page to browse, the library under a remote | `domain`, `phrasebook` |
+| `lib/storage/` | what is kept on the device: the pictures of the server's catalogue, a week in the app's caches (`pictures.dart`) | `domain`, `crypto` |
+
+- **A page's model sees no adapter**: what it asks for is an interface
+  of `lib/domain/ports.dart` (`ServerFinding`, `ServerJoining`,
+  `ServerLinkStore`, `Library`, `EventLog`), and the app's root hands
+  it one. A test holds each folder to what it may import.
+- **A model says when what it shows has changed** (`Model`, the kit's
+  own, since it names no Flutter), and is told when its page is gone
+  (`leave`): what is still on its way then changes nothing. What waits
+  on a clock (a pairing's three seconds, a server with no owner asked
+  every five, the two seconds a network is looked through) is handed
+  in, so that no test waits.
 
 - A server's JSON never leaves `wire.dart`: it is copied member by
   member into the app's own words, each member held to the bounds its
@@ -30,6 +46,10 @@ wherever Dart does and its tests need no device.
 - What fails says which member or which way, and never holds a byte of
   an answer, an address's path or a credential. What the app holds of a
   server prints as its host alone.
+- **Every way an ask of the library fails is one the pages have a
+  sentence for** (`domain/failure.dart`, made by `server/library.dart`):
+  a kind, and with it only a status, the seconds that were waited or
+  the name of a host whose certificate is not in order.
 
 **The app over it** is views and wiring, and is not made yet.
 
@@ -63,6 +83,30 @@ others' the kit names.
   system but a browser. The app is built for no browser, and the
   vectors' test fails in one.
 
+## The words
+
+The phrasebook is written in Dart in the shape of the one the apps for
+Apple's devices have (`packages/apple-kit/Sources/Phrasebook`), and its
+sentences are copied from there by hand, a page at a time as a page
+needs them. **Nothing holds the two equal**: a sentence that changes in
+one is changed in the other by hand.
+
+- **A language that lacks a sentence does not compile**: a page is a
+  class that lists what its screen says, and each language extends it.
+  A sentence with a name or a number in it is a function.
+- **The pages are told the device** (`Device`): a television under a
+  remote is "this TV", and what goes back is the remote's "Back".
+- A test holds that every page's list of its fixed sentences leaves
+  none out (it reads the page's own source), that none is empty, and
+  that nothing in the Romanian book was left in English but the words
+  the two share, which are named.
+- **A row is worded by what the server says it is** (`ShelfHeading`,
+  from `BrowseLayout.heading`): films or series, how they are ranked, a
+  genre, whether it is anime; never by the server's own word for it. A
+  genre is the server's word (`Genre`), worded in each language.
+- The app speaks the device's own language where it has it, and English
+  where it has not (`AppLanguage.of`).
+
 ## The server the app is joined to
 
 - **Plain HTTP is for the home's addresses alone** (`ServerAddress`):
@@ -74,11 +118,38 @@ others' the kit names.
   and a server that was chosen is asked whether it has an owner
   (`GET /v1/first-start`), at home; no server is asked before it is
   chosen.
+- **The page that finds a server** (`FindServerModel`) lists those of
+  the home's network as the finder says them, and takes an address
+  typed. What was typed and is no address, or is outside the home
+  without `https://`, is said and sent to nobody. A server that refuses
+  the name it was asked by is said as that, and not as nothing
+  answering. While one is asked, a second press is nothing.
 - **The code is proved, never sent** (`ways.dart`, `ask` and `prove`):
   the device's message with the session's id, again every few seconds
   while the code stands; then its proof and what it says of itself,
   sealed; and what the server hands over, opened: its key and the
   device's credential.
+- **A code that was mistyped is followed by one new code, not by one
+  for each ask** (`joining.dart`): what the owner typed stands at the
+  server for a minute and would spend each new code in turn. So the new
+  code is shown at once and asked with only when the server tells the
+  spent ask something else. A proof the server does not take, or a
+  handover that cannot be read, spends the code too. No line of the log
+  has a code or a credential.
+- **The page with a code** (`PairModel`) says under it that it waits,
+  that the server is not answering (the code stands), or that the code
+  is a new one; where the code is typed is `CodePlace`'s to say.
+- **A server with no owner** (`NoOwnerModel`): a television shows no
+  page to make it somebody's at, so it says one sentence in the code's
+  place and asks the server where it stands every five seconds; its
+  code shows once it has an owner. No word is typed there, and none is
+  proved from there.
+- **Which server the app is joined to** (`SessionModel`) is kept by a
+  port (`ServerLinkStore`). **A server that took the device back has
+  what opened it forgotten at once**, and the page says which server it
+  was, with "Pair again". **Another server at its address forgets
+  nothing**: it may be the network somebody is on, and pass; the server
+  is asked again when somebody asks.
 - **Every connection of a paired device is held to the server's key**
   (`SocketExchange.heldTo`; [encryption.md](../../../docs/spec/encryption.md)).
   At an address of the home's it asks over TLS 1.3, on the port it was
@@ -98,6 +169,49 @@ others' the kit names.
   address of the home's the two ways to the server's pages, and
   nothing that leads a browser to that address.
 
+## The library
+
+Home, Series, Films and Anime are each a page to browse (`BrowseModel`):
+rows of titles under a large preview of the one under the focus.
+
+- **Which rows a page has is the server's to say**
+  ([catalogue.md](../../../docs/spec/catalogue.md), "The shelves"): the
+  page asks once, lists none of the catalogue's before it was answered,
+  and words each by what the server says it is. **One the app has no
+  words for is left out.** A shelf's titles are asked for when it first
+  comes into view, and once; one that fails or comes back empty is left
+  out, and the page says that something is wrong only when it has
+  nothing at all to show.
+- **The app lists no row of its own, and asks nobody else.** On a
+  server with no catalogue the Series, Films and Anime pages say one
+  sentence (`FailurePhrases.noCatalogueYet`), and are asked again when
+  they next show: its owner may have given it a key since.
+- **Home has the server's own rows**, asked for at every return to it:
+  its collection first, under the app's words for it ("My collection"),
+  then those its plugins bring, by the names they give them. The row
+  under the focus is not changed by a newer answer; a server that
+  cannot be asked takes nothing away, and neither does a plugin that
+  did not answer. A title the server says it has nothing of yet is
+  dimmed.
+- **A title of the server's rows is asked of the server when its card
+  comes onto the screen** (`describe`), and for no other card: a row
+  names titles and little more. One the server does not know keeps what
+  its row said.
+- **A picture is asked of the server with the device's credential, over
+  the connection held to its key** (`ServerPictures`), and is never an
+  address a system's picture view is handed. It is kept a week in the
+  app's caches, a file a picture under a name that says nothing of its
+  title; a server that cannot be asked now leaves the older copy.
+- **The sections are a side bar, always there** (`LibraryModel`,
+  `AppSection`): left from a row's first poster opens it, with the
+  focus on the page's own entry; a press on that entry goes back to the
+  page's top, on another opens that section, and a page left this way
+  is left at its top. **What is not made yet stands in its place,
+  dimmed, and takes no press.**
+- **Back goes to a page's top, then Home, then out of the app**
+  (`LibraryModel.back`), after it closed the side bar where that was
+  open; nothing depends on another button.
+
 ## Build and test
 
 Flutter's tools are installed by whoever builds it; the tests find the
@@ -114,16 +228,26 @@ apps/client/flutter/tool/kit-against-a-stage.sh   # the kit's ways against a rea
 the pairing against the vectors, the reader against every example, the
 ways against an exchange of the test's own, the held exchange against a
 server of the test's own on the loopback, whose certificate OpenSSL
-makes for the run (those are not run where OpenSSL is not). **The
-kit's ways against a real server** (`test/stage`, by
-`tool/kit-against-a-stage.sh`, which starts the repository's stage three
-times: with a catalogue, with no key for one, and left at its first
-start): a device paired by a code, the server's rows, its shelves, a
-title and a picture over a connection held to the server's key, and who
-is refused. `flutter test` by itself starts no server, and does not run
-them. The third, a page under a remote, comes with the pages.
+makes for the run (those are not run where OpenSSL is not), a pairing
+from its first code to the device paired against the server's side in
+the tests' own code, both languages, and each page's model against the
+ports in the tests' own code. **The kit's ways against a real server**
+(`test/stage`, by `tool/kit-against-a-stage.sh`, which starts the
+repository's stage three times: with a catalogue, with no key for one,
+and left at its first start): a device paired by a code, the server's
+rows, its shelves, a title and a picture over a connection held to the
+server's key, and who is refused; and the pages' models from an address
+typed to the home page, the code typed by the stage as the server's
+owner. `flutter test` by itself starts no server, and does not run
+them. **A mistyped code was run against no real server**: what the
+owner typed stands there for a minute, so that is held against the
+tests' own server's side alone. The third, a page under a remote, comes
+with the pages.
 
 ## Not built yet
 
-Everything a person sees: finding a server, the page with a code, the
-library, a play.
+Everything a person sees: the pages themselves, and a play. Of what the
+pages stand on: the finder of the home's network and the place a server
+is kept in, which are a system's own and come with the app; the picture
+a phone's camera reads on the page with a code; and everything a press
+on a poster does.

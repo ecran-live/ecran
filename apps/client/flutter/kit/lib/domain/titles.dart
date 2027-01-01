@@ -102,6 +102,37 @@ class NamedShelf {
   final int? year;
 }
 
+/// The genres a shelf may be of, by the server's own words for them. Two
+/// are a series' alone, as the catalogue files a series. A shelf of a
+/// genre that is not here has no words in the app, and is left out.
+enum Genre {
+  action('action'),
+  adventure('adventure'),
+  animation('animation'),
+  comedy('comedy'),
+  crime('crime'),
+  documentary('documentary'),
+  drama('drama'),
+  family('family'),
+  horror('horror'),
+  mystery('mystery'),
+  romance('romance'),
+  scienceFiction('science-fiction'),
+  thriller('thriller'),
+  actionAndAdventure('action-adventure'),
+  sciFiAndFantasy('scifi-fantasy');
+
+  const Genre(this.word);
+  final String word;
+
+  static Genre? of(String word) {
+    for (final genre in values) {
+      if (genre.word == word) return genre;
+    }
+    return null;
+  }
+}
+
 /// A shelf's titles.
 class Shelf {
   const Shelf({required this.id, required this.titles});

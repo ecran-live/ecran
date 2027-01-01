@@ -16,10 +16,17 @@ import 'dart:typed_data';
 
 import 'package:ecran_kit/domain/address.dart';
 import 'package:ecran_kit/domain/code.dart';
+import 'package:ecran_kit/domain/ports.dart';
 import 'package:ecran_kit/domain/server.dart';
 import 'package:ecran_kit/domain/titles.dart';
+import 'package:ecran_kit/models/browse.dart';
+import 'package:ecran_kit/models/find_server.dart';
+import 'package:ecran_kit/models/pair.dart';
 import 'package:ecran_kit/pairing/pairing.dart';
+import 'package:ecran_kit/phrasebook/phrasebook.dart';
 import 'package:ecran_kit/server/exchange.dart';
+import 'package:ecran_kit/server/joining.dart';
+import 'package:ecran_kit/server/library.dart';
 import 'package:ecran_kit/server/ways.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -30,9 +37,11 @@ final bool noOwner = Platform.environment['ECRAN_STAGE_NO_OWNER'] == '1';
 
 /// The owner types the code a device shows, at the server's own page: the
 /// server's status, 303 where it took the code.
-Future<int> type(PairingCode code) async {
+Future<int> type(PairingCode code) => typeDigits(code.digits);
+
+Future<int> typeDigits(String digits) async {
   final client = HttpClient();
-  final request = await client.getUrl(Uri.parse('http://$control/pair?code=${code.digits}'));
+  final request = await client.getUrl(Uri.parse('http://$control/pair?code=$digits'));
   final answer = await request.close();
   final said = await utf8.decodeStream(answer);
   client.close();
@@ -52,7 +61,23 @@ Future<ServerLink> join(EcranWays ways, ServerAddress at, String name) async {
   return ways.prove(at, ask, session, name: name, platform: 'androidtv');
 }
 
+class Quiet implements EventLog {
+  final List<String> lines = [];
+  @override
+  void note(String line) => lines.add(line);
+}
+
+/// Nobody finds a server for these tests: its address is typed.
+class NoFinding implements ServerFinding {
+  @override
+  Stream<List<FoundServer>> servers() => const Stream.empty();
+}
+
 void main() {
+  final english = Phrasebook.of(AppLanguage.english);
+  EcranJoining joining(EcranWays ways, Quiet log) => EcranJoining(ways,
+      device: 'The kit\'s pages', platform: 'androidtv', log: log, pause: () => Future<void>.delayed(const Duration(milliseconds: 200)));
+
   final none = server == null || control == null ? 'no stage: tool/kit-against-a-stage.sh starts one' : null;
   final ways = EcranWays.overSockets(userAgent: 'EcranKit-tests');
   final at = none == null ? ServerAddress.typed(server!) : ServerAddress.typed('127.0.0.1');
@@ -134,6 +159,51 @@ void main() {
       }
     });
 
+    test('the pages\' models, from an address typed to the home page: the server chosen, the code typed by its owner, its rows', () async {
+      final log = Quiet();
+      final joins = joining(ways, log);
+      final find = FindServerModel(finder: NoFinding(), joining: joins, log: log, phrases: english);
+      final chosen = await find.chooseTyped(server!);
+      expect(find.problem, isNull);
+      expect(chosen!.stands, FirstStart.owned);
+
+      final pair = PairModel(server: chosen, joining: joins, phrases: english);
+      expect(pair.place.onItsMachine, startsWith('http://localhost:'));
+      // The owner types the code once it is on the screen.
+      var typed = false;
+      pair.listen(() {
+        final code = pair.code;
+        if (code == null || typed) return;
+        typed = true;
+        typeDigits(code.replaceAll(' ', '')).then((status) => expect(status, 303));
+      });
+      final joined = await pair.run();
+      expect(joined!.address, at);
+      expect(log.lines.where((l) => l.startsWith('pairing:')), hasLength(2));
+
+      final library = EcranLibrary(ways.on(joined), language: AppLanguage.english);
+      final home = BrowseModel(page: ShelfPage.home, library: library, log: log, phrases: english);
+      await home.show();
+      expect(home.problem, isNull);
+      expect(home.collection!.name, 'My collection');
+      expect(home.visibleRows.where((r) => r.isTheServers).length, greaterThan(1));
+      final shelves = home.visibleRows.where((r) => !r.isTheServers).toList();
+      expect(shelves, isNotEmpty);
+      await home.load(shelves.first);
+      expect(home.titles(shelves.first), isNotEmpty);
+
+      // A card of the server's own row comes into view: what the catalogue says of it.
+      final first = home.titles(home.collection!)!.first;
+      await home.describe(first, home.collection!);
+      expect(home.titles(home.collection!)!.first.name, isNotEmpty);
+
+      final series = BrowseModel(page: ShelfPage.series, library: library, log: log, phrases: english);
+      await series.show();
+      expect(series.visibleRows.map((r) => r.name), contains('Popular'));
+      expect(series.problem, isNull);
+      library.close();
+    });
+
     tearDownAll(() => paired.close());
   }, skip: none ?? (keyless || noOwner ? 'another stage\'s' : null));
 
@@ -160,6 +230,26 @@ void main() {
       await expectLater(paired.title('tt0108778', TitleKind.series, language: 'en'), throwsA(isA<NoCatalogue>()));
     });
 
+    test('the pages say one sentence where the catalogue\'s rows would be, and Home has the server\'s own', () async {
+      final log = Quiet();
+      final library = EcranLibrary(paired, language: AppLanguage.english);
+      for (final page in [ShelfPage.series, ShelfPage.films, ShelfPage.anime]) {
+        final model = BrowseModel(page: page, library: library, log: log, phrases: english);
+        await model.show();
+        expect(model.visibleRows, isEmpty, reason: page.name);
+        expect(model.problemHeadline, 'This server has no catalogue yet.');
+        expect(model.problem, 'Its owner adds a key at the server’s page, under “Catalogue”.');
+      }
+      final home = BrowseModel(page: ShelfPage.home, library: library, log: log, phrases: english);
+      await home.show();
+      expect(home.collection!.name, 'My collection');
+      expect(home.problem, isNull);
+      // Of a title its folders hold, the name and the year its files give.
+      final first = home.titles(home.collection!)!.first;
+      await home.describe(first, home.collection!);
+      expect(home.titles(home.collection!)!.first.name, isNotEmpty);
+    });
+
     tearDownAll(() => paired.close());
   }, skip: none ?? (keyless ? null : 'another stage\'s'));
 
@@ -167,6 +257,14 @@ void main() {
     test('it says that it has no owner, to an app at home', () async {
       await ways.look(at);
       expect(await ways.firstStart(at), FirstStart.open);
+    });
+
+    test('the page that finds a server takes it as one with no owner, and no code is asked for', () async {
+      final log = Quiet();
+      final find = FindServerModel(finder: NoFinding(), joining: joining(ways, log), log: log, phrases: english);
+      final chosen = await find.chooseTyped(server!);
+      expect(chosen!.stands, FirstStart.open);
+      expect(log.lines, ['joining: ${at.shown} says that it has no owner yet']);
     });
   }, skip: none ?? (noOwner ? null : 'another stage\'s'));
 }

@@ -1409,6 +1409,22 @@ far it is its kit alone, and no app is built from it.
   stage (`test/stage`, by `tool/kit-against-a-stage.sh`).
 - **Plain HTTP is for the home's addresses alone, by the kit's own
   rule** (`ServerAddress`): no system refuses the others to Dart.
+- **A page's model sees the domain and the phrasebook, and no
+  adapter** (`lib/models`; what it asks for is a port of
+  `lib/domain/ports.dart`), and what waits on a clock is handed in. A
+  test holds each folder of the kit to what it may import.
+- **The words are the phrasebook** (`lib/phrasebook`): a page per
+  screen, a file per page and language, copied by hand from the Swift
+  kit's. **Nothing holds the two equal: a sentence changed in one is
+  changed in the other by hand.** A test holds that nothing in the
+  Romanian book was left in English.
+- **Which rows a page has is the server's to say, and the app lists
+  none of its own** (`BrowseModel`): a shelf is worded by what the
+  server says it is, and one without words is left out. **A mistyped
+  code is followed by one new code** (`lib/server/joining.dart`).
+- **The sections are a side bar, and Back goes to a page's top, then
+  Home, then out of the app** (`LibraryModel`); what is not made yet
+  stands dimmed and takes no press.
 - **Flutter's tools are installed by whoever builds it**: the
   package's `test` script does nothing where they are not, so the CI
   does not run these tests.

@@ -102,11 +102,27 @@ func SetupName(version, processor string) string {
 	return "ecran-server-" + version + "-windows-" + processor + "-setup.exe"
 }
 
-// ReleaseListWithSetups is the list of a release that has the two setups
-// for Windows beside its made-up file, each with the size and the hash of
-// ASetup's bytes.
+// AnImage is the made-up bytes of a release's image for a Mac, which is one
+// for both of a Mac's processors.
+func AnImage(version string) []byte {
+	return []byte("the image of " + version + " for a Mac\n")
+}
+
+// ImageName is the name a release gives its image for a Mac.
+func ImageName(version string) string {
+	return "ecran-server-" + version + "-macos.dmg"
+}
+
+// ReleaseListWithSetups is the list of a release that has the files a
+// server fetches beside its made-up file: the two setups for Windows, each
+// with the size and the hash of ASetup's bytes, and the image for a Mac,
+// with those of AnImage's.
 func ReleaseListWithSetups(version, safe string) []byte {
 	list := fmt.Appendf(nil, "ecran-release 1\nversion %s\nday 2026-01-31\nsafe %s\n%s  28286447  ecran-server-%s-linux-amd64\n", version, safe, strings.Repeat("ab", 32), version)
+	// A list's files are in the order of their names: a Mac's before
+	// Windows'.
+	image := AnImage(version)
+	list = fmt.Appendf(list, "%x  %d  %s\n", sha256.Sum256(image), len(image), ImageName(version))
 	for _, processor := range []string{"amd64", "arm64"} {
 		setup := ASetup(version, processor)
 		list = fmt.Appendf(list, "%x  %d  %s\n", sha256.Sum256(setup), len(setup), SetupName(version, processor))

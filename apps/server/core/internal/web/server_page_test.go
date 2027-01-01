@@ -488,6 +488,16 @@ func TestTheNewerVersionIsFetchedAndInstalledAtThePage(t *testing.T) {
 		}
 	}
 
+	// The app on a Mac that cannot install where it is: told, why it is by
+	// hand there, and nothing of a file.
+	byHand, _ := domain.ReadInstalledBy("hand", "darwin", "arm64")
+	stuck := acts.NewUpdates(true, "0.1.0", signer.Keys(), &doubles.Records{}, internet, b.clock, logf)
+	stuck.Installs(byHand, internet, &doubles.UpdateFiles{})
+	b.self.ToldBy(stuck)
+	b.clock.Advance(domain.UpdatesFirst)
+	stuck.Tick(context.Background())
+	has("installed by hand on a Mac", page(), []string{"Version <strong>0.2.0</strong> is out", "It is installed by hand here", "cannot put a newer one in its own place"}, []string{box, install, fetch, "is fetched", "which file is asked for", "installs nothing by itself"})
+
 	// A setup installs: the file is not there yet, and the page says why
 	// and offers to fetch it now.
 	by, _ := domain.ReadInstalledBy("setup", "windows", "amd64")

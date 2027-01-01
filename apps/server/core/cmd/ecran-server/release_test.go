@@ -315,7 +315,8 @@ func TestAListIsNotPutOverANewerOne(t *testing.T) {
 }
 
 // The files of a list that the script says a server fetches are the ones a
-// server writes the names of, for each processor a setup is built for; and
+// server writes the names of, for each processor a setup is built for and
+// for a Mac; and
 // a list that lacks one is refused, since a server there would be told of a
 // version it cannot fetch.
 func TestTheFilesTheScriptSaysAreFetchedAreTheOnesAServerFetches(t *testing.T) {
@@ -329,6 +330,11 @@ func TestTheFilesTheScriptSaysAreFetchedAreTheOnesAServerFetches(t *testing.T) {
 		}
 		want += by.File(version) + "\n"
 	}
+	onAMac, ok := domain.ReadInstalledBy("image", "darwin", "arm64")
+	if !ok {
+		t.Fatal("no image installs on a Mac")
+	}
+	want += onAMac.File(version) + "\n"
 	folder := t.TempDir()
 	list := filepath.Join(folder, "list")
 	if err := os.WriteFile(list, doubles.ReleaseListWithSetups(written, "0.0.1"), 0o600); err != nil {
@@ -353,6 +359,20 @@ func TestTheFilesTheScriptSaysAreFetchedAreTheOnesAServerFetches(t *testing.T) {
 	}
 	if said, ok := scripted(t, "fetched", bare); ok {
 		t.Fatalf("a list with no setup: %q", said)
+	}
+	// And one that has the setups and no image for a Mac.
+	var lines []string
+	for _, line := range strings.SplitAfter(string(doubles.ReleaseListWithSetups(written, "0.0.1")), "\n") {
+		if !strings.Contains(line, "-macos.dmg") {
+			lines = append(lines, line)
+		}
+	}
+	noImage := filepath.Join(folder, "no image")
+	if err := os.WriteFile(noImage, []byte(strings.Join(lines, "")), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if said, ok := scripted(t, "fetched", noImage); ok {
+		t.Fatalf("a list with no image for a Mac: %q", said)
 	}
 	if said, ok := scripted(t, "fetched", filepath.Join(folder, "not there")); ok {
 		t.Fatalf("no list: %q", said)

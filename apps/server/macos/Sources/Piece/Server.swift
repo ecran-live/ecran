@@ -28,18 +28,21 @@ public final class Server {
     /// stopped by the app, or by itself.
     public var over: (_ stopped: Bool) -> Void = { _ in }
 
-    public init(program: URL, records: URL, home: String, patience: TimeInterval = Server.patience) {
+    public init(program: URL, records: URL, home: String, installedBy: String? = nil, patience: TimeInterval = Server.patience) {
         self.program = program
         self.patience = patience
-        environment = Self.environment(records: records, home: home)
+        environment = Self.environment(records: records, home: home, installedBy: installedBy)
     }
 
     /// Everything the server is told as it starts: where its records are,
-    /// and the home its owner's list of folders begins at. Nothing of what
-    /// the app itself was started with is handed on: on a Mac the server is
-    /// told everything else at its page.
-    public nonisolated static func environment(records: URL, home: String) -> [String: String] {
-        ["ECRAN_DATA_DIR": records.path, "HOME": home]
+    /// the home its owner's list of folders begins at, and what installs a
+    /// newer version here, where the app has a word for it
+    /// (`Install.told`). Nothing of what the app itself was started with is
+    /// handed on: on a Mac the server is told everything else at its page.
+    public nonisolated static func environment(records: URL, home: String, installedBy: String? = nil) -> [String: String] {
+        var told = ["ECRAN_DATA_DIR": records.path, "HOME": home]
+        if let installedBy { told["ECRAN_INSTALLED_BY"] = installedBy }
+        return told
     }
 
     public var runs: Bool { child != nil }

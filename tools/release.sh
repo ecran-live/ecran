@@ -408,7 +408,7 @@ over() {
 
 # The files of a list that a server fetches from the update feed: those
 # that something installs where a server runs, which are the two setups for
-# Windows, each by the name a server writes for it. A list that lacks one is
+# Windows and the image for a Mac, each by the name a server writes for it. A list that lacks one is
 # no release's: a server there would be told of a version it cannot fetch.
 fetched() {
   [ -f "$1" ] || die "$1 is no list"
@@ -419,6 +419,9 @@ fetched() {
     [ "$(awk -v name="$name" 'NR > 4 && NF == 3 && $3 == name' "$1" | wc -l | tr -d ' ')" = 1 ] || die "the list of $version does not name $name, which a server on Windows fetches"
     echo "$name"
   done
+  name=ecran-server-$version-macos.dmg
+  [ "$(awk -v name="$name" 'NR > 4 && NF == 3 && $3 == name' "$1" | wc -l | tr -d ' ')" = 1 ] || die "the list of $version does not name $name, which a server on a Mac fetches"
+  echo "$name"
 }
 
 # The newer of two versions, as versions are ordered: a stable release
@@ -577,6 +580,9 @@ mac() {
   # three numbers.
   plutil -replace CFBundleShortVersionString -string "$(numbers_of "$version")" "$app/Contents/Info.plist"
   plutil -replace CFBundleVersion -string "$(numbers_of "$version")" "$app/Contents/Info.plist"
+  # And the version whole under a key of the app's own, which the app reads
+  # to know a newer one from an older.
+  plutil -replace EcranVersion -string "$version" "$app/Contents/Info.plist"
 
   # Signed from the inside out: the two servers, then the app that holds
   # them. The hardened runtime and a time from Apple's own clock are what a
@@ -586,6 +592,16 @@ mac() {
   done
   codesign --force --sign "$identity" --options runtime $stamp "$app" >&2
   codesign --verify --strict --deep "$app" >&2
+  # The app lets a newer one take its place only where the system says that
+  # the same team signed it, as a Developer ID's app under the app's own
+  # identifier. A release's app is held to those very words as it is signed:
+  # one that no older app would take is no release's. What nobody signed has
+  # no team, and installs nothing.
+  if [ "$identity" != - ]; then
+    team=$(codesign -dv "$app" 2>&1 | awk -F= '$1 == "TeamIdentifier" { print $2 }')
+    codesign --verify -R="anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate leaf[field.1.2.840.113635.100.6.1.13] exists and certificate leaf[subject.OU] = \"$team\" and identifier \"$prefix.server\"" "$app" >&2 \
+      || die "the app is not signed as an older one of it asks: a Developer ID's, of one team, under $prefix.server"
+  fi
 
   # The app is notarized and carries its ticket itself, and the image that
   # holds it too: either is then opened on a Mac that reaches nobody.

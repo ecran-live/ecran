@@ -3,7 +3,8 @@
 <!--
   What the system reads of the app. `tools/release.sh mac` copies this into
   the bundle and writes two things into it: the identifier, whose root is
-  the build's own, and the release's version.
+  the build's own, and the release's version, as three numbers for the
+  system and whole under `EcranVersion`, which the app itself reads.
 -->
 <plist version="1.0">
 <dict>
@@ -22,6 +23,8 @@
 	<key>CFBundleShortVersionString</key>
 	<string>0.0.0</string>
 	<key>CFBundleVersion</key>
+	<string>0.0.0</string>
+	<key>EcranVersion</key>
 	<string>0.0.0</string>
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>

@@ -15,6 +15,7 @@ that comes with it does, and what it is kept from doing.
      │                           the word in its field
      ├─ "listens"            ──▶ the menu: The server is running
      ├─ a newer version      ──▶ the menu: Version 0.2.0 is out
+     ├─ its image, fetched   ──▶ the menu: Install version 0.2.0 and restart
      └─ why it did not start ──▶ the menu, in the server's own words
  at sign-in it opens again; quit, and the server is stopped
 ```
@@ -34,6 +35,8 @@ that comes with it does, and what it is kept from doing.
   person asked whether "ecran-server" may find devices on their
   network has no reason to say yes.
 - **An image that is not the project's, taken for it.**
+- **A program taken for a newer version of the app, and put in its
+  place.**
 
 ## What comes in the image
 
@@ -59,10 +62,13 @@ the folders its owner names, wherever they are.
    `~/Library/Application Support/Ecran Server/records`, for its person
    alone. The server makes no folder itself
    ([first-start.md](first-start.md)).
-2. **It starts the server as its own child**, told two things: where
-   the records are (`ECRAN_DATA_DIR`), and the home its owner's list of
-   folders begins at (`HOME`). Nothing the app was itself started with
-   is handed on. Everything else the server is told at its page.
+2. **It starts the server as its own child**, told where the records
+   are (`ECRAN_DATA_DIR`), the home its owner's list of folders begins
+   at (`HOME`), and, where the app is a release's, what installs a newer
+   version here (`ECRAN_INSTALLED_BY`: `image` where the app can put a
+   newer one in its own place, `hand` where it cannot). Nothing the app
+   was itself started with is handed on. Everything else the server is
+   told at its page.
 3. **It reads what the server writes**, from a pipe, a line at a time.
 4. **A first start's word goes to the browser and nowhere else.** The
    app takes the word from the lines that carry it, opens
@@ -80,6 +86,17 @@ the folders its owner names, wherever they are.
 8. **It keeps what the server wrote since its last start** in
    `~/Library/Logs/Ecran Server/server.log`, for its person to read:
    the app has no window. Not the word; at most 1 MiB.
+9. **It installs a newer version that the server fetched**, where it
+   can put one in its own place: from its menu, "Install version … and
+   restart", which asks once, since what plays is cut; or on the
+   server's line that its owner asked for it at the page, which asks
+   nobody. It opens the image the server kept, by a name it writes
+   itself, for reading alone and in no window; copies the app in it
+   beside itself; asks the system whether that copy is signed by the
+   team that signed the app that runs; and starts the copy's own program
+   with the word `install`. Then it quits, which ends the server. The
+   newer program waits for that, puts its app in the old one's place,
+   and opens what stands there.
 
 ## Why each part
 
@@ -125,6 +142,41 @@ the folders its owner names, wherever they are.
   (`apps/server/core/cmd/ecran-server/testdata/said`). The server's tests
   hold each to what the server writes, and the app's tests read the
   same files: a sentence cannot change on one side alone.
+
+## A newer version
+
+- **Only where the app can put one in its own place**
+  (`Install.canReplaceItself`): in a folder its person can change, not
+  opened from its image, and not the copy the system runs of an app
+  that was never moved by hand. Elsewhere it tells the server `hand`:
+  nothing is fetched, the page "This server" says that the newer
+  version is installed by hand there, and nobody is asked for a
+  password. An app that is no release, or that nobody signed, tells the
+  server nothing.
+- **Of what the server says, the app takes a version alone**, and only
+  one after its own, which it reads whole from its bundle
+  (`EcranVersion`): the image it opens is the file it named itself, in
+  the folder it named.
+- **The server held the image to the signed list; the app holds the app
+  in it to Apple's signature.** What the system is asked
+  (`Signed.holds`): that it is a Developer ID's app, of the team that
+  signed the app that runs, under this app's own identifier, every
+  program in it and for each processor. So a list signed with a key
+  that was taken puts nothing in the app's place by itself: that takes
+  the project's key at Apple too. **The system looks at nothing by
+  itself here**: a file that a program fetched carries no mark that
+  makes its gate ask.
+- **The copy is what is held, and what is started**: held once it
+  stands beside the app, and taken away where it is not held.
+- **The newer app takes the place itself** (its word `install`): an
+  app that runs is not written over. The word moves an app of the app's
+  own name, in the folder the newer one stands in, and nothing else. It
+  waits a minute for the program that ran to end, and moves nothing
+  while that runs; the old app is put back where the newer one could
+  not be moved into its place.
+- **A release's app is held to the same words as it is signed**
+  (`tools/release.sh mac`), so that an app which no older one would
+  take is no release's. A test holds the script's words to the app's.
 
 ## The system's questions
 
@@ -177,8 +229,21 @@ same bytes. So:
   restarts and waits at its sign-in window runs no server.
 - **A server that ends by itself stays ended** until it is started from
   the menu, or the app is opened again.
-- **A newer version is installed by hand**: the app is quit, the new
-  one dragged over it, and opened. The records are not in the app.
+- **Nobody has seen the app put a newer one in its own place.** Its
+  parts are held by the package's tests: the server's two lines, the
+  app's place, an image opened and its app copied, an app held or not
+  held by its signature, two apps exchanged in a folder. A release's
+  run holds the signed app to what an older one asks. The menu's press,
+  the app's end and the newer program's start were run by nobody, and
+  no release whose app installs was yet followed by a newer one.
+- **What the system asks when one app changes another** in the folder
+  of applications was not met: the program that moves the app is signed
+  by the same team. Not seen.
+- **A newer version is installed by hand where the app cannot replace
+  itself**: the app is quit, the new one dragged over it, and opened.
+  The records are not in the app. An account that is no
+  administrator's cannot change `/Applications`, and is asked for no
+  password.
 - **The records and the lines stay when the app is put in the Trash.**
 - **A second person of the same Mac** who opens the app has a server of
   their own, on their own records, and the port is the first one's.

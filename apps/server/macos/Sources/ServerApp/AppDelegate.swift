@@ -18,6 +18,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// to the browser, and here no more.
     private var word: String?
     private let atSignIn = AtSignIn()
+    /// A newer version is being put beside this app: one try at a time.
+    private var installing = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // One app, one server: a second one opened beside the first would
@@ -47,7 +49,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         written = Written(at: places.log)
         let program = Self.program()
         Left.end(program)
-        let server = Server(program: program, records: places.records, home: NSHomeDirectory())
+        // What installs a newer version here is said once, as the app
+        // starts: the app where it can put a newer one in its own place.
+        let own = Bundle.main.object(forInfoDictionaryKey: "EcranVersion") as? String ?? "0.0.0"
+        let told = Install.told(own: own, signed: Signed.own() != nil, spot: .read(app: Bundle.main.bundleURL))
+        standing.own = own
+        standing.installsHere = told == "image"
+        let server = Server(program: program, records: places.records, home: NSHomeDirectory(), installedBy: told)
         server.heard = { [weak self] line in self?.heard(line) }
         server.over = { [weak self] stopped in self?.standing.over(stopped: stopped) }
         self.server = server
@@ -86,10 +94,70 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 self.word = nil
                 NSWorkspace.shared.open(Opening.page(at: url, word: word))
             }
-        case .listens, .newer, .mends, .refused, .line:
+        case .listens, .newer, .mends, .fetched, .refused, .line:
             break
+        case .install(let version):
+            // The owner's press at the server's page, or the server by
+            // itself: nobody is asked again here.
+            if standing.mayInstall(version) { install(version) }
         }
         standing.heard(line.said)
+    }
+
+    // MARK: - A newer version
+
+    /// The menu's own press: asked once, since what plays is cut.
+    private func askToInstall() {
+        guard let version = standing.fetched else { return }
+        let alert = NSAlert()
+        alert.messageText = "Install version \(version) of Ecran Server?"
+        alert.informativeText = "The server stops for a moment and starts again as the newer version. Whatever plays from it is cut."
+        alert.addButton(withTitle: "Install and Restart")
+        alert.addButton(withTitle: "Not Now")
+        NSApp.activate(ignoringOtherApps: true)
+        if alert.runModal() == .alertFirstButtonReturn { install(version) }
+    }
+
+    /// Takes the newer app out of the image the server fetched, holds it to
+    /// the signature of this one, starts it to take this one's place, and
+    /// ends: which ends the server.
+    private func install(_ version: String) {
+        guard !installing, let places else { return }
+        guard let image = Install.image(in: places, newer: version, own: standing.own),
+              let mine = Signed.own(), let requirement = Install.requirement(team: mine.team, identifier: mine.identifier) else {
+            notInstalled(.notTheProjects)
+            return
+        }
+        installing = true
+        standing.notInstalled = nil
+        let plan = Install.Plan(installed: Bundle.main.bundleURL, runs: getpid())
+        DispatchQueue.global(qos: .userInitiated).async {
+            var failed: NotInstalled?
+            do {
+                try Installing.bring(image: image, beside: plan, requirement: requirement)
+                try Installing.start(plan)
+            } catch let why as NotInstalled {
+                failed = why
+            } catch {
+                failed = .notStarted
+            }
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    self.installing = false
+                    if let failed {
+                        self.notInstalled(failed)
+                    } else {
+                        self.written?.keep("the newer version takes this app's place now")
+                        NSApp.terminate(nil)
+                    }
+                }
+            }
+        }
+    }
+
+    private func notInstalled(_ why: NotInstalled) {
+        standing.notInstalled = why.said
+        written?.keep("the newer version was not installed: \(why.said)")
     }
 
     // MARK: - The menu
@@ -117,6 +185,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         switch does {
         case .openPage: NSWorkspace.shared.open(here)
         case .openVersion: NSWorkspace.shared.open(Opening.page(at: here, path: "/server"))
+        case .install: askToInstall()
         case .start: start()
         case .stop: server?.stop()
         case .atSignIn: standing.atSignIn = atSignIn.turn()

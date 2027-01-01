@@ -342,7 +342,8 @@ A server that something installs a newer version for fetches one file
 of a release (below, "A newer version, fetched"). Those files stand in
 the same bucket, at
 `https://updates.ecran.live/releases/<version>/<the file's name>`:
-the two setups for Windows, and no other file of a release. Every file
+the two setups for Windows and the image for a Mac, and no other file
+of a release. Every file
 of a release is on the release's page, which is where a person
 downloads one.
 
@@ -493,12 +494,16 @@ for the betas' list whatever its channel says.
 **Where what started the server can install a release's file, the
 server has that file ready.** Today that is the app that starts the
 server on Windows, which is a release's setup
-([on-windows.md](on-windows.md)): it tells the server so as it starts
-it, in a variable (`ECRAN_INSTALLED_BY=setup`,
+([on-windows.md](on-windows.md)), and the app that starts it on a Mac,
+where that app can put a newer one in its own place
+([on-a-mac.md](on-a-mac.md)): each tells the server so as it starts
+it, in a variable (`ECRAN_INSTALLED_BY`: `setup`, `image`;
 [configuration.md](../server/configuration.md)). A server at a
 terminal, a package's service and a container are told of nothing that
 installs, fetch nothing, and say on their page that a newer version is
-installed as this one was.
+installed as this one was. **The app on a Mac that cannot replace
+itself where it is says that** (`hand`): nothing is fetched for it, and
+the page says why the newer version is installed by hand there.
 
 ```
  the signed list of 0.2.0, held to the server's keys
@@ -525,7 +530,8 @@ installed as this one was.
   fetched from proves nothing: whoever answers in the feed's place,
   without a key, gives a server a file it throws away.
 - **The server writes the file's name itself**, from the version it
-  read and the processor it runs on, and takes the list's line of that
+  read and, of a setup, the processor it runs on (a Mac's image is one
+  for both of a Mac's processors), and takes the list's line of that
   very name. No word of the feed's is a file's name or an address.
 - **One file, of the version its owner is told of**: every newer
   version where they chose every release, only one that mends the
@@ -585,7 +591,9 @@ installed as this one was.
   its owner's press at the page; what runs the setup reads none
   ([on-windows.md](on-windows.md)). Whoever can write to that folder
   runs as the server's own person, and can write to the installed
-  programs as well.
+  programs as well. On a Mac the app in the image is held once more,
+  to Apple's signature of the team that signed the app that runs
+  ([on-a-mac.md](on-a-mac.md), "A newer version").
 - **A fault of security said finer than one number a kind.** A lowest
   safe version says that everything below it has the fault. A fault
   that is in some versions and not in the ones before them is said too
@@ -596,8 +604,10 @@ installed as this one was.
   or a fault of security in every version there is. On a server that
   nothing installs for, what they gain is a sentence on a page. **On
   one that fetches, they have a program of theirs fetched, held as the
-  project's and offered to its owner to install**: the list's signature
-  is the one thing between the feed and what a home installs. A release
+  project's and offered to its owner to install**: on Windows the
+  list's signature is the one thing between the feed and what a home
+  installs; on a Mac the app asks the system for Apple's signature of
+  the project's team as well. A release
   signed with the spare key, which replaces the key that was taken, is
   what ends that, for the servers that are installed by then.
 - **A source that is itself wrong.** The same bytes from a second

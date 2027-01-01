@@ -138,10 +138,18 @@ func TestWhatInstallsTheServerIsTheStartersWord(t *testing.T) {
 	if by, err := readInstalledBy("setup", "windows", "arm64"); err != nil || by.Installer != domain.InstallerSetup || by.Processor != "arm64" {
 		t.Fatalf("a setup on Windows: %+v %v", by, err)
 	}
+	if by, err := readInstalledBy("image", "darwin", "arm64"); err != nil || by.Installer != domain.InstallerImage || !by.Any() {
+		t.Fatalf("an image on a Mac: %+v %v", by, err)
+	}
+	if by, err := readInstalledBy("hand", "darwin", "amd64"); err != nil || by.Any() || !by.ByHand() {
+		t.Fatalf("by hand on a Mac: %+v %v", by, err)
+	}
 	for what, c := range map[string][3]string{
-		"a setup on Linux": {"setup", "linux", "amd64"},
-		"a setup on a Mac": {"setup", "darwin", "arm64"},
-		"another word":     {"yes", "windows", "amd64"},
+		"a setup on Linux":    {"setup", "linux", "amd64"},
+		"a setup on a Mac":    {"setup", "darwin", "arm64"},
+		"an image on Windows": {"image", "windows", "amd64"},
+		"by hand on Linux":    {"hand", "linux", "amd64"},
+		"another word":        {"yes", "windows", "amd64"},
 	} {
 		if by, err := readInstalledBy(c[0], c[1], c[2]); err == nil || by.Any() || !strings.Contains(err.Error(), "ECRAN_INSTALLED_BY") {
 			t.Errorf("%s: %+v %v", what, by, err)

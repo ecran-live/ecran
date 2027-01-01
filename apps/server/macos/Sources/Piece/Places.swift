@@ -10,9 +10,13 @@ public struct Places: Equatable, Sendable {
     public let records: URL
     /// What the server wrote since it was last started, for its owner.
     public let log: URL
+    /// Where the server keeps the image of a newer version that it fetched:
+    /// a folder of its records', which the server makes.
+    public let updates: URL
 
     public init(home: URL) {
         records = home.appendingPathComponent("Library/Application Support/\(Self.name)/records", isDirectory: true)
+        updates = records.appendingPathComponent("updates", isDirectory: true)
         log = home.appendingPathComponent("Library/Logs/\(Self.name)/server.log", isDirectory: false)
     }
 

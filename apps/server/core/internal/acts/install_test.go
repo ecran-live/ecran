@@ -411,6 +411,39 @@ func TestWhatIsKeptOfAFileOverAStart(t *testing.T) {
 	}
 }
 
+// On a Mac what is fetched is the release's image, one for both processors,
+// by the name the server writes itself and from under the version at the
+// feed; and the app there that cannot install where it is has nothing
+// fetched for it, and is known as that.
+func TestAMacsImageIsFetchedAndAnAppThatInstallsByHandFetchesNothing(t *testing.T) {
+	f, files := aFeed(), &doubles.UpdateFiles{}
+	f.releases("0.2.0", "0.0.1", "", "")
+	f.internet.File = func(string, int64) (int, []byte, error) { return 200, doubles.AnImage("0.2.0"), nil }
+	byImage, _ := domain.ReadInstalledBy("image", "darwin", "arm64")
+	updates := f.updates("0.1.0")
+	updates.Installs(byImage, f.internet, files)
+	state := first(f, updates)
+	if !state.Ready() || state.ByHand || !slices.Equal(files.Names(), []string{doubles.ImageName("0.2.0")}) {
+		t.Fatalf("%+v, kept %v", state, files.Names())
+	}
+	if at := f.fetchedAt(); len(at) != 1 || at[0] != "https://updates.ecran.live/releases/0.2.0/ecran-server-0.2.0-macos.dmg" {
+		t.Fatalf("fetched at %v", at)
+	}
+
+	g, none := aFeed(), &doubles.UpdateFiles{}
+	g.releases("0.2.0", "0.0.1", "", "")
+	byHand, _ := domain.ReadInstalledBy("hand", "darwin", "arm64")
+	stuck := g.updates("0.1.0")
+	stuck.Installs(byHand, g.internet, none)
+	state = first(g, stuck)
+	if !state.ByHand || state.Installs || state.Ready() || !state.Tells() || len(g.fetchedAt()) != 0 || len(none.Names()) != 0 {
+		t.Fatalf("by hand: %+v, fetched %v, kept %v", state, g.fetchedAt(), none.Names())
+	}
+	if err := stuck.FetchNow(); !errors.Is(err, domain.ErrNoInstaller) {
+		t.Fatalf("a fetch asked for where it is by hand: %v", err)
+	}
+}
+
 // A file's line that was kept is the one of the file installed here, by the
 // name the server writes itself, or it is not used: records carried from a
 // machine of another processor fetch nothing by them.

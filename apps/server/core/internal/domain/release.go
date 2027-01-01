@@ -431,6 +431,9 @@ type Updates struct {
 	// Installs: what started the server installs a newer version, so the
 	// server fetches a release's file for it.
 	Installs bool
+	// ByHand: what started the server installs a newer version elsewhere
+	// and cannot where it is, so nothing is fetched, and the page says why.
+	ByHand bool
 	// Fetch is when the file is fetched: by itself, or on the owner's press.
 	Fetch UpdateFetch
 	// File is the line of the file that is to be had: that of the version

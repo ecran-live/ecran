@@ -31,12 +31,14 @@ with two files:
 
 **And one file of a release, where something installs a newer version
 on the server's machine.** Today that is the app that starts the server
-on Windows: a server at a terminal, a package's service and a container
-ask for no file.
+on Windows, and the one that starts it on a Mac, where that app can put
+a newer one in its own place: a server at a terminal, a package's
+service and a container ask for no file.
 
 | | |
 |---|---|
-| `GET https://updates.ecran.live/releases/<version>/ecran-server-<version>-windows-<processor>-setup.exe` | The setup of the version the server's owner is told of, for the processor the server runs on. |
+| `GET https://updates.ecran.live/releases/<version>/ecran-server-<version>-windows-<processor>-setup.exe` | On Windows: the setup of the version the server's owner is told of, for the processor the server runs on. |
+| `GET https://updates.ecran.live/releases/<version>/ecran-server-<version>-macos.dmg` | On a Mac: the image of that version, one for both of a Mac's processors. |
 
 - Once the owner is told of the version, by itself, while "Fetch a
   newer version by itself" is ticked on the page "This server", which

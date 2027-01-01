@@ -331,11 +331,12 @@ func (u *Updates) log(line string) {
 // by its size and its hash read anew, is said to be fetched; anything else
 // in the folder goes, which is the file of a version this server now is.
 func (u *Updates) Installs(by domain.InstalledBy, internet domain.FileInternet, files domain.UpdateFiles) {
-	if !by.Any() {
-		return
-	}
 	u.mu.Lock()
 	defer u.mu.Unlock()
+	if !by.Any() {
+		u.state.ByHand = by.ByHand()
+		return
+	}
 	u.by, u.fileNet, u.files = by, internet, files
 	u.state.Installs = true
 	// A file's line that was kept is the one of the file installed here,

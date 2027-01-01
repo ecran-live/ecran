@@ -14,6 +14,12 @@ public enum Said: Equatable, Sendable {
     case newer(String)
     /// A version is out that mends a fault of security in the one that runs.
     case mends(String)
+    /// The image of a newer version is fetched and held to the project's
+    /// signed list: it can be installed.
+    case fetched(String)
+    /// The server's owner asked for that version to be installed now, or
+    /// the server did by itself.
+    case install(String)
     /// The server did not start, and why.
     case refused(String)
     /// Anything else.
@@ -95,6 +101,16 @@ public struct Reading: Sendable {
             if words.count == 11, words[0] == "version", Self.isVersion(words[1]),
                words[2...6].joined(separator: " ") == "of the server is out;" {
                 return Line(said: .newer(words[1]), written: line)
+            }
+            // "version 0.2.0 of the server is fetched, and can be installed; this one is 0.1.0"
+            if words.count == 15, words[0] == "version", Self.isVersion(words[1]),
+               words[2...10].joined(separator: " ") == "of the server is fetched, and can be installed;" {
+                return Line(said: .fetched(words[1]), written: line)
+            }
+            // "version 0.2.0 of the server is to be installed now; this one is 0.1.0"
+            if words.count == 14, words[0] == "version", Self.isVersion(words[1]),
+               words[2...9].joined(separator: " ") == "of the server is to be installed now;" {
+                return Line(said: .install(words[1]), written: line)
             }
             // "version 0.2.1 of the server is out, a security fix; this one is 0.2.0"
             if words.count == 14, words[0] == "version", Self.isVersion(words[1]),

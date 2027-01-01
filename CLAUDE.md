@@ -749,7 +749,8 @@ README (`apps/server/core/README.md`) has the layers and their rules;
   browser, and into nothing the app keeps**; the only address taken from
   the server's lines is held to `http://localhost:<port>/`; the app asks
   the server nothing and holds no password. The server is told its
-  records' folder and a home, and nothing the app was started with.
+  records' folder, a home and what installs a newer version there, and
+  nothing the app was started with.
   **The lines the app reads are files beside the server's code**
   (`cmd/ecran-server/testdata/said`), held by the server's tests to what
   it writes and read by the app's tests: a sentence that changes changes
@@ -760,6 +761,20 @@ README (`apps/server/core/README.md`) has the layers and their rules;
   Developer ID and a notary's credential that are in a keychain and in
   no file here: a release's run makes a keychain for itself and takes
   it away. The image's line is one no second machine can write.
+  **The app installs a newer version that the server fetched, only
+  where it can put one in its own place** (`Install.canReplaceItself`;
+  elsewhere it tells the server `hand`, and asks nobody for a
+  password). Of what the server says it takes a version alone, newer
+  than its own, and opens the image it named itself. **The app in the
+  image is copied beside it and held to Apple's signature of the team
+  that signed the app that runs** (`Signed.holds`), before anything of
+  it is started: the server held the image to the list, and the app
+  holds what is in it to a second key. The copy's own program takes the
+  place, with the app's one word, `install` (`Swap`), and moves an app
+  of its own name beside it and nothing else. `tools/release.sh mac`
+  holds a release's app to the same requirement, and a test holds the
+  two equal. **Everything of it that decides is `Install`, in `Piece`,
+  and is tested; nobody ran the whole, and the docs say so.**
 - **On Linux the server is a service under an account of its own, or a
   container on the machine's own network** (`docs/spec/on-linux.md`).
   The unit (`internal/linux/files/ecran-server.service`) gives the
@@ -1302,6 +1317,9 @@ built yet"), and of its own:
 | The app that starts the server on Windows | `Ecran Server` (`Ecran Server.exe`), to Windows' list of what is installed `live.ecran.server`, the server beside it `ecran-server.exe`; its folder and package `apps/server/windows`, `@ecran/server-windows`; the Go module `ecran.live/server-windows`, its program there `cmd/ecran-server-windows` |
 | Where that app is, and keeps the server's records and its lines | `%LOCALAPPDATA%\Programs\Ecran Server`; `%LOCALAPPDATA%\Ecran Server\records`; `%LOCALAPPDATA%\Ecran Server\server.log` |
 | That app's own words | `install`, `uninstall`, `rule`, `unrule`: the first word it is started with, each said by the callers its README names |
+| The one word of the app that starts the server on a Mac | `install`, then the app whose place it takes and the number of the program that must have ended: said by an older app to the newer one it copied beside itself, and by nobody else. In Swift `Install.word`, `Install.Asked`, `Swap` |
+| A newer app on a Mac, while it takes the old one's place | `.Ecran Server (coming).app` beside the installed app, and the old one as `.Ecran Server (going).app` until it is taken away |
+| The version whole, in the bundle of the app that starts the server on a Mac | the key `EcranVersion` of its `Info.plist`, written by `tools/release.sh mac`: `0.1.0-beta.3`, where the system's own two keys say three numbers |
 | The firewall's rule on Windows | `Ecran Server`: the server's program, from the local subnet |
 | Android, later | `live.ecran.app` |
 | The desktop app, later | `live.ecran.desktop` |
@@ -1368,9 +1386,9 @@ built yet"), and of its own:
 | A channel | which releases a server follows: `stable`, or `beta`, which is the betas too. It is also the kind a release is, by its version's shape. On the page "Stable" and "Beta"; in Go `domain.UpdateChannel` |
 | What a server's owner is told of | `all` (every newer release), `security` (those alone that mend the version that runs), `off` (nothing, and nobody is asked). On the page "Check for updates": "All releases", "Security fixes only", "Off"; in Go `domain.UpdateCheck` |
 | The update feed | `updates.ecran.live`: the one host a server asks whether a newer version is out. `https://updates.ecran.live/stable.txt` is the newest stable release's list, `https://updates.ecran.live/beta.txt` the newest beta's, each with its signature's lines after it |
-| A release's file at the update feed | `https://updates.ecran.live/releases/<version>/<the file's name>`: a file that a server fetches, and no other file of a release. Today the two setups for Windows; in Go `domain.UpdateFileAddress`, and which they are `tools/release.sh fetched` |
+| A release's file at the update feed | `https://updates.ecran.live/releases/<version>/<the file's name>`: a file that a server fetches, and no other file of a release. Today the two setups for Windows and the image for a Mac; in Go `domain.UpdateFileAddress`, and which they are `tools/release.sh fetched` |
 | Where the update feed's files are kept | a bucket at Cloudflare's R2, `ecran-updates`, which the name `updates.ecran.live` is connected to: `stable.txt`, `beta.txt`, a release's files that a server fetches under `releases/<version>/`, and a dry run's under `dry-run/`, where no server asks. Written by the release's run alone (its job `publish`) |
-| What installs a newer version where a server runs | what the server's starter says in `ECRAN_INSTALLED_BY`: `setup`, a release's setup for Windows, the one word so far. In Go `domain.Installer`, `domain.InstalledBy` (with the processor); a server told of none fetches no file |
+| What installs a newer version where a server runs | what the server's starter says in `ECRAN_INSTALLED_BY`: `setup`, a release's setup for Windows; `image`, the app in a release's image for a Mac; and `hand`, that app where it cannot put a newer one in its own place, for which nothing is fetched. In Go `domain.Installer`, `domain.InstalledBy` (with the processor); a server told of none fetches no file |
 | When a newer version's file is fetched | `itself` (once its owner is told of the version) or `press` (on the page's button alone). On the page "Fetch a newer version by itself", a box; in Go `domain.UpdateFetch` |
 | Where a server keeps the newer version's file | the folder `updates` in the records' folder: one file at the most, under the release's own name for it; `coming.new-file` while one comes |
 | The stand-in for the server, on Windows | `server-standin` (`apps/server/windows/cmd/server-standin`): says the lines a file tells it to, as the server's log says a line, and waits; put in the server's place by `tools/installed.ps1` on the CI's machine, and no part of the app or of a release |

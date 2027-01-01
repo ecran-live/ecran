@@ -137,15 +137,16 @@ func readConfig(getenv func(string) string) (config, error) {
 
 // readInstalledBy reads what installs a newer version of the server here:
 // the word of the app that started it, which is a release's setup on
-// Windows. Nobody who runs the server at a terminal says it: the server
-// would fetch a file that nothing installs.
+// Windows, and on a Mac the app in a release's image, or that app saying
+// that it cannot install where it is. Nobody who runs the server at a
+// terminal says it: the server would fetch a file that nothing installs.
 func readInstalledBy(given, system, processor string) (domain.InstalledBy, error) {
 	if given == "" {
 		return domain.InstalledBy{}, nil
 	}
 	by, ok := domain.ReadInstalledBy(given, system, processor)
 	if !ok {
-		return domain.InstalledBy{}, fmt.Errorf("ECRAN_INSTALLED_BY: %q: %v (it is said by the app that starts the server on Windows, whose one word is setup)", given, domain.ErrNotAnInstaller)
+		return domain.InstalledBy{}, fmt.Errorf("ECRAN_INSTALLED_BY: %q: %v (it is said by the app that starts the server: setup on Windows, image or hand on a Mac)", given, domain.ErrNotAnInstaller)
 	}
 	return by, nil
 }

@@ -18,15 +18,35 @@ func TestWhatInstallsIsAWordWhereAReleaseHasItsFile(t *testing.T) {
 			t.Fatalf("its file: %q", name)
 		}
 	}
+	// A Mac's image is one for both of its processors.
+	for _, processor := range []string{"amd64", "arm64"} {
+		by, ok := ReadInstalledBy("image", "darwin", processor)
+		if !ok || !by.Any() || by.ByHand() || by.Installer != InstallerImage {
+			t.Fatalf("an image on a Mac, %s: %+v %v", processor, by, ok)
+		}
+		if name := by.File(ReleaseVersion{0, 2, 0, 3}); name != "ecran-server-0.2.0-beta.3-macos.dmg" || !isReleaseName(name) {
+			t.Fatalf("its file: %q", name)
+		}
+	}
+	// The app on a Mac that cannot install where it is: nothing installs,
+	// nothing is fetched, and it is known as that.
+	if by, ok := ReadInstalledBy("hand", "darwin", "arm64"); !ok || by.Any() || !by.ByHand() || by.File(ReleaseVersion{0, 2, 0, 3}) != "" {
+		t.Fatalf("by hand on a Mac: %+v %v", by, ok)
+	}
 	for what, c := range map[string][3]string{
-		"a setup on Linux":           {"setup", "linux", "amd64"},
-		"a setup on a Mac":           {"setup", "darwin", "arm64"},
-		"a processor with no setup":  {"setup", "windows", "386"},
-		"another word":               {"image", "windows", "amd64"},
-		"a word in capital letters":  {"Setup", "windows", "amd64"},
-		"a word with a path":         {"../setup", "windows", "amd64"},
-		"no word":                    {"", "windows", "amd64"},
-		"a processor that is a path": {"setup", "windows", "../amd64"},
+		"an image on Windows":         {"image", "windows", "amd64"},
+		"an image on Linux":           {"image", "linux", "arm64"},
+		"by hand on Windows":          {"hand", "windows", "amd64"},
+		"by hand on Linux":            {"hand", "linux", "amd64"},
+		"an image, no such processor": {"image", "darwin", "386"},
+		"a setup on Linux":            {"setup", "linux", "amd64"},
+		"a setup on a Mac":            {"setup", "darwin", "arm64"},
+		"a processor with no setup":   {"setup", "windows", "386"},
+		"another word":                {"installer", "windows", "amd64"},
+		"a word in capital letters":   {"Setup", "windows", "amd64"},
+		"a word with a path":          {"../setup", "windows", "amd64"},
+		"no word":                     {"", "windows", "amd64"},
+		"a processor that is a path":  {"setup", "windows", "../amd64"},
 	} {
 		if by, ok := ReadInstalledBy(c[0], c[1], c[2]); ok || by.Any() {
 			t.Errorf("%s: read as %+v", what, by)

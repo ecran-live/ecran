@@ -16,6 +16,14 @@ public struct Standing: Equatable, Sendable {
     /// it mends a fault of security in the one that runs.
     public var newer: String?
     public var mends = false
+    /// The app's own version, and whether it puts a newer one in its own
+    /// place where it is: said once, as the app starts.
+    public var own = "0.0.0"
+    public var installsHere = false
+    /// The version whose image the server fetched and this app may install.
+    public private(set) var fetched: String?
+    /// Why the last try to install one came to nothing.
+    public var notInstalled: String?
     /// Whether the app opens when its person signs in.
     public var atSignIn = false
     private var why: String?
@@ -27,6 +35,7 @@ public struct Standing: Equatable, Sendable {
         why = nil
         newer = nil
         mends = false
+        fetched = nil
     }
 
     public mutating func heard(_ said: Said) {
@@ -35,7 +44,13 @@ public struct Standing: Equatable, Sendable {
         case .newer(let version): (newer, mends) = (version, false)
         case .mends(let version): (newer, mends) = (version, true)
         case .refused(let reason): why = reason
-        case .word, .opensAt, .line: break
+        case .fetched(let version):
+            // Only where this app installs, and only a version after its
+            // own: a line that names another installs nothing.
+            if installsHere, let told = Install.Version(version), let mine = Install.Version(own), !mine.isNone, told.isAfter(mine) {
+                fetched = version
+            }
+        case .word, .opensAt, .install, .line: break
         }
     }
 
@@ -43,12 +58,18 @@ public struct Standing: Equatable, Sendable {
     public mutating func over(stopped: Bool) {
         server = stopped ? .stopped : .ended(why)
     }
+
+    /// Whether the version the server asks to have installed now is the one
+    /// this app may install.
+    public func mayInstall(_ version: String) -> Bool {
+        server == .running && fetched == version
+    }
 }
 
 /// What the menu says and offers.
 public struct Face: Equatable, Sendable {
     public enum Does: Equatable, Sendable {
-        case openPage, openVersion, start, stop, atSignIn, showWritten, quit
+        case openPage, openVersion, install, start, stop, atSignIn, showWritten, quit
     }
 
     public struct Item: Equatable, Sendable {
@@ -74,6 +95,12 @@ public struct Face: Equatable, Sendable {
         if let newer = standing.newer {
             let title = standing.mends ? "Version \(newer) is out, a security fix" : "Version \(newer) is out"
             items.append(Item(title: title, does: standing.server == .running ? .openVersion : nil))
+        }
+        if let fetched = standing.fetched, standing.server == .running {
+            items.append(Item(title: "Install version \(fetched) and restart", does: .install))
+        }
+        if let why = standing.notInstalled {
+            items.append(Item(title: Self.short("Not installed: \(why)"), does: nil))
         }
         items.append(nil)
         if standing.server == .running {

@@ -382,6 +382,17 @@ fetch a newer release from the feed and install it**: each part was
 tried apart ([releases.md](../spec/releases.md), "What this does not
 answer").
 
+**On a Mac the same, where Ecran Server is in a folder you can
+change**, which Applications is for an administrator: the server
+fetches the newer image, and the mark's menu and the page "This server"
+have "Install version … and restart". Before the newer app takes the
+old one's place, macOS is asked whether the team that signed the one
+you run signed it. Opened from its image, or in a folder you cannot
+change, the page says that the newer version is installed by hand.
+**Nobody has seen Ecran Server put a newer version in its own place on
+a Mac**: each part was tried apart
+([on-a-mac.md](../spec/on-a-mac.md), "What this does not answer").
+
 **A server built from this repository with no version asks nobody**: it
 says it is version `0.0.0`, which is no release's, and has no version to
 hold an answer's against. Its page says so, under "This server": that
@@ -389,7 +400,7 @@ it is no release of the project's.
 
 | | The newer version is installed |
 |---|---|
-| On a Mac | quit Ecran Server, drag the newer app onto Applications in place of the old, open it |
+| On a Mac | "Install version … and restart", in the mark's menu or on the page "This server", once the server says the newer version is fetched; or quit Ecran Server, drag the newer app onto Applications in place of the old, open it, as before |
 | On Windows | "Install version … and restart", in the mark's menu or on the page "This server", once the server says the newer version is fetched; or open the newer setup, as before |
 | On Linux, as a package | the same line, with the newer file |
 | As a container | load the newer image with the line that loaded the first, write its version into `compose.yaml`, `docker compose up -d` |

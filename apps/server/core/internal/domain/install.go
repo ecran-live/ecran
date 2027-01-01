@@ -19,7 +19,8 @@ import (
 
 const (
 	// UpdateFileMost is the most bytes of a release's file a server fetches.
-	// A list's line that says more is not fetched: a setup is some 35 MiB.
+	// A list's line that says more is not fetched: a setup is some 35 MiB,
+	// and a Mac's image some 40.
 	UpdateFileMost = 256 << 20
 	// UpdateFileWait is the most the fetch of one takes, from the name looked
 	// up to its last byte.
@@ -37,9 +38,18 @@ const (
 // nothing.
 type Installer string
 
-// InstallerSetup is a release's setup for Windows, which is the app that
-// starts the server there.
-const InstallerSetup Installer = "setup"
+const (
+	// InstallerSetup is a release's setup for Windows, which is the app that
+	// starts the server there.
+	InstallerSetup Installer = "setup"
+	// InstallerImage is a release's image for a Mac: the app in it, which
+	// starts the server there, puts itself in the place of the one that runs.
+	InstallerImage Installer = "image"
+	// InstallerHand is the app on a Mac where it cannot put a newer one in
+	// its own place: opened from its image, or in a folder its person cannot
+	// change. Nothing is fetched for it, and the owner's page says why.
+	InstallerHand Installer = "hand"
+)
 
 // InstalledBy is what installs a newer version of this server, and the
 // processor it runs on as a release's files name one. The zero one is
@@ -51,26 +61,46 @@ type InstalledBy struct {
 
 // ReadInstalledBy reads what the server was told installs it, on the system
 // and the processor it runs on, each as Go names them. A word is taken only
-// where a release has such a file for that system and processor.
+// where a release has such a file for that system and processor, and the
+// word of an app that installs by hand only on the system that app is for.
 func ReadInstalledBy(given, system, processor string) (InstalledBy, bool) {
-	if Installer(given) != InstallerSetup || system != "windows" || (processor != "amd64" && processor != "arm64") {
+	if processor != "amd64" && processor != "arm64" {
 		return InstalledBy{}, false
 	}
-	return InstalledBy{Installer: InstallerSetup, Processor: processor}, true
+	switch installer := Installer(given); {
+	case installer == InstallerSetup && system == "windows":
+		return InstalledBy{Installer: InstallerSetup, Processor: processor}, true
+	case (installer == InstallerImage || installer == InstallerHand) && system == "darwin":
+		return InstalledBy{Installer: installer, Processor: processor}, true
+	}
+	return InstalledBy{}, false
 }
 
 // Any says that something installs a newer version here.
-func (by InstalledBy) Any() bool { return by.Installer != "" }
+func (by InstalledBy) Any() bool {
+	return by.Installer == InstallerSetup || by.Installer == InstallerImage
+}
+
+// ByHand says that what started the server is an app that installs a newer
+// version elsewhere and cannot here.
+func (by InstalledBy) ByHand() bool { return by.Installer == InstallerHand }
 
 // File is the name of the file of a release that is installed here, as the
 // release's list has it; nothing where nothing installs. The server writes
 // the name itself, from a version it read: no word of a list's or of the
-// feed's is a file's name before it is equal to this one.
+// feed's is a file's name before it is equal to this one. A Mac's image is
+// one for both of its processors.
 func (by InstalledBy) File(version ReleaseVersion) string {
-	if by.Installer != InstallerSetup || version.IsNone() {
+	if version.IsNone() {
 		return ""
 	}
-	return "ecran-server-" + version.String() + "-windows-" + by.Processor + "-setup.exe"
+	switch by.Installer {
+	case InstallerSetup:
+		return "ecran-server-" + version.String() + "-windows-" + by.Processor + "-setup.exe"
+	case InstallerImage:
+		return "ecran-server-" + version.String() + "-macos.dmg"
+	}
+	return ""
 }
 
 // UpdateFileAddress is where the update feed has a file of a release that a

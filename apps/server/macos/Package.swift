@@ -9,7 +9,8 @@ import PackageDescription
 //   Piece       everything that is not the menu: what the server wrote,
 //               read a line at a time; the server's life as the app's
 //               child; a server left behind; where the records are; what
-//               the menu says. Foundation alone, and tested.
+//               the menu says; a newer version, installed. Foundation
+//               and the system's own Security framework, and tested.
 //   ServerApp   the menu and the wiring. AppKit, and the one place that
 //               registers the app to open at sign-in.
 //

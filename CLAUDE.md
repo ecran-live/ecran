@@ -66,6 +66,10 @@ tools/release.sh setups 0.1.0 <a folder>  # the two setups for Windows alone, ov
 tools/release.sh sign <a list> <a key>    # a list signed by OpenSSH's own tool; `dry-run` after them signs for a use no server takes
 (cd apps/server/windows && go run ./cmd/same-but-signed <a signed program> <the one built>)   # a signed program for Windows held to the one that was built
 tools/release.sh held <a list> <its .sig> # a release's list held to the project's keys, by OpenSSH's own tool
+tools/release.sh feed <a list> <its .sig> # what the update feed gives of a release, written out: the list, and its signature's lines after it
+tools/release.sh over <what stands | none> <a feed's file>   # whether a feed's file is put where another stands: `put`, `same`, or refused over a newer one
+tools/release.sh together 0.1.0 <a folder> <a file>   # the two images for Linux in the folder as the one a registry is handed, and its digest
+tools/release.sh page 0.1.0 <a list>      # what a release's page says, with the release's own words under it
 tools/release.sh mac 0.1.0 <a folder> <a Developer ID> <a profile>   # on a Mac: the app and its image, from a release built into the folder; `none` for the profile sends nothing to Apple; a keychain other than the login's is named last
 tools/release.sh mac-app 0.1.0 <a folder> <a Developer ID> <a profile>   # on a Mac: Ecran itself, the app that plays, and its image, built from a clean clone of the commit that is checked out; `none` and a keychain the same way
 packages/apple-player/licences.sh         # the licence texts of what the player's package links, fetched anew from each library's own source
@@ -137,7 +141,7 @@ ecran/
 │     ├─ core/      @ecran/server    the server: a Go module, `ecran.live/server`
 │     │  ├─ cmd/ecran-server/        the composition root, and the one reader of the variables
 │     │  ├─ cmd/ecran-standin/       the stand-in plugin, to run beside a server
-│     │  ├─ cmd/ecran-linux/         what writes a release's package and container's image for Linux
+│     │  ├─ cmd/ecran-linux/         what writes a release's package and container's image for Linux, and the image a registry is handed
 │     │  ├─ cmd/ecran-stage/         a server to try an app against, for an app's end-to-end spec
 │     │  └─ internal/                domain, acts, adapters, contract, web; cpace, the pairing's proof; signed, a release's; linux, a release's package and image, with the service's unit; standin (and the tests' doubles)
 │     ├─ macos/     @ecran/server-macos  the server on a Mac: the app in the menu bar that starts it, a Swift package
@@ -163,6 +167,7 @@ ecran/
 │     release-safe.txt               the lowest safe versions a release's list is written with, a person's to raise before a tag
 │     installed.sh  installed.ps1    a release's package and image, and its setup for Windows, installed on a machine the CI throws away
 ├─ docs/                             how the repository is worked on
+│  ├─ releases/                      a release's own words, a version a file, written before its tag
 │  ├─ server/                        how the server is installed and run, its variables, what it keeps, what it asks the update feed
 │  └─ spec/                          what the server does and against what, a subject a file
 ├─ .github/                          the CI's workflow, the Mac's job of it, the release's, the two issue forms
@@ -577,11 +582,23 @@ README (`apps/server/core/README.md`) has the layers and their rules;
   "How a release is made"): built once; Microsoft's signature on the
   four files for Windows, a setup built over the program as it is
   signed; Apple's on the two images for a Mac; then the list over the
-  files as they are signed, and its signature. **What signs is in the
-  environment and in no file**: no account's name, no team's id, no
-  certificate. A job is handed the secrets it names; what a job hands
-  the next is held by its hash. **Run by hand it is the dry run**, whose
-  list is signed for a use no server takes (`ecran-dry-run`). **A
+  files as they are signed, and its signature. **Then it is made public
+  by the run, in one order**: the image at the registry under its
+  version, the page with every file, and last the list at the update
+  feed, so that no server is told of a version that cannot be
+  downloaded; one run at a time, and a list never over a newer one
+  (`tools/release.sh over`). **A release's own words are a file a
+  person writes before the tag** (`docs/releases/<version>.md`), and a
+  tag without it is not begun. **What signs, and what writes the feed,
+  is in the environment and in no file**: no account's name, no team's
+  id, no certificate. A job is handed the secrets it names; what a job
+  hands the next is held by its hash. **Run by hand it is the dry run**,
+  whose list is signed for a use no server takes (`ecran-dry-run`),
+  **and which makes nothing public**: nothing goes to the registry, no
+  page is made, and its list is put at the feed under `dry-run/`, where
+  no server asks. **What a registry is handed is the two files' own
+  parts** (`linux.Together`): one list over them and nothing made anew,
+  so that what is pulled has the digest the release's files give. **A
   signed program for Windows is held to the one that was built by
   `apps/server/windows/internal/signature` alone**: the three things a
   signature writes, and no fourth.
@@ -1320,6 +1337,9 @@ built yet"), and of its own:
 | A channel | which releases a server follows: `stable`, or `beta`, which is the betas too. It is also the kind a release is, by its version's shape. On the page "Stable" and "Beta"; in Go `domain.UpdateChannel` |
 | What a server's owner is told of | `all` (every newer release), `security` (those alone that mend the version that runs), `off` (nothing, and nobody is asked). On the page "Check for updates": "All releases", "Security fixes only", "Off"; in Go `domain.UpdateCheck` |
 | The update feed | `updates.ecran.live`: the one host a server asks whether a newer version is out. `https://updates.ecran.live/stable.txt` is the newest stable release's list, `https://updates.ecran.live/beta.txt` the newest beta's, each with its signature's lines after it |
+| Where the update feed's files are kept | a bucket at Cloudflare's R2, `ecran-updates`, which the name `updates.ecran.live` is connected to: `stable.txt`, `beta.txt`, and a dry run's under `dry-run/`, where no server asks. Written by the release's run alone (its job `publish`) |
+| A release's own words | `docs/releases/<version>.md`: what is in the release, written by a person in a commit before the tag; the run puts it on the release's page under what it writes itself |
+| The container's image at the registry | `ghcr.io/ecran-live/ecran-server:<version>`, one name for both processors, handed there by the release's run. The names that move: `beta` (the newest beta, and a newer stable release in its place), `stable` (the newest stable release), `latest` (beside `stable`, and not there before a first stable release) |
 | The lowest safe version | `safe <version>`, the fourth line of a release's list: every version of the list's kind below it has a fault of security that a newer one mends. Written by a person into `tools/release-safe.txt`, two lines, `stable <version>` and `beta <version>` |
 | A release's programs | `ecran-server-<version>-<system>-<arch>`: `macos`, `linux`, `windows`; `arm64`, `amd64`; `.exe` after it for Windows |
 | A release's setup for Windows | `ecran-server-<version>-windows-<arch>-setup.exe`, a processor each |
@@ -1329,7 +1349,7 @@ built yet"), and of its own:
 | Where the server keeps its records on Linux | `/var/lib/ecran-server` as the package's service; `/records` in a container, a volume |
 | What the server runs as in a container | the number `65532`, for the person and the group: no account of any system, and not root |
 | The stage | `ecran-stage` (`apps/server/core/cmd/ecran-stage`): the server and the stand-in plugin started on this machine alone, the owner made, a code typed for whoever asks; run by an app's end-to-end spec, and no part of the server |
-| The program that writes a release's files for Linux | `ecran-linux` (`apps/server/core/cmd/ecran-linux`): `deb` and `image`; run by `tools/release.sh`, and no part of the server |
+| The program that writes a release's files for Linux | `ecran-linux` (`apps/server/core/cmd/ecran-linux`): `deb` and `image`, and `together`, the two images as the one a registry is handed; run by `tools/release.sh`, and no part of the server |
 | A release's image for a Mac | `ecran-server-<version>-macos.dmg`, one for both processors, the volume "Ecran Server"; `not-notarized-….dmg` for one that was not sent to Apple, which is in no list |
 | A release's file of an app | `ecran-<version>-<system>…`: the product by its bare name, where the server's files say `server` |
 | A release's image of the app for a Mac | `ecran-<version>-macos.dmg`, one for both processors, the volume "Ecran", made by `tools/release.sh mac-app`; `not-notarized-….dmg` for one that was not sent to Apple, which is in no list |
@@ -1337,7 +1357,7 @@ built yet"), and of its own:
 | A release's list | `ecran-<version>.txt`, its signature `ecran-<version>.txt.sig`; the newest of each kind at the update feed, the signature's lines after it |
 | What a release's signature is made for | the namespace `ecran-release`; its signer is `releases@ecran.live` in the file of keys |
 | What a dry run's signature is made for | the namespace `ecran-dry-run`: the release's key tried by a run started by hand, over a list that is a release's to no server |
-| The CI's environment for a release | `release`: what a release's tag and the main branch alone may use, and where what signs is kept. Its secrets: `RELEASE_KEY` (the key in use, as OpenSSH writes one, with no passphrase); `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`, `AZURE_SIGNING_ENDPOINT`, `AZURE_SIGNING_ACCOUNT`, `AZURE_SIGNING_PROFILE` (Microsoft's signature; the last three are names and no secrets, kept as secrets so that no run's lines say them); `MACOS_CERTIFICATE` (the Developer ID's `.p12`, in base64), `MACOS_CERTIFICATE_PASSWORD`; `NOTARY_APPLE_ID`, `NOTARY_PASSWORD` (an app-specific one), `NOTARY_TEAM_ID`. Its one variable: `TRAKT_CLIENT_ID` |
+| The CI's environment for a release | `release`: what a release's tag and the main branch alone may use, and where what signs is kept. Its secrets: `RELEASE_KEY` (the key in use, as OpenSSH writes one, with no passphrase); `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`, `AZURE_SIGNING_ENDPOINT`, `AZURE_SIGNING_ACCOUNT`, `AZURE_SIGNING_PROFILE` (Microsoft's signature; the last three are names and no secrets, kept as secrets so that no run's lines say them); `MACOS_CERTIFICATE` (the Developer ID's `.p12`, in base64), `MACOS_CERTIFICATE_PASSWORD`; `NOTARY_APPLE_ID`, `NOTARY_PASSWORD` (an app-specific one), `NOTARY_TEAM_ID`; `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` (what writes the update feed's bucket and nothing else; the first is a name and no secret, kept as one so that no run's lines say it). Its one variable: `TRAKT_CLIENT_ID` |
 | The program that holds a signed program for Windows to the one built | `same-but-signed` (`apps/server/windows/cmd/same-but-signed`), over `internal/signature`; run by the release's run and by `tools/release.sh same`, and no part of the app |
 | What a fetch for a file plugin says it is | `Ecran-plugin/1 (https://ecran.live)`: the contract's version of what a file is, never the server's own version |
 | Kinds of content (in the API and in a plugin's manifest) | `movie`, `series`, and room for `channel` |

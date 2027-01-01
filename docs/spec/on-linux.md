@@ -210,6 +210,34 @@ container, as one file, loaded by the engine itself:
 docker load -i ecran-server-0.1.0-linux-arm64-image.tar    # it is then ecran-server:0.1.0
 ```
 
+**Or pulled from a registry**, where a release's run hands it under the
+release's version, one name for both processors:
+
+```bash
+docker pull ghcr.io/ecran-live/ecran-server:0.1.0          # it is then ghcr.io/ecran-live/ecran-server:0.1.0
+```
+
+What is pulled is the file's own image: the run hands the registry the
+parts of the two files, unchanged, and over them one list that names
+each processor's image by its digest
+(`tools/release.sh together`, which says the digest the registry then
+says the image has). So the image a machine pulls for its processor has
+the digest of the one inside the file the release's list names, and
+anybody who has the two files writes the digest of the name for both:
+
+```bash
+tools/release.sh together 0.1.0 <the folder the two files are in> both.tar    # sha256:…
+docker buildx imagetools inspect ghcr.io/ecran-live/ecran-server:0.1.0       # Digest: the same
+```
+
+Three names there move: `beta` is the newest beta, and a newer stable
+release in its place, since a name cannot compare two versions;
+`stable` is the newest stable release; and `latest`, which is what is
+pulled where no name is typed, stands beside `stable` and is not there
+before a first stable release. **A name that moves is not the signed
+list's word**: whoever wants to know which version runs pulls a version.
+The registry is GitHub's, and sees the address an image is pulled from.
+
 **It holds the program, and nothing of a system**: no shell, no
 library, no account; the project's licence and notices, and an empty
 folder for the records. The program is the very one the release's list
@@ -332,16 +360,23 @@ docker cp <a container of it>:/usr/bin/ecran-server - | tar -xO | shasum -a 256
 **The image is read two ways, and says the same both**: as the Open
 Container Initiative lays an image out, which newer engines read, and
 by the list older engines read. One file for both processors would be
-read by the newer alone. `tools/installed.sh`, which the CI runs on a
+read by the newer alone: that is what a registry is handed, and no
+file of a release. `tools/installed.sh`, which the CI runs on a
 machine it throws away, installs the package and loads the image out
 of a release built there, and holds each to what this page says.
 
 ## What this does not answer
 
 - **No newer version arrives by itself.** The project keeps no source
-  of packages for a machine to ask, and no registry of images: the
-  server says at its page that a newer version is out
-  ([releases.md](releases.md)), and its owner installs it as the first.
+  of packages for a machine to ask: the server says at its page that a
+  newer version is out ([releases.md](releases.md)), and its owner
+  installs it as the first. A container that was started from a name
+  that moves is a newer version only once it is pulled and started
+  again, by its owner or by what they run to do so.
+- **A name at the registry that was moved by the wrong hand.** Whoever
+  may write to the registry can put another image under a name; the
+  digest of a version's image is what the release's two files give, and
+  a name is held by nobody who does not ask for it.
 - **A newer package starts the server again**, which ends what plays;
   and it starts a server its owner had stopped, though not one they
   had switched off (`systemctl disable`).

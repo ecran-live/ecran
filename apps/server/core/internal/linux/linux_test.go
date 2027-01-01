@@ -615,3 +615,85 @@ func TestThePackagesScriptsAreRead(t *testing.T) {
 		t.Fatal("the unit ends a line as Windows does")
 	}
 }
+
+// The image a registry is handed is the two files' own parts and one list
+// over them: each processor's image is named there by the digest it has in
+// its own file, every part of both is there unchanged, and the digest said
+// is the list's. Whatever order the files come in, the same bytes.
+func TestTheImageForARegistryIsTheTwoFilesOwnParts(t *testing.T) {
+	files := map[string][]byte{}
+	for _, processor := range Processors {
+		whole, err := Image(programs[processor], processor, of)
+		if err != nil {
+			t.Fatal(err)
+		}
+		files[processor] = whole
+	}
+	file, digest, err := Together(files["arm64"], files["amd64"])
+	if err != nil {
+		t.Fatal(err)
+	}
+	turned, again, err := Together(files["amd64"], files["arm64"])
+	if err != nil || !bytes.Equal(file, turned) || digest != again {
+		t.Fatalf("the files in another order are another image: %v", err)
+	}
+	parts := map[string][]byte{}
+	for _, e := range unarchived(t, file) {
+		parts[e.head.Name] = e.body
+		if !e.head.ModTime.Equal(of.When) || e.head.Uid != 0 {
+			t.Fatalf("%s carries the time %v or an owner", e.head.Name, e.head.ModTime)
+		}
+	}
+	var top listed
+	if err := json.Unmarshal(parts["index.json"], &top); err != nil || len(top.Manifests) != 1 {
+		t.Fatalf("the file names one image: %v", err)
+	}
+	if top.Manifests[0].Digest != digest || top.Manifests[0].MediaType != kindIndex || top.Manifests[0].Annotations["org.opencontainers.image.ref.name"] != "0.1.0" {
+		t.Fatalf("the file names %+v, and the digest said is %s", top.Manifests[0], digest)
+	}
+	var both listed
+	if err := json.Unmarshal(blob(t, parts, top.Manifests[0]), &both); err != nil || len(both.Manifests) != len(Processors) {
+		t.Fatalf("the list names an image a processor: %v", err)
+	}
+	for i, processor := range Processors {
+		own := imageOf(t, processor)
+		var index listed
+		if err := json.Unmarshal(own["index.json"], &index); err != nil {
+			t.Fatal(err)
+		}
+		one := both.Manifests[i]
+		if one.Digest != index.Manifests[0].Digest || one.Platform == nil || one.Platform.Architecture != processor || one.Platform.OS != "linux" {
+			t.Fatalf("%s is named %+v, and its own file says %s", processor, one, index.Manifests[0].Digest)
+		}
+		for name, body := range own {
+			if strings.HasPrefix(name, "blobs/sha256/") && !bytes.Equal(parts[name], body) {
+				t.Fatalf("%s of the image for %s is not in the file as it was", name, processor)
+			}
+		}
+	}
+}
+
+// What is not a release's two images is put together into nothing: one
+// processor twice, one file alone, two versions, a part that was changed.
+func TestWhatIsNotAReleasesTwoImagesIsNotPutTogether(t *testing.T) {
+	arm, _ := Image(programs["arm64"], "arm64", of)
+	amd, _ := Image(programs["amd64"], "amd64", of)
+	newer := of
+	newer.Version = "0.2.0"
+	other, _ := Image(programs["amd64"], "amd64", newer)
+	changed := bytes.Replace(bytes.Clone(amd), []byte(`"architecture":"amd64"`), []byte(`"architecture":"amd65"`), 1)
+	if bytes.Equal(changed, amd) {
+		t.Fatal("the test changed nothing")
+	}
+	for name, images := range map[string][][]byte{
+		"one processor twice": {arm, arm},
+		"one file":            {arm},
+		"two versions":        {arm, other},
+		"a part changed":      {arm, changed},
+		"no image":            {arm, []byte("nothing of the kind")},
+	} {
+		if _, _, err := Together(images...); !errors.Is(err, ErrNotTogether) {
+			t.Errorf("%s: put together, or refused as %v", name, err)
+		}
+	}
+}

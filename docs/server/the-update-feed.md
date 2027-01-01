@@ -47,7 +47,8 @@ What every host sees of whoever asks it: **the address the home asks
 from, and when**. And one thing more, from which of its two files is
 asked: **whether the server there asks for the betas too**, which is so
 where its owner follows them or it runs one. The feed is the
-project's, and whoever serves it for the project sees the same. From
+project's, and is served for it by Cloudflare, where its two files are
+kept: Cloudflare sees the same. From
 that, and from nothing the server says, they can tell that at that
 address a server of Ecran's is running, and since each start asks a
 minute later, roughly when it was started.

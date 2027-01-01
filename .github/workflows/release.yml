@@ -12,18 +12,20 @@ name: Release
 #   list       the list, written over the files as they are signed
 #   installed  a setup out of that list installed on Windows, a processor each
 #   sign       the list signed with the release's key
-#   draft      from a tag: a draft release of all of it
+#   publish    from a tag: the image at the registry, the release's page
+#              made public, and last the list put at the update feed
 #
 # What signs is in the environment `release`, which a release's tag and the
 # main branch alone may use, and in no file here: Microsoft's and Apple's
-# credentials, and the key a list is signed with. A job is handed the ones
-# it names and no other.
+# credentials, the key a list is signed with, and the key that writes the
+# update feed. A job is handed the ones it names and no other.
 #
 # Run by hand, with a version typed, it is the dry run: the same jobs, and
 # neither a tag nor a release. Its list is signed for a use of its own,
-# which no server takes for a release's. A dry run goes on without a
-# signature whose credentials are not there, and says so; from a tag a
-# release that would lack one is not begun.
+# which no server takes for a release's, and is put at the feed where no
+# server asks; nothing of it is handed to the registry. A dry run goes on
+# without what is not in the environment, and says so; from a tag a release
+# that would lack any of it is not begun.
 on:
   push:
     tags:
@@ -58,6 +60,8 @@ jobs:
       windows: ${{ steps.signs.outputs.windows }}
       mac: ${{ steps.signs.outputs.mac }}
       key: ${{ steps.signs.outputs.key }}
+      feed: ${{ steps.signs.outputs.feed }}
+      words: ${{ steps.words.outputs.there }}
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -85,23 +89,45 @@ jobs:
           AZURE: ${{ secrets.AZURE_TENANT_ID != '' && secrets.AZURE_CLIENT_ID != '' && secrets.AZURE_CLIENT_SECRET != '' && secrets.AZURE_SIGNING_ENDPOINT != '' && secrets.AZURE_SIGNING_ACCOUNT != '' && secrets.AZURE_SIGNING_PROFILE != '' }}
           APPLE: ${{ secrets.MACOS_CERTIFICATE != '' && secrets.MACOS_CERTIFICATE_PASSWORD != '' && secrets.NOTARY_APPLE_ID != '' && secrets.NOTARY_PASSWORD != '' && secrets.NOTARY_TEAM_ID != '' }}
           KEY: ${{ secrets.RELEASE_KEY != '' }}
+          FEED: ${{ secrets.R2_ACCOUNT_ID != '' && secrets.R2_ACCESS_KEY_ID != '' && secrets.R2_SECRET_ACCESS_KEY != '' }}
         run: |
           {
             echo "windows=$AZURE"
             echo "mac=$APPLE"
             echo "key=$KEY"
+            echo "feed=$FEED"
           } >> "$GITHUB_OUTPUT"
           missing=
           [ "$AZURE" = true ] || missing="$missing Microsoft's signature on the programs for Windows;"
           [ "$APPLE" = true ] || missing="$missing Apple's on the two images for a Mac, which are then in no list;"
           [ "$KEY" = true ] || missing="$missing the list's own signature;"
+          [ "$FEED" = true ] || missing="$missing the list at the update feed;"
           [ -n "$missing" ] || exit 0
           if [ "$EVENT" = push ]; then
-            echo "::error::A release is not begun without every signature. Not in the environment:$missing"
+            echo "::error::A release is not begun without all it is made with. Not in the environment:$missing"
             exit 1
           fi
           echo "::warning::This dry run goes on without:$missing"
           echo "**This dry run goes on without:**$missing" >> "$GITHUB_STEP_SUMMARY"
+
+      # What is in the release, which its page says: a person's to write,
+      # in a commit before the tag.
+      - name: The release's own words
+        id: words
+        env:
+          EVENT: ${{ github.event_name }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if [ -s "docs/releases/$VERSION.md" ]; then
+            echo "there=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "there=false" >> "$GITHUB_OUTPUT"
+          if [ "$EVENT" = push ]; then
+            echo "::error::A release is not begun without its own words: docs/releases/$VERSION.md is not there."
+            exit 1
+          fi
+          echo "::warning::This dry run writes no page: docs/releases/$VERSION.md is not there."
 
   build:
     needs: ready
@@ -553,6 +579,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: release
+    outputs:
+      handed: ${{ steps.handed.outputs.files }}
     env:
       VERSION: ${{ needs.ready.outputs.version }}
       USE: ${{ needs.ready.outputs.use }}
@@ -592,6 +620,12 @@ jobs:
         if: always()
         run: rm -f "$RUNNER_TEMP/key"
 
+      - name: What is handed on
+        id: handed
+        working-directory: ${{ runner.temp }}/release
+        run: |
+          { echo 'files<<HANDED'; sha256sum ./*; echo HANDED; } >> "$GITHUB_OUTPUT"
+
       - name: Keep the release with the run
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -600,28 +634,198 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  # From a tag: a draft of all of it. Nothing here publishes it.
-  draft:
-    if: github.event_name == 'push'
+  # What makes a release public, in this order: its image at the registry
+  # under its version, the page with every file, and last the list at the
+  # update feed, so that no server is told of a version that cannot be
+  # downloaded; then the names at the registry that move. A run by hand does
+  # none of it: its image is copied into a folder as a registry would be
+  # handed it, its page is said with the run, and its list is put at the
+  # feed under `dry-run/`, where no server asks.
+  publish:
     needs: [ready, sign]
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
+    environment: release
+    # One run at a time writes the feed, whatever its tag: two releases
+    # never write across each other. And a list is not put over a newer one
+    # (`tools/release.sh over`), whichever run ends last.
+    concurrency:
+      group: feed
+      cancel-in-progress: false
     permissions:
       contents: write
+      packages: write
+    env:
+      VERSION: ${{ needs.ready.outputs.version }}
+      USE: ${{ needs.ready.outputs.use }}
+      IMAGE: ghcr.io/ecran-live/ecran-server
+      BUCKET: ecran-updates
+      FEED: https://updates.ecran.live
     steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: apps/server/core/go.mod
+          cache: false
+
       - name: Fetch the release
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: ecran-${{ needs.ready.outputs.version }}
-          path: release
+          path: ${{ runner.temp }}/release
 
-      - name: Make the draft
+      - name: Each is what was handed on
+        env:
+          HANDED: ${{ needs.sign.outputs.handed }}
+        working-directory: ${{ runner.temp }}/release
+        run: echo "$HANDED" | sha256sum --check --strict -
+
+      - name: What the release's page says
+        if: needs.ready.outputs.words == 'true'
+        run: |
+          tools/release.sh page "$VERSION" "$RUNNER_TEMP/release/ecran-$VERSION.txt" > "$RUNNER_TEMP/page.md"
+          cat "$RUNNER_TEMP/page.md" >> "$GITHUB_STEP_SUMMARY"
+
+      # The two images as the one a registry is handed: the files' own
+      # parts, and a list over them, whose digest is what a registry says
+      # the image is.
+      - name: The image for the registry
+        id: image
+        run: |
+          digest=$(tools/release.sh together "$VERSION" "$RUNNER_TEMP/release" "$RUNNER_TEMP/image.tar")
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          echo "The image for both processors is \`$digest\`." >> "$GITHUB_STEP_SUMMARY"
+
+      # A dry run hands the registry nothing: the image is copied into a
+      # folder by the tool that would hand it on, and is held there.
+      - name: "A dry run: the image, copied and held"
+        if: github.event_name != 'push'
+        env:
+          DIGEST: ${{ steps.image.outputs.digest }}
+        run: |
+          skopeo copy --all --preserve-digests "oci-archive:$RUNNER_TEMP/image.tar:$VERSION" "oci:$RUNNER_TEMP/handed:$VERSION"
+          said=$(jq -r '.manifests[0].digest' "$RUNNER_TEMP/handed/index.json")
+          if [ "$said" != "$DIGEST" ]; then
+            echo "::error::The image was copied as $said, and is $DIGEST."
+            exit 1
+          fi
+
+      - name: Hand the image to the registry
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIGEST: ${{ steps.image.outputs.digest }}
+        run: |
+          printf '%s' "$GH_TOKEN" | skopeo login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          skopeo copy --all --preserve-digests "oci-archive:$RUNNER_TEMP/image.tar:$VERSION" "docker://$IMAGE:$VERSION"
+          said=$(skopeo inspect --raw "docker://$IMAGE:$VERSION" | sha256sum | cut -d' ' -f1)
+          if [ "sha256:$said" != "$DIGEST" ]; then
+            echo "::error::The registry says the image is sha256:$said, and it is $DIGEST."
+            exit 1
+          fi
+
+      # A draft with every file, then public: the files can be downloaded
+      # before any server is told of them. A page that is public already is
+      # left as it is, so that this job can be run again.
+      - name: Make the release's page public
+        if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          VERSION: ${{ needs.ready.outputs.version }}
         run: |
-          case $VERSION in *-beta.*) kind=--prerelease ;; *) kind= ;; esac
+          case $VERSION in *-beta.*) kind="--prerelease --latest=false" ;; *) kind="--latest" ;; esac
+          state=$(gh release view "v$VERSION" --json isDraft --jq .isDraft 2>/dev/null || echo none)
+          if [ "$state" = false ]; then
+            echo "The page of v$VERSION is public already." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [ "$state" = true ]; then gh release delete "v$VERSION" --yes; fi
           gh release create "v$VERSION" --draft $kind --verify-tag --title "Ecran $VERSION" \
-            --notes "The server's programs, a system each, a setup for Windows, a package and a container's image for Linux, the app that starts the server on a Mac, Ecran for a Mac, and the list of them. The list is the project's when its signature holds: docs/spec/releases.md says how to hold it, and how to build the same bytes." \
-            release/*
+            --notes-file "$RUNNER_TEMP/page.md" "$RUNNER_TEMP"/release/*
+          gh release edit "v$VERSION" --draft=false $kind
+
+      # The list and its signature's lines, one file, put where a server
+      # asks for its kind: last, and not over a newer one. Then read back as
+      # a server asks it, and held as a server holds it.
+      - name: Put the list at the update feed
+        if: needs.ready.outputs.key == 'true' && needs.ready.outputs.feed == 'true'
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: |
+          list="$RUNNER_TEMP/release/ecran-$VERSION.txt"
+          case $VERSION in *-beta.*) kind=beta ;; *) kind=stable ;; esac
+          if [ -n "$USE" ]; then key=dry-run/$kind.txt; else key=$kind.txt; fi
+          new="$RUNNER_TEMP/feed.txt"
+          tools/release.sh feed "$list" "$list.sig" > "$new"
+          endpoint="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          stands=none
+          if aws s3api get-object --bucket "$BUCKET" --key "$key" --endpoint-url "$endpoint" --region auto "$RUNNER_TEMP/stands" > /dev/null 2> "$RUNNER_TEMP/said"; then
+            stands="$RUNNER_TEMP/stands"
+          elif ! grep -q NoSuchKey "$RUNNER_TEMP/said"; then
+            echo "::error::What stands at the feed could not be read."
+            exit 1
+          fi
+          # A dry run's list is put whatever dry run's stands there.
+          if [ -n "$USE" ]; then stands=none; fi
+          does=$(tools/release.sh over "$stands" "$new")
+          if [ "$does" = put ]; then
+            aws s3api put-object --bucket "$BUCKET" --key "$key" --body "$new" --endpoint-url "$endpoint" --region auto \
+              --content-type "text/plain; charset=utf-8" --cache-control no-cache > /dev/null
+          fi
+          back="$RUNNER_TEMP/back"
+          for try in 1 2 3 4 5 6; do
+            code=$(curl -sS -o "$back" -w '%{http_code} %{content_type}' -H 'User-Agent: Ecran-server (https://ecran.live)' -H 'Accept: application/json, */*;q=0.1' "$FEED/$key" || echo 000)
+            if [ "${code%% *}" = 200 ] && cmp -s "$back" "$new"; then break; fi
+            echo "the feed answered $code ($try of 6)"
+            sleep 10
+          done
+          cmp "$back" "$new"
+          at=$(grep -n -m 1 -x -e '-----BEGIN SSH SIGNATURE-----' "$back" | cut -d: -f1)
+          head -n "$((at - 1))" "$back" > "$RUNNER_TEMP/back.txt"
+          tail -n "+$at" "$back" > "$RUNNER_TEMP/back.sig"
+          tools/release.sh held "$RUNNER_TEMP/back.txt" "$RUNNER_TEMP/back.sig" $USE
+          echo "The list of $VERSION stands at $FEED/$key ($does), and is held as it is read from there." >> "$GITHUB_STEP_SUMMARY"
+
+      # The names at the registry that move, after the feed: `beta` is the
+      # newest beta, and a newer stable release in its place, since a name
+      # cannot compare; `stable` the newest stable release, and `latest`
+      # beside it, which is what is pulled where no name is typed.
+      - name: Move the registry's names
+        if: github.event_name == 'push'
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: |
+          endpoint="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          case $VERSION in *-beta.*) names=; other=stable ;; *) names="stable latest"; other=beta ;; esac
+          # The other kind's newest, as the feed has it: a beta is not named
+          # `beta` under a newer stable release, and a stable release is
+          # where no newer beta is.
+          newest=$VERSION
+          if aws s3api get-object --bucket "$BUCKET" --key "$other.txt" --endpoint-url "$endpoint" --region auto "$RUNNER_TEMP/other" > /dev/null 2> "$RUNNER_TEMP/said"; then
+            there=$(awk 'NR == 2 && $1 == "version" && NF == 2 { print $2 }' "$RUNNER_TEMP/other")
+            newest=$(tools/release.sh newest "$VERSION" "$there")
+          elif ! grep -q NoSuchKey "$RUNNER_TEMP/said"; then
+            echo "::error::What stands at the feed could not be read."
+            exit 1
+          fi
+          if [ "$newest" = "$VERSION" ]; then names="$names beta"; fi
+          for name in $names; do
+            skopeo copy --all --preserve-digests "docker://$IMAGE:$VERSION" "docker://$IMAGE:$name"
+          done
+          echo "At the registry $IMAGE:$VERSION is also:$names." >> "$GITHUB_STEP_SUMMARY"
+          # Whether anybody can pull it: a package is made public once, by
+          # a person, in its settings.
+          if ! skopeo inspect --raw --no-creds "docker://$IMAGE:$VERSION" > /dev/null 2>&1; then
+            echo "::warning::The image is not public: nobody pulls it without a sign-in until its package is made public in its settings."
+          fi

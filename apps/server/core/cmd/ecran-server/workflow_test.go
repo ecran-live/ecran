@@ -59,8 +59,11 @@ func TestAJobOfTheReleasesIsHandedItsOwnSecretsAndNoOther(t *testing.T) {
 		"NOTARY_APPLE_ID":            {"ready", "mac"},
 		"NOTARY_PASSWORD":            {"ready", "mac"},
 		"NOTARY_TEAM_ID":             {"ready", "mac"},
+		"R2_ACCOUNT_ID":              {"ready", "publish"},
+		"R2_ACCESS_KEY_ID":           {"ready", "publish"},
+		"R2_SECRET_ACCESS_KEY":       {"ready", "publish"},
 	}
-	named := regexp.MustCompile(`secrets\.([A-Za-z_]+)`)
+	named := regexp.MustCompile(`secrets\.([A-Za-z0-9_]+)`)
 	seen := map[string]bool{}
 	for job, lines := range jobs {
 		for _, secret := range named.FindAllStringSubmatch(lines, -1) {
@@ -73,15 +76,19 @@ func TestAJobOfTheReleasesIsHandedItsOwnSecretsAndNoOther(t *testing.T) {
 		if strings.Contains(lines, "toJSON(secrets)") || strings.Contains(lines, "secrets: inherit") {
 			t.Errorf("the job %q is handed every secret", job)
 		}
-		// What signs is in the environment: only a job that signs, and the
-		// one that says what is there, is of it.
+		// What signs, and what writes the feed, is in the environment: only
+		// a job that does either, and the one that says what is there, is
+		// of it.
 		of := strings.Contains(lines, "\n    environment: release\n")
-		if want := slices.Contains([]string{"ready", "windows", "mac", "sign"}, job); of != want {
+		if want := slices.Contains([]string{"ready", "windows", "mac", "sign", "publish"}, job); of != want {
 			t.Errorf("the job %q is of the environment: %v, want %v", job, of, want)
 		}
-		// Only the draft writes to the repository.
-		if writes := strings.Contains(lines, "contents: write"); writes != (job == "draft") {
-			t.Errorf("the job %q writes to the repository: %v", job, writes)
+		// Only the job that publishes writes to the repository, and hands
+		// the registry anything.
+		for _, may := range []string{"contents: write", "packages: write"} {
+			if writes := strings.Contains(lines, may); writes != (job == "publish") {
+				t.Errorf("the job %q has %q: %v", job, may, writes)
+			}
 		}
 	}
 	for secret := range theirs {
@@ -127,15 +134,17 @@ func TestTheReleasesRunIsStartedByAReleasesTagOrByHand(t *testing.T) {
 			t.Errorf("a step is somebody's by a name that can move: %s", uses[1])
 		}
 	}
-	// From a tag only, a draft; and a release that would lack a signature is
-	// not begun.
-	if !strings.HasPrefix(jobs["draft"], "    if: github.event_name == 'push'\n") {
-		t.Error("a run by hand makes a draft release")
-	}
+	// A release that would lack a signature, the feed's key or its own
+	// words is not begun.
 	for _, line := range []string{
 		`[ -n "$missing" ] || exit 0`,
 		`if [ "$EVENT" = push ]; then
-            echo "::error::A release is not begun without every signature. Not in the environment:$missing"
+            echo "::error::A release is not begun without all it is made with. Not in the environment:$missing"
+            exit 1
+          fi`,
+		`[ "$FEED" = true ] || missing="$missing the list at the update feed;"`,
+		`if [ "$EVENT" = push ]; then
+            echo "::error::A release is not begun without its own words: docs/releases/$VERSION.md is not there."
             exit 1
           fi`,
 	} {
@@ -181,5 +190,113 @@ func TestADryRunsListIsSignedForNoRelease(t *testing.T) {
 	}
 	if domain.ReleaseNamespace == "ecran-dry-run" {
 		t.Error("a dry run's signature is a release's")
+	}
+}
+
+// stepsOf is a job's steps, each with its own lines, by its name.
+func stepsOf(t *testing.T, job string) (names []string, steps map[string]string) {
+	t.Helper()
+	steps = map[string]string{}
+	parts := strings.Split(job, "\n      - name: ")
+	for _, part := range parts[1:] {
+		name, lines, _ := strings.Cut(part, "\n")
+		name = strings.Trim(name, `"`)
+		names = append(names, name)
+		steps[name] = lines
+	}
+	return names, steps
+}
+
+// A run by hand makes nothing public: what hands the registry an image, and
+// what makes or changes a release's page, is a step of a tag's run alone,
+// and a dry run's list is put at the feed where no server asks.
+func TestARunByHandMakesNothingPublic(t *testing.T) {
+	_, jobs := jobsOf(t)
+	names, steps := stepsOf(t, jobs["publish"])
+	if len(names) == 0 {
+		t.Fatal("the workflow has no job that publishes")
+	}
+	public := 0
+	for _, name := range names {
+		lines := steps[name]
+		if !strings.Contains(lines, "docker://") && !strings.Contains(lines, "gh release") {
+			continue
+		}
+		public++
+		if !strings.HasPrefix(lines, "        if: github.event_name == 'push'\n") {
+			t.Errorf("the step %q makes something public in a run by hand", name)
+		}
+	}
+	if public != 3 {
+		t.Errorf("%d steps make something public: the image, the page and the registry's names are three", public)
+	}
+	feed := steps["Put the list at the update feed"]
+	for _, line := range []string{
+		`if [ -n "$USE" ]; then key=dry-run/$kind.txt; else key=$kind.txt; fi`,
+		"USE: ${{ needs.ready.outputs.use }}",
+	} {
+		if !strings.Contains(feed+jobs["publish"], line) {
+			t.Errorf("a dry run's list is put where a server asks: the job no longer has\n%s", line)
+		}
+	}
+	for job, lines := range jobs {
+		if job != "publish" && (strings.Contains(lines, "docker://") || strings.Contains(lines, "gh release") || strings.Contains(lines, "put-object")) {
+			t.Errorf("the job %q publishes", job)
+		}
+	}
+}
+
+// The order in which a release is made public: its image under its version,
+// the page with every file, and only then the list at the feed, so that no
+// server is told of a version that cannot be downloaded; the names that move
+// last. One run at a time does it, and a list is put only where the script
+// lets it, read back as a server asks and held as a server holds it.
+func TestTheListIsPutAtTheFeedLastAndNotOverANewerOne(t *testing.T) {
+	_, jobs := jobsOf(t)
+	names, steps := stepsOf(t, jobs["publish"])
+	order := []string{"Hand the image to the registry", "Make the release's page public", "Put the list at the update feed", "Move the registry's names"}
+	at := -1
+	for _, name := range order {
+		next := slices.Index(names, name)
+		if next <= at {
+			t.Fatalf("the step %q is not after the one before it: %v", name, names)
+		}
+		at = next
+	}
+	if !strings.Contains(jobs["publish"], "\n    concurrency:\n      group: feed\n      cancel-in-progress: false\n") {
+		t.Error("two runs may write the feed at once")
+	}
+	if !strings.Contains(steps["Make the release's page public"], `gh release edit "v$VERSION" --draft=false`) {
+		t.Error("the page is not made public before the list is put at the feed")
+	}
+	feed := steps["Put the list at the update feed"]
+	for _, line := range []string{
+		`tools/release.sh feed "$list" "$list.sig" > "$new"`,
+		`does=$(tools/release.sh over "$stands" "$new")`,
+		`if [ "$does" = put ]; then`,
+		`cmp "$back" "$new"`,
+		`tools/release.sh held "$RUNNER_TEMP/back.txt" "$RUNNER_TEMP/back.sig" $USE`,
+		`-H 'User-Agent: Ecran-server (https://ecran.live)'`,
+	} {
+		if !strings.Contains(feed, line) {
+			t.Errorf("the step that writes the feed no longer has\n%s", line)
+		}
+	}
+	if strings.Count(feed, "put-object") != 1 || strings.Contains(feed, "--location") || strings.Contains(feed, "curl -L") {
+		t.Error("the feed is written more than once a run, or read back through a redirect, which a server does not follow")
+	}
+	if domain.UpdatesHost != "updates.ecran.live" || !strings.Contains(jobs["publish"], "FEED: https://"+domain.UpdatesHost+"\n") {
+		t.Error("the run reads the feed back at another name than a server asks")
+	}
+	// The image is handed on with its parts unchanged, and is held to the
+	// digest the two files themselves give.
+	image := steps["Hand the image to the registry"]
+	for _, line := range []string{
+		`skopeo copy --all --preserve-digests "oci-archive:$RUNNER_TEMP/image.tar:$VERSION" "docker://$IMAGE:$VERSION"`,
+		`if [ "sha256:$said" != "$DIGEST" ]; then`,
+	} {
+		if !strings.Contains(image, line) {
+			t.Errorf("the step that hands the image on no longer has\n%s", line)
+		}
 	}
 }

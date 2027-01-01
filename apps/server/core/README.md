@@ -96,8 +96,9 @@ cmd/ecran-server/     the composition root: reads the variables, makes each adap
                       else.
 cmd/ecran-standin/    the stand-in plugin, as a program to run beside a server
 cmd/ecran-linux/      what writes a release's package and container's image for Linux,
-                      out of the release's own programs: run by tools/release.sh, and
-                      no part of the server
+                      out of the release's own programs, and the two images as the one
+                      a registry is handed: run by tools/release.sh, and no part of the
+                      server
 cmd/ecran-stage/      a server to try an app against: it starts the server and the
                       stand-in plugin on this machine alone, on ports the system
                       gives, with a made-up collection (a film, two episodes

@@ -182,3 +182,220 @@ func TestTheKeptLowestSafeVersionsAreOnesAListMaySay(t *testing.T) {
 		}
 	}
 }
+
+// scripted runs a word of the release's script, and gives what it wrote and
+// whether it ended well.
+func scripted(t *testing.T, args ...string) (string, bool) {
+	t.Helper()
+	if runtime.GOOS == "windows" {
+		t.Skip("the release's script is not run on Windows")
+	}
+	bash, err := exec.LookPath("bash")
+	if err != nil {
+		t.Skip("no bash to run the release's script with")
+	}
+	script := filepath.Join("..", "..", "..", "..", "..", "tools", "release.sh")
+	written, err := exec.Command(bash, append([]string{script}, args...)...).Output()
+	return string(written), err == nil
+}
+
+// aFeedsFile is a list of a version and a signature's lines, written by the
+// script as the feed gives them, in a file.
+func aFeedsFile(t *testing.T, version, day string) string {
+	t.Helper()
+	folder := t.TempDir()
+	if err := os.WriteFile(filepath.Join(folder, "ecran-server-"+version+"-linux-amd64"), []byte("a program\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	floors := filepath.Join(folder, "floors")
+	if err := os.WriteFile(floors, []byte("stable 0.0.1\nbeta 0.0.1-beta.1\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	list, ok := scripted(t, "list", version, day, folder, floors)
+	if !ok {
+		t.Fatalf("no list of %s", version)
+	}
+	at := filepath.Join(folder, "list")
+	signature := "-----BEGIN SSH SIGNATURE-----\nbWFkZSB1cA==\n-----END SSH SIGNATURE-----\n"
+	if err := os.WriteFile(at, []byte(list), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(at+".sig", []byte(signature), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	whole, ok := scripted(t, "feed", at, at+".sig")
+	if !ok || whole != list+signature {
+		t.Fatalf("the feed's file is not the list and its signature's lines after it:\n%s", whole)
+	}
+	file := filepath.Join(folder, "feed")
+	if err := os.WriteFile(file, []byte(whole), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return file
+}
+
+// What the script writes for the feed is what a server takes apart: the
+// list, as it was signed, and the signature's lines. And no more than a
+// server reads of an answer.
+func TestWhatTheScriptPutsAtTheFeedIsWhatAServerTakesApart(t *testing.T) {
+	file := aFeedsFile(t, "0.1.0-beta.1", "2026-01-31")
+	whole, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	list, signature, ok := domain.SplitSigned(whole)
+	if !ok {
+		t.Fatalf("a server finds no signature in\n%s", whole)
+	}
+	release, err := domain.ReadRelease(list)
+	if err != nil || release.Version.String() != "0.1.0-beta.1" {
+		t.Fatalf("a server reads the list as %+v: %v", release, err)
+	}
+	if !strings.HasPrefix(string(signature), "-----BEGIN SSH SIGNATURE-----\n") || len(whole) > domain.UpdatesMost {
+		t.Fatalf("the signature's lines: %q", signature)
+	}
+	// The most is the server's own number, and a file above it is not
+	// written.
+	text, err := os.ReadFile(filepath.Join("..", "..", "..", "..", "..", "tools", "release.sh"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if domain.UpdatesMost != 16384 || !strings.Contains(string(text), "\nfeed_most=16384\n") {
+		t.Error("the script and the server do not say the same most of the feed's answer")
+	}
+	folder := t.TempDir()
+	long := filepath.Join(folder, "long.sig")
+	if err := os.WriteFile(long, []byte("-----BEGIN SSH SIGNATURE-----\n"+strings.Repeat("A", domain.UpdatesMost)+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	plain := filepath.Join(folder, "list")
+	if err := os.WriteFile(plain, list, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if written, ok := scripted(t, "feed", plain, long); ok {
+		t.Errorf("a file larger than a server reads was written: %d bytes", len(written))
+	}
+	if written, ok := scripted(t, "feed", plain, plain); ok {
+		t.Errorf("a list was written with no signature after it:\n%s", written)
+	}
+}
+
+// The feed does not take back what it said: the script puts a list where
+// none stands, over an older one of its kind and over what is no list, says
+// that the very bytes stand already, and refuses a list over a newer one,
+// over its own version with other bytes, and at the other kind's place.
+func TestAListIsNotPutOverANewerOne(t *testing.T) {
+	older := aFeedsFile(t, "0.1.0-beta.1", "2026-01-31")
+	newer := aFeedsFile(t, "0.1.0-beta.2", "2026-02-01")
+	again := aFeedsFile(t, "0.1.0-beta.1", "2026-02-02")
+	stable := aFeedsFile(t, "0.1.0", "2026-02-03")
+	junk := filepath.Join(t.TempDir(), "junk")
+	if err := os.WriteFile(junk, []byte("nothing of the kind\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct {
+		stands, put, want string
+	}{
+		{"none", older, "put\n"},
+		{older, newer, "put\n"},
+		{older, older, "same\n"},
+		{junk, older, "put\n"},
+		{newer, older, ""},
+		{again, older, ""},
+		{stable, newer, ""},
+		{older, stable, ""},
+		{filepath.Join(t.TempDir(), "not there"), older, ""},
+	} {
+		said, ok := scripted(t, "over", c.stands, c.put)
+		if ok != (c.want != "") || (ok && said != c.want) {
+			t.Errorf("%s over %s: %q, ended well: %v; want %q", filepath.Base(c.put), filepath.Base(c.stands), said, ok, c.want)
+		}
+	}
+}
+
+// The script orders two versions as the server does: the names at the
+// registry move by it.
+func TestTheScriptOrdersVersionsAsTheServerDoes(t *testing.T) {
+	versions := []string{"0.1.0-beta.1", "0.1.0-beta.2", "0.1.0-beta.10", "0.1.0", "0.1.1-beta.1", "0.2.0", "0.10.0", "1.0.0-beta.1"}
+	for _, one := range versions {
+		for _, other := range versions {
+			a, _ := domain.ReadReleaseVersion(one)
+			b, _ := domain.ReadReleaseVersion(other)
+			want := one
+			if b.After(a) {
+				want = other
+			}
+			if said, ok := scripted(t, "newest", one, other); !ok || said != want+"\n" {
+				t.Errorf("the newer of %s and %s is %q to the script, %s to the server", one, other, said, want)
+			}
+		}
+	}
+	if said, ok := scripted(t, "newest", "0.1.0", "nothing"); ok {
+		t.Errorf("what is no version was ordered: %q", said)
+	}
+}
+
+// A release's page says what its list's files are for, how the image is
+// pulled, of a beta that it is one, and the release's own words whole; and
+// a version with no words of its own has no page.
+func TestAReleasesPageSaysItsFilesAndItsOwnWords(t *testing.T) {
+	const version = "0.1.0-beta.1"
+	words, err := os.ReadFile(filepath.Join("..", "..", "..", "..", "..", "docs", "releases", version+".md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	folder := t.TempDir()
+	names := []string{
+		"ecran-server-" + version + "-macos.dmg", "ecran-" + version + "-macos.dmg",
+		"ecran-server-" + version + "-windows-amd64-setup.exe", "ecran-server-" + version + "-windows-arm64-setup.exe",
+		"ecran-server-" + version + "-linux-amd64.deb", "ecran-server-" + version + "-linux-arm64.deb",
+		"ecran-server-" + version + "-linux-amd64-image.tar", "ecran-server-" + version + "-linux-arm64-image.tar",
+	}
+	for _, name := range names {
+		if err := os.WriteFile(filepath.Join(folder, name), []byte("a file\n"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	list, ok := scripted(t, "list", version, "2026-01-31", folder)
+	if !ok {
+		t.Fatal("no list")
+	}
+	listed := filepath.Join(t.TempDir(), "list")
+	if err := os.WriteFile(listed, []byte(list), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	page, ok := scripted(t, "page", version, listed)
+	if !ok {
+		t.Fatal("no page")
+	}
+	for _, said := range append(names,
+		"> **This is a beta.**",
+		"`docker pull ghcr.io/ecran-live/ecran-server:"+version+"`",
+		"/blob/v"+version+"/docs/server/installing.md",
+		"`ecran-"+version+".txt.sig`",
+		"## What is in this release\n\n"+string(words),
+	) {
+		if !strings.Contains(page, said) {
+			t.Errorf("the page does not say %q", said)
+		}
+	}
+	// A file that is not in the list is not on the page.
+	if err := os.Remove(filepath.Join(folder, names[1])); err != nil {
+		t.Fatal(err)
+	}
+	list, _ = scripted(t, "list", version, "2026-01-31", folder)
+	if err := os.WriteFile(listed, []byte(list), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if page, ok := scripted(t, "page", version, listed); !ok || strings.Contains(page, names[1]) {
+		t.Errorf("the page names a file its list does not: %v", ok)
+	}
+	// And a version nobody wrote words for has none.
+	other := strings.ReplaceAll(list, "version "+version, "version 0.0.1-beta.9")
+	if err := os.WriteFile(listed, []byte(other), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if page, ok := scripted(t, "page", "0.0.1-beta.9", listed); ok {
+		t.Errorf("a release with no words of its own has a page:\n%s", page)
+	}
+}

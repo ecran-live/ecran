@@ -239,8 +239,10 @@ A tag is pushed, `v0.1.0` or of a beta `v0.1.0-beta.1`, and the CI
 ([release.yml](../../.github/workflows/release.yml)) does the rest, a
 job a step:
 
-1. **`ready`** holds the version, and that every signature can be made:
-   a release that would lack one is not begun.
+1. **`ready`** holds the version, that every signature can be made,
+   that the feed can be written, and that the release's own words are
+   there ([docs/releases](../releases)): a release that would lack any
+   of them is not begun.
 2. **`build`**: `tools/release.sh build`, the six programs and what a
    Linux machine installs from. It restores no cache.
 3. **`windows`**, on a Windows machine: Microsoft's signature on the
@@ -259,23 +261,67 @@ job a step:
    ([on-windows.md](on-windows.md)): a signature that left a program
    unable to start is found before the list is signed.
 7. **`sign`**: the list signed and held, as above.
-8. **`draft`**: a draft release of the files, the list and its
-   signature. Nothing of the workflow publishes it, and nothing puts a
-   list at the update feed.
+8. **`publish`** makes the release public, in this order:
+   - **the container's image** handed to the registry under the
+     release's version ([on-linux.md](on-linux.md), "The container"):
+     the two files' own parts and one list over them, held after it to
+     the digest the files themselves give;
+   - **the release's page**, first a draft with every file, the list
+     and its signature, then public: what it says is written by the run
+     (`tools/release.sh page`: of a beta that it is one, which file is
+     for what, how the list is held) and under it the release's own
+     words;
+   - **the list at the update feed** (below), last: no server is told
+     of a version whose files cannot be downloaded;
+   - **the names at the registry that move**.
+
+   A step that finds its work done does not do it again, so the job is
+   run again after a failure: a page that is public is left as it is,
+   and a list that stands at the feed is not put a second time.
 
 **What a job hands the next is held there by its hash**, which goes
 another way than the files do.
 
 **What signs is in the environment and in no file here**: Microsoft's
-account, Apple's certificate and the notary's credential, and the
-release's key. A job is handed the ones it names.
+account, Apple's certificate and the notary's credential, the
+release's key, and the key that writes the update feed. A job is handed
+the ones it names.
 
 **Run by hand, with a version typed, the workflow is the dry run**: the
 same jobs, and neither a tag nor a release; its list is signed for a
-use no server takes (above). A dry run goes on without a signature
-whose credentials are not in the environment, and says so at its top:
-the programs for Windows are then as they were built, and an image for
-a Mac is under a name no list takes.
+use no server takes (above). **It makes nothing public**: the image is
+copied into a folder by the tool that would hand it on and held there,
+the page's text is said with the run, and the list is put at the feed
+under `dry-run/`, where no server asks, and read back from there. A dry
+run goes on without what is not in the environment, and says so at its
+top: the programs for Windows are then as they were built, and an image
+for a Mac is under a name no list takes.
+
+### How the list comes to stand at the feed
+
+The feed's two files are kept in a bucket at Cloudflare (R2,
+`ecran-updates`), which the name `updates.ecran.live` is connected to.
+A file there is a release's list with its signature's lines after it,
+as `tools/release.sh feed` writes it: what a server takes apart again,
+and no larger than a server reads.
+
+- **A stable release's run writes `stable.txt`, a beta's `beta.txt`,
+  and neither writes the other's.**
+- **One run at a time writes the feed, whatever its tag**, and **a list
+  is not put over one of a newer version** (`tools/release.sh over`),
+  whichever run ends last, nor over its own version with other bytes:
+  the run reads what stands there first. What stands there and is no
+  list is put over, which is its mend.
+- **What was put is read back as a server asks for it**, at the feed's
+  own name, with what a server says of itself and nothing followed, and
+  is held as a server holds it: the same bytes, and the signature over
+  the list by the keys' file.
+- **The key that writes there reads and writes that one bucket**, and
+  nothing else of the account it is in. Whoever holds it can put any
+  file at the feed, or take one away; a server takes only a signed list
+  of the right kind that is no older than the one it held, so what they
+  can do is keep servers from hearing of a newer version (below, "A
+  list that is withheld"), and nothing more.
 
 ## A newer version
 
@@ -425,8 +471,13 @@ for the betas' list whatever its channel says.
   nothing holds before the signature: a machine that built something
   else is found by whoever builds again, and by nobody until then.
 - **A tag pushed by the wrong hand**, or a workflow changed on the main
-  branch: either makes a release with every signature, and no person
-  is asked.
+  branch: either makes a release with every signature, public and at
+  the feed, and no person is asked. A tag cannot be taken back: a
+  release that should not have been made is followed by a newer one.
+- **A release's page changed after the run.** Whoever may write to the
+  repository can change a page's files; the list at the feed and its
+  signature say what the files were, to whoever holds a file to its
+  line.
 - **The keys that sign, at the CI's host.** Whoever holds an account
   that may change the environment, or the host itself, can sign. The
   spare key is what is left to the project then.

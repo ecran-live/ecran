@@ -29,6 +29,20 @@
 #                                               program for Windows that Microsoft signed, out of the
 #                                               folder a release's files were downloaded into, by
 #                                               what is under its signature
+#   tools/release.sh feed <list> <signature>    what the update feed gives of a release, written
+#                                               out: the list, and its signature's lines after it
+#   tools/release.sh over <what stands> <a feed's file>
+#                                               whether a feed's file is put where another stands,
+#                                               or the word `none`: `put`, or `same` where the very
+#                                               bytes stand already; refused over a newer version,
+#                                               and over the same one with other bytes
+#   tools/release.sh newest <version> <version> the newer of two versions
+#   tools/release.sh together <version> <folder> <file>
+#                                               the two images for Linux that are in the folder as
+#                                               the one image a registry is handed, and its digest
+#   tools/release.sh page <version> <list>      what a release's page says, written out: what the
+#                                               list's files are for, how the list is held, and
+#                                               the release's own words (docs/releases)
 #   tools/release.sh mac <version> <folder> <identity> <profile> [<keychain>]
 #                                               on a Mac: the app and its disk image, from the two
 #                                               macOS programs of the release built into the folder,
@@ -45,7 +59,10 @@
 # `build`; then, for what a system's own gate asks a signature for,
 # Microsoft's on the programs for Windows, `setups` between the two it puts
 # there, and `mac` and `mac-app` on a Mac; then `list` over the files as
-# they are signed, and `sign`. Anybody may run `build` and `same` over what
+# they are signed, and `sign`; then the release is made public, with what
+# `page` says, its image handed to the registry as `together` writes it, and
+# last what `feed` writes put at the update feed, where `over` lets it.
+# Anybody may run `build` and `same` over what
 # they downloaded, and `held`: a list's line is the tagged source, built as
 # this script builds it. Two files are not held so, since each is made on
 # one machine: the two images for a Mac (docs/spec/on-a-mac.md;
@@ -74,6 +91,11 @@ namespace=ecran-release
 rehearsal=ecran-dry-run
 signer=releases@ecran.live
 systems="darwin/amd64 darwin/arm64 linux/amd64 linux/arm64 windows/amd64 windows/arm64"
+# Where a release is read and its image pulled from, and the most a server
+# reads of the feed's answer (domain.UpdatesMost).
+repository=https://github.com/ecran-live/ecran
+registry=ghcr.io/ecran-live/ecran-server
+feed_most=16384
 
 die() { echo "release: $*" >&2; exit 1; }
 
@@ -345,6 +367,101 @@ held() {
   ssh-keygen -Y verify -f "$keys" -I "$signer" -n "$use" -s "$2" < "$1"
 }
 
+# What the update feed gives of a release: the list, and after it the lines
+# of its signature, one file. A server takes the two apart at the
+# signature's first line, and reads no more of an answer than so many bytes.
+feed() {
+  [ -f "$1" ] && [ -f "$2" ] || die "a list and its signature are two files"
+  [ "$(head -n 1 "$2")" = "-----BEGIN SSH SIGNATURE-----" ] || die "$2 is no signature as OpenSSH writes one"
+  [ "$(tail -c 1 "$1" | wc -l | tr -d ' ')" = 1 ] || die "$1 does not end its last line"
+  size=$(( $(wc -c < "$1") + $(wc -c < "$2") ))
+  [ "$size" -le "$feed_most" ] || die "the list and its signature are $size bytes: a server reads $feed_most of the feed's answer and no more"
+  cat "$1" "$2"
+}
+
+# The version a feed's file is of: its second line.
+feed_version() { awk 'NR == 2 && $1 == "version" && NF == 2 { print $2 }' "$1"; }
+
+# Whether a feed's file is put where another stands. The feed does not take
+# back what it said: a list is not put over one of a newer version, whichever
+# run ends last, nor over its own version with other bytes, since a version
+# is one release. What stands and is no list is put over: that is its mend.
+over() {
+  stands=$1; new=$2
+  [ -f "$new" ] || die "$new is not there: a feed's file"
+  version=$(feed_version "$new")
+  version_of "$version"
+  if [ "$stands" = none ]; then echo put; return; fi
+  [ -f "$stands" ] || die "$stands is not there: what stands at the feed, or the word none"
+  if cmp -s "$stands" "$new"; then echo same; return; fi
+  there=$(feed_version "$stands")
+  if ! is_version "$there"; then echo put; return; fi
+  [ "$(kind_of "$there")" = "$(kind_of "$version")" ] || die "what stands is the list of $there, and this one is of $version: a list is put at the address of its own kind"
+  [ "$(order_of "$there")" \< "$(order_of "$version")" ] || die "the list of $there stands there, with other bytes, and is not older than $version: the feed does not take back what it said, and a version is one release"
+  echo put
+}
+
+# The newer of two versions, as versions are ordered: a stable release
+# after every beta of its three numbers.
+newest() {
+  version_of "$1"; version_of "$2"
+  if [ "$(order_of "$1")" \< "$(order_of "$2")" ]; then echo "$2"; else echo "$1"; fi
+}
+
+# The two images for Linux as the one a registry is handed under the
+# release's version: the files' own parts, and a list over them. What it
+# says is the digest a registry then says the image has.
+together() {
+  version=$1; folder=$2; out=$3
+  version_of "$version"
+  [ ! -e "$out" ] || die "$out is there already"
+  folder=$(cd "$folder" && pwd) || exit 1
+  case $out in /*) ;; *) out=$PWD/$out ;; esac
+  toolchain=$(toolchain_of) || exit 1
+  ( cd "$root/apps/server/core" &&
+    GOTOOLCHAIN=$toolchain GOFLAGS=-mod=readonly CGO_ENABLED=0 go run -trimpath ./cmd/ecran-linux together \
+      "$folder/ecran-server-$version-linux-amd64-image.tar" "$folder/ecran-server-$version-linux-arm64-image.tar" "$out" )
+}
+
+# What a release's page says: of a beta that it is one, which file is for
+# what, out of the list, how the list is held, and under them the release's
+# own words, which a person writes into docs/releases before the tag.
+page() {
+  version=$1; listed=$2
+  version_of "$version"
+  [ -f "$listed" ] || die "$listed is not there: the release's list"
+  [ "$(feed_version "$listed")" = "$version" ] || die "$listed is not the list of $version"
+  words="$root/docs/releases/$version.md"
+  [ -s "$words" ] || die "docs/releases/$version.md is not there: what is in the release, written before its tag"
+  has() { [ -n "$(line_of "$listed" "$1")" ]; }
+  row() { printf '| %s | %s |\n' "$1" "$2"; }
+  at="$repository/blob/v$version"
+  if [ "$(kind_of "$version")" = beta ]; then
+    echo "> **This is a beta.** It is released to be tried before the stable release of $(numbers_of "$version"), and may have faults that a stable release would not. A server whose owner chose the channel \"Beta\" is told of it; one on \"Stable\" is not."
+    echo
+  fi
+  echo "## What to download"
+  echo
+  row "To have" "Take"
+  row "---" "---"
+  ! has "ecran-server-$version-macos.dmg" || row "The server on a Mac, as an app in the menu bar" "\`ecran-server-$version-macos.dmg\`"
+  ! has "ecran-$version-macos.dmg" || row "Ecran on a Mac, the app that plays" "\`ecran-$version-macos.dmg\`"
+  ! has "ecran-server-$version-windows-amd64-setup.exe" || row "The server on Windows" "\`ecran-server-$version-windows-amd64-setup.exe\`, or \`ecran-server-$version-windows-arm64-setup.exe\` on ARM"
+  ! has "ecran-server-$version-linux-amd64.deb" || row "The server on Debian or Ubuntu" "\`ecran-server-$version-linux-amd64.deb\`, or \`ecran-server-$version-linux-arm64.deb\` on ARM"
+  ! has "ecran-server-$version-linux-amd64-image.tar" || row "The server in a container" "\`docker pull $registry:$version\`, or for \`docker load\` the file \`ecran-server-$version-linux-amd64-image.tar\`, on ARM \`ecran-server-$version-linux-arm64-image.tar\`"
+  row "The server's bare program" "\`ecran-server-$version-<system>-<processor>\`, with \`.exe\` after it for Windows"
+  echo
+  echo "[How each is installed, and what was run of it]($at/docs/server/installing.md)."
+  echo
+  echo "## That a file is the project's"
+  echo
+  echo "\`ecran-$version.txt\` lists every file of the release with its size and its SHA-256, and \`ecran-$version.txt.sig\` is the project's signature over that list. [How both are held, and how the same bytes are built from the tag]($at/docs/spec/releases.md)."
+  echo
+  echo "## What is in this release"
+  echo
+  cat "$words"
+}
+
 # Apple's notary, asked with the credential a keychain keeps under the
 # profile's name: the login keychain, or the one named.
 notary() {
@@ -602,7 +719,12 @@ case ${1:-} in
   sign)  [ $# -eq 3 ] || [ $# -eq 4 ] || die "sign <list> <key> [dry-run]"; sign "$2" "$3" "${4:-}" ;;
   held)  [ $# -eq 3 ] || [ $# -eq 4 ] || die "held <list> <signature> [dry-run]"; held "$2" "$3" "${4:-}" ;;
   list)  [ $# -eq 4 ] || [ $# -eq 5 ] || die "list <version> <day> <folder> [<floors>]"; version_of "$2"; list "$2" "$3" "$4" "${5:-}" ;;
+  feed)  [ $# -eq 3 ] || die "feed <list> <signature>"; feed "$2" "$3" ;;
+  over)  [ $# -eq 3 ] || die "over <what stands, or none> <a feed's file>"; over "$2" "$3" ;;
+  newest) [ $# -eq 3 ] || die "newest <version> <version>"; newest "$2" "$3" ;;
+  together) [ $# -eq 4 ] || die "together <version> <folder> <file>"; together "$2" "$3" "$4" ;;
+  page)  [ $# -eq 3 ] || die "page <version> <list>"; page "$2" "$3" ;;
   mac)   [ $# -eq 5 ] || [ $# -eq 6 ] || die "mac <version> <folder> <identity> <profile> [<keychain>]"; mac "$2" "$3" "$4" "$5" "${6:-}" ;;
   mac-app) [ $# -eq 5 ] || [ $# -eq 6 ] || die "mac-app <version> <folder> <identity> <profile> [<keychain>]"; mac_app "$2" "$3" "$4" "$5" "${6:-}" ;;
-  *) die "build <version> <folder> | setups <version> <folder> | same <version> <list> [<folder>] | sign <list> <key> [dry-run] | held <list> <signature> [dry-run] | list <version> <day> <folder> [<floors>] | mac <version> <folder> <identity> <profile> [<keychain>] | mac-app <version> <folder> <identity> <profile> [<keychain>]" ;;
+  *) die "build <version> <folder> | setups <version> <folder> | same <version> <list> [<folder>] | sign <list> <key> [dry-run] | held <list> <signature> [dry-run] | list <version> <day> <folder> [<floors>] | feed <list> <signature> | over <what stands, or none> <a feed's file> | newest <version> <version> | together <version> <folder> <file> | page <version> <list> | mac <version> <folder> <identity> <profile> [<keychain>] | mac-app <version> <folder> <identity> <profile> [<keychain>]" ;;
 esac

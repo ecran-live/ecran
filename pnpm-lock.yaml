@@ -30,6 +30,12 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/brand
 
+  apps/client/flutter:
+    devDependencies:
+      '@ecran/contract':
+        specifier: workspace:*
+        version: link:../../../packages/contract
+
   apps/client/ios:
     devDependencies:
       '@ecran/apple-kit':

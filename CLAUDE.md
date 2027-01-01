@@ -117,6 +117,9 @@ pnpm --filter @ecran/ios icons          # that app's images, drawn anew from pac
 xcodebuild -project apps/client/ios/Ecran.xcodeproj -scheme Ecran-iOS \
   -destination 'platform=iOS Simulator,name=iPhone 16,OS=18.6' \
   -derivedDataPath apps/client/ios/build/DerivedData build
+
+pnpm --filter @ecran/flutter test       # the Flutter app's kit: `flutter test` in apps/client/flutter/kit, where Flutter is installed; seconds, no device
+(cd apps/client/flutter/kit && flutter analyze)
 ```
 
 ## Layout
@@ -139,7 +142,9 @@ ecran/
 │  │  │  ├─ iOS/                     the iPhone's and the iPad's views and wiring
 │  │  │  ├─ UITests/                 the app's end-to-end spec, in a simulator, and what starts a stage for it
 │  │  │  └─ Config/  project.yml     build settings; the project is made by xcodegen
-│  │  └─ android/  web/  desktop/  tizen/  webos/      later
+│  │  ├─ flutter/   @ecran/flutter   the app in Flutter, for Google TV first, then Android phones, Windows and Linux: so far its kit
+│  │  │  └─ kit/                     everything that is not a page: a Dart package that names no Flutter
+│  │  └─ web/  tizen/  webos/                           later
 │  └─ server/                        the server, and what starts it on a system
 │     ├─ core/      @ecran/server    the server: a Go module, `ecran.live/server`
 │     │  ├─ cmd/ecran-server/        the composition root, and the one reader of the variables
@@ -181,7 +186,7 @@ ecran/
 ```
 
 **A folder is made when its first file is, not before.** Of the above,
-`apps/client/apple-tv`, `apps/client/ios`, `apps/client/mac`, `apps/server/core`, `apps/server/macos`, `apps/server/windows`, `packages/apple-kit`, `packages/apple-player`, `packages/brand`, `packages/contract`,
+`apps/client/apple-tv`, `apps/client/flutter`, `apps/client/ios`, `apps/client/mac`, `apps/server/core`, `apps/server/macos`, `apps/server/windows`, `packages/apple-kit`, `packages/apple-player`, `packages/brand`, `packages/contract`,
 `plugins/prize-winners`, `tools/` (the scan, the hooks, the release's
 script and the one that installs what it built), `docs/`,
 `.github/` and the files at the root exist so far. The
@@ -192,7 +197,7 @@ Dependencies run from `apps/` to `packages/`, never the other way;
 nothing depends on a tool. The Swift app and the Go server each have a
 thin `package.json` so that `pnpm turbo test` runs their tests with
 the others', and so have the Mac's app for the server and the one for Windows. The server's tests read the contract's files and the brand's, so
-`@ecran/server` names `@ecran/contract` and `@ecran/brand`; and they hold the keys an app carries to the server's own, so it names `@ecran/apple-kit` too; the app for Windows draws its picture from the brand's numbers, so `@ecran/server-windows` names `@ecran/brand`. The Swift package's tests read the contract's files too, so `@ecran/apple-kit` names `@ecran/contract`, and the Apple TV app is built over the package, so `@ecran/apple-tv` names `@ecran/apple-kit`; the Mac app is built over it too and draws the brand from its files, so `@ecran/mac` names `@ecran/apple-kit` and `@ecran/brand`. Both apps play through the player's package, so each names `@ecran/apple-player`, which names `@ecran/apple-kit`; and the Mac app's end-to-end spec starts the server's stage, so `@ecran/mac` names `@ecran/server`. The app for iPhone and iPad is built over the kit, draws the brand from its files and starts the stage for its spec, so `@ecran/ios` names `@ecran/apple-kit`, `@ecran/brand` and `@ecran/server`; and it plays through the player's package, so it names `@ecran/apple-player` as the other two.
+`@ecran/server` names `@ecran/contract` and `@ecran/brand`; and they hold the keys an app carries to the server's own, so it names `@ecran/apple-kit` too; the app for Windows draws its picture from the brand's numbers, so `@ecran/server-windows` names `@ecran/brand`. The Swift package's tests read the contract's files too, so `@ecran/apple-kit` names `@ecran/contract`, and the Apple TV app is built over the package, so `@ecran/apple-tv` names `@ecran/apple-kit`; the Mac app is built over it too and draws the brand from its files, so `@ecran/mac` names `@ecran/apple-kit` and `@ecran/brand`. Both apps play through the player's package, so each names `@ecran/apple-player`, which names `@ecran/apple-kit`; and the Mac app's end-to-end spec starts the server's stage, so `@ecran/mac` names `@ecran/server`. The app for iPhone and iPad is built over the kit, draws the brand from its files and starts the stage for its spec, so `@ecran/ios` names `@ecran/apple-kit`, `@ecran/brand` and `@ecran/server`; and it plays through the player's package, so it names `@ecran/apple-player` as the other two. The Flutter app's kit is held to the contract's files too, so `@ecran/flutter` names `@ecran/contract`.
 
 ## The docs
 
@@ -1376,6 +1381,28 @@ built yet"), and of its own:
 - **The oldest system is iOS 18.0**: what a newer one alone has is
   asked for by `#available`, with what an older one does said beside it.
 
+## The app in Flutter
+
+`apps/client/flutter` is new code, not carried: rule 3 does not bind it.
+Its README (`apps/client/flutter/README.md`) is its design record. So
+far it is its kit alone, and no app is built from it.
+
+- **Two layers, as the apps for Apple's devices**: `kit/` is a Dart
+  package of everything that is not a page, and names no Flutter, which
+  a test holds (`test/layers_test.dart`); the app over it is views and
+  wiring.
+- **One package of others', Dart's own `crypto`.** Another is asked
+  for, never added in passing; the analyzer's rules are named one by
+  one in `analysis_options.yaml`, and no package of lints is fetched.
+- **The pairing's arithmetic is held to the vectors** in
+  `packages/contract/vectors`, as the server's and the Swift kit's, and
+  **takes the same steps whatever it is given** (`lib/pairing/field.dart`):
+  fixed-size numbers, a choice made by a mask, no branch on a value.
+  The docs promise nothing of Dart's timing.
+- **Flutter's tools are installed by whoever builds it**: the
+  package's `test` script does nothing where they are not, so the CI
+  does not run these tests.
+
 ## Names
 
 | Thing | Convention |
@@ -1415,8 +1442,9 @@ built yet"), and of its own:
 | A release's vectors | `packages/contract/vectors/release.json`: what the server and an app each make of a version, a list, a signature, what the feed gives, and the newest list of each kind |
 | The Swift package's product for the installer | `InstallerKit`: the targets `Releases` and `Installer`, and nothing else of the package |
 | The firewall's rule on Windows | `Ecran Server`: the server's program, from the local subnet |
-| Android, later | `live.ecran.app` |
-| The desktop app, later | `live.ecran.desktop` |
+| The app in Flutter, its folder and its package | `apps/client/flutter`, `@ecran/flutter`: one app for a television with Google TV, Android phones, Windows and Linux, named for what the four share, as `ios` is. Its kit, the Dart package of everything that is not a page, `ecran_kit` in `kit/`. To a server it says what it runs on, by the platform words: `Ecran-androidtv/<version>` on a television |
+| Android, in that app | `live.ecran.app` |
+| A desktop, in that app | `live.ecran.desktop` |
 | The Go module | `ecran.live/server`, in `apps/server/core`: the domain as Go writes it, bound to no host of code or folder |
 | The server's program | `ecran-server` |
 | The server's program as a box's child | `ecran-server box`: the program started again by itself, to run a file plugin's text; nobody else says the word |

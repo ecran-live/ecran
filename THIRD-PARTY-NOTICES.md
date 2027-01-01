@@ -69,6 +69,21 @@ One more piece is in the app's own package, as source:
 |---|---|---|
 | Go's arithmetic modulo 2^255 − 19 (its `crypto/internal/fips140/edwards25519/field`), **ported** to Swift in `packages/apple-kit/Sources/Pairing/Field` | under the one function of a pairing's proof that CryptoKit does not offer; linked into the app | BSD-3-Clause. Copyright The Go Authors; the licence's text is beside the port. |
 
+## The app in Flutter
+
+So far its kit alone (`apps/client/flutter/kit`), from which no app is
+built yet. It names one package, which its tools fetch from pub.dev at
+the version `pubspec.lock` pins:
+
+| Package | What it does here | Licence |
+|---|---|---|
+| crypto, the Dart team's | SHA-512 and HMAC, for a pairing's proof | BSD-3-Clause |
+
+Its tests are run by Flutter's own runner (`flutter_test`, part of
+Flutter's SDK, BSD-3-Clause), which brings the packages the same file
+names as transitive; they are part of nothing that is built to be
+handed on.
+
 ## The server
 
 `ecran-server` is one file, and these are linked into it. The versions

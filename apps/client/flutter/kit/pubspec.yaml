@@ -1,0 +1,18 @@
+name: ecran_kit
+description: "Everything of Ecran's Flutter app that is not a page: the pairing, the contract's reader, the ways to a server, the words, each page's model."
+publish_to: 'none'
+version: 0.0.0
+
+environment:
+  sdk: ^3.14.4
+
+# One package of others': SHA-512 and HMAC, the Dart team's own
+# (BSD-3-Clause). Nothing of Flutter's is named here: what is in `lib`
+# runs wherever Dart does, and a test holds that it imports no Flutter.
+dependencies:
+  crypto: ^3.0.0
+
+# The tests are run by Flutter's own runner, which is part of its SDK.
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

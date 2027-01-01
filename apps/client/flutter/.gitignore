@@ -1,0 +1,3 @@
+# What Dart's and Flutter's tools write as they run
+.dart_tool/
+build/

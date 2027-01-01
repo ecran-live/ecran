@@ -1,8 +1,9 @@
 # What a Windows machine installs the server from, installed: a release's
 # setup, out of a release that tools/release.sh built into a folder, opened
 # with nobody to ask, started as a sign-in starts it, installed again over
-# itself and taken away as Windows' own list of what is installed takes it
-# away, each held to what docs/spec/on-windows.md says of it.
+# itself, installed once more by the app itself on the server's word, and
+# taken away as Windows' own list of what is installed takes it away, each
+# held to what docs/spec/on-windows.md says of it.
 #
 #   powershell -ExecutionPolicy Bypass -File tools/installed.ps1 <folder> [signed]
 #
@@ -171,6 +172,40 @@ Held "whoever switched opening at sign-in off still has it off" { $null -eq (AtS
 Held "the records are as they were" { (Get-Content (Join-Path $records 'a file of the test')) -eq 'kept' }
 Held "the firewall still has its one rule" { $rules = @(Rules); $rules.Count -eq 1 -and $rules[0] -eq $theRule }
 Set-ItemProperty $runKey -Name $name -Value "`"$app`""
+
+Write-Host "a newer version the server fetched, installed by the app on the server's word:"
+# The server says that a newer version is fetched only of a real release at
+# the real update feed. A stand-in says it here, in the server's place beside
+# the installed app (apps/server/windows/cmd/server-standin): what is seen is
+# what the app does on the server's lines, with this very release's setup
+# under the name of a newer one, where the server keeps a setup it fetched.
+if (-not (Get-Command go -ErrorAction SilentlyContinue)) { Die "Go is not on this machine: the stand-in for the server is built with it" }
+$newer = '99999.0.0'
+$fetched = Join-Path $records "updates\ecran-server-$newer-windows-$arch-setup.exe"
+$says = Join-Path $records 'a stand-in says.txt'
+Stop-Process -Id @(Apps)[0].Id -Force
+Held "the app that ran is ended, and its server with it" { Until { @(Apps).Count -eq 0 -and @(Servers).Count -eq 0 } 10 }
+Push-Location (Join-Path $PSScriptRoot '..\apps\server\windows')
+& go build -o $server ./cmd/server-standin
+$built = $LASTEXITCODE
+Pop-Location
+if ($built -ne 0) { Die "the stand-in for the server was not built" }
+New-Item -ItemType Directory -Force (Split-Path $fetched) | Out-Null
+Copy-Item $setup $fetched
+Set-Content $says @(
+  "ecran-server $version listens on 127.0.0.1:32726",
+  "version $newer of the server is fetched, and can be installed; this one is $version",
+  "version $newer of the server is to be installed now; this one is $version")
+Held "the stand-in is in the server's place" { (Sum $server) -ne $listedServer }
+Start-Process $app
+Held "the app started the setup that was kept for it, which ended the app and installed over it: the server is the list's own again" {
+  Until { (Test-Path $server) -and (Sum $server) -eq $listedServer } 90
+}
+Held "the setup was not ended with the app that started it: one app runs again, its server under it, and the server answers" { Runs }
+Held "what is installed is whole, and is this release" { (Sum $app) -eq $listedSetup -and (Get-ItemProperty $listKey).DisplayVersion -eq $version }
+Remove-Item $says
+Held "the server that runs is that version, has no use for the setup, and took it away" { Until { -not (Test-Path $fetched) } 150 }
+Held "the records are as they were" { (Get-Content (Join-Path $records 'a file of the test')) -eq 'kept' }
 
 function Uninstall {
   $gone = (Get-ItemProperty $listKey).UninstallString

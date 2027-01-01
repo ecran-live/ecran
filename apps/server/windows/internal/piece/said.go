@@ -25,6 +25,12 @@ const (
 	Mends
 	// Refused is that the server did not start, and why.
 	Refused
+	// Fetched is that the file of a newer version is kept beside the
+	// records, and can be installed.
+	Fetched
+	// Install is the owner's word, passed on by the server, that the
+	// fetched version be installed now.
+	Install
 )
 
 // Said is a line the server wrote, as the app understands it. The sentences
@@ -120,6 +126,14 @@ func (r *Reading) read(whole string, cut bool) Line {
 		if len(words) == 14 && words[0] == "version" && isVersion(words[1]) && strings.Join(words[2:10], " ") == "of the server is out, a security fix;" {
 			return Line{Said: Said{Mends, words[1]}, Written: line}
 		}
+		// "version 0.2.0 of the server is fetched, and can be installed; this one is 0.1.0"
+		if len(words) == 15 && words[0] == "version" && isVersion(words[1]) && strings.Join(words[2:11], " ") == "of the server is fetched, and can be installed;" {
+			return Line{Said: Said{Fetched, words[1]}, Written: line}
+		}
+		// "version 0.2.0 of the server is to be installed now; this one is 0.1.0"
+		if len(words) == 14 && words[0] == "version" && isVersion(words[1]) && strings.Join(words[2:10], " ") == "of the server is to be installed now;" {
+			return Line{Said: Said{Install, words[1]}, Written: line}
+		}
 	}
 	return Line{Written: line}
 }
@@ -142,31 +156,72 @@ func CouldBeAWord(text string) bool {
 // isVersion says whether a text is a version as the server writes one: three
 // numbers, and of a beta "-beta." and its own number after them.
 func isVersion(text string) bool {
-	isNumber := func(part string) bool {
-		if part == "" || len(part) > 5 {
-			return false
+	_, ok := version(text)
+	return ok
+}
+
+// version reads a version's numbers: its three, and a beta's own after
+// them, which is 0 for a stable release.
+func version(text string) ([4]int, bool) {
+	number := func(part string) (int, bool) {
+		if part == "" || len(part) > 5 || (len(part) > 1 && part[0] == '0') {
+			return 0, false
 		}
+		n := 0
 		for i := 0; i < len(part); i++ {
 			if part[i] < '0' || part[i] > '9' {
-				return false
+				return 0, false
 			}
+			n = n*10 + int(part[i]-'0')
 		}
-		return true
+		return n, true
 	}
+	var read [4]int
 	numbers, beta, isBeta := strings.Cut(text, "-beta.")
-	if isBeta && !isNumber(beta) {
-		return false
-	}
 	parts := strings.Split(numbers, ".")
 	if len(parts) != 3 {
+		return read, false
+	}
+	if isBeta {
+		parts = append(parts, beta)
+	}
+	for i, part := range parts {
+		n, ok := number(part)
+		if !ok {
+			return read, false
+		}
+		read[i] = n
+	}
+	// A beta's own number is from 1: "-beta.0" is no beta, and would be
+	// read as the stable release. And the version of no release has none.
+	if isBeta && (read[3] == 0 || read[0]+read[1]+read[2] == 0) {
+		return read, false
+	}
+	return read, true
+}
+
+// After says whether one version is a newer one than another, as the
+// server orders them: by the three numbers, and where they are the same a
+// beta is before its stable release and after the betas of a lower number.
+// What is no version is after nothing, and nothing is after it.
+func After(one, other string) bool {
+	a, isA := version(one)
+	b, isB := version(other)
+	if !isA || !isB {
 		return false
 	}
-	for _, part := range parts {
-		if !isNumber(part) {
-			return false
+	for i := 0; i < 3; i++ {
+		if a[i] != b[i] {
+			return a[i] > b[i]
 		}
 	}
-	return true
+	if a[3] == b[3] {
+		return false
+	}
+	if a[3] == 0 || b[3] == 0 {
+		return a[3] == 0
+	}
+	return a[3] > b[3]
 }
 
 // unstamped is a line of the server's log without its day and time

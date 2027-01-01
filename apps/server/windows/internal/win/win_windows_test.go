@@ -5,11 +5,108 @@ package win
 import (
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"strconv"
+	"strings"
 	"syscall"
 	"testing"
+	"time"
 	"unsafe"
 )
+
+// The tests' own program, started again by a test, is what a test says it
+// is: one that waits, or one that puts itself into a job and starts two that
+// wait, one of them outside the job.
+func TestMain(m *testing.M) {
+	switch os.Getenv("ECRAN_TEST_IS") {
+	case "one that waits":
+		time.Sleep(time.Minute)
+		os.Exit(0)
+	case "one in a job":
+		os.Exit(inAJob())
+	}
+	os.Exit(m.Run())
+}
+
+// inAJob is the app as a test has it: in a job, with a program it started
+// as it starts the server, and one it started as it starts a setup. It says
+// the two programs' numbers and ends, which ends the job.
+func inAJob() int {
+	if err := DieTogether(); err != nil {
+		fmt.Println("no job:", err)
+		return 3
+	}
+	self, err := os.Executable()
+	if err != nil {
+		return 3
+	}
+	waits := func(flags uint32) *exec.Cmd {
+		cmd := exec.Command(self)
+		cmd.Env = append(os.Environ(), "ECRAN_TEST_IS=one that waits")
+		cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: CreateNoWindow | flags}
+		return cmd
+	}
+	within, apart := waits(0), waits(CreateBreakawayFromJob)
+	if err := within.Start(); err != nil {
+		fmt.Println("the one within:", err)
+		return 3
+	}
+	if err := apart.Start(); err != nil {
+		fmt.Println("the one apart:", err)
+		return 3
+	}
+	fmt.Println(within.Process.Pid, apart.Process.Pid)
+	return 0
+}
+
+// runs says whether a program of that number is there and has not ended.
+func runs(pid int) bool {
+	const synchronize, stillThere = 0x00100000, 0x102
+	handle, err := syscall.OpenProcess(synchronize, false, uint32(pid))
+	if err != nil {
+		return false
+	}
+	defer syscall.CloseHandle(handle)
+	state, _ := syscall.WaitForSingleObject(handle, 0)
+	return state == stillThere
+}
+
+// A job ends everything the app started when the app is over, and not what
+// it started outside the job: the server goes with the app, and the setup
+// of a newer version, which ends the app, goes on.
+func TestWhatIsStartedApartOutlivesTheJob(t *testing.T) {
+	self, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	app := exec.Command(self)
+	app.Env = append(os.Environ(), "ECRAN_TEST_IS=one in a job")
+	said, err := app.Output()
+	numbers := strings.Fields(string(said))
+	if err != nil || len(numbers) != 2 {
+		t.Fatalf("the one in a job: %v, %q", err, said)
+	}
+	within, _ := strconv.Atoi(numbers[0])
+	apart, _ := strconv.Atoi(numbers[1])
+	if within == 0 || apart == 0 {
+		t.Fatalf("%q", said)
+	}
+	t.Cleanup(func() {
+		if process, err := os.FindProcess(apart); err == nil {
+			process.Kill()
+		}
+	})
+	// The app is over: what it started within its job is ended with it.
+	for until := time.Now().Add(15 * time.Second); runs(within); time.Sleep(100 * time.Millisecond) {
+		if time.Now().After(until) {
+			t.Fatal("a program started within the job outlived it")
+		}
+	}
+	if !runs(apart) {
+		t.Fatal("a program started apart was ended with the job")
+	}
+}
 
 // These run where Windows is: on the CI's machines, and on nobody's own.
 // Each writes under a name of its own, and takes it away.

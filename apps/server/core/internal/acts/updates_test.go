@@ -544,7 +544,7 @@ func TestTheOwnerChoosesWhatToBeToldOf(t *testing.T) {
 		t.Fatalf("%+v", state)
 	}
 	for _, words := range [][2]string{{"", ""}, {"all", ""}, {"", "beta"}, {"everything", "beta"}, {"all", "nightly"}, {"off", "Beta"}} {
-		if err := updates.Choose(words[0], words[1]); !errors.Is(err, domain.ErrNotAnUpdateChoice) {
+		if err := updates.Choose(words[0], words[1], ""); !errors.Is(err, domain.ErrNotAnUpdateChoice) {
 			t.Errorf("chosen %q: %v", words, err)
 		}
 	}
@@ -553,7 +553,7 @@ func TestTheOwnerChoosesWhatToBeToldOf(t *testing.T) {
 	}
 	// The betas: kept, and the beta's list is asked for by itself, once two
 	// asks may be.
-	if err := updates.Choose("all", "beta"); err != nil {
+	if err := updates.Choose("all", "beta", ""); err != nil {
 		t.Fatal(err)
 	}
 	if choice, chosen := f.records.UpdateChoice(); !chosen || choice != (domain.UpdateChoice{Check: domain.CheckAll, Channel: domain.ChannelBeta}) {
@@ -573,14 +573,14 @@ func TestTheOwnerChoosesWhatToBeToldOf(t *testing.T) {
 	}
 	// Back to the stable ones: what is told is so at once, from what is
 	// held.
-	if err := updates.Choose("all", "stable"); err != nil {
+	if err := updates.Choose("all", "stable", ""); err != nil {
 		t.Fatal(err)
 	}
 	if state := updates.State(); state.Newer() || state.Newest.String() != "0.2.0" {
 		t.Fatalf("%+v", state)
 	}
 	// Nothing: nobody is asked, a day later either; and then again.
-	if err := updates.Choose("off", "stable"); err != nil {
+	if err := updates.Choose("off", "stable", ""); err != nil {
 		t.Fatal(err)
 	}
 	asked := len(f.asked())
@@ -591,7 +591,7 @@ func TestTheOwnerChoosesWhatToBeToldOf(t *testing.T) {
 	if state := updates.State(); state.Asks() || len(f.asked()) != asked || state.Tells() {
 		t.Fatalf("asked %v, %+v", f.asked()[asked:], state)
 	}
-	if err := updates.Choose("security", "stable"); err != nil {
+	if err := updates.Choose("security", "stable", ""); err != nil {
 		t.Fatal(err)
 	}
 	updates.Tick(context.Background())
@@ -609,7 +609,7 @@ func TestTheOwnerChoosesWhatToBeToldOf(t *testing.T) {
 		"switched off": {acts.NewUpdates(false, "0.2.0", ruled.signer.Keys(), ruled.records, ruled.internet, ruled.clock, nil), domain.ErrUpdatesRuled},
 		"no release":   {acts.NewUpdates(true, "0.0.0", ruled.signer.Keys(), ruled.records, ruled.internet, ruled.clock, nil), domain.ErrUpdatesNoRelease},
 	} {
-		if err := c.updates.Choose("all", "beta"); !errors.Is(err, c.want) {
+		if err := c.updates.Choose("all", "beta", ""); !errors.Is(err, c.want) {
 			t.Errorf("%s: %v", name, err)
 		}
 		c.updates.AskNow()
@@ -671,12 +671,12 @@ func TestTheUpdatesAreTheSignedInOwnersToChoose(t *testing.T) {
 	f := aFeed()
 	f.has("0.2.0", "0.0.1", "", "")
 	server := acts.NewServer(b.owner, b.records, b.clock, "", "")
-	if err := server.ChooseUpdates(token, "all", "beta"); !errors.Is(err, domain.ErrUpdatesNoRelease) {
+	if err := server.ChooseUpdates(token, "all", "beta", ""); !errors.Is(err, domain.ErrUpdatesNoRelease) {
 		t.Fatalf("a server nothing asks for: %v", err)
 	}
 	updates := f.updates("0.2.0")
 	server.ToldBy(updates)
-	if err := server.ChooseUpdates("no sign-in", "all", "beta"); !errors.Is(err, domain.ErrNotSignedIn) {
+	if err := server.ChooseUpdates("no sign-in", "all", "beta", ""); !errors.Is(err, domain.ErrNotSignedIn) {
 		t.Fatalf("without a sign-in: %v", err)
 	}
 	if err := server.AskForUpdates("no sign-in"); !errors.Is(err, domain.ErrNotSignedIn) {
@@ -685,7 +685,7 @@ func TestTheUpdatesAreTheSignedInOwnersToChoose(t *testing.T) {
 	if state := updates.State(); state.Chosen || state.Asking {
 		t.Fatalf("%+v", state)
 	}
-	if err := server.ChooseUpdates(token, "security", "beta"); err != nil {
+	if err := server.ChooseUpdates(token, "security", "beta", ""); err != nil {
 		t.Fatal(err)
 	}
 	if err := server.AskForUpdates(token); err != nil {

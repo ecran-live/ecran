@@ -372,6 +372,16 @@ server", and in the mark's menu on a Mac and on Windows. **It installs
 nothing by itself.** The feed is told nothing of the server
 ([what it sees](the-update-feed.md)).
 
+**On Windows the server has the newer setup ready**: it fetches it
+from the update feed once it tells you of the version, holds it to the
+project's signed list, and the mark's menu and the page "This server"
+then have "Install version … and restart". Nothing is installed until
+you choose that. "Fetch a newer version by itself", on that page,
+switches the fetching off. **Nobody has seen a server of a release
+fetch a newer release from the feed and install it**: each part was
+tried apart ([releases.md](../spec/releases.md), "What this does not
+answer").
+
 **A server built from this repository with no version asks nobody**: it
 says it is version `0.0.0`, which is no release's, and has no version to
 hold an answer's against. Its page says so, under "This server": that
@@ -380,7 +390,7 @@ it is no release of the project's.
 | | The newer version is installed |
 |---|---|
 | On a Mac | quit Ecran Server, drag the newer app onto Applications in place of the old, open it |
-| On Windows | open the newer setup |
+| On Windows | "Install version … and restart", in the mark's menu or on the page "This server", once the server says the newer version is fetched; or open the newer setup, as before |
 | On Linux, as a package | the same line, with the newer file |
 | As a container | load the newer image with the line that loaded the first, write its version into `compose.yaml`, `docker compose up -d` |
 

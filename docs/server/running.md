@@ -710,7 +710,8 @@ built it, and a start.
 A server that is a release asks the project's update feed once a day
 whether a newer one is out, and its page, "This server", says so when
 one is, and loudly when the version that runs has a fault of security;
-it installs nothing by itself. What it tells of (every release,
+it installs nothing by itself, and a server at a terminal fetches
+nothing of a release either. What it tells of (every release,
 security fixes only, nothing) and which releases it follows (the stable
 ones, or the betas too) its owner chooses on that page. The feed is told
 nothing of the server ([what it sees](the-update-feed.md)), and

@@ -112,6 +112,39 @@ func TestANewerVersionIsSaidAndOpensThePageOnlyWhileTheServerRuns(t *testing.T) 
 	}
 }
 
+// A newer version that the server fetched is installed from the menu, while
+// the server says so: the line is there whether the server runs or not, and
+// gone with the next start until the server says it again.
+func TestAFetchedVersionIsInstalledFromTheMenu(t *testing.T) {
+	var s Standing
+	s.Started()
+	s.Heard(Said{Kind: Listens})
+	s.Heard(Said{Newer, "0.2.0"})
+	if does(Face(s), "Install version 0.2.0 and restart") != -1 {
+		t.Fatalf("a version that is only out can be installed: %s", titles(Face(s)))
+	}
+	s.Heard(Said{Fetched, "0.2.0"})
+	if got := titles(Face(s)); got != "The server is running | Version 0.2.0 is out | Install version 0.2.0 and restart | - | Open the server's page | Stop the server"+always {
+		t.Fatal(got)
+	}
+	if does(Face(s), "Install version 0.2.0 and restart") != InstallNewer {
+		t.Fatal("the line does not install")
+	}
+	// The owner's word, passed on, changes nothing the menu says.
+	s.Heard(Said{Install, "0.2.0"})
+	if does(Face(s), "Install version 0.2.0 and restart") != InstallNewer {
+		t.Fatal(titles(Face(s)))
+	}
+	s.Over(true)
+	if does(Face(s), "Install version 0.2.0 and restart") != InstallNewer {
+		t.Fatal("a fetched version cannot be installed while the server is stopped")
+	}
+	s.Started()
+	if does(Face(s), "Install version 0.2.0 and restart") != -1 {
+		t.Fatal("a version fetched before the last start is still offered")
+	}
+}
+
 func TestOpenAtSignInIsTickedWhileItIsSo(t *testing.T) {
 	s := Standing{AtSignIn: true}
 	if !strings.Contains(titles(Face(s)), "[Open at sign-in]") {

@@ -153,6 +153,8 @@ func (s *Server) Routes() []Route {
 		{http.MethodPost, "/server/name", TheOwner, s.nameForm},
 		{http.MethodPost, "/server/updates", TheOwner, s.updatesForm},
 		{http.MethodPost, "/server/updates/ask", TheOwner, s.updatesAskForm},
+		{http.MethodPost, "/server/updates/fetch", TheOwner, s.updatesFetchForm},
+		{http.MethodPost, "/server/updates/install", TheOwner, s.updatesInstallForm},
 
 		// The page a guest's link opens.
 		{http.MethodGet, invitePath + "{invitation}", ALink, s.invitePage},

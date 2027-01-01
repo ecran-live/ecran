@@ -39,10 +39,23 @@
 {{if .Updates.NoRelease}}<p>This server is no release of the project's: it was built from the source, and says it is version <code>{{.Updates.Own}}</code>. It does not ask whether a newer version is out, since it could not tell one.</p>
 {{else}}<p>This server is version <strong>{{.Updates.Own}}</strong>{{if .Updates.Own.IsBeta}}, a beta{{end}}.</p>
 {{if .Updates.Off}}<p>It does not ask whether a newer version is out: whoever started it switched that off (<code>ECRAN_UPDATES=off</code>). To choose here what it tells you of, start the server without that variable.</p>
-{{else}}{{if .Updates.Unsafe}}<p class="problem" role="alert">Version <strong>{{.Updates.Own}}</strong>, which this server runs, has a fault of security. Version <strong>{{.Updates.Mends}}</strong> mends it. The server installs nothing by itself: the newer version is installed as this one was.</p>
-{{else if .Updates.Tells}}<p class="problem" role="note">Version <strong>{{.Updates.Newest}}</strong> is out, of <time datetime="{{.Updates.Day.Format "2006-01-02"}}">{{.Updates.Day.Format "2 January 2006"}}</time>. The server installs nothing by itself: the newer version is installed as this one was.</p>
+{{else}}{{if .Updates.Unsafe}}<p class="problem" role="alert">Version <strong>{{.Updates.Own}}</strong>, which this server runs, has a fault of security. Version <strong>{{.Updates.Mends}}</strong> mends it.{{if not .Updates.Installs}} The server installs nothing by itself: the newer version is installed as this one was.{{end}}</p>
+{{else if .Updates.Tells}}<p class="problem" role="note">Version <strong>{{.Updates.Newest}}</strong> is out, of <time datetime="{{.Updates.Day.Format "2006-01-02"}}">{{.Updates.Day.Format "2 January 2006"}}</time>.{{if not .Updates.Installs}} The server installs nothing by itself: the newer version is installed as this one was.{{end}}</p>
 {{else if and .Updates.Asks (not .Updates.Heard.IsZero) (not .NoNews)}}<p>{{if eq .Updates.Check "security"}}No security fix is out for the version this server runs.{{else}}No newer version is out.{{end}}</p>
-{{end}}<form method="post" action="/server/updates">
+{{end}}{{if and .Updates.Installs .Updates.Tells}}{{if not .Updates.Installing.IsNone}}{{if .MayInstall}}<p>You asked for version <strong>{{.Updates.Installing}}</strong> to be installed, and the server still runs. What started it installs a newer version: it may not have heard.</p>
+{{else}}<p>You asked for version <strong>{{.Updates.Installing}}</strong> to be installed. The server stops for a moment and starts again as the newer version: this page answers again then.</p>
+{{end}}{{end}}{{if .Updates.Ready}}{{if .MayInstall}}<p>Version <strong>{{.Updates.Fetched}}</strong> is fetched, and is the file that the project's signed list names. Installing it stops the server for a moment{{if .Plays}}: {{.Plays}} {{if eq .Plays 1}}play that flows{{else}}plays that flow{{end}} now {{if eq .Plays 1}}is{{else}}are{{end}} cut{{else}}, and cuts whatever plays from it then{{end}}.</p>
+<form method="post" action="/server/updates/install">
+<button type="submit">Install version {{.Updates.Fetched}} and restart</button>
+</form>
+{{end}}{{else if not .Updates.Fetching.IsNone}}<p>It is fetching version <strong>{{.Updates.Fetching}}</strong> from the update feed now.</p>
+{{else if not .Updates.File.Name}}<p>The list of version <strong>{{.Updates.Told}}</strong> names no file that is installed on this machine: it is installed as this one was.</p>
+{{else}}{{if .NoFile}}<p>It could not fetch version <strong>{{.Updates.Told}}</strong>: {{.NoFile}}.{{if .Fetches}} It tries again within the hour.{{end}}</p>
+{{else if .Fetches}}<p>It fetches version <strong>{{.Updates.Told}}</strong> from the update feed, by itself.</p>
+{{end}}<form method="post" action="/server/updates/fetch">
+<button type="submit">Fetch version {{.Updates.Told}}</button>
+</form>
+{{end}}{{end}}<form method="post" action="/server/updates">
 <fieldset>
 <legend>Check for updates</legend>
 <label class="choice"><input name="check" type="radio" value="all"{{if eq .Updates.Check "all"}} checked{{end}}> All releases</label>
@@ -54,7 +67,11 @@
 <label class="choice"><input name="channel" type="radio" value="stable"{{if eq .Updates.Channel "stable"}} checked{{end}}> Stable</label>
 <label class="choice"><input name="channel" type="radio" value="beta"{{if eq .Updates.Channel "beta"}} checked{{end}}> Beta</label>
 </fieldset>
-<button type="submit">Keep</button>
+{{if .Updates.Installs}}<fieldset>
+<legend>A newer version</legend>
+<label class="choice"><input name="fetch" type="checkbox" value="itself"{{if .Fetches}} checked{{end}}> Fetch a newer version by itself</label>
+</fieldset>
+{{end}}<button type="submit">Keep</button>
 </form>
 {{if not .Updates.Asks}}<p>The server asks nobody whether a newer version is out: you chose to hear of none. It does not hear of a security fix either.</p>
 {{else}}{{if .Updates.Asking}}<p>It is asking the update feed, <code>{{.Feed}}</code>, now.</p>
@@ -64,7 +81,7 @@
 {{end}}{{if not .Updates.Asking}}<form method="post" action="/server/updates/ask">
 <button type="submit">Ask now</button>
 </form>
-{{end}}{{end}}<p class="quiet">The update feed is told nothing of this server: it sees the address your home asks from, when, and whether it asks for the betas too. Started with <code>ECRAN_UPDATES=off</code>, the server does not ask it.</p>
+{{end}}{{end}}<p class="quiet">The update feed is told nothing of this server: it sees the address your home asks from, when, and whether it asks for the betas too.{{if .Updates.Installs}} Where the server fetches a newer version, the feed sees which file is asked for: the system and the processor this server runs on, and the version it is about to be.{{end}} Started with <code>ECRAN_UPDATES=off</code>, the server does not ask it.</p>
 {{end}}{{end}}</div>
 </section>
 <section class="card">

@@ -56,6 +56,10 @@ type config struct {
 	// catalogue is whether the server asks the catalogue's source, with
 	// the key its owner gives at the page.
 	catalogue bool
+	// installedBy is what installs a newer version of the server here,
+	// where what started it said so: the server then fetches a release's
+	// file for it.
+	installedBy domain.InstalledBy
 }
 
 // readConfig reads the server's variables. Nothing else in the server reads
@@ -125,7 +129,25 @@ func readConfig(getenv func(string) string) (config, error) {
 	default:
 		return config{}, fmt.Errorf("ECRAN_CATALOGUE: %q is not off, the one word it takes", given)
 	}
+	if cfg.installedBy, err = readInstalledBy(getenv("ECRAN_INSTALLED_BY"), runtime.GOOS, runtime.GOARCH); err != nil {
+		return config{}, err
+	}
 	return cfg, nil
+}
+
+// readInstalledBy reads what installs a newer version of the server here:
+// the word of the app that started it, which is a release's setup on
+// Windows. Nobody who runs the server at a terminal says it: the server
+// would fetch a file that nothing installs.
+func readInstalledBy(given, system, processor string) (domain.InstalledBy, error) {
+	if given == "" {
+		return domain.InstalledBy{}, nil
+	}
+	by, ok := domain.ReadInstalledBy(given, system, processor)
+	if !ok {
+		return domain.InstalledBy{}, fmt.Errorf("ECRAN_INSTALLED_BY: %q: %v (it is said by the app that starts the server on Windows, whose one word is setup)", given, domain.ErrNotAnInstaller)
+	}
+	return by, nil
 }
 
 // readCallers reads where the proxy connects from, from where else the

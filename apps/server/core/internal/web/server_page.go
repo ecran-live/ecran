@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"net/netip"
 	"runtime"
+	"time"
 
 	"ecran.live/server/internal/acts"
 	"ecran.live/server/internal/domain"
@@ -11,12 +12,17 @@ import (
 
 // The owner's page for the server itself: what it is called, whether the
 // devices on the home's network find it, which version it is, what its
-// owner is told of a newer one and which releases it follows, and where it
-// keeps its records.
+// owner is told of a newer one and which releases it follows, the newer
+// version's file where something installs it here, and where it keeps its
+// records.
 
 // findingRefreshSeconds is how often the page asks again while the server's
-// name is tried on the network.
-const findingRefreshSeconds = 2
+// name is tried on the network, and fetchingRefreshSeconds while a newer
+// version's file is on its way.
+const (
+	findingRefreshSeconds  = 2
+	fetchingRefreshSeconds = 5
+)
 
 // selfView is the server as its page draws it.
 type selfView struct {
@@ -37,6 +43,14 @@ type selfView struct {
 	Feed   string
 	NoNews string
 	Given  string
+	// NoFile is why the newer version's file was not kept, in the server's
+	// own sentence; Fetches that it is fetched by itself; MayInstall that
+	// the button to install is shown, which it is not for a moment after a
+	// press; and Plays how many plays flow now, which an install cuts.
+	NoFile     string
+	Fetches    bool
+	MayInstall bool
+	Plays      int
 }
 
 // networkView is one network of the machine's.
@@ -47,13 +61,21 @@ type networkView struct {
 	Why       domain.NotFoundWhy
 }
 
-func selfOf(state acts.ServerState) selfView {
+func selfOf(state acts.ServerState, now time.Time, plays int) selfView {
 	finding := state.Finding
 	v := selfView{ServerState: state, System: runtime.GOOS, Found: finding.Found(), Hindered: finding.Hindered(), Refused: finding.Refused(),
-		Numbered: finding.Name != "" && finding.Name != state.Name, Feed: domain.UpdatesHost, Given: givenOf(state.Updates.Given)}
+		Numbered: finding.Name != "" && finding.Name != state.Name, Feed: domain.UpdatesHost, Given: givenOf(state.Updates.Given),
+		Fetches: state.Updates.Fetch == domain.FetchItself, Plays: plays}
 	if why := state.Updates.Why; why != nil {
 		v.NoNews = why.Error()
 	}
+	if why := state.Updates.FetchWhy; why != nil {
+		v.NoFile = why.Error()
+	}
+	// A press is passed on once: the button is back where nothing
+	// installed within the time two presses are apart.
+	asked := state.Updates.InstallAsked
+	v.MayInstall = state.Updates.Ready() && (asked.IsZero() || !now.Before(asked.Add(domain.UpdatesApart)))
 	for _, on := range finding.Networks {
 		network := networkView{Network: on.Network, Announced: on.Announced, Why: on.Why}
 		for _, address := range on.Addresses {
@@ -86,7 +108,10 @@ func (s *Server) drawServer(w http.ResponseWriter, status int, c *call, typed, p
 	if err != nil {
 		status, problem = s.explain(w, err)
 	}
-	v := view{Title: "This server", Error: problem, Self: selfOf(state), Typed: typed}
+	// An install cuts what plays: the page says how many plays there are,
+	// and never what.
+	playing, _ := s.devices.Playing(c.token)
+	v := view{Title: "This server", Error: problem, Self: selfOf(state, s.clock.Now(), len(playing)), Typed: typed}
 	if v.Typed == "" {
 		v.Typed = state.Name
 	}
@@ -98,6 +123,10 @@ func (s *Server) drawServer(w http.ResponseWriter, status int, c *call, typed, p
 	// gave.
 	if state.Updates.Asks() && state.Updates.Asking && v.Refresh == 0 {
 		v.Refresh = findingRefreshSeconds
+	}
+	// A file is on its way: the page says when it is kept.
+	if !state.Updates.Fetching.IsNone() && v.Refresh == 0 {
+		v.Refresh = fetchingRefreshSeconds
 	}
 	s.draw(w, c, status, "server", v)
 }
@@ -111,7 +140,7 @@ func (s *Server) updatesForm(w http.ResponseWriter, r *http.Request, c *call) {
 	if !s.form(w, r) {
 		return
 	}
-	if err := s.self.ChooseUpdates(c.token, r.PostForm.Get("check"), r.PostForm.Get("channel")); err != nil {
+	if err := s.self.ChooseUpdates(c.token, r.PostForm.Get("check"), r.PostForm.Get("channel"), r.PostForm.Get("fetch")); err != nil {
 		status, text := s.explain(w, err)
 		s.drawServer(w, status, c, "", text)
 		return
@@ -125,6 +154,33 @@ func (s *Server) updatesAskForm(w http.ResponseWriter, r *http.Request, c *call)
 		return
 	}
 	if err := s.self.AskForUpdates(c.token); err != nil {
+		status, text := s.explain(w, err)
+		s.drawServer(w, status, c, "", text)
+		return
+	}
+	http.Redirect(w, r, updatesPlace, http.StatusSeeOther)
+}
+
+// updatesFetchForm has the newer version's file fetched now.
+func (s *Server) updatesFetchForm(w http.ResponseWriter, r *http.Request, c *call) {
+	if !s.form(w, r) {
+		return
+	}
+	if err := s.self.FetchUpdate(c.token); err != nil {
+		status, text := s.explain(w, err)
+		s.drawServer(w, status, c, "", text)
+		return
+	}
+	http.Redirect(w, r, updatesPlace, http.StatusSeeOther)
+}
+
+// updatesInstallForm passes the owner's word on, that the newer version
+// that was fetched be installed now.
+func (s *Server) updatesInstallForm(w http.ResponseWriter, r *http.Request, c *call) {
+	if !s.form(w, r) {
+		return
+	}
+	if err := s.self.InstallUpdate(c.token); err != nil {
 		status, text := s.explain(w, err)
 		s.drawServer(w, status, c, "", text)
 		return

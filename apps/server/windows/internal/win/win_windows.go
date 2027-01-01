@@ -78,6 +78,9 @@ const (
 
 	CreateNoWindow        = 0x08000000
 	CreateNewProcessGroup = 0x00000200
+	// CreateBreakawayFromJob starts a program outside the job of the one
+	// that starts it, where that job lets its programs do so.
+	CreateBreakawayFromJob = 0x01000000
 
 	nimAdd    = 0
 	nimDelete = 2
@@ -163,12 +166,18 @@ type jobLimits struct {
 // DieTogether puts this program into a job that Windows ends whole when the
 // program is over: whatever it started ends with it, however it ends. So no
 // server is left behind by an app that was ended by force.
+//
+// A program that is started with CreateBreakawayFromJob is outside the job,
+// and outlives it: the setup of a newer version, which ends the app that
+// started it and has to go on after.
 func DieTogether() error {
 	job, _, err := createJobObject.Call(0, 0)
 	if job == 0 {
 		return fmt.Errorf("the job: %w", err)
 	}
-	limits := jobLimits{limitFlags: 0x2000} // ended when the job's last handle closes
+	// Ended when the job's last handle closes (0x2000); and a program may
+	// be started outside it by whoever says so as it starts one (0x800).
+	limits := jobLimits{limitFlags: 0x2000 | 0x0800}
 	if r, _, err := setInformationJob.Call(job, 9, uintptr(unsafe.Pointer(&limits)), unsafe.Sizeof(limits)); r == 0 {
 		return fmt.Errorf("the job's limit: %w", err)
 	}

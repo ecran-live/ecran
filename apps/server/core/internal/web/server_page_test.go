@@ -2,12 +2,14 @@ package web_test
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"net/netip"
 	"net/url"
 	"runtime"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 
 	"ecran.live/server/internal/acts"
@@ -423,5 +425,130 @@ func TestTheOwnerChoosesTheUpdatesAtThePage(t *testing.T) {
 	b.self.ToldBy(acts.NewUpdates(false, "0.2.0", signer.Keys(), &doubles.Records{}, internet, b.clock, nil))
 	if got := b.postAs("/server/updates", url.Values{"check": {"all"}, "channel": {"beta"}}, cookie); got.Code != http.StatusConflict || !strings.Contains(got.Body.String(), "ECRAN_UPDATES") {
 		t.Errorf("chosen where the variable rules: %d %s", got.Code, got.Body)
+	}
+}
+
+// Where something installs a newer version on the server's machine, the
+// card "Updates" has the newer version's file: that it is fetched, a button
+// that passes the owner's word to install on, and the box for fetching by
+// itself. Where nothing does, the page has none of it.
+func TestTheNewerVersionIsFetchedAndInstalledAtThePage(t *testing.T) {
+	b, cookie := unnamed(t)
+	signer, internet, kept, files := doubles.NewSigner(), &doubles.Internet{}, &doubles.Records{}, &doubles.UpdateFiles{}
+	internet.Answer = func(_ []string, address string) (domain.Fetched, error) {
+		if address != "https://updates.ecran.live/stable.txt" {
+			return domain.Fetched{Status: 404}, nil
+		}
+		return domain.Fetched{Status: 200, Body: signer.NewestWithSetups(domain.ReleaseNamespace, "0.2.0", "0.0.1")}, nil
+	}
+	var mu sync.Mutex
+	var logged []string
+	logf := func(format string, args ...any) {
+		mu.Lock()
+		defer mu.Unlock()
+		logged = append(logged, fmt.Sprintf(format, args...))
+	}
+	said := func() string {
+		mu.Lock()
+		defer mu.Unlock()
+		return strings.Join(logged, "\n")
+	}
+	page := func() string {
+		t.Helper()
+		got := b.get("/server", cookie)
+		if got.Code != http.StatusOK {
+			t.Fatalf("%d", got.Code)
+		}
+		return got.Body.String()
+	}
+	has := func(name, text string, says, not []string) {
+		t.Helper()
+		for _, want := range says {
+			if !strings.Contains(text, want) {
+				t.Errorf("%s: the page lacks %q:\n%s", name, want, text)
+			}
+		}
+		for _, no := range not {
+			if strings.Contains(text, no) {
+				t.Errorf("%s: the page says %q", name, no)
+			}
+		}
+	}
+	const box, install, fetch = `name="fetch" type="checkbox" value="itself"`, `action="/server/updates/install"`, `action="/server/updates/fetch"`
+
+	// Nothing installs here: told, and nothing of a file.
+	bare := acts.NewUpdates(true, "0.1.0", signer.Keys(), &doubles.Records{}, internet, b.clock, logf)
+	b.self.ToldBy(bare)
+	b.clock.Advance(domain.UpdatesFirst)
+	bare.Tick(context.Background())
+	has("nothing installs", page(), []string{"Version <strong>0.2.0</strong> is out", "installs nothing by itself"}, []string{box, install, fetch, "is fetched", "which file is asked for"})
+	for _, form := range []string{"/server/updates/fetch", "/server/updates/install"} {
+		if got := b.postAs(form, url.Values{}, cookie); got.Code != http.StatusConflict || !strings.Contains(got.Body.String(), "othing installs a newer version where this server runs") {
+			t.Errorf("%s where nothing installs: %d", form, got.Code)
+		}
+	}
+
+	// A setup installs: the file is not there yet, and the page says why
+	// and offers to fetch it now.
+	by, _ := domain.ReadInstalledBy("setup", "windows", "amd64")
+	updates := acts.NewUpdates(true, "0.1.0", signer.Keys(), kept, internet, b.clock, logf)
+	updates.Installs(by, internet, files)
+	b.self.ToldBy(updates)
+	has("before it asked", page(), []string{box + " checked>", "Fetch a newer version by itself", "which file is asked for"}, []string{install, fetch, "is fetched"})
+	b.clock.Advance(domain.UpdatesFirst)
+	updates.Tick(context.Background())
+	has("the feed has no such file", page(), []string{"Version <strong>0.2.0</strong> is out", "It could not fetch version <strong>0.2.0</strong>: the update feed does not have the file of that version", "tries again within the hour", fetch, "Fetch version 0.2.0"},
+		[]string{install, "is fetched", "installs nothing by itself"})
+
+	// Neither form without a sign-in.
+	for _, form := range []string{"/server/updates/fetch", "/server/updates/install"} {
+		if got := b.postAs(form, url.Values{}, nil); got.Code == http.StatusSeeOther && strings.HasPrefix(got.Header().Get("Location"), "/server") {
+			t.Errorf("%s without a sign-in: %d to %s", form, got.Code, got.Header().Get("Location"))
+		}
+	}
+	// An install of nothing is refused.
+	if got := b.postAs("/server/updates/install", url.Values{}, cookie); got.Code != http.StatusConflict || !strings.Contains(got.Body.String(), "o newer version is fetched, to install") {
+		t.Errorf("an install of nothing: %d", got.Code)
+	}
+
+	// The press fetches it, once the feed has it.
+	setup := doubles.ASetup("0.2.0", "amd64")
+	internet.File = func(string, int64) (int, []byte, error) { return 200, setup, nil }
+	b.clock.Advance(domain.UpdatesApart)
+	if got := b.postAs("/server/updates/fetch", url.Values{}, cookie); got.Code != http.StatusSeeOther || got.Header().Get("Location") != "/server#updates" {
+		t.Fatalf("%d to %q: %s", got.Code, got.Header().Get("Location"), got.Body)
+	}
+	updates.Tick(context.Background())
+	has("fetched", page(), []string{"Version <strong>0.2.0</strong> is fetched, and is the file that the project's signed list names", "cuts whatever plays from it then", install, "Install version 0.2.0 and restart"},
+		[]string{fetch, "could not fetch", "You asked for"})
+	if strings.Contains(said(), "to be installed") {
+		t.Fatal("an install was passed on before anybody pressed")
+	}
+
+	// The press to install is passed on, on the sign-in alone; the page
+	// then says so, and has no second button for a moment.
+	if got := b.postAs("/server/updates/install", url.Values{}, cookie); got.Code != http.StatusSeeOther || got.Header().Get("Location") != "/server#updates" {
+		t.Fatalf("%d to %q: %s", got.Code, got.Header().Get("Location"), got.Body)
+	}
+	if !strings.Contains(said(), "version 0.2.0 of the server is to be installed now; this one is 0.1.0") {
+		t.Fatalf("the log has %q", said())
+	}
+	has("asked to install", page(), []string{"You asked for version <strong>0.2.0</strong> to be installed. The server stops for a moment"}, []string{install, fetch})
+	// Nothing installed it: a while on the page says so, and the button is
+	// there again.
+	b.clock.Advance(domain.UpdatesApart)
+	has("still running", page(), []string{"and the server still runs", install}, nil)
+
+	// The box not ticked: nothing is fetched by itself, and the file that
+	// was goes.
+	if got := b.postAs("/server/updates", url.Values{"check": {"all"}, "channel": {"stable"}}, cookie); got.Code != http.StatusSeeOther {
+		t.Fatalf("%d: %s", got.Code, got.Body)
+	}
+	if choice, _ := kept.UpdateChoice(); choice.Fetch != domain.FetchPress || len(files.Names()) != 0 {
+		t.Fatalf("kept %+v, and the files %v", choice, files.Names())
+	}
+	has("not by itself", page(), []string{box + ">", fetch, "Fetch version 0.2.0"}, []string{box + " checked", install, "is fetched", "by itself.</p>"})
+	if got := b.postAs("/server/updates", url.Values{"check": {"all"}, "channel": {"stable"}, "fetch": {"always"}}, cookie); got.Code != http.StatusBadRequest {
+		t.Errorf("a word the box does not say: %d", got.Code)
 	}
 }

@@ -52,7 +52,7 @@ type overviewView struct {
 // in, or the page would not be drawn: an act that refuses leaves its part
 // empty.
 func (s *Server) overviewOf(c *call, state acts.ServerState) overviewView {
-	v := overviewView{Self: selfOf(state), FilesOn: s.files.On()}
+	v := overviewView{Self: selfOf(state, s.clock.Now(), 0), FilesOn: s.files.On()}
 	v.Playing, _ = s.devices.Playing(c.token)
 
 	devices, _ := s.devices.All(c.token)

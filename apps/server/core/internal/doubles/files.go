@@ -2,6 +2,7 @@ package doubles
 
 import (
 	"context"
+	"io"
 	"slices"
 	"sync"
 	"time"
@@ -84,7 +85,10 @@ func (b *Box) Asked() []string {
 type Internet struct {
 	mu sync.Mutex
 	// Answer is called for each fetch. Where it is nil the fetch is refused.
-	Answer  func(approved []string, address string) (domain.Fetched, error)
+	Answer func(approved []string, address string) (domain.Fetched, error)
+	// File is called for each fetch of a release's file, with the size
+	// that was asked for: it answers a status and the bytes the host gives.
+	File    func(address string, size int64) (int, []byte, error)
 	fetched []Fetch
 }
 
@@ -111,6 +115,26 @@ func (i *Internet) FetchWithKey(_ context.Context, approved []string, address, k
 		return domain.Fetched{}, domain.ErrFetchSilent
 	}
 	return answer(approved, address)
+}
+
+// FetchInto answers a file as the test said with File, and notes the fetch.
+// Where File is nil, no host has the file.
+func (i *Internet) FetchInto(_ context.Context, approved []string, address string, size int64, into io.Writer) (int, error) {
+	i.mu.Lock()
+	i.fetched = append(i.fetched, Fetch{slices.Clone(approved), address, ""})
+	file := i.File
+	i.mu.Unlock()
+	if file == nil {
+		return 404, nil
+	}
+	status, body, err := file(address, size)
+	if err != nil || status != 200 {
+		return status, err
+	}
+	if _, err := into.Write(body); err != nil {
+		return 0, err
+	}
+	return 200, nil
 }
 
 // Fetched are the fetches the internet was asked for, in order.

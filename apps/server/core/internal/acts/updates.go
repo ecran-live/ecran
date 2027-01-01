@@ -2,6 +2,7 @@ package acts
 
 import (
 	"context"
+	"io"
 	"slices"
 	"sync"
 	"time"
@@ -11,8 +12,10 @@ import (
 )
 
 // Updates asks the update feed whether a newer version of the server is
-// out, and holds what it is told for the owner's page. It tells, and
-// installs nothing.
+// out, and holds what it is told for the owner's page. It tells; and where
+// what started the server can install a release's file, it fetches that
+// file, holds it to its line of the signed list, keeps it, and passes its
+// owner's word to install on. It installs nothing itself.
 //
 // It asks one host: the newest stable release's list, and the newest beta's
 // where the server follows betas or runs one. Each through the same port as
@@ -54,6 +57,26 @@ type Updates struct {
 	// logged is the last line written to the log, so that each is written
 	// once and not at every ask.
 	logged string
+
+	// by is what installs a newer version here, fileNet how its file is
+	// fetched and files where it is kept: each nothing where nothing
+	// installs.
+	by      domain.InstalledBy
+	fileNet domain.FileInternet
+	files   domain.UpdateFiles
+	// chose is when a file is fetched as the records have it, which says
+	// nothing where the owner never said.
+	chose domain.UpdateFetch
+	// pressed is the version whose file the owner asked for with a press;
+	// fetchNext is when a file is next fetched by itself, fetchBegan when
+	// the last fetch began, and fetchFlying while one is on its way.
+	pressed               domain.ReleaseVersion
+	fetchNext, fetchBegan time.Time
+	fetchFlying           bool
+	// empty: the folder of the file is known to hold nothing.
+	empty bool
+	// fetchLogged is the last line written of a file, each written once.
+	fetchLogged string
 }
 
 // NewUpdates puts the asking together. on is whether whoever started the
@@ -68,11 +91,13 @@ func NewUpdates(on bool, version string, keys []signed.Key, records domain.Updat
 		// Until its owner chooses, a server hears of every release of the
 		// kind it is itself: one that began as a beta follows the betas.
 		state: domain.Updates{Own: own, Off: !on, NoRelease: !ok || own.IsNone() || len(keys) == 0,
-			Check: domain.CheckAll, Channel: own.Kind()},
+			Check: domain.CheckAll, Channel: own.Kind(), Fetch: domain.FetchItself},
 		next: clock.Now().Add(domain.UpdatesFirst),
 	}
 	if choice, chosen := records.UpdateChoice(); chosen {
 		u.state.Check, u.state.Channel, u.state.Chosen = choice.Check, choice.Channel, true
+		u.chose = choice.Fetch
+		u.state.Fetch, _ = domain.ReadUpdateFetch(string(choice.Fetch))
 	}
 	u.stable, u.beta = records.UpdatesHeld()
 	u.state = u.state.Hearing(u.stable, u.beta)
@@ -98,29 +123,49 @@ func (u *Updates) CouldAsk() bool { return u.State().CouldAsk() }
 // Wake is told when an ask became due before the clock's next look.
 func (u *Updates) Wake() <-chan struct{} { return u.wake }
 
-// Choose keeps what the owner chose: what to be told of, and which releases
-// to follow. A channel that changed, or an asking that was off, has the
-// feed asked by itself, as soon as two asks may be.
-func (u *Updates) Choose(check, channel string) error {
+// Choose keeps what the owner chose: what to be told of, which releases to
+// follow, and, where something installs a newer version here, whether its
+// file is fetched by itself. A channel that changed, or an asking that was
+// off, has the feed asked by itself, as soon as two asks may be.
+//
+// A file that is kept goes where it is no longer the one to be had: its
+// owner chose to hear nothing, the version told of is another, or the
+// fetching by itself was switched off.
+func (u *Updates) Choose(check, channel, fetch string) error {
 	chosenCheck, isCheck := domain.ReadUpdateCheck(check)
 	chosenChannel, isChannel := domain.ReadUpdateChannel(channel)
 	u.mu.Lock()
 	defer u.mu.Unlock()
+	// Where nothing installs, the page has no box for the fetching, and
+	// what the records say of it stays as it is.
+	chosenFetch, isFetch := u.chose, true
+	if u.by.Any() {
+		chosenFetch, isFetch = domain.FormUpdateFetch(fetch)
+	}
 	switch {
 	case u.state.Off:
 		return domain.ErrUpdatesRuled
 	case u.state.NoRelease:
 		return domain.ErrUpdatesNoRelease
-	case !isCheck || !isChannel:
+	case !isCheck || !isChannel || !isFetch:
 		return domain.ErrNotAnUpdateChoice
 	}
 	now := u.clock.Now()
-	if err := u.records.KeepUpdateChoice(domain.UpdateChoice{Check: chosenCheck, Channel: chosenChannel}, now); err != nil {
+	if err := u.records.KeepUpdateChoice(domain.UpdateChoice{Check: chosenCheck, Channel: chosenChannel, Fetch: chosenFetch}, now); err != nil {
 		return err
 	}
 	asked := u.state.Asks() && u.state.Channel == chosenChannel
-	u.state.Check, u.state.Channel, u.state.Chosen = chosenCheck, chosenChannel, true
+	switchedOff := u.state.Fetch == domain.FetchItself && chosenFetch == domain.FetchPress
+	u.state.Check, u.state.Channel, u.state.Chosen, u.chose = chosenCheck, chosenChannel, true, chosenFetch
+	u.state.Fetch, _ = domain.ReadUpdateFetch(string(chosenFetch))
 	u.state = u.state.Hearing(u.stable, u.beta)
+	if u.by.Any() {
+		if switchedOff || (!u.state.Fetched.IsNone() && !u.state.Ready()) {
+			u.clear()
+		}
+		u.pressed, u.fetchNext = domain.ReleaseVersion{}, now
+		u.woken()
+	}
 	if u.state.Asks() && !asked {
 		u.soon(now)
 	}
@@ -144,6 +189,11 @@ func (u *Updates) soon(now time.Time) {
 	if least := u.began.Add(domain.UpdatesApart); !u.began.IsZero() && least.After(now) {
 		u.next = least
 	}
+	u.woken()
+}
+
+// woken has the server's clock look now.
+func (u *Updates) woken() {
 	select {
 	case u.wake <- struct{}{}:
 	default:
@@ -152,9 +202,17 @@ func (u *Updates) soon(now time.Time) {
 
 // Tick asks the update feed where the time for it has come: a little after
 // the start, a day after an ask that learnt what there is, an hour after
-// one that did not, and when the owner asked for it. It is called by the
-// server's own clock.
+// one that did not, and when the owner asked for it. And it fetches the
+// file of the version its owner is told of, where something installs it
+// here and the file is not kept yet. It is called by the server's own
+// clock.
 func (u *Updates) Tick(ctx context.Context) {
+	u.hear(ctx)
+	u.fetch(ctx)
+}
+
+// hear is the ask of the feed's lists.
+func (u *Updates) hear(ctx context.Context) {
 	now := u.clock.Now()
 	u.mu.Lock()
 	if u.flying || !u.state.Asks() || now.Before(u.next) {
@@ -166,7 +224,7 @@ func (u *Updates) Tick(ctx context.Context) {
 	if u.state.AsksBeta() {
 		kinds = append(kinds, domain.ChannelBeta)
 	}
-	stable, beta := u.stable, u.beta
+	stable, beta, by := u.stable, u.beta, u.by
 	u.mu.Unlock()
 
 	var given []domain.ReleaseVersion
@@ -191,7 +249,9 @@ func (u *Updates) Tick(ctx context.Context) {
 			err = domain.ErrUpdatesOlder
 		default:
 			given = append(given, release.Version)
-			*held = release.Held()
+			// Of the list's files the server keeps the one line of the
+			// file that is installed here, by the name it writes itself.
+			*held = release.Held(by.File(release.Version))
 		}
 		if why == nil {
 			why = err
@@ -215,6 +275,11 @@ func (u *Updates) Tick(ctx context.Context) {
 	}
 	u.state.Asked, u.state.Why, u.state.Given = now, why, given
 	u.state = u.state.Hearing(u.stable, u.beta)
+	// A file that is kept and is no longer the one to be had goes: a newer
+	// release took its place.
+	if u.by.Any() && !u.state.Fetched.IsNone() && !u.state.Ready() {
+		u.clear()
+	}
 	u.next = now.Add(domain.UpdatesEvery)
 	if why != nil {
 		u.next = now.Add(domain.UpdatesAgain)
@@ -230,7 +295,7 @@ func (u *Updates) Tick(ctx context.Context) {
 }
 
 func sameHeld(a, b domain.HeldRelease) bool {
-	return a.Version == b.Version && a.Safe == b.Safe && a.Day.Equal(b.Day)
+	return a.Version == b.Version && a.Safe == b.Safe && a.Day.Equal(b.Day) && a.File == b.File
 }
 
 // line is what the log says of where the server stands: that a version is
@@ -255,6 +320,221 @@ func (u *Updates) log(line string) {
 		u.logf("%s", line)
 	}
 	u.logged = line
+}
+
+// Installs tells the asking that something installs a newer version where
+// the server runs: what, how a release's file is fetched, and where it is
+// kept. The server then fetches the file of the version its owner is told
+// of. It is said once, before the server's clock first looks.
+//
+// What is kept from before is looked at: a file that is the one to be had,
+// by its size and its hash read anew, is said to be fetched; anything else
+// in the folder goes, which is the file of a version this server now is.
+func (u *Updates) Installs(by domain.InstalledBy, internet domain.FileInternet, files domain.UpdateFiles) {
+	if !by.Any() {
+		return
+	}
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	u.by, u.fileNet, u.files = by, internet, files
+	u.state.Installs = true
+	// A file's line that was kept is the one of the file installed here,
+	// by the name the server writes itself, or it is none.
+	for _, held := range []*domain.HeldRelease{&u.stable, &u.beta} {
+		if held.File.Name != by.File(held.Version) {
+			held.File = domain.ReleaseFile{}
+		}
+	}
+	u.state = u.state.Hearing(u.stable, u.beta)
+	if version, wanted := u.state.ToFetch(); wanted {
+		if size, sum, there := files.Kept(u.state.File.Name); there && u.state.File.Holds(size, sum) {
+			u.state.Fetched = version
+			u.logFile(u.fetchedLine())
+			return
+		}
+	}
+	u.clear()
+}
+
+// clear takes the kept file away, and whatever else is in its folder.
+func (u *Updates) clear() {
+	u.state.Fetched, u.state.Installing, u.state.InstallAsked = domain.ReleaseVersion{}, domain.ReleaseVersion{}, time.Time{}
+	u.empty = u.files.Empty() == nil
+}
+
+// FetchNow has the file of the version the owner is told of fetched now:
+// the owner's press, where the file is not fetched by itself, or a fetch
+// kept nothing. Two fetches begin UpdatesApart apart at the least.
+func (u *Updates) FetchNow() error {
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	if !u.by.Any() {
+		return domain.ErrNoInstaller
+	}
+	version, wanted := u.state.ToFetch()
+	if !wanted {
+		return domain.ErrNothingToFetch
+	}
+	if u.fetchFlying || u.clock.Now().Before(u.fetchBegan.Add(domain.UpdatesApart)) {
+		return nil
+	}
+	u.pressed = version
+	u.woken()
+	return nil
+}
+
+// Install passes the owner's word on, that the fetched version be installed
+// now: one line of the log, which what started the server reads. The file
+// is held to its line once more, by its bytes as they stand now; one that
+// is no longer the list's is thrown away and nothing is said.
+func (u *Updates) Install() error {
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	if !u.by.Any() {
+		return domain.ErrNoInstaller
+	}
+	if !u.state.Ready() {
+		return domain.ErrNothingFetched
+	}
+	now := u.clock.Now()
+	if asked := u.state.InstallAsked; !asked.IsZero() && now.Before(asked.Add(domain.UpdatesApart)) {
+		return nil
+	}
+	file := u.state.File
+	if size, sum, there := u.files.Kept(file.Name); !there || !file.Holds(size, sum) {
+		u.clear()
+		u.state.FetchWhy = domain.ErrUpdateFileOther
+		return domain.ErrUpdateFileOther
+	}
+	u.state.Installing, u.state.InstallAsked = u.state.Fetched, now
+	if u.logf != nil {
+		u.logf("%s", "version "+u.state.Fetched.String()+" of the server is to be installed now; this one is "+u.state.Own.String())
+	}
+	return nil
+}
+
+// fetch fetches the file of the version the owner is told of, where the
+// time for it has come: by itself once the owner is told, again
+// UpdateFileAgain after a fetch that kept nothing, and at the owner's press.
+func (u *Updates) fetch(ctx context.Context) {
+	now := u.clock.Now()
+	u.mu.Lock()
+	if !u.by.Any() || u.fetchFlying {
+		u.mu.Unlock()
+		return
+	}
+	version, wanted := u.state.ToFetch()
+	byItself := u.state.Fetch == domain.FetchItself && !now.Before(u.fetchNext)
+	if !wanted || !(byItself || u.pressed == version) {
+		// A folder that could not be emptied is emptied when it can be: the
+		// setup that just installed this server was still running from it.
+		if !u.empty && u.state.Fetched.IsNone() {
+			u.clear()
+		}
+		u.mu.Unlock()
+		return
+	}
+	file := u.state.File
+	u.fetchFlying, u.fetchBegan, u.pressed = true, now, domain.ReleaseVersion{}
+	u.state.Fetching, u.state.FetchWhy = version, nil
+	u.mu.Unlock()
+
+	why := u.have(ctx, version, file)
+
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	u.fetchFlying, u.state.Fetching = false, domain.ReleaseVersion{}
+	u.empty = false
+	if ctx.Err() != nil {
+		// The server ends: what came has no name, and the next start takes
+		// it away.
+		return
+	}
+	still, _ := u.state.ToFetch()
+	switch {
+	case why != nil:
+		u.state.FetchWhy, u.fetchNext = why, u.clock.Now().Add(domain.UpdateFileAgain)
+		u.logFile("the server could not fetch version " + version.String() + " of itself: " + why.Error())
+	case still != version || u.state.File != file:
+		// What is to be had changed while this one came.
+		u.clear()
+	default:
+		u.state.Fetched = version
+		u.logFile(u.fetchedLine())
+	}
+}
+
+// have fetches a file, holds it and keeps it: under its name only once its
+// size and its SHA-256 are those of its line of the signed list. Where it
+// came from proves nothing of it.
+func (u *Updates) have(ctx context.Context, version domain.ReleaseVersion, file domain.ReleaseFile) error {
+	if file.Size > domain.UpdateFileMost {
+		return domain.ErrUpdateFileTooLarge
+	}
+	var hosts error
+	size, sum, err := u.files.Write(func(into io.Writer) error {
+		to := &written{into: into}
+		status, err := u.fileNet.FetchInto(ctx, []string{domain.UpdatesHost}, domain.UpdateFileAddress(version, file.Name), file.Size, to)
+		if to.failed != nil {
+			return to.failed
+		}
+		if err == nil && status != 200 {
+			err = domain.ErrUpdateFileNotThere
+		}
+		hosts = err
+		return err
+	})
+	switch {
+	case hosts != nil:
+		return hosts
+	case err != nil:
+		return u.notKept(version, err)
+	case !file.Holds(size, sum):
+		u.files.Empty()
+		return domain.ErrUpdateFileOther
+	}
+	if err := u.files.Keep(file.Name); err != nil {
+		return u.notKept(version, err)
+	}
+	return nil
+}
+
+// notKept says in the log why a file could not be kept, which names a
+// folder of the machine's, and on the page that it could not.
+func (u *Updates) notKept(version domain.ReleaseVersion, err error) error {
+	if u.logf != nil {
+		u.logf("%s", "the file of version "+version.String()+" could not be kept: "+err.Error())
+	}
+	return domain.ErrUpdateFileNotKept
+}
+
+// written writes on, and remembers a failure of where it writes to apart
+// from a failure of the host's.
+type written struct {
+	into   io.Writer
+	failed error
+}
+
+func (w *written) Write(p []byte) (int, error) {
+	n, err := w.into.Write(p)
+	if err != nil {
+		w.failed = err
+	}
+	return n, err
+}
+
+// fetchedLine is the sentence what started the server reads: that the file
+// of a version is kept, and can be installed.
+func (u *Updates) fetchedLine() string {
+	return "version " + u.state.Fetched.String() + " of the server is fetched, and can be installed; this one is " + u.state.Own.String()
+}
+
+// logFile writes a line of a file once, as log does of a list.
+func (u *Updates) logFile(line string) {
+	if line != u.fetchLogged && u.logf != nil {
+		u.logf("%s", line)
+	}
+	u.fetchLogged = line
 }
 
 // ask is one ask of the update feed: the newest list of a kind, where what

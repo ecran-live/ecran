@@ -111,9 +111,10 @@ func (s *Server) State(token string) (ServerState, error) {
 }
 
 // ChooseUpdates keeps what the owner chose of the updates: what to be told
-// of, and which releases the server follows. It changes what the server
-// tells and whom it asks for it, and takes the sign-in.
-func (s *Server) ChooseUpdates(token, check, channel string) error {
+// of, which releases the server follows, and whether a newer version's file
+// is fetched by itself. It changes what the server tells and what it asks
+// the update feed for, and takes the sign-in.
+func (s *Server) ChooseUpdates(token, check, channel, fetch string) error {
 	if err := s.owner.SignedIn(token); err != nil {
 		return err
 	}
@@ -121,7 +122,7 @@ func (s *Server) ChooseUpdates(token, check, channel string) error {
 	if updates == nil {
 		return domain.ErrUpdatesNoRelease
 	}
-	return updates.Choose(check, channel)
+	return updates.Choose(check, channel, fetch)
 }
 
 // AskForUpdates has the update feed asked now, for the owner: where the
@@ -134,6 +135,34 @@ func (s *Server) AskForUpdates(token string) error {
 		updates.AskNow()
 	}
 	return nil
+}
+
+// FetchUpdate has the file of the newer version fetched now, for the owner:
+// where something installs it here.
+func (s *Server) FetchUpdate(token string) error {
+	if err := s.owner.SignedIn(token); err != nil {
+		return err
+	}
+	updates := s.told()
+	if updates == nil {
+		return domain.ErrNoInstaller
+	}
+	return updates.FetchNow()
+}
+
+// InstallUpdate passes the owner's word on, that the newer version that was
+// fetched be installed now. It takes the sign-in and no password: what is
+// installed is a file the project signed for, of a newer version than runs,
+// and the act gives the server no reach it had not. It ends what plays.
+func (s *Server) InstallUpdate(token string) error {
+	if err := s.owner.SignedIn(token); err != nil {
+		return err
+	}
+	updates := s.told()
+	if updates == nil {
+		return domain.ErrNoInstaller
+	}
+	return updates.Install()
 }
 
 // Rename gives the server another name, on the password given with it: it

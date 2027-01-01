@@ -22,6 +22,7 @@ its owner whether it is found, the file plugins its owner pastes and approves, e
 fetched for by the server, the text an assistant is given to write one
 from, asking the project's update feed whether a newer version of it is out,
 by the channel its owner chose, and saying loudly when the one it runs has a fault of security,
+having that newer version's setup ready where the app on Windows started it, fetched and held to the signed list,
 the catalogue (what an app shows of a title, asked of TMDB with a key
 its owner gives at the page, and kept), what a press does (what a
 profile has to go on with, what plays next, what it has finished, said
@@ -68,6 +69,7 @@ tools/release.sh sign <a list> <a key>    # a list signed by OpenSSH's own tool;
 tools/release.sh held <a list> <its .sig> # a release's list held to the project's keys, by OpenSSH's own tool
 tools/release.sh feed <a list> <its .sig> # what the update feed gives of a release, written out: the list, and its signature's lines after it
 tools/release.sh over <what stands | none> <a feed's file>   # whether a feed's file is put where another stands: `put`, `same`, or refused over a newer one
+tools/release.sh fetched <a list>         # the files of a list that a server fetches from the update feed, a name a line
 tools/release.sh together 0.1.0 <a folder> <a file>   # the two images for Linux in the folder as the one a registry is handed, and its digest
 tools/release.sh page 0.1.0 <a list>      # what a release's page says, with the release's own words under it
 tools/release.sh mac 0.1.0 <a folder> <a Developer ID> <a profile>   # on a Mac: the app and its image, from a release built into the folder; `none` for the profile sends nothing to Apple; a keychain other than the login's is named last
@@ -151,6 +153,7 @@ ecran/
 │     └─ windows/   @ecran/server-windows  the server on Windows: the app in the tray that starts it and installs itself, a Go module, `ecran.live/server-windows`
 │        ├─ cmd/ecran-server-windows/  the wiring, and the picture and words the linker takes in
 │        ├─ cmd/make-resource/       what writes those
+│        ├─ cmd/server-standin/      a stand-in for the server, which the CI's script puts in its place
 │        └─ internal/                piece, everything that is not a call of Windows'; child, the server as the app's child; win, Windows' own calls; inside, the server a setup carries; resource
 ├─ packages/
 │  ├─ apple-kit/   @ecran/apple-kit EcranKit, the Swift package under the apps for Apple's devices: everything that is not a view
@@ -484,8 +487,9 @@ README (`apps/server/core/README.md`) has the layers and their rules;
   A stand-in for a child that does what a child must not is a word of
   the tests' own program (`standins_test.go`).
 - **The internet is asked by `adapters/fetch` alone**, for what a file
-  plugin wants fetched and for the two things the server asks by itself,
-  whether a newer version is out and what a title is
+  plugin wants fetched and for what the server asks by itself:
+  whether a newer version is out, that version's file where something
+  installs it, and what a title is
   (`docs/spec/file-plugins.md`, "The fetch"). The address is held as it is written (`https://`, a host
   the file was approved for by its exact name, no user, port 443) by
   `domain.ReadFetchAddress`, and **every address a connection is about
@@ -602,16 +606,36 @@ README (`apps/server/core/README.md`) has the layers and their rules;
   signed program for Windows is held to the one that was built by
   `apps/server/windows/internal/signature` alone**: the three things a
   signature writes, and no fourth.
-- **The server asks the internet two things by itself, and the first
-  is whether a newer version is out** (`acts.Updates`;
-  `docs/spec/releases.md`, "A newer version"): the update feed, one
+- **The server asks two hosts of the internet by itself, and the first
+  is the update feed, whether a newer version is out** (`acts.Updates`;
+  `docs/spec/releases.md`, "A newer version"): one
   host, through `adapters/fetch` and all it holds, saying nothing of
   the server, its version least of all. The signature is held first,
   and nothing of an answer that is not signed is read as a list. **It
-  tells, and installs nothing**: nothing a list names is fetched. A
+  tells, and installs nothing itself.** A
   server that is no release (`0.0.0`), or was built with no key, does
   not ask it, so no test's server does; `ECRAN_UPDATES=off` does not
   either, and then rules: the page chooses nothing.
+- **Where what started the server can install a release's file, the
+  server has that file ready, and installs nothing itself**
+  (`docs/spec/releases.md`, "A newer version, fetched";
+  `domain/install.go`, `acts.Updates.Installs`). What installs is said
+  by the starter in one variable (`ECRAN_INSTALLED_BY`), which
+  `config.go` reads and nobody sets at a terminal. **The file is the
+  project's by its line of the signed list alone**: the server writes
+  the file's name itself (`domain.InstalledBy.File`), takes the list's
+  line of that very name, fetches it from the feed's one host
+  (`fetch.FetchInto`: never more bytes than the line says), and gives
+  it its name only once its size and SHA-256 are the line's
+  (`acts.Updates.have`); anything else is thrown away. It is kept by
+  `adapters/records.Updates` alone, in the folder `updates` opened as a
+  root, one file at the most, and goes when it is no longer the file to
+  be had. **It fetches what its owner is told of, by itself unless the
+  owner switched that off.** The owner's press to install takes a
+  sign-in and no password, holds the file's bytes once more, and is
+  **one line of the log that the starter reads**
+  (`testdata/said/fetched.txt`, `install.txt`): the server starts no
+  program. The acts that widen the server stay four.
 - **A release is stable or a beta by the shape of its version, and
   said so nowhere else** (`domain.ReadReleaseVersion`: three numbers,
   and of a beta `-beta.` and a number from 1; no other word). The
@@ -781,6 +805,13 @@ README (`apps/server/core/README.md`) has the layers and their rules;
   own writes (`cmd/make-resource`) and a test holds equal.
   `tools/installed.ps1` installs a setup on the CI's machines: **it
   changes the machine it runs on, and is run nowhere a server is kept.**
+  **The app installs a newer version that the server fetched, and the
+  server's part is not the app's**: of what the server says the app
+  takes a version alone, newer than its own (`piece.Setup`), runs the
+  file it named itself with the word `install`, and starts it outside
+  the job that ends what the app started (`win.CreateBreakawayFromJob`),
+  since the setup ends the app. It reads no signature: the server held
+  the file to the list.
   **Nobody ran any of it by hand, and the docs say so**: a line that
   says a thing was seen names a job that saw it.
 - **Where a system has no certificate authorities, the server's own are
@@ -1270,7 +1301,7 @@ built yet"), and of its own:
 | Where that app keeps the server's records, and its lines | `~/Library/Application Support/Ecran Server/records`; `~/Library/Logs/Ecran Server/server.log` |
 | The app that starts the server on Windows | `Ecran Server` (`Ecran Server.exe`), to Windows' list of what is installed `live.ecran.server`, the server beside it `ecran-server.exe`; its folder and package `apps/server/windows`, `@ecran/server-windows`; the Go module `ecran.live/server-windows`, its program there `cmd/ecran-server-windows` |
 | Where that app is, and keeps the server's records and its lines | `%LOCALAPPDATA%\Programs\Ecran Server`; `%LOCALAPPDATA%\Ecran Server\records`; `%LOCALAPPDATA%\Ecran Server\server.log` |
-| That app's own words | `install`, `uninstall`, `rule`, `unrule`: the first word it is started with, each said by one caller alone (its README has who) |
+| That app's own words | `install`, `uninstall`, `rule`, `unrule`: the first word it is started with, each said by the callers its README names |
 | The firewall's rule on Windows | `Ecran Server`: the server's program, from the local subnet |
 | Android, later | `live.ecran.app` |
 | The desktop app, later | `live.ecran.desktop` |
@@ -1337,7 +1368,12 @@ built yet"), and of its own:
 | A channel | which releases a server follows: `stable`, or `beta`, which is the betas too. It is also the kind a release is, by its version's shape. On the page "Stable" and "Beta"; in Go `domain.UpdateChannel` |
 | What a server's owner is told of | `all` (every newer release), `security` (those alone that mend the version that runs), `off` (nothing, and nobody is asked). On the page "Check for updates": "All releases", "Security fixes only", "Off"; in Go `domain.UpdateCheck` |
 | The update feed | `updates.ecran.live`: the one host a server asks whether a newer version is out. `https://updates.ecran.live/stable.txt` is the newest stable release's list, `https://updates.ecran.live/beta.txt` the newest beta's, each with its signature's lines after it |
-| Where the update feed's files are kept | a bucket at Cloudflare's R2, `ecran-updates`, which the name `updates.ecran.live` is connected to: `stable.txt`, `beta.txt`, and a dry run's under `dry-run/`, where no server asks. Written by the release's run alone (its job `publish`) |
+| A release's file at the update feed | `https://updates.ecran.live/releases/<version>/<the file's name>`: a file that a server fetches, and no other file of a release. Today the two setups for Windows; in Go `domain.UpdateFileAddress`, and which they are `tools/release.sh fetched` |
+| Where the update feed's files are kept | a bucket at Cloudflare's R2, `ecran-updates`, which the name `updates.ecran.live` is connected to: `stable.txt`, `beta.txt`, a release's files that a server fetches under `releases/<version>/`, and a dry run's under `dry-run/`, where no server asks. Written by the release's run alone (its job `publish`) |
+| What installs a newer version where a server runs | what the server's starter says in `ECRAN_INSTALLED_BY`: `setup`, a release's setup for Windows, the one word so far. In Go `domain.Installer`, `domain.InstalledBy` (with the processor); a server told of none fetches no file |
+| When a newer version's file is fetched | `itself` (once its owner is told of the version) or `press` (on the page's button alone). On the page "Fetch a newer version by itself", a box; in Go `domain.UpdateFetch` |
+| Where a server keeps the newer version's file | the folder `updates` in the records' folder: one file at the most, under the release's own name for it; `coming.new-file` while one comes |
+| The stand-in for the server, on Windows | `server-standin` (`apps/server/windows/cmd/server-standin`): says the lines a file tells it to, as the server's log says a line, and waits; put in the server's place by `tools/installed.ps1` on the CI's machine, and no part of the app or of a release |
 | A release's own words | `docs/releases/<version>.md`: what is in the release, written by a person in a commit before the tag; the run puts it on the release's page under what it writes itself |
 | The container's image at the registry | `ghcr.io/ecran-live/ecran-server:<version>`, one name for both processors, handed there by the release's run. The names that move: `beta` (the newest beta, and a newer stable release in its place), `stable` (the newest stable release), `latest` (beside `stable`, and not there before a first stable release) |
 | The lowest safe version | `safe <version>`, the fourth line of a release's list: every version of the list's kind below it has a fault of security that a newer one mends. Written by a person into `tools/release-safe.txt`, two lines, `stable <version>` and `beta <version>` |

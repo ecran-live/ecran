@@ -1,6 +1,7 @@
 // Package fetch asks the internet: for what a file plugin wants fetched, and
-// for the one thing the server asks by itself, whether a newer version of it
-// is out. It is the one place of the server that asks the internet anything.
+// for what the server asks by itself: whether a newer version of it is out,
+// that version's file where something installs it, and what a title is. It
+// is the one place of the server that asks the internet anything.
 //
 // It asks on the word of a file somebody else wrote, so the word is held
 // twice. The address is held as it is written, before anything is looked up:
@@ -40,10 +41,14 @@ type Times struct {
 	// Connect, Handshake and Head are a connection made, encrypted, and
 	// answered with a head: each within the whole.
 	Connect, Handshake, Head time.Duration
+	// File is the fetch of a release's file, from its first step to the
+	// last byte written.
+	File time.Duration
 }
 
 // DefaultTimes are the times the server runs with.
-var DefaultTimes = Times{Whole: domain.FetchWait, Connect: 10 * time.Second, Handshake: 10 * time.Second, Head: domain.FetchWait}
+var DefaultTimes = Times{Whole: domain.FetchWait, Connect: 10 * time.Second, Handshake: 10 * time.Second, Head: domain.FetchWait,
+	File: domain.UpdateFileWait}
 
 // headMost is the most read of an answer's head.
 const headMost = 16 << 10
@@ -60,9 +65,12 @@ type Fetcher struct {
 	says string
 }
 
-// The fetcher is the domain's port for the internet, and for the internet
-// asked with a key.
-var _ domain.KeyedInternet = (*Fetcher)(nil)
+// The fetcher is the domain's port for the internet, for the internet asked
+// with a key, and for a release's file.
+var (
+	_ domain.KeyedInternet = (*Fetcher)(nil)
+	_ domain.FileInternet  = (*Fetcher)(nil)
+)
 
 // reach is where a fetch may lead and how it gets there. The server's own
 // is the internet's addresses, the one port, the system's resolver and the
@@ -176,34 +184,13 @@ func (f *Fetcher) FetchWithKey(ctx context.Context, approved []string, address, 
 }
 
 func (f *Fetcher) fetch(ctx context.Context, approved []string, address, key string) (domain.Fetched, error) {
-	address, err := domain.ReadFetchAddress(address, approved)
+	ctx, cancel := context.WithTimeout(ctx, f.times.Whole)
+	defer cancel()
+	response, err := f.asked(ctx, approved, address, key)
 	if err != nil {
 		return domain.Fetched{}, err
 	}
-	ctx, cancel := context.WithTimeout(ctx, f.times.Whole)
-	defer cancel()
-	request, err := http.NewRequestWithContext(ctx, http.MethodGet, address, nil)
-	if err != nil {
-		return domain.Fetched{}, domain.ErrNotAFetchAddress
-	}
-	// What a host is told beyond the address: what asks, and what it would
-	// like. Nothing of the file, the server's version, a device or the home.
-	request.Header.Set("User-Agent", f.says)
-	request.Header.Set("Accept", accept)
-	if key != "" {
-		request.Header.Set("Authorization", "Bearer "+key)
-	}
-
-	response, err := f.client.Do(request)
-	if err != nil {
-		return domain.Fetched{}, said(ctx, err)
-	}
 	defer response.Body.Close()
-	for _, packing := range response.Header.Values("Content-Encoding") {
-		if packing != "" && !strings.EqualFold(packing, "identity") {
-			return domain.Fetched{}, domain.ErrFetchPacked
-		}
-	}
 	if response.ContentLength > domain.FetchedMost {
 		return domain.Fetched{}, domain.ErrFetchTooLarge
 	}
@@ -220,6 +207,105 @@ func (f *Fetcher) fetch(ctx context.Context, approved []string, address, key str
 		return domain.Fetched{}, domain.ErrFetchTooLarge
 	}
 	return domain.Fetched{Status: response.StatusCode, Body: body}, nil
+}
+
+// asked is one GET, answered with a head: the address held to the approved
+// hosts before anything is sent, and an answer that is packed refused. The
+// answer's body is the caller's to read and to close.
+func (f *Fetcher) asked(ctx context.Context, approved []string, address, key string) (*http.Response, error) {
+	address, err := domain.ReadFetchAddress(address, approved)
+	if err != nil {
+		return nil, err
+	}
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, address, nil)
+	if err != nil {
+		return nil, domain.ErrNotAFetchAddress
+	}
+	// What a host is told beyond the address: what asks, and what it would
+	// like. Nothing of the file, the server's version, a device or the home.
+	request.Header.Set("User-Agent", f.says)
+	request.Header.Set("Accept", accept)
+	if key != "" {
+		request.Header.Set("Authorization", "Bearer "+key)
+	}
+	response, err := f.client.Do(request)
+	if err != nil {
+		return nil, said(ctx, err)
+	}
+	for _, packing := range response.Header.Values("Content-Encoding") {
+		if packing != "" && !strings.EqualFold(packing, "identity") {
+			response.Body.Close()
+			return nil, domain.ErrFetchPacked
+		}
+	}
+	return response, nil
+}
+
+// FetchInto is one GET as Fetch's, of a release's file: an answer of size
+// bytes, written into `into` as it comes and held nowhere else. A host that
+// says another length is refused before a byte of its answer is read, and
+// one that sends more than it said, or than was asked for, has the fetch
+// end at the byte after: never more than size is written. An answer of
+// another status than 200 is that status, and nothing of it is read.
+func (f *Fetcher) FetchInto(ctx context.Context, approved []string, address string, size int64, into io.Writer) (int, error) {
+	if size < 1 {
+		return 0, domain.ErrFetchOtherSize
+	}
+	ctx, cancel := context.WithTimeout(ctx, f.times.File)
+	defer cancel()
+	response, err := f.asked(ctx, approved, address, "")
+	if err != nil {
+		return 0, fileSaid(err)
+	}
+	defer response.Body.Close()
+	if response.StatusCode != http.StatusOK {
+		return response.StatusCode, nil
+	}
+	if response.ContentLength >= 0 && response.ContentLength != size {
+		return 0, domain.ErrFetchOtherSize
+	}
+	to := &kept{into: into}
+	written, err := io.Copy(to, io.LimitReader(response.Body, size))
+	switch {
+	case to.failed != nil:
+		// Where it was written to could not take it: that is no word of
+		// the host's, and it is the caller's to say.
+		return 0, to.failed
+	case ctx.Err() != nil:
+		return 0, domain.ErrUpdateFileSlow
+	case err != nil || written < size:
+		return 0, domain.ErrFetchCutShort
+	}
+	// One byte past the size is looked for and not written: a host that
+	// goes on has sent another file than was asked for.
+	if n, _ := response.Body.Read(make([]byte, 1)); n > 0 {
+		return 0, domain.ErrFetchOtherSize
+	}
+	return http.StatusOK, nil
+}
+
+// kept writes on, and remembers the failure of where it writes to apart from
+// a failure of the host's.
+type kept struct {
+	into   io.Writer
+	failed error
+}
+
+func (k *kept) Write(p []byte) (int, error) {
+	n, err := k.into.Write(p)
+	if err != nil {
+		k.failed = err
+	}
+	return n, err
+}
+
+// fileSaid is what a file's fetch that had no answer comes to: a fetch's own
+// sentence, but for the time, which is a file's.
+func fileSaid(err error) error {
+	if errors.Is(err, domain.ErrFetchSlow) {
+		return domain.ErrUpdateFileSlow
+	}
+	return err
 }
 
 // said is what a fetch that had no answer comes to: one sentence of the

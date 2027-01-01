@@ -37,6 +37,10 @@
 #                                               bytes stand already; refused over a newer version,
 #                                               and over the same one with other bytes
 #   tools/release.sh newest <version> <version> the newer of two versions
+#   tools/release.sh fetched <list>             the files of a list that a server fetches from the
+#                                               update feed, a name a line: those that something
+#                                               installs where a server runs, the two setups for
+#                                               Windows
 #   tools/release.sh together <version> <folder> <file>
 #                                               the two images for Linux that are in the folder as
 #                                               the one image a registry is handed, and its digest
@@ -60,8 +64,9 @@
 # Microsoft's on the programs for Windows, `setups` between the two it puts
 # there, and `mac` and `mac-app` on a Mac; then `list` over the files as
 # they are signed, and `sign`; then the release is made public, with what
-# `page` says, its image handed to the registry as `together` writes it, and
-# last what `feed` writes put at the update feed, where `over` lets it.
+# `page` says, its image handed to the registry as `together` writes it, the
+# files that `fetched` names put at the update feed where a server fetches
+# them, and last what `feed` writes put there, where `over` lets it.
 # Anybody may run `build` and `same` over what
 # they downloaded, and `held`: a list's line is the tagged source, built as
 # this script builds it. Two files are not held so, since each is made on
@@ -401,6 +406,21 @@ over() {
   echo put
 }
 
+# The files of a list that a server fetches from the update feed: those
+# that something installs where a server runs, which are the two setups for
+# Windows, each by the name a server writes for it. A list that lacks one is
+# no release's: a server there would be told of a version it cannot fetch.
+fetched() {
+  [ -f "$1" ] || die "$1 is no list"
+  version=$(feed_version "$1")
+  version_of "$version"
+  for arch in amd64 arm64; do
+    name=ecran-server-$version-windows-$arch-setup.exe
+    [ "$(awk -v name="$name" 'NR > 4 && NF == 3 && $3 == name' "$1" | wc -l | tr -d ' ')" = 1 ] || die "the list of $version does not name $name, which a server on Windows fetches"
+    echo "$name"
+  done
+}
+
 # The newer of two versions, as versions are ordered: a stable release
 # after every beta of its three numbers.
 newest() {
@@ -722,9 +742,10 @@ case ${1:-} in
   feed)  [ $# -eq 3 ] || die "feed <list> <signature>"; feed "$2" "$3" ;;
   over)  [ $# -eq 3 ] || die "over <what stands, or none> <a feed's file>"; over "$2" "$3" ;;
   newest) [ $# -eq 3 ] || die "newest <version> <version>"; newest "$2" "$3" ;;
+  fetched) [ $# -eq 2 ] || die "fetched <list>"; fetched "$2" ;;
   together) [ $# -eq 4 ] || die "together <version> <folder> <file>"; together "$2" "$3" "$4" ;;
   page)  [ $# -eq 3 ] || die "page <version> <list>"; page "$2" "$3" ;;
   mac)   [ $# -eq 5 ] || [ $# -eq 6 ] || die "mac <version> <folder> <identity> <profile> [<keychain>]"; mac "$2" "$3" "$4" "$5" "${6:-}" ;;
   mac-app) [ $# -eq 5 ] || [ $# -eq 6 ] || die "mac-app <version> <folder> <identity> <profile> [<keychain>]"; mac_app "$2" "$3" "$4" "$5" "${6:-}" ;;
-  *) die "build <version> <folder> | setups <version> <folder> | same <version> <list> [<folder>] | sign <list> <key> [dry-run] | held <list> <signature> [dry-run] | list <version> <day> <folder> [<floors>] | feed <list> <signature> | over <what stands, or none> <a feed's file> | newest <version> <version> | together <version> <folder> <file> | page <version> <list> | mac <version> <folder> <identity> <profile> [<keychain>] | mac-app <version> <folder> <identity> <profile> [<keychain>]" ;;
+  *) die "build <version> <folder> | setups <version> <folder> | same <version> <list> [<folder>] | sign <list> <key> [dry-run] | held <list> <signature> [dry-run] | list <version> <day> <folder> [<floors>] | feed <list> <signature> | over <what stands, or none> <a feed's file> | newest <version> <version> | fetched <list> | together <version> <folder> <file> | page <version> <list> | mac <version> <folder> <identity> <profile> [<keychain>] | mac-app <version> <folder> <identity> <profile> [<keychain>]" ;;
 esac

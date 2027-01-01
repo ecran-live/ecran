@@ -28,6 +28,9 @@ type Places struct {
 	Kept string
 	// Records is the folder the server keeps its records in (ECRAN_DATA_DIR).
 	Records string
+	// Updates is the folder in it where the server keeps the setup of a
+	// newer version that it fetched.
+	Updates string
 	// Log is what the server wrote since it was last started, for its owner.
 	Log string
 	// Shortcut is the app's line in the Start menu.
@@ -51,6 +54,7 @@ func PlacesOf(local, roaming string) (Places, bool) {
 		Server:   programs + `\` + ServerName,
 		Kept:     kept,
 		Records:  kept + `\records`,
+		Updates:  kept + `\records\updates`,
 		Log:      kept + `\server.log`,
 		Shortcut: roaming + `\Microsoft\Windows\Start Menu\Programs\` + Name + ".lnk",
 	}, true
@@ -75,9 +79,23 @@ func SameFile(a, b string) bool {
 }
 
 // Environment is everything the server is told as it starts: where its
-// records are, and the home its owner's list of folders begins at. Nothing
-// of what the app itself was started with is handed on: the server is told
-// everything else at its page.
+// records are, the home its owner's list of folders begins at, and that a
+// setup installs a newer version here, so that the server fetches one.
+// Nothing of what the app itself was started with is handed on: the server
+// is told everything else at its page.
 func Environment(records, home string) []string {
-	return []string{"ECRAN_DATA_DIR=" + records, "USERPROFILE=" + home}
+	return []string{"ECRAN_DATA_DIR=" + records, "USERPROFILE=" + home, "ECRAN_INSTALLED_BY=setup"}
+}
+
+// Setup is the setup of a newer version that the server fetched, as a file
+// the app may run: in the folder the app itself named, under the name the
+// app writes itself from the version and the processor it runs on. Nothing
+// of what the server wrote is in it but a version, and only a version newer
+// than the app's own has a setup: a line that names an older one installs
+// nothing.
+func Setup(p Places, newer, own, processor string) (string, bool) {
+	if !After(newer, own) || (processor != "amd64" && processor != "arm64") {
+		return "", false
+	}
+	return p.Updates + `\ecran-server-` + newer + "-windows-" + processor + "-setup.exe", true
 }

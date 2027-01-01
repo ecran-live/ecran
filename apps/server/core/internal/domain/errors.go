@@ -234,6 +234,33 @@ var (
 	// ErrUpdatesOtherKind: a stable release's list where the newest beta's
 	// is asked for, or the other way round.
 	ErrUpdatesOtherKind = errors.New("the update feed answered the list of a release of the other kind than was asked for")
+	// ErrFetchOtherSize: the host's answer is not of the size that was
+	// asked for.
+	ErrFetchOtherSize = errors.New("the host's answer is not of the size the file has")
+	// ErrUpdateFileSlow: a release's file was not whole within
+	// UpdateFileWait.
+	ErrUpdateFileSlow = fmt.Errorf("the update feed did not give the file whole within %d minutes", UpdateFileWait/time.Minute)
+	// ErrUpdateFileNotThere: the update feed has no such file of the
+	// release.
+	ErrUpdateFileNotThere = errors.New("the update feed does not have the file of that version")
+	// ErrUpdateFileOther: what was fetched is not the file the signed list
+	// names, by its size or its hash. It is kept nowhere.
+	ErrUpdateFileOther = errors.New("what the update feed gave is not the file that the project's signed list names, and was thrown away")
+	// ErrUpdateFileTooLarge: the list's line says more than UpdateFileMost.
+	ErrUpdateFileTooLarge = fmt.Errorf("the file of that version is larger than %d MiB, which the server does not fetch", UpdateFileMost>>20)
+	// ErrUpdateFileNotKept: the file could not be written beside the
+	// records.
+	ErrUpdateFileNotKept = errors.New("the file could not be kept beside the records: the log says why")
+	// ErrNoInstaller: nothing installs a newer version where this server
+	// runs.
+	ErrNoInstaller = errors.New("nothing installs a newer version where this server runs: it is installed as this one was")
+	// ErrNothingFetched: no file of a newer version is kept, to install.
+	ErrNothingFetched = errors.New("no newer version is fetched, to install")
+	// ErrNothingToFetch: the owner is told of no version whose file could
+	// be fetched.
+	ErrNothingToFetch = errors.New("there is no newer version to fetch")
+	// ErrNotAnInstaller: a word for what installs the server that is none.
+	ErrNotAnInstaller = errors.New("not a word for what installs the server on this system")
 	// ErrUpdatesRuled: whoever started the server switched the asking off,
 	// and the page chooses nothing of it.
 	ErrUpdatesRuled = errors.New("whether the server asks for updates was said when it was started (ECRAN_UPDATES), and is not chosen here")

@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	"ecran.live/server/internal/domain"
+	"ecran.live/server/internal/doubles"
 )
 
 // The list a release is signed over is written by the release's script and
@@ -310,6 +311,51 @@ func TestAListIsNotPutOverANewerOne(t *testing.T) {
 		if ok != (c.want != "") || (ok && said != c.want) {
 			t.Errorf("%s over %s: %q, ended well: %v; want %q", filepath.Base(c.put), filepath.Base(c.stands), said, ok, c.want)
 		}
+	}
+}
+
+// The files of a list that the script says a server fetches are the ones a
+// server writes the names of, for each processor a setup is built for; and
+// a list that lacks one is refused, since a server there would be told of a
+// version it cannot fetch.
+func TestTheFilesTheScriptSaysAreFetchedAreTheOnesAServerFetches(t *testing.T) {
+	const written = "0.2.0-beta.3"
+	version, _ := domain.ReadReleaseVersion(written)
+	var want string
+	for _, processor := range []string{"amd64", "arm64"} {
+		by, ok := domain.ReadInstalledBy("setup", "windows", processor)
+		if !ok {
+			t.Fatalf("no setup installs on Windows, %s", processor)
+		}
+		want += by.File(version) + "\n"
+	}
+	folder := t.TempDir()
+	list := filepath.Join(folder, "list")
+	if err := os.WriteFile(list, doubles.ReleaseListWithSetups(written, "0.0.1"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if said, ok := scripted(t, "fetched", list); !ok || said != want {
+		t.Fatalf("the script says a server fetches %q, and a server fetches %q", said, want)
+	}
+	// Every name the script says is one of the list's own lines.
+	release, err := domain.ReadRelease(doubles.ReleaseListWithSetups(written, "0.0.1"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range strings.Fields(want) {
+		if release.Held(name).File.IsNone() {
+			t.Errorf("%s is no line of the list", name)
+		}
+	}
+	bare := filepath.Join(folder, "bare")
+	if err := os.WriteFile(bare, doubles.ReleaseList(written), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if said, ok := scripted(t, "fetched", bare); ok {
+		t.Fatalf("a list with no setup: %q", said)
+	}
+	if said, ok := scripted(t, "fetched", filepath.Join(folder, "not there")); ok {
+		t.Fatalf("no list: %q", said)
 	}
 }
 

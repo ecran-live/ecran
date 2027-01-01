@@ -129,6 +129,10 @@ func run(ctx context.Context, getenv func(string) string, out io.Writer, listeni
 	// which says that a server asks.
 	internet := fetch.NewForTheServer(fetch.DefaultTimes)
 	updates := updatesOf(cfg, domain.Version, signed.Keys(), kept, internet, clock, logger.Printf)
+	// Where what started the server installs a newer version, the server
+	// has that version's file ready: fetched from the same host, by the
+	// same fetcher, and kept in a folder beside the records.
+	updates.Installs(cfg.installedBy, internet, kept.Updates())
 	self.ToldBy(updates)
 	// And the catalogue's source, with the key its owner typed at the page:
 	// the second thing it asks by itself, and only once there is a key.

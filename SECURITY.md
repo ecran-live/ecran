@@ -104,7 +104,12 @@ What the server stands against is judged from here.
   asks, believes only a list signed by a key it was built with, and
   installs nothing; its owner turns that off at the page, and
   `ECRAN_UPDATES=off` as it starts
-  ([docs/spec/releases.md](docs/spec/releases.md)).
+  ([docs/spec/releases.md](docs/spec/releases.md)). **Where the app
+  that started it can install a newer version, which is on Windows, it
+  fetches that version's setup from the same feed**, keeps it only
+  where its size and its hash are those of a line of that signed list,
+  and the app installs it on its owner's word: the list's signature is
+  what stands between the feed and what is installed.
 - **A server whose owner gave it a key asks TMDB what a film or a
   series is**, and for its pictures: the second thing, and the last,
   that the server asks the internet by itself. The key is the owner's

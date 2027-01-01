@@ -268,6 +268,9 @@ type app struct {
 	// that says where the server is opened: then it is in the address
 	// handed to the browser, and here no more.
 	word string
+	// installing is that the setup of a newer version was started: it ends
+	// this app, and is not started a second time.
+	installing bool
 }
 
 func run(places piece.Places) {
@@ -355,8 +358,14 @@ func (a *app) start() {
 func (a *app) heard(line piece.Line) {
 	a.mu.Lock()
 	a.written.Keep(line)
-	open := ""
+	open, install := "", ""
 	switch line.Said.Kind {
+	case piece.Install:
+		// The owner's word at the server's page, passed on: only of the
+		// version the server said it fetched, since this start.
+		if line.Said.Text == a.standing.Fetched {
+			install = line.Said.Text
+		}
 	case piece.Word:
 		a.word = line.Said.Text
 	case piece.OpensAt:
@@ -371,6 +380,67 @@ func (a *app) heard(line piece.Line) {
 	if open != "" {
 		win.Open(open)
 	}
+	if install != "" {
+		// Asked at the page, where it was said what an install ends.
+		go a.install(install, false)
+	}
+}
+
+// install installs the newer version the server fetched: its setup is
+// started with the word that installs with nobody asked, outside the job
+// this app's programs end in, since the setup ends this app and goes on.
+// The setup is the file in the folder this app named, under the name this
+// app wrote, and of what the server said only a version newer than this
+// app's own: the server held the file to the project's signed list before
+// it said so.
+func (a *app) install(version string, ask bool) {
+	say := func(text string) {
+		if ask {
+			win.Tell(piece.Name, text)
+			return
+		}
+		a.mu.Lock()
+		a.written.KeepText("Ecran Server: " + text)
+		a.mu.Unlock()
+	}
+	setup, known := piece.Setup(a.places, version, piece.Version, runtime.GOARCH)
+	if known {
+		info, err := os.Stat(setup)
+		known = err == nil && info.Mode().IsRegular()
+	}
+	if !known {
+		say("Version " + version + " is not there to install: the server's page says how it stands.")
+		return
+	}
+	if ask && !win.Ask(piece.Name, "Install Ecran Server "+version+" now?\n\nThe server stops for a moment and starts again as the newer version. Whatever plays from it now is cut.") {
+		return
+	}
+	a.mu.Lock()
+	if a.installing {
+		a.mu.Unlock()
+		return
+	}
+	a.installing = true
+	a.mu.Unlock()
+	if err := startApart(setup, piece.WordInstall); err != nil {
+		a.mu.Lock()
+		a.installing = false
+		a.mu.Unlock()
+		say("Version " + version + " could not be installed: its setup did not start.")
+	}
+}
+
+// startApart starts a program with one word, outside the job this app is
+// in: what is started so is not ended with the app. Where Windows does not
+// let a program out of a job, it is started in it, and says so by ending
+// with the app.
+func startApart(program, word string) error {
+	apart := exec.Command(program, word)
+	apart.SysProcAttr = &syscall.SysProcAttr{CreationFlags: win.CreateBreakawayFromJob}
+	if err := apart.Start(); err == nil {
+		return nil
+	}
+	return exec.Command(program, word).Start()
 }
 
 func (a *app) over(stopped bool) {
@@ -399,6 +469,11 @@ func (a *app) menu() {
 		win.Open(here)
 	case piece.OpenVersion:
 		win.Open(piece.Page(here, "server"))
+	case piece.InstallNewer:
+		a.mu.Lock()
+		version := a.standing.Fetched
+		a.mu.Unlock()
+		go a.install(version, true)
 	case piece.Start:
 		go a.start()
 	case piece.Stop:

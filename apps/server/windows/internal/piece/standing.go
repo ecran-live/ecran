@@ -21,6 +21,9 @@ type Standing struct {
 	// Mends whether it mends a fault of security in the one that runs.
 	Newer string
 	Mends bool
+	// Fetched is the version whose file the server said is kept and can be
+	// installed.
+	Fetched string
 	// AtSignIn is whether the app opens when its person signs in.
 	AtSignIn bool
 	why      string
@@ -29,7 +32,7 @@ type Standing struct {
 // Started is that the app started the server.
 func (s *Standing) Started() {
 	s.Server = Starting
-	s.Why, s.why, s.Newer, s.Mends = "", "", "", false
+	s.Why, s.why, s.Newer, s.Mends, s.Fetched = "", "", "", false, ""
 }
 
 // Heard is given each line the server wrote.
@@ -41,6 +44,8 @@ func (s *Standing) Heard(said Said) {
 		s.Newer, s.Mends = said.Text, false
 	case Mends:
 		s.Newer, s.Mends = said.Text, true
+	case Fetched:
+		s.Fetched = said.Text
 	case Refused:
 		s.why = said.Text
 	}
@@ -69,6 +74,8 @@ const (
 	TurnAtSignIn
 	// Reach asks an administrator for the firewall's rule again.
 	Reach
+	// InstallNewer installs the newer version the server fetched.
+	InstallNewer
 	ShowWritten
 	Quit
 )
@@ -108,6 +115,11 @@ func Face(standing Standing) []Item {
 			title += ", a security fix"
 		}
 		items = append(items, Item{Title: title, Does: does})
+	}
+	// The file of a newer version is kept: it is installed from here,
+	// whether the server runs or not.
+	if standing.Fetched != "" {
+		items = append(items, Item{Title: "Install version " + standing.Fetched + " and restart", Does: InstallNewer})
 	}
 	items = append(items, Item{Between: true})
 	if standing.Server == Running {

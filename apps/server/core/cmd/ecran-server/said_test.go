@@ -118,3 +118,38 @@ func TestWhyItDidNotStartIsSaidAsTheFileHasIt(t *testing.T) {
 		t.Fatalf("the server writes %q and testdata/said/refused.txt has %q", is, kept)
 	}
 }
+
+// That a newer version's file is fetched and can be installed, and that its
+// owner asked for it to be installed now: the two sentences that what
+// installs a newer version reads, each as its file has it.
+func TestAFetchedVersionAndTheWordToInstallAreSaidAsTheFilesHaveThem(t *testing.T) {
+	signer, internet, clock := doubles.NewSigner(), &doubles.Internet{}, doubles.NewClock()
+	internet.Answer = func(_ []string, address string) (domain.Fetched, error) {
+		if address != domain.UpdatesAddress(domain.ChannelStable) {
+			return domain.Fetched{Status: 404}, nil
+		}
+		return domain.Fetched{Status: 200, Body: signer.NewestWithSetups(domain.ReleaseNamespace, "0.2.0", "0.0.1")}, nil
+	}
+	internet.File = func(string, int64) (int, []byte, error) { return 200, doubles.ASetup("0.2.0", "amd64"), nil }
+	var out bytes.Buffer
+	updates := acts.NewUpdates(true, "0.1.0", signer.Keys(), &doubles.Records{}, internet, clock, log.New(&out, "", log.LstdFlags).Printf)
+	by, ok := domain.ReadInstalledBy("setup", "windows", "amd64")
+	if !ok {
+		t.Fatal("no setup installs on Windows")
+	}
+	updates.Installs(by, internet, &doubles.UpdateFiles{})
+	clock.Advance(domain.UpdatesFirst)
+	updates.Tick(context.Background())
+	if err := updates.Install(); err != nil {
+		t.Fatal(err)
+	}
+	lines := strings.SplitAfter(out.String(), "\n")
+	if len(lines) != 4 {
+		t.Fatalf("the server writes %q", out.String())
+	}
+	for file, line := range map[string]string{"newer.txt": lines[0], "fetched.txt": lines[1], "install.txt": lines[2]} {
+		if is, kept := unstamped(t, line), unstamped(t, said(t, file)); is != kept {
+			t.Errorf("the server writes %q and testdata/said/%s has %q", is, file, kept)
+		}
+	}
+}

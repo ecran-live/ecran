@@ -24,6 +24,7 @@ and is listed at the end as not seen.
      │                           the word in its field
      ├─ "listens"            ──▶ the menu: The server is running
      ├─ a newer version      ──▶ the menu: Version 0.2.0 is out
+     ├─ its setup, fetched   ──▶ the menu: Install version 0.2.0 and restart
      └─ why it did not start ──▶ the menu, in the server's own words
  at sign-in it opens again; quit, and the server is stopped
  taken away from Windows' own list: the programs go, the records stay
@@ -41,6 +42,8 @@ and is listed at the end as not seen.
   installs for everybody, leaves something that runs as the system, or
   takes away what is not its own.
 - **A program run as an administrator on somebody else's word.**
+- **A newer version that is not the project's, or an older one,
+  installed by the app** on a line that something made up.
 - **A server that no device finds, with nothing to say why.** Windows'
   firewall writes a rule against a program the first time it listens,
   before anybody answered its question, and the rule stays.
@@ -85,8 +88,9 @@ it is the setup.
 6. **It says where the app's mark is**, since Windows keeps a new mark
    behind the small arrow of the tray, and starts the app.
 
-**A newer version is the newer setup, opened**: it installs over the
-older one, with the records as they were. No administrator is asked
+**A newer version is the newer setup, opened**, by its person or by the
+app itself once the server fetched it (below, "A newer version"): it
+installs over the older one, with the records as they were. No administrator is asked
 again where the firewall's rule was let be added, and whoever switched
 opening at sign-in off still has it off.
 
@@ -100,9 +104,11 @@ server installed again finds its owner.
 
 ## What the app does
 
-1. **It starts the server as its own child**, with no window, told two
-   things: where the records are (`ECRAN_DATA_DIR`), and the home its
-   owner's list of folders begins at (`USERPROFILE`). Nothing the app
+1. **It starts the server as its own child**, with no window, told
+   three things: where the records are (`ECRAN_DATA_DIR`), the home its
+   owner's list of folders begins at (`USERPROFILE`), and that a setup
+   installs a newer version here (`ECRAN_INSTALLED_BY=setup`), so that
+   the server fetches one. Nothing the app
    was itself started with is handed on. (Go gives every child on
    Windows one variable more, the system's own folder, without which a
    program there reaches no network; and on some processors Windows
@@ -124,6 +130,59 @@ server installed again finds its owner.
    app has no window. Not the word; at most 1 MiB.
 8. **"Let devices reach this server"** asks an administrator for the
    firewall's rule again, where none let it be added.
+9. **It installs a newer version that the server fetched**: from its
+   menu, "Install version … and restart", asked once more since an
+   install cuts what plays; and on its owner's press at the server's
+   page, which the server passes on (below, "A newer version").
+
+## A newer version
+
+The server fetches the setup of a newer version and holds it to the
+project's signed list ([releases.md](releases.md), "A newer version,
+fetched"); the app installs it. Neither does the other's part.
+
+```
+ the server                                   the app
+   fetches the setup, holds it to its line
+   of the signed list, keeps it in
+   records\updates
+   "version 0.2.0 of the server is fetched,  ──▶ the menu: Install
+    and can be installed; …"                     version 0.2.0 and restart
+   the owner's press at the page:
+   "version 0.2.0 of the server is to be     ──▶ the same, with nobody
+    installed now; …"                            asked again
+                                                  │
+        the setup, started with the word `install`, outside the app's job
+        ends the app and its server, writes both anew, starts the app
+```
+
+- **The server fetches and holds, since it reads a list's signature and
+  the app does not.** The app is a module that requires no other and
+  holds no code for a signature: what it installs rests on the server
+  having held the file to the list.
+- **Of what the server said, the app takes a version and nothing
+  else.** The file it runs is in the folder the app itself named for
+  the records, under the name the app writes from that version and the
+  processor it runs on. No path, and no name, comes from a line.
+- **Only a version newer than the app's own.** A line that names the
+  app's own version, an older one, or what is no version, installs
+  nothing: nothing the server says takes a machine back to an older
+  release.
+- **The owner's word at the page is taken only of the version the
+  server said it fetched, since the app started it.**
+- **Asked once, by whoever was told what it ends**: the menu's line
+  asks before it installs, since an install stops the server and cuts
+  what plays; the page said so before its button was pressed, and the
+  app then asks nobody.
+- **The setup is started outside the app's job.** Everything the app
+  starts ends with the app (above); the setup ends the app, and has to
+  go on. The job lets a program out where whoever starts it says so,
+  and the app says so of the setup alone: the server is started within.
+- **It installs as the setup does with nobody to ask** (`install`): no
+  window, no question, no administrator where the firewall's rule was
+  let be added before.
+- **The server that starts then is that version, and takes the setup
+  away.**
 
 ## Why each part
 
@@ -308,7 +367,8 @@ judges nothing of the signature itself**: whose it is, and whether it
 holds, is Windows' to say.
 
 `tools/installed.ps1`, which the CI runs on a machine it throws away,
-a processor each, installs a setup out of a release built there, and
+a processor each, installs a setup out of a release built there, has
+the app install it once more on a stand-in's word for the server's, and
 holds each step of this page to what Windows then says: of a setup
 nobody signed, that nobody did, and in a release's run
 (`tools/installed.ps1 <a folder> signed`) that Windows takes the
@@ -331,9 +391,21 @@ signature on the setup it installs.
   (above).
 - **A server that ends by itself stays ended** until it is started from
   the menu, or the app is opened again.
-- **A newer version is installed by hand**: the server says that one is
-  out ([releases.md](releases.md)), and its owner opens the newer
-  setup.
+- **A newer version is not installed by itself**: the server has it
+  ready, and its owner chooses "Install version … and restart", or
+  opens the newer setup. A server that is stopped fetches nothing.
+- **A setup changed where it waits.** The server read its bytes anew at
+  its start, and at its owner's press at the page; the app reads none
+  before it runs it. Whoever can write into the records' folder runs as
+  the same person, and can write over the two installed programs as
+  well.
+- **A server that says what it should not.** The app installs what the
+  server says is fetched: a server that was taken over has its person's
+  rights already, and the most it gains by a line is a setup run from
+  the records' folder, of a newer version by its name.
+- **Windows' own word on the setup is not asked for by the app.** A
+  release's setup carries Microsoft's signature, and the app does not
+  read it: that the file is the project's is what the list says.
 - **The records, and the server's lines, stay when the app is taken
   away.** They are removed by hand, with their folder.
 - **A second person of the same machine** who installs the app has a
@@ -345,6 +417,17 @@ signature on the setup it installs.
   name.
 - **Only two processors, and Windows as Go still builds for it**: a
   32-bit Windows has no program.
+- **Seen by a job through a stand-in, and by no server of a release**:
+  the app installing on the server's word. `tools/installed.ps1` puts a
+  stand-in in the server's place
+  ([`cmd/server-standin`](../../apps/server/windows/cmd/server-standin)),
+  which says the server's two lines of a version that does not exist,
+  with this very release's setup under that version's name: the app
+  starts it, is ended by it, and runs again with the release's own
+  server. A test of Windows' own calls holds that what is started
+  outside the job outlives it. **No server of a release has fetched a
+  newer release from the feed and had the app install it where anything
+  saw it**, and the menu's line was chosen by no hand.
 - **Not seen by any job, and so by nobody**: Windows' warning on a
   downloaded setup, with a signature and without one, and a machine
   that refuses it; the publisher Windows names; the question for an

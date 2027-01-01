@@ -3,7 +3,9 @@
 What a release is (the server, and the app for a Mac beside it), what
 proves that one is the project's, and how a server that is a release
 tells its owner that a newer one is out, and that the one it runs has a
-fault of security. It tells, and installs nothing.
+fault of security. Where what started the server can install a
+release's file, the server has the newer version's file ready, held to
+the signed list. It installs nothing itself.
 
 ```
  a tag, v0.1.0 or v0.1.0-beta.1
@@ -23,11 +25,16 @@ fault of security. It tells, and installs nothing.
  the release: those files, the list, its signature
      │  anybody builds the tag and holds the list to what they built
      │  (tools/release.sh same)
-     │  the newest list of each kind and its signature, as one file, at the
-     │  update feed: stable.txt, beta.txt
+     │  at the update feed: the files a server fetches, under
+     │  releases/<version>/, and then the newest list of each kind with
+     │  its signature, as one file: stable.txt, beta.txt
      ▼
  a server that is a release asks the feed once a day, holds the answer to
  the keys it was built with, and says "version 0.2.0 is out" on its page
+     │  where what started it installs a release's file
+     ▼
+ it fetches that one file, holds it to its line of the list, keeps it,
+ and says that it can be installed; its owner's press is passed on
 ```
 
 ## What is feared
@@ -44,14 +51,17 @@ fault of security. It tells, and installs nothing.
   signature on it.
 - **A server told of a version that does not exist**, or sent to fetch
   one, by whoever answers in the feed's place.
+- **A program that is not the project's, kept by a server as a newer
+  version of itself** and offered to its owner to install: given by
+  whoever answers in the feed's place, or put where the real one waits.
 - **A beta told to somebody who follows the stable releases**, by a
   list that is signed, and is of the other kind.
 - **A fault of security that a server's owner never hears of**, or an
   alarm raised by whoever answers in the feed's place.
 - **An old list given again**, signed as it ever was, to a server that
   started a moment ago and remembers nothing.
-- **A feed that learns who runs a server**, which version, and when
-  they are at home.
+- **A feed that learns who runs a server**, which version, on which
+  system, and when they are at home.
 - **A server made to read, keep or wait for whatever a host sends.**
 - **A signature made for one use taken for another.**
 
@@ -271,8 +281,10 @@ job a step:
      (`tools/release.sh page`: of a beta that it is one, which file is
      for what, how the list is held) and under it the release's own
      words;
+   - **the files a server fetches, at the update feed** (below), each
+     where a server fetches it;
    - **the list at the update feed** (below), last: no server is told
-     of a version whose files cannot be downloaded;
+     of a version whose files cannot be downloaded, or fetched;
    - **the names at the registry that move**.
 
    A step that finds its work done does not do it again, so the job is
@@ -291,8 +303,9 @@ the ones it names.
 same jobs, and neither a tag nor a release; its list is signed for a
 use no server takes (above). **It makes nothing public**: the image is
 copied into a folder by the tool that would hand it on and held there,
-the page's text is said with the run, and the list is put at the feed
-under `dry-run/`, where no server asks, and read back from there. A dry
+the page's text is said with the run, and the files a server fetches
+and the list are put at the feed under `dry-run/`, where no server
+asks, and read back from there. A dry
 run goes on without what is not in the environment, and says so at its
 top: the programs for Windows are then as they were built, and an image
 for a Mac is under a name no list takes.
@@ -322,6 +335,37 @@ and no larger than a server reads.
   of the right kind that is no older than the one it held, so what they
   can do is keep servers from hearing of a newer version (below, "A
   list that is withheld"), and nothing more.
+
+### The files a server fetches, at the feed
+
+A server that something installs a newer version for fetches one file
+of a release (below, "A newer version, fetched"). Those files stand in
+the same bucket, at
+`https://updates.ecran.live/releases/<version>/<the file's name>`:
+the two setups for Windows, and no other file of a release. Every file
+of a release is on the release's page, which is where a person
+downloads one.
+
+- **Which they are is one word of the script** (`tools/release.sh
+  fetched`), held by a test to the names a server writes: a list that
+  lacks one is no release's.
+- **Put before the list**, so that no server is told of a version whose
+  file is not there.
+- **Each is put once, and never over.** The put says that nothing may
+  stand there; where something does, the run reads it, and goes on only
+  where it is the very bytes. Two runs of one tag that made different
+  files are not settled by the later one: the run fails.
+- **Each is read back as a server fetches it**: at the feed's own name,
+  with what a server says of itself, nothing followed and nothing
+  unpacked, and held to its line of the list by its size and its hash.
+- **A dry run's are put under `dry-run/releases/`**, over whatever dry
+  run's stand there: a signature carries its moment, so no two runs
+  write the same setup.
+
+What the feed's key can do here is what it can do to a list: put any
+file, or take one away. A server throws away what is not its line of a
+signed list, so whoever holds the key keeps a server from having the
+file, and gives it nothing.
 
 ## A newer version
 
@@ -399,12 +443,13 @@ On the page "This server", under "Updates", for the signed-in owner:
 |---|---|
 | **Check for updates** | "All releases": told of every newer version. "Security fixes only": told only where the version that runs is below the lowest safe one. "Off": the feed is asked nothing, and nothing is told, a security fix neither. |
 | **Channel** | "Stable": the stable releases. "Beta": the betas too, and the newest of the two is what is told. |
+| **Fetch a newer version by itself** | Only where something installs a newer version on the server's machine (below). Ticked, which it is until its owner says otherwise: the file of the version the owner is told of is fetched once they are told. Not ticked: nothing is fetched but on the page's button, and a file that was fetched goes. |
 
 Until its owner chooses, a server is told of every release of the kind
 it is itself: one that was installed as a beta follows the betas.
-Neither choice is an act that widens the server, and neither asks for
-the password again: they change what the server tells, and which of the
-feed's two files it asks for. **Where `ECRAN_UPDATES=off` is set it
+None of the three is an act that widens the server, and none asks for
+the password again: they change what the server tells, and what it asks
+the feed for. **Where `ECRAN_UPDATES=off` is set it
 rules**: the page has nothing to choose and says so in the variable's
 name, and what was chosen before is kept and not used.
 
@@ -425,8 +470,9 @@ for the betas' list whatever its channel says.
 
 ### What it tells
 
-- **It tells, and installs nothing.** Nothing a list names is fetched:
-  not a program, not an address.
+- **It tells, and installs nothing.** Of what a list names, one file
+  is fetched, and only where something installs it (below): no other
+  program, and no address.
 - **Of a version above its own, of those it follows, and of no
   other**, where its owner chose every release. A list of its own
   version, or of an older one, is no news.
@@ -442,6 +488,83 @@ for the betas' list whatever its channel says.
   and one for a failure, each once; the apps that start the server on a
   Mac and on Windows read the first two, and say them in their menu.
 
+### A newer version, fetched
+
+**Where what started the server can install a release's file, the
+server has that file ready.** Today that is the app that starts the
+server on Windows, which is a release's setup
+([on-windows.md](on-windows.md)): it tells the server so as it starts
+it, in a variable (`ECRAN_INSTALLED_BY=setup`,
+[configuration.md](../server/configuration.md)). A server at a
+terminal, a package's service and a container are told of nothing that
+installs, fetch nothing, and say on their page that a newer version is
+installed as this one was.
+
+```
+ the signed list of 0.2.0, held to the server's keys
+     │  the one line of the file installed here, by the name the server
+     │  writes itself: ecran-server-0.2.0-windows-amd64-setup.exe
+     ▼
+ GET https://updates.ecran.live/releases/0.2.0/<that name>
+     │  written under no name anything is run by, and never more bytes
+     │  than the line says
+     ▼
+ its size and its SHA-256 are the line's?  no ──▶ thrown away
+     │ yes
+     ▼
+ kept under its name, in the folder "updates" beside the records,
+ alone; the log says "version 0.2.0 of the server is fetched"
+     │  the owner's press at the page, passed on in a second line
+     ▼
+ what started the server installs it
+```
+
+- **The file is the project's by its line of the list, and by nothing
+  else.** The list was held to a key the server was built with; the
+  file is held to the list by its size and its SHA-256. Where it was
+  fetched from proves nothing: whoever answers in the feed's place,
+  without a key, gives a server a file it throws away.
+- **The server writes the file's name itself**, from the version it
+  read and the processor it runs on, and takes the list's line of that
+  very name. No word of the feed's is a file's name or an address.
+- **One file, of the version its owner is told of**: every newer
+  version where they chose every release, only one that mends the
+  version that runs where they chose security fixes, nothing where they
+  chose to hear nothing.
+- **Fetched as everything the server asks the internet is**
+  (`adapters/fetch`): the one host by its exact name, every address a
+  connection is made to held to the internet's, no proxy, no redirect
+  followed, nothing unpacked. **Never more bytes than the line says**:
+  a host that says another length is refused before a byte is written,
+  one that goes on is cut at the byte after, and a line that says more
+  than 256 MiB is not fetched at all. A fetch has 30 minutes, and one
+  that is cut begins anew.
+- **Under no name until it was held.** What comes is written into a
+  file whose name nothing is run by, in a folder the server opens as a
+  root, so that no name leads out of it. It is given its own name only
+  once its bytes are the line's.
+- **Kept in the folder `updates` in the records' folder, one file at
+  the most** ([records.md](../server/records.md)). It goes when the
+  server that starts is that version or a newer one, when a newer
+  release takes its place, when its owner chooses to hear nothing or
+  switches the fetching off, and when it is no longer its line's by its
+  bytes, which are read anew at every start and at the press to
+  install. The one line of the file is kept in the records with the
+  list it is of: a server that starts again holds the file without
+  asking anybody.
+- **By itself, once its owner is told of the version; an hour after a
+  fetch that kept nothing; and at the page's button**, "Fetch version
+  …", which is there where the file is not: never two fetches within a
+  minute.
+- **The server installs nothing, and starts nothing.** It says one line
+  of its log when a file is kept, and one more when its signed-in owner
+  presses "Install version … and restart": the app that started it
+  reads them (`testdata/said`), and does the rest. **The press takes a
+  sign-in and no password**: what is installed is a file the project
+  signed for, of a newer version than runs, and the press gives the
+  server no reach it had not. The page says that an install stops the
+  server, and how many plays flow then.
+
 ## What this does not answer
 
 - **A list that is withheld.** A feed that goes on giving an old list,
@@ -450,9 +573,19 @@ for the betas' list whatever its channel says.
   says when the feed was last asked and what it gave; the release's own
   page is the other place to look.
 - **Who asks for the betas, hidden from the feed.** Which of its two
-  files a home asks for is seen by whoever serves the feed. Every server
-  asking for both would hide it for as long as no file of a release is
-  fetched from the same feed, and no longer.
+  files a home asks for is seen by whoever serves the feed.
+- **The system a server runs on, and the version it is about to be,
+  hidden from the feed**, where the server fetches a file. Which file a
+  home asks for says both, at each release, whether its owner installs
+  it or not. Switching the fetching off at the page tells the feed of
+  it only when its owner presses the button; a server that nothing
+  installs for asks for no file.
+- **A setup changed where it waits, between the server's look and the
+  install.** The server reads the file's bytes anew at its start and at
+  its owner's press at the page; what runs the setup reads none
+  ([on-windows.md](on-windows.md)). Whoever can write to that folder
+  runs as the server's own person, and can write to the installed
+  programs as well.
 - **A fault of security said finer than one number a kind.** A lowest
   safe version says that everything below it has the fault. A fault
   that is in some versions and not in the ones before them is said too
@@ -460,8 +593,13 @@ for the betas' list whatever its channel says.
   write the line.
 - **A key that is taken, until a release its holder did not make
   replaces it.** Whoever has a key and the feed can announce a version,
-  or a fault of security in every version there is; since the server
-  installs nothing, what they gain is a sentence on a page.
+  or a fault of security in every version there is. On a server that
+  nothing installs for, what they gain is a sentence on a page. **On
+  one that fetches, they have a program of theirs fetched, held as the
+  project's and offered to its owner to install**: the list's signature
+  is the one thing between the feed and what a home installs. A release
+  signed with the spare key, which replaces the key that was taken, is
+  what ends that, for the servers that are installed by then.
 - **A source that is itself wrong.** The same bytes from a second
   machine show that a program is the tagged commit, and nothing about
   what the commit holds.
@@ -518,5 +656,10 @@ for the betas' list whatever its channel says.
   it and held as a server holds it. **Seen by no run**: a stable
   release, and so the names `stable` and `latest` at the registry and a
   newer list put over an older one at the feed, which the script's own
-  test holds. And by no job at all: a person who opens a downloaded
-  image or setup on a machine of their own.
+  test holds. **And a server that fetches a release's file**: the
+  server's tests fetch from a host of their own, the run reads each
+  file back as a server would, and the app on Windows is seen to
+  install on a stand-in's lines ([on-windows.md](on-windows.md)); no
+  server of a release has fetched a newer release from the feed where
+  anything saw it. And by no job at all: a person who opens a
+  downloaded image or setup on a machine of their own.

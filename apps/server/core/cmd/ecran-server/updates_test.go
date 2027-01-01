@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"io"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -124,5 +125,39 @@ func TestAServerBuiltFromTheSourceAsksNobody(t *testing.T) {
 	}
 	if acts.NewUpdates(true, domain.Version, signed.Keys(), &doubles.Records{}, &doubles.Internet{}, doubles.NewClock(), nil).Asks() {
 		t.Fatal("a server built from the source asks")
+	}
+}
+
+// What installs a newer version is said by what started the server, in one
+// word, and only where a release has such a file for the system: a word that
+// is none, or one said on another system, is a server that does not start.
+func TestWhatInstallsTheServerIsTheStartersWord(t *testing.T) {
+	if by, err := readInstalledBy("", "windows", "amd64"); err != nil || by.Any() {
+		t.Fatalf("no word: %+v %v", by, err)
+	}
+	if by, err := readInstalledBy("setup", "windows", "arm64"); err != nil || by.Installer != domain.InstallerSetup || by.Processor != "arm64" {
+		t.Fatalf("a setup on Windows: %+v %v", by, err)
+	}
+	for what, c := range map[string][3]string{
+		"a setup on Linux": {"setup", "linux", "amd64"},
+		"a setup on a Mac": {"setup", "darwin", "arm64"},
+		"another word":     {"yes", "windows", "amd64"},
+	} {
+		if by, err := readInstalledBy(c[0], c[1], c[2]); err == nil || by.Any() || !strings.Contains(err.Error(), "ECRAN_INSTALLED_BY") {
+			t.Errorf("%s: %+v %v", what, by, err)
+		}
+	}
+	// Read from the environment, and nowhere else: on a system that has no
+	// setup the server does not start on the word.
+	cfg, err := readConfig(env(map[string]string{"ECRAN_DATA_DIR": "/srv/ecran", "ECRAN_INSTALLED_BY": "setup"}))
+	if runtime.GOOS == "windows" {
+		if err != nil || !cfg.installedBy.Any() {
+			t.Fatalf("on Windows: %+v %v", cfg.installedBy, err)
+		}
+	} else if err == nil || !strings.Contains(err.Error(), "ECRAN_INSTALLED_BY") {
+		t.Fatalf("on %s: %v", runtime.GOOS, err)
+	}
+	if cfg, err := readConfig(env(map[string]string{"ECRAN_DATA_DIR": "/srv/ecran"})); err != nil || cfg.installedBy.Any() {
+		t.Fatalf("not said: %+v %v", cfg.installedBy, err)
 	}
 }

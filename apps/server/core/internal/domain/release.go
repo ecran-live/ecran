@@ -21,7 +21,9 @@ import (
 // A server that is itself a release asks the update feed once a day for the
 // newest list of what it follows, holds it to the keys it was built with,
 // and tells its owner when the list's version is above its own, and loudly
-// when its own is below the lowest safe one. It installs nothing.
+// when its own is below the lowest safe one. It installs nothing itself:
+// where what started it can, it has the newer version's file ready
+// (install.go).
 
 const (
 	// ReleaseNamespace is what a list's signature is made for: a signature
@@ -213,17 +215,36 @@ type Release struct {
 }
 
 // Held is what a server keeps of a list it held: enough to tell its owner
-// of it again after a start, and to take no older one in its place.
-func (r Release) Held() HeldRelease {
-	return HeldRelease{Version: r.Version, Day: r.Day, Safe: r.Safe}
+// of it again after a start, and to take no older one in its place. Where a
+// file of the release is installed here, by the name given, its line is
+// kept too: the one line of the list that the server fetches by.
+func (r Release) Held(installed string) HeldRelease {
+	held := HeldRelease{Version: r.Version, Day: r.Day, Safe: r.Safe}
+	for _, file := range r.Files {
+		if installed != "" && file.Name == installed {
+			held.File = file
+		}
+	}
+	return held
 }
 
 // A HeldRelease is the newest list of a kind a server held, as it is kept:
-// no file of it. The zero one is none.
+// of its files the one that is installed where the server runs, and no
+// other. The zero one is none.
 type HeldRelease struct {
 	Version ReleaseVersion
 	Day     time.Time
 	Safe    ReleaseVersion
+	// File is the line of the file that is installed here; none where
+	// nothing installs a newer version, or the list names no such file.
+	File ReleaseFile
+}
+
+// With is the held list with this file's line, as both are read back from
+// where they are kept.
+func (h HeldRelease) With(file ReleaseFile) HeldRelease {
+	h.File = file
+	return h
 }
 
 // IsNone says that no list of the kind was held.
@@ -351,10 +372,12 @@ func SplitSigned(answer []byte) (list, signature []byte, ok bool) {
 }
 
 // An UpdateChoice is what a server's owner chose at the page: what to be
-// told of, and which releases to follow.
+// told of, which releases to follow, and whether the file of a newer
+// version is fetched by itself.
 type UpdateChoice struct {
 	Check   UpdateCheck
 	Channel UpdateChannel
+	Fetch   UpdateFetch
 }
 
 // UpdateRecords keeps what the owner chose of the updates, and the newest
@@ -404,6 +427,24 @@ type Updates struct {
 	// Safe is the lowest safe version the server is held to, and Mends,
 	// where its own is below that, the version that mends it.
 	Safe, Mends ReleaseVersion
+
+	// Installs: what started the server installs a newer version, so the
+	// server fetches a release's file for it.
+	Installs bool
+	// Fetch is when the file is fetched: by itself, or on the owner's press.
+	Fetch UpdateFetch
+	// File is the line of the file that is to be had: that of the version
+	// the owner is told of, where something installs it here; none else.
+	File ReleaseFile
+	// Fetching is the version whose file is being fetched now, and Fetched
+	// the one whose file is kept and held to its line; FetchWhy is why the
+	// last fetch kept nothing, one of the domain's sentences.
+	Fetching, Fetched ReleaseVersion
+	FetchWhy          error
+	// Installing is the version the owner asked to have installed, and
+	// InstallAsked when.
+	Installing   ReleaseVersion
+	InstallAsked time.Time
 }
 
 // CouldAsk says that the server may ask the update feed at all: whatever its
@@ -444,6 +485,21 @@ func (u Updates) Told() ReleaseVersion {
 	return u.Newest
 }
 
+// ToFetch is the version whose file the server is to have and has not:
+// the one its owner is told of, where something installs it here.
+func (u Updates) ToFetch() (ReleaseVersion, bool) {
+	if !u.Installs || u.File.IsNone() || !u.Tells() || u.Fetched == u.Told() {
+		return ReleaseVersion{}, false
+	}
+	return u.Told(), true
+}
+
+// Ready says that the file of the version the owner is told of is kept,
+// held to its line, and can be installed.
+func (u Updates) Ready() bool {
+	return u.Installs && u.Tells() && !u.Fetched.IsNone() && u.Fetched == u.Told()
+}
+
 // Hearing is how the server stands once it holds these lists, the newest of
 // each kind: the zero one where it holds none.
 //
@@ -473,6 +529,17 @@ func (u Updates) Hearing(stable, beta HeldRelease) Updates {
 	u.Mends = ReleaseVersion{}
 	if u.Safe.After(u.Own) {
 		u.Mends = mends.Version
+	}
+	// The file to be had is that of the version the owner is told of, from
+	// the list that names that version: of no other version, and none where
+	// the owner is told of nothing.
+	u.File = ReleaseFile{}
+	if u.Installs && u.Tells() {
+		for _, held := range []HeldRelease{stable, beta} {
+			if held.Version == u.Told() {
+				u.File = held.File
+			}
+		}
 	}
 	return u
 }

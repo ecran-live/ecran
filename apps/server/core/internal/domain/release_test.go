@@ -154,7 +154,7 @@ func TestABetasListAndWhatIsKeptOfOne(t *testing.T) {
 		t.Fatalf("a beta's list held to its own stable release, which is above it: %v", err)
 	}
 	day := time.Date(2026, 1, 31, 0, 0, 0, 0, time.UTC)
-	held := release.Held()
+	held := release.Held("")
 	if again, ok := ReadHeldRelease(ChannelBeta, held.Version.String(), held.Safe.String(), held.Day); !ok || again != held || again.IsNone() {
 		t.Fatalf("%+v %v", again, ok)
 	}

@@ -132,6 +132,62 @@ func TestANewerVersionIsRead(t *testing.T) {
 	}
 }
 
+// That a newer version's file is fetched, and the owner's word to install
+// it: each read from the server's own file, whole or not at all.
+func TestAFetchedVersionAndTheWordToInstallAreRead(t *testing.T) {
+	if lines := read(said(t, "fetched.txt")); len(lines) != 1 || lines[0].Said != (Said{Fetched, "0.2.0"}) {
+		t.Fatalf("%+v", lines)
+	}
+	if lines := read(said(t, "install.txt")); len(lines) != 1 || lines[0].Said != (Said{Install, "0.2.0"}) {
+		t.Fatalf("%+v", lines)
+	}
+	if lines := read([]byte("2026/01/31 12:00:00 version 0.2.0-beta.3 of the server is to be installed now; this one is 0.2.0-beta.1\n")); lines[0].Said != (Said{Install, "0.2.0-beta.3"}) {
+		t.Fatalf("%+v", lines)
+	}
+	for _, other := range []string{
+		"version 0.2.0 of the server is to be installed now; this one is 0.1.0",
+		"2026/01/31 12:00:00 version 0.2.0 of the server is to be installed now",
+		"2026/01/31 12:00:00 version 0.2.0 of the plugin is to be installed now; this one is 0.1.0",
+		"2026/01/31 12:00:00 version 0.2.0 of the server is to be installed later; this one is 0.1.0",
+		"2026/01/31 12:00:00 version C:\\a.exe of the server is to be installed now; this one is 0.1.0",
+		"2026/01/31 12:00:00 version ../0.2.0 of the server is to be installed now; this one is 0.1.0",
+		"2026/01/31 12:00:00 version 0.2.0 of the server is to be installed now; this one is 0.1.0 and more",
+		"2026/01/31 12:00:00 version 0.2.0-beta.0 of the server is to be installed now; this one is 0.1.0",
+		"2026/01/31 12:00:00 version 0.02.0 of the server is to be installed now; this one is 0.1.0",
+		"2026/01/31 12:00:00 version 0.2.0 of the server is fetched; this one is 0.1.0",
+		"2026/01/31 12:00:00 version x of the server is fetched, and can be installed; this one is 0.1.0",
+		"2026/01/31 12:00:00 the file plugin says: version 0.2.0 of the server is to be installed now; this one is 0.1.0",
+	} {
+		if lines := read([]byte(other + "\n")); lines[0].Said.Kind == Install || lines[0].Said.Kind == Fetched {
+			t.Errorf("read as a fetched version or a word to install: %q", other)
+		}
+	}
+}
+
+// A version is read as the server reads one, and ordered as the server
+// orders them: numbers and not letters, a beta before its own stable
+// release and after the one before.
+func TestVersionsAreOrderedAsTheServerOrdersThem(t *testing.T) {
+	order := []string{"0.0.1", "0.1.0-beta.1", "0.1.0-beta.2", "0.1.0-beta.9", "0.1.0-beta.10", "0.1.0", "0.1.1-beta.1", "0.1.1",
+		"0.9.0", "0.10.0-beta.3", "0.10.0", "1.0.0", "1.0.2", "1.1.0", "2.0.0-beta.1", "2.0.0"}
+	for i, a := range order {
+		for j, b := range order {
+			if After(a, b) != (i > j) {
+				t.Errorf("%s after %s: %v", a, b, After(a, b))
+			}
+		}
+		if !After(a, "0.0.0") || After("0.0.0", a) {
+			t.Errorf("%s and the version of no release", a)
+		}
+	}
+	for _, none := range []string{"", "1", "1.2", "1.2.3.4", "01.2.3", "1.02.3", "v1.2.3", "1.2.3-rc1", "1.2.x", "1.2.100000", "1.2.3\n", "1.2.3-beta", "1.2.3-beta.", "1.2.3-beta.0",
+		"1.2.3-beta.01", "1.2.3-beta.1.2", "1.2.3-Beta.1", "1.2.3-rc.1", "1.2.3~beta.1", "0.0.0-beta.1", "1.2.3-beta.1 ", "9.9.9 "} {
+		if After(none, "0.0.1") || After("99999.0.0", none) || isVersion(none) {
+			t.Errorf("%q is read as a version", none)
+		}
+	}
+}
+
 func TestWhyTheServerDidNotStartIsRead(t *testing.T) {
 	lines := read(said(t, "refused.txt"))
 	if len(lines) != 1 || lines[0].Said != (Said{Refused, "another server is using the records' folder"}) {

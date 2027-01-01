@@ -48,8 +48,10 @@ alone, and to its owner as a number or not at all. A server that
 is a release asks the project's update feed once a day whether a newer
 version is out, of the stable releases or of the betas too as its owner
 chose, holds the answer to the keys it was built with, and tells its
-owner, loudly where the version it runs has a fault of security; it
-installs nothing. For a Linux machine a release has a package
+owner, loudly where the version it runs has a fault of security; where
+what started it can install a release's file it fetches that file,
+holds it to the signed list and keeps it for whoever installs, and it
+installs nothing itself. For a Linux machine a release has a package
 that brings the server's service, and the image of a container, each
 written by a second program here (`cmd/ecran-linux`) to the same bytes
 on every machine.

@@ -93,40 +93,56 @@ type document struct {
 // they made one, and the newest stable release's list and the newest beta's
 // that were held, where one was.
 type updatesRecord struct {
-	Check   string      `json:"check,omitzero"`
-	Channel string      `json:"channel,omitzero"`
-	Since   time.Time   `json:"since,omitzero"`
-	Stable  *heldRecord `json:"stable,omitzero"`
-	Beta    *heldRecord `json:"beta,omitzero"`
+	Check   string `json:"check,omitzero"`
+	Channel string `json:"channel,omitzero"`
+	// Fetch is when the file of a newer version is fetched, where the owner
+	// of a server that something installs said so.
+	Fetch  string      `json:"fetch,omitzero"`
+	Since  time.Time   `json:"since,omitzero"`
+	Stable *heldRecord `json:"stable,omitzero"`
+	Beta   *heldRecord `json:"beta,omitzero"`
 }
 
 // heldRecord is a list that was held: its version, its day and the lowest
-// safe version it said, and no file of it.
+// safe version it said; and of its files the one line of the file that is
+// installed where the server runs, where there is such a one.
 type heldRecord struct {
-	Version string    `json:"version"`
-	Day     time.Time `json:"day"`
-	Safe    string    `json:"safe"`
+	Version string          `json:"version"`
+	Day     time.Time       `json:"day"`
+	Safe    string          `json:"safe"`
+	File    *heldFileRecord `json:"file,omitzero"`
+}
+
+// heldFileRecord is a file's line of a list: its name, its size and its hash.
+type heldFileRecord struct {
+	Name   string `json:"name"`
+	Size   int64  `json:"size"`
+	SHA256 string `json:"sha256"`
 }
 
 func heldOf(held domain.HeldRelease) *heldRecord {
 	if held.IsNone() {
 		return nil
 	}
-	return &heldRecord{Version: held.Version.String(), Day: held.Day.UTC(), Safe: held.Safe.String()}
+	kept := &heldRecord{Version: held.Version.String(), Day: held.Day.UTC(), Safe: held.Safe.String()}
+	if !held.File.IsNone() {
+		kept.File = &heldFileRecord{Name: held.File.Name, Size: held.File.Size, SHA256: held.File.SHA256}
+	}
+	return kept
 }
 
 // choice is what the owner chose, and whether they chose: both words or
 // neither.
 func (r updatesRecord) choice() (domain.UpdateChoice, bool, error) {
-	if r.Check == "" && r.Channel == "" {
+	if r.Check == "" && r.Channel == "" && r.Fetch == "" {
 		return domain.UpdateChoice{}, false, nil
 	}
 	check, isCheck := domain.ReadUpdateCheck(r.Check)
 	channel, isChannel := domain.ReadUpdateChannel(r.Channel)
-	if !isCheck || !isChannel {
+	if _, isFetch := domain.ReadUpdateFetch(r.Fetch); !isCheck || !isChannel || !isFetch {
 		return domain.UpdateChoice{}, false, errors.New("a choice of the updates that is none the page offers")
 	}
-	return domain.UpdateChoice{Check: check, Channel: channel}, true, nil
+	return domain.UpdateChoice{Check: check, Channel: channel, Fetch: domain.UpdateFetch(r.Fetch)}, true, nil
 }
 
 // held is the two lists that were held, each of the kind it is kept as.
@@ -142,6 +158,13 @@ func (r updatesRecord) held() (stable, beta domain.HeldRelease, err error) {
 		held, ok := domain.ReadHeldRelease(one.kind, one.kept.Version, one.kept.Safe, one.kept.Day)
 		if !ok {
 			return domain.HeldRelease{}, domain.HeldRelease{}, errors.New("a held list of a release that is none of its kind")
+		}
+		if line := one.kept.File; line != nil {
+			file, ok := domain.ReadHeldFile(line.Name, line.Size, line.SHA256)
+			if !ok {
+				return domain.HeldRelease{}, domain.HeldRelease{}, errors.New("a held list with a file's line that no list has")
+			}
+			held = held.With(file)
 		}
 		*one.into = held
 	}
@@ -735,7 +758,7 @@ func (f *File) KeepUpdateChoice(choice domain.UpdateChoice, since time.Time) err
 		if doc.Updates != nil {
 			next = *doc.Updates
 		}
-		next.Check, next.Channel, next.Since = string(choice.Check), string(choice.Channel), since.UTC()
+		next.Check, next.Channel, next.Fetch, next.Since = string(choice.Check), string(choice.Channel), string(choice.Fetch), since.UTC()
 		doc.Updates = &next
 	})
 }

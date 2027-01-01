@@ -20,6 +20,7 @@ own.**
 | The server is not running, and under it why | the server did not start, or ended by itself | nothing: the second line is the server's own last words, cut at 80 characters |
 | Version 0.2.0 is out | the server said so since its last start | opens the server's page "This server", while the server runs |
 | Version 0.2.1 is out, a security fix | the server said that the version it runs has a fault of security, which that one mends | the same |
+| Install version 0.2.0 and restart | the server said since its last start that it fetched that version's setup | asks, then starts that setup with the word `install`: it ends the app and the server, installs over them and starts the app |
 | Open the server's page | the server runs | opens `http://localhost:32726/` |
 | Stop the server / Start the server | always | |
 | Open at sign-in, ticked while it is so | always | switches it |
@@ -32,13 +33,13 @@ stands then.
 
 ## Its words
 
-The app is started with one word at the most, and each is said by one
-caller alone:
+The app is started with one word at the most, and each is said by the
+callers named here and by nobody else:
 
 | Word | Said by | What it does |
 |---|---|---|
 | none | its person; Windows at sign-in | from the folder it is installed into: the app. From anywhere else: the setup, which asks first |
-| `install` | what installs it with nobody to ask | the setup, without its question and without a window |
+| `install` | what installs it with nobody to ask: the app itself, of the setup of a newer version that the server fetched; and the CI's script | the setup, without its question and without a window |
 | `uninstall` | Windows' list of what is installed | takes the app away, where it is the installed one |
 | `rule`, `unrule` | the app itself, as an administrator | tells the firewall of the server beside the program, or takes that out |
 
@@ -57,6 +58,10 @@ packages the boundaries:
     from the server's lines is taken only as `http://localhost:<port>/`.
   - `Standing`, `Face`: how the server stands, and what the menu then
     says.
+  - `Setup`, `After`: the setup of a newer version that the server
+    fetched, as a file the app may run. **Of what the server said only
+    a version is in its name, and only a version newer than the app's
+    own has one.**
   - `Written`: the lines kept for the owner to read, without the word,
     to 1 MiB.
   - `Places`: where everything is, under the person's own folders.
@@ -69,8 +74,8 @@ packages the boundaries:
   standard library, and nothing else: the tray's mark and its menu, the
   registry's half that is the person's, the question for an
   administrator, a line of the Start menu, the job that ends the server
-  with the app, the console borrowed to ask the server to end. Its
-  tests run where Windows is.
+  with the app and lets a setup out of it, the console borrowed to ask
+  the server to end. Its tests run where Windows is.
 - **`internal/inside`** is the server a release's setup carries: with
   the build tag `release`, the release's own program for the processor;
   without it, none.
@@ -81,6 +86,10 @@ packages the boundaries:
 - **`cmd/ecran-server-windows`** is the wiring: it decides nothing.
 - **`cmd/make-resource`** writes the two kept files,
   `cmd/ecran-server-windows/resource_windows_<processor>.syso`.
+- **`cmd/server-standin`** is a stand-in for the server, for a machine
+  that is thrown away: it says the lines a file tells it to and waits.
+  `tools/installed.ps1` puts it in the server's place to see the app
+  install on the server's word. It is no part of the app.
 
 ```bash
 go test -race ./...                 # in this folder, on any system: everything but Windows' own calls

@@ -526,7 +526,8 @@ func (s *Server) explain(w http.ResponseWriter, err error) (int, string) {
 		return http.StatusConflict, sentence(err)
 	case errors.Is(err, domain.ErrNotAnUpdateChoice):
 		return http.StatusBadRequest, sentence(err)
-	case errors.Is(err, domain.ErrUpdatesRuled), errors.Is(err, domain.ErrUpdatesNoRelease):
+	case errors.Is(err, domain.ErrUpdatesRuled), errors.Is(err, domain.ErrUpdatesNoRelease), errors.Is(err, domain.ErrNoInstaller),
+		errors.Is(err, domain.ErrNothingFetched), errors.Is(err, domain.ErrNothingToFetch), errors.Is(err, domain.ErrUpdateFileOther):
 		return http.StatusConflict, sentence(err)
 	case errors.Is(err, domain.ErrFilePluginsOff), errors.Is(err, domain.ErrTooManyFiles), errors.Is(err, domain.ErrRecordsFull),
 		errors.Is(err, domain.ErrFileNameTaken), errors.Is(err, domain.ErrPluginNameKept), errors.Is(err, domain.ErrNotTheFileShown):

@@ -244,6 +244,47 @@ func TestARunByHandMakesNothingPublic(t *testing.T) {
 			t.Errorf("the job %q publishes", job)
 		}
 	}
+	// And a dry run's files are put where no server fetches one.
+	if !strings.Contains(steps["Put the files a server fetches at the update feed"], `if [ -n "$USE" ]; then under=dry-run/releases/$VERSION; else under=releases/$VERSION; fi`) {
+		t.Error("a dry run's files are put where a server fetches a release's")
+	}
+}
+
+// The files a server fetches are put where a server fetches them, before
+// the list that tells a server of them: each once and never over, a file
+// that stands there with other bytes failing the run; and each is read back
+// as a server fetches it, with nothing followed, and held to its line.
+func TestTheFilesAServerFetchesArePutBeforeTheListAndNeverOver(t *testing.T) {
+	_, jobs := jobsOf(t)
+	_, steps := stepsOf(t, jobs["publish"])
+	files := steps["Put the files a server fetches at the update feed"]
+	for _, line := range []string{
+		`names=$(tools/release.sh fetched "$list")`,
+		`key="$under/$name"`,
+		`--if-none-match '*' > /dev/null 2> "$RUNNER_TEMP/said"; then`,
+		`if ! cmp -s "$RUNNER_TEMP/stands" "$file"; then`,
+		`if [ "$(sha256sum < "$file" | cut -d' ' -f1)  $(stat -c %s "$file")" != "$line" ]; then`,
+		`"$FEED/$key" || echo 000)`,
+		`cmp "$back" "$file"`,
+		`-H 'User-Agent: Ecran-server (https://ecran.live)'`,
+		`if grep -i -q '^content-encoding:' "$RUNNER_TEMP/head"; then`,
+	} {
+		if !strings.Contains(files, line) {
+			t.Errorf("the step that puts a release's files at the feed no longer has\n%s", line)
+		}
+	}
+	// A release's file is put with the condition that none stands there;
+	// the one put without it is a dry run's.
+	if strings.Count(files, "put-object") != 2 || strings.Count(files, "--if-none-match '*'") != 1 || strings.Contains(files, "--location") || strings.Contains(files, "curl -L") {
+		t.Error("a release's file may be put over one that stands, or is read back through a redirect, which a server does not follow")
+	}
+	// Where the run puts a file is where a server fetches it.
+	version, _ := domain.ReadReleaseVersion("0.1.0-beta.2")
+	by, _ := domain.ReadInstalledBy("setup", "windows", "amd64")
+	name := by.File(version)
+	if at := domain.UpdateFileAddress(version, name); at != "https://"+domain.UpdatesHost+"/releases/0.1.0-beta.2/"+name {
+		t.Errorf("a server fetches a file at %s, and the run puts it under releases/<version>/", at)
+	}
 }
 
 // The order in which a release is made public: its image under its version,
@@ -254,7 +295,7 @@ func TestARunByHandMakesNothingPublic(t *testing.T) {
 func TestTheListIsPutAtTheFeedLastAndNotOverANewerOne(t *testing.T) {
 	_, jobs := jobsOf(t)
 	names, steps := stepsOf(t, jobs["publish"])
-	order := []string{"Hand the image to the registry", "Make the release's page public", "Put the list at the update feed", "Move the registry's names"}
+	order := []string{"Hand the image to the registry", "Make the release's page public", "Put the files a server fetches at the update feed", "Put the list at the update feed", "Move the registry's names"}
 	at := -1
 	for _, name := range order {
 		next := slices.Index(names, name)

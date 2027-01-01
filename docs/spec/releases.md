@@ -509,7 +509,14 @@ for the betas' list whatever its channel says.
   setup installed, started and taken away on both processors
   (`installed`); Apple's certificate in the run's keychain, both apps
   notarized and each image taken by the Mac's own gate (`mac`); the
-  list signed for a dry run's use and held to the keys' file (`sign`).
-  **Seen by no run**: a tag's run, and so a list signed for a release's
-  use, and the draft. And by no job at all: a person who opens a
-  downloaded image or setup on a machine of their own.
+  list signed for a dry run's use and held to the keys' file (`sign`);
+  the image for both processors copied with its parts unchanged, and
+  the list put at the feed under `dry-run/` and read back (`publish`).
+  **A tag's run saw the rest**: a list signed for a release's use, the
+  image at the registry under the digest the two files give, the page
+  made public, and the list at the feed, read back as a server asks for
+  it and held as a server holds it. **Seen by no run**: a stable
+  release, and so the names `stable` and `latest` at the registry and a
+  newer list put over an older one at the feed, which the script's own
+  test holds. And by no job at all: a person who opens a downloaded
+  image or setup on a machine of their own.

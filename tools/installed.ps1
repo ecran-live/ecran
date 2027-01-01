@@ -21,7 +21,32 @@
 param([Parameter(Mandatory = $true)][string]$Folder, [string]$Signature = '')
 $ErrorActionPreference = 'Stop'
 
-function Die($what) { Write-Host "installed: $what"; exit 1 }
+# What stands, said when a thing is not so: the machine is thrown away, and
+# nobody can look at it after. What runs of Ecran Server and since when, what
+# is in its folder of programs and when it was written, and what the app kept
+# of the server's lines and of its own.
+function Stands {
+  if (-not $programs) { return }
+  try {
+    Write-Host "    what runs of it, at $((Get-Date).ToString('HH:mm:ss.fff')):"
+    Get-Process | Where-Object { $_.Name -like 'Ecran Server*' -or $_.Name -like 'ecran-server*' } | ForEach-Object {
+      $since = '?'
+      try { $since = $_.StartTime.ToString('HH:mm:ss.fff') } catch { }
+      Write-Host "      $($_.Name), $($_.Id), since $since, from $($_.Path)"
+    }
+    Write-Host "    what is there of it:"
+    foreach ($file in @($app, $server, $fetched)) {
+      if (-not $file) { continue }
+      if (Test-Path $file) {
+        $is = Get-Item $file
+        Write-Host "      $file, $($is.Length) bytes, written $($is.LastWriteTime.ToString('HH:mm:ss.fff'))"
+      } else { Write-Host "      $file is not there" }
+    }
+    Write-Host "    what the app kept:"
+    if ($written -and (Test-Path $written)) { Get-Content $written -Tail 40 | ForEach-Object { Write-Host "      $_" } }
+  } catch { Write-Host "    $_" }
+}
+function Die($what) { Stands; Write-Host "installed: $what"; exit 1 }
 # Held says what is so, or ends everything with what is not.
 function Held($what, [scriptblock]$check) {
   $is = $false

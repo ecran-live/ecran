@@ -79,6 +79,12 @@ the image, and writes the image's line into the list.
 - **The Developer ID and the notary's credential are in a keychain**,
   and are named on the command line: neither is in a file here. The
   profile is what `xcrun notarytool store-credentials <a profile>` kept.
+  A keychain other than the login's is named after the profile: a
+  release's run makes one for itself and takes it away
+  ([on-a-mac.md](../../../docs/spec/on-a-mac.md)).
+- **`-` for the identity** signs for nobody, and then takes `none` for
+  the profile: the app is built and laid out, for a run that has no
+  certificate.
 - **`none` for the profile** sends nothing to Apple. The image is then
   `not-notarized-….dmg`, opens on the Mac it was made on and on no
   other, and is written into no list: for trying the app.

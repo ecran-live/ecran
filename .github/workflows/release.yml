@@ -1,44 +1,70 @@
 name: Release
 
-# A release of the server: its programs, a system each, what a Linux
-# machine installs it from, and the list of them
-# (docs/spec/releases.md). Made from a tag, as a draft that holds no
-# signature: the list is signed by a person, on a machine that built the
-# same bytes, with a key that is not here. Run by hand it builds the same
-# and makes neither a tag nor a release.
+# A release, made whole from a tag (docs/spec/releases.md): the server's
+# programs, a system each, what a Linux and a Windows machine install it
+# from, the two images for a Mac, and the list of them, signed.
+#
+#   build      every file, with nobody's signature on it
+#   windows    Microsoft's signature on the two programs for Windows, the
+#              two setups built over those and signed in their turn
+#   mac        the app that starts the server and the app that plays, each
+#              in its image, signed and notarized
+#   list       the list, written over the files as they are signed
+#   installed  a setup out of that list installed on Windows, a processor each
+#   sign       the list signed with the release's key
+#   draft      from a tag: a draft release of all of it
+#
+# What signs is in the environment `release`, which a release's tag and the
+# main branch alone may use, and in no file here: Microsoft's and Apple's
+# credentials, and the key a list is signed with. A job is handed the ones
+# it names and no other.
+#
+# Run by hand, with a version typed, it is the dry run: the same jobs, and
+# neither a tag nor a release. Its list is signed for a use of its own,
+# which no server takes for a release's. A dry run goes on without a
+# signature whose credentials are not there, and says so; from a tag a
+# release that would lack one is not begun.
 on:
   push:
-    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+      - "v[0-9]+.[0-9]+.[0-9]+-beta.[0-9]+"
   workflow_dispatch:
     inputs:
       version:
-        description: "A version to build by hand, as 0.1.0: no tag, no release"
+        description: "A version for a dry run, as 0.1.0 or 0.1.0-beta.1: no tag, no release"
         required: true
         type: string
 
 permissions:
   contents: read
 
+# Two runs of one tag do not make the same release twice over.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  build:
+  # The version, held before anything is built, and which signatures this
+  # run can make: a job cannot ask whether a secret is there, so this one
+  # says it for the others.
+  ready:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 5
+    environment: release
     outputs:
       version: ${{ steps.version.outputs.version }}
+      use: ${{ steps.version.outputs.use }}
+      windows: ${{ steps.signs.outputs.windows }}
+      mac: ${{ steps.signs.outputs.mac }}
+      key: ${{ steps.signs.outputs.key }}
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # The Go that go.mod names: the script builds with that one and no
-      # newer, so that every machine builds the same bytes.
-      - name: Setup Go
-        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: apps/server/core/go.mod
-          cache: false
-
       # A tag is "v" and the version; by hand the version is typed. Either
-      # is held by the script before anything is built.
+      # is held by the script, with the lowest safe version it would be
+      # listed with: the list of a folder with nothing in it.
       - name: The version
         id: version
         env:
@@ -46,53 +72,525 @@ jobs:
           TAG: ${{ github.ref_name }}
           TYPED: ${{ inputs.version }}
         run: |
-          if [ "$EVENT" = push ]; then version=${TAG#v}; else version=$TYPED; fi
+          if [ "$EVENT" = push ]; then version=${TAG#v}; use=; else version=$TYPED; use=dry-run; fi
+          mkdir "$RUNNER_TEMP/none"
+          tools/release.sh list "$version" "$(date -u +%Y-%m-%d)" "$RUNNER_TEMP/none"
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "use=$use" >> "$GITHUB_OUTPUT"
+
+      - name: Which signatures this run can make
+        id: signs
+        env:
+          EVENT: ${{ github.event_name }}
+          AZURE: ${{ secrets.AZURE_TENANT_ID != '' && secrets.AZURE_CLIENT_ID != '' && secrets.AZURE_CLIENT_SECRET != '' && secrets.AZURE_SIGNING_ENDPOINT != '' && secrets.AZURE_SIGNING_ACCOUNT != '' && secrets.AZURE_SIGNING_PROFILE != '' }}
+          APPLE: ${{ secrets.MACOS_CERTIFICATE != '' && secrets.MACOS_CERTIFICATE_PASSWORD != '' && secrets.NOTARY_APPLE_ID != '' && secrets.NOTARY_PASSWORD != '' && secrets.NOTARY_TEAM_ID != '' }}
+          KEY: ${{ secrets.RELEASE_KEY != '' }}
+        run: |
+          {
+            echo "windows=$AZURE"
+            echo "mac=$APPLE"
+            echo "key=$KEY"
+          } >> "$GITHUB_OUTPUT"
+          missing=
+          [ "$AZURE" = true ] || missing="$missing Microsoft's signature on the programs for Windows;"
+          [ "$APPLE" = true ] || missing="$missing Apple's on the two images for a Mac, which are then in no list;"
+          [ "$KEY" = true ] || missing="$missing the list's own signature;"
+          [ -n "$missing" ] || exit 0
+          if [ "$EVENT" = push ]; then
+            echo "::error::A release is not begun without every signature. Not in the environment:$missing"
+            exit 1
+          fi
+          echo "::warning::This dry run goes on without:$missing"
+          echo "**This dry run goes on without:**$missing" >> "$GITHUB_STEP_SUMMARY"
+
+  build:
+    needs: ready
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      handed: ${{ steps.handed.outputs.files }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The Go that go.mod names: the script builds with that one and no
+      # newer, so that every machine builds the same bytes. No cache is
+      # restored.
+      - name: Setup Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: apps/server/core/go.mod
+          cache: false
 
       # Into a folder outside the checkout: a file in it would be a change,
       # and Go writes into a program whether its source was changed.
       - name: Build the programs and their list
         env:
-          VERSION: ${{ steps.version.outputs.version }}
+          VERSION: ${{ needs.ready.outputs.version }}
         run: |
-          tools/release.sh build "$VERSION" "$RUNNER_TEMP/release"
+          tools/release.sh build "$VERSION" "$RUNNER_TEMP/built"
           {
-            echo "The list of version $VERSION, built from $GITHUB_SHA:"
+            echo "As built from $GITHUB_SHA, with nobody's signature on anything:"
             echo '```'
-            cat "$RUNNER_TEMP/release/ecran-$VERSION.txt"
+            cat "$RUNNER_TEMP/built/ecran-$VERSION.txt"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+      # What a job hands the next is held there by its hash, which goes
+      # another way than the files do.
+      - name: What is handed on
+        id: handed
+        working-directory: ${{ runner.temp }}/built
+        run: |
+          { echo 'files<<HANDED'; sha256sum ecran-*; echo HANDED; } >> "$GITHUB_OUTPUT"
 
       - name: Keep the files with the run
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: release
+          name: built
+          path: ${{ runner.temp }}/built
+          if-no-files-found: error
+          retention-days: 1
+
+  # Microsoft's signature, which Windows' own gate asks for
+  # (docs/spec/on-windows.md). A setup holds the program it installs, so the
+  # order is: the two programs signed, the two setups built over them as
+  # signed, the setups signed. Each signed file is then held to the one
+  # that was built: the same bytes, but for what a signature writes.
+  windows:
+    needs: [ready, build]
+    runs-on: windows-latest
+    timeout-minutes: 30
+    environment: release
+    outputs:
+      handed: ${{ steps.handed.outputs.files }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      VERSION: ${{ needs.ready.outputs.version }}
+    steps:
+      # A setup is built here, and its bytes are the ones any machine
+      # builds: every file is checked out as it is kept.
+      - name: Lines ended as they are kept
+        run: git config --global core.autocrlf false
+
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: apps/server/core/go.mod
+          cache: false
+
+      - name: Fetch what was built
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: built
+          path: ${{ runner.temp }}/built
+
+      - name: What was built is what was handed on
+        env:
+          HANDED: ${{ needs.build.outputs.handed }}
+        run: |
+          cd "$(cygpath "$RUNNER_TEMP")/built"
+          echo "$HANDED" | sha256sum --check --strict -
+
+      - name: The two programs, to be signed
+        run: |
+          temp=$(cygpath "$RUNNER_TEMP")
+          mkdir "$temp/release"
+          cp "$temp/built/ecran-server-$VERSION-windows-amd64.exe" "$temp/built/ecran-server-$VERSION-windows-arm64.exe" "$temp/release/"
+
+      # Every signature carries a time from Microsoft's own clock: the
+      # certificate it is made with lives days, and a signature without a
+      # time ends with it.
+      - name: Microsoft's signature on the two programs
+        if: needs.ready.outputs.windows == 'true'
+        uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2.0.0
+        with:
+          azure-tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          azure-client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          azure-client-secret: ${{ secrets.AZURE_CLIENT_SECRET }}
+          endpoint: ${{ secrets.AZURE_SIGNING_ENDPOINT }}
+          signing-account-name: ${{ secrets.AZURE_SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ secrets.AZURE_SIGNING_PROFILE }}
+          files: |
+            ${{ runner.temp }}\release\ecran-server-${{ needs.ready.outputs.version }}-windows-amd64.exe
+            ${{ runner.temp }}\release\ecran-server-${{ needs.ready.outputs.version }}-windows-arm64.exe
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+
+      - name: Windows' own word on the two programs, and each held to the one that was built
+        if: needs.ready.outputs.windows == 'true'
+        run: |
+          temp=$(cygpath "$RUNNER_TEMP")
+          for arch in amd64 arm64; do
+            name="ecran-server-$VERSION-windows-$arch.exe"
+            powershell -NoProfile -ExecutionPolicy Bypass -File tools/signed.ps1 "$RUNNER_TEMP\\release\\$name"
+            ( cd apps/server/windows && go run ./cmd/same-but-signed "$temp/release/$name" "$temp/built/$name" )
+            echo "held: $name is the program that was built, under Microsoft's signature"
+          done
+
+      # Over the programs as they now are, signed or not. A copy of each
+      # setup is kept as it was built, to hold the signed one to.
+      - name: The two setups, built over those programs
+        run: |
+          temp=$(cygpath "$RUNNER_TEMP")
+          tools/release.sh setups "$VERSION" "$temp/release"
+          mkdir "$temp/setups"
+          cp "$temp/release/ecran-server-$VERSION-windows-amd64-setup.exe" "$temp/release/ecran-server-$VERSION-windows-arm64-setup.exe" "$temp/setups/"
+
+      - name: Microsoft's signature on the two setups
+        if: needs.ready.outputs.windows == 'true'
+        uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2.0.0
+        with:
+          azure-tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          azure-client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          azure-client-secret: ${{ secrets.AZURE_CLIENT_SECRET }}
+          endpoint: ${{ secrets.AZURE_SIGNING_ENDPOINT }}
+          signing-account-name: ${{ secrets.AZURE_SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ secrets.AZURE_SIGNING_PROFILE }}
+          files: |
+            ${{ runner.temp }}\release\ecran-server-${{ needs.ready.outputs.version }}-windows-amd64-setup.exe
+            ${{ runner.temp }}\release\ecran-server-${{ needs.ready.outputs.version }}-windows-arm64-setup.exe
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+
+      - name: Windows' own word on the two setups, and each held to the one that was built
+        if: needs.ready.outputs.windows == 'true'
+        run: |
+          temp=$(cygpath "$RUNNER_TEMP")
+          for arch in amd64 arm64; do
+            name="ecran-server-$VERSION-windows-$arch-setup.exe"
+            powershell -NoProfile -ExecutionPolicy Bypass -File tools/signed.ps1 "$RUNNER_TEMP\\release\\$name"
+            ( cd apps/server/windows && go run ./cmd/same-but-signed "$temp/release/$name" "$temp/setups/$name" )
+            echo "held: $name is the setup that was built, under Microsoft's signature"
+          done
+
+      - name: What is handed on
+        id: handed
+        run: |
+          cd "$(cygpath "$RUNNER_TEMP")/release"
+          { echo 'files<<HANDED'; sha256sum ecran-*; echo HANDED; } >> "$GITHUB_OUTPUT"
+
+      - name: Keep the files with the run
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows
           path: ${{ runner.temp }}/release
           if-no-files-found: error
           retention-days: 1
 
-  # The draft: the programs and the list, and no signature. Whoever signs
-  # adds the list's signature and publishes it.
+  # The two images for a Mac: the app that starts the server, over the two
+  # macOS programs that were built, and Ecran itself, the app that plays,
+  # from a clean clone of the commit (docs/spec/on-a-mac.md;
+  # apps/client/mac/README.md, "A build for other Macs"). Apple's
+  # certificate is put into a keychain that is made for this run and taken
+  # away after it, and the notary's credential beside it: the script is
+  # handed the keychain, and reads no secret.
+  mac:
+    needs: [ready, build]
+    runs-on: macos-latest
+    timeout-minutes: 90
+    environment: release
+    outputs:
+      handed: ${{ steps.handed.outputs.files }}
+    env:
+      VERSION: ${{ needs.ready.outputs.version }}
+    steps:
+      # Whole: the app that plays is built from a clone of this checkout.
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Fetch what was built
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: built
+          path: ${{ runner.temp }}/built
+
+      - name: What was built is what was handed on
+        env:
+          HANDED: ${{ needs.build.outputs.handed }}
+        working-directory: ${{ runner.temp }}/built
+        run: echo "$HANDED" | shasum -a 256 --check --strict -
+
+      - name: A keychain of this run's own, with what signs in it
+        id: keychain
+        if: needs.ready.outputs.mac == 'true'
+        env:
+          CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
+          CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          NOTARY_APPLE_ID: ${{ secrets.NOTARY_APPLE_ID }}
+          NOTARY_PASSWORD: ${{ secrets.NOTARY_PASSWORD }}
+          NOTARY_TEAM_ID: ${{ secrets.NOTARY_TEAM_ID }}
+        run: |
+          keychain="$RUNNER_TEMP/release.keychain-db"
+          word=$(openssl rand -hex 24)
+          security create-keychain -p "$word" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$word" "$keychain"
+          echo "$CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/certificate.p12"
+          security import "$RUNNER_TEMP/certificate.p12" -k "$keychain" -P "$CERTIFICATE_PASSWORD" -T /usr/bin/codesign > /dev/null
+          rm "$RUNNER_TEMP/certificate.p12"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$word" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          identity=$(security find-identity -v -p codesigning "$keychain" | awk '/Developer ID Application/ { print $2; exit }')
+          [ -n "$identity" ] || { echo "::error::The certificate is no Developer ID Application's"; exit 1; }
+          xcrun notarytool store-credentials ecran-notary --apple-id "$NOTARY_APPLE_ID" --team-id "$NOTARY_TEAM_ID" --password "$NOTARY_PASSWORD" --keychain "$keychain" > /dev/null
+          echo "keychain=$keychain" >> "$GITHUB_OUTPUT"
+          echo "identity=$identity" >> "$GITHUB_OUTPUT"
+
+      # With no certificate nobody signs: the apps are built all the same,
+      # into images that no list takes.
+      - name: The app that starts the server, and its image
+        env:
+          IDENTITY: ${{ steps.keychain.outputs.identity || '-' }}
+          PROFILE: ${{ steps.keychain.outputs.identity && 'ecran-notary' || 'none' }}
+          KEYCHAIN: ${{ steps.keychain.outputs.keychain }}
+        run: tools/release.sh mac "$VERSION" "$RUNNER_TEMP/built" "$IDENTITY" "$PROFILE" $KEYCHAIN
+
+      # The app it is to Trakt is the environment's to name; without one the
+      # app shares no history.
+      - name: Ecran for a Mac, and its image
+        env:
+          IDENTITY: ${{ steps.keychain.outputs.identity || '-' }}
+          PROFILE: ${{ steps.keychain.outputs.identity && 'ecran-notary' || 'none' }}
+          KEYCHAIN: ${{ steps.keychain.outputs.keychain }}
+          TRAKT_CLIENT_ID: ${{ vars.TRAKT_CLIENT_ID }}
+        run: tools/release.sh mac-app "$VERSION" "$RUNNER_TEMP/built" "$IDENTITY" "$PROFILE" $KEYCHAIN
+
+      - name: Take the keychain away
+        if: always()
+        run: |
+          rm -f "$RUNNER_TEMP/certificate.p12"
+          security delete-keychain "$RUNNER_TEMP/release.keychain-db" 2> /dev/null || true
+
+      - name: The images, apart
+        run: |
+          mkdir "$RUNNER_TEMP/images"
+          mv "$RUNNER_TEMP"/built/*.dmg "$RUNNER_TEMP/images/"
+          ls -l "$RUNNER_TEMP/images"
+
+      - name: What is handed on
+        id: handed
+        working-directory: ${{ runner.temp }}/images
+        run: |
+          { echo 'files<<HANDED'; shasum -a 256 *.dmg; echo HANDED; } >> "$GITHUB_OUTPUT"
+
+      - name: Keep the images with the run
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mac
+          path: ${{ runner.temp }}/images
+          if-no-files-found: error
+          retention-days: 1
+
+  # The list, over the files as they are signed: the programs and what a
+  # Linux machine installs from as they were built, the four files for
+  # Windows as the job above left them, and the two images. An image that
+  # was not sent to Apple has a name no list takes.
+  list:
+    needs: [ready, build, windows, mac]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      handed: ${{ steps.handed.outputs.files }}
+    env:
+      VERSION: ${{ needs.ready.outputs.version }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Fetch what was built
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: built
+          path: ${{ runner.temp }}/built
+
+      - name: Fetch the files for Windows
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: windows
+          path: ${{ runner.temp }}/windows
+
+      - name: Fetch the images for a Mac
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: mac
+          path: ${{ runner.temp }}/mac
+
+      - name: Each is what was handed on
+        env:
+          BUILT: ${{ needs.build.outputs.handed }}
+          WINDOWS: ${{ needs.windows.outputs.handed }}
+          MAC: ${{ needs.mac.outputs.handed }}
+        run: |
+          ( cd "$RUNNER_TEMP/built" && echo "$BUILT" | sha256sum --check --strict - )
+          ( cd "$RUNNER_TEMP/windows" && echo "$WINDOWS" | sha256sum --check --strict - )
+          ( cd "$RUNNER_TEMP/mac" && echo "$MAC" | sha256sum --check --strict - )
+
+      # The day is the tagged commit's, as the build wrote it. And the
+      # lines of the files nobody signed are the build's own lines still.
+      - name: Write the list
+        run: |
+          release="$RUNNER_TEMP/release"
+          mkdir "$release"
+          cp "$RUNNER_TEMP"/built/ecran-server-* "$release/"
+          rm "$release"/ecran-server-"$VERSION"-windows-*
+          cp "$RUNNER_TEMP"/windows/ecran-server-"$VERSION"-windows-* "$release/"
+          for image in "$RUNNER_TEMP"/mac/ecran-*.dmg; do
+            if [ -f "$image" ]; then cp "$image" "$release/"; fi
+          done
+          day=$(awk '$1 == "day" { print $2 }' "$RUNNER_TEMP/built/ecran-$VERSION.txt")
+          tools/release.sh list "$VERSION" "$day" "$release" > "$release/ecran-$VERSION.txt"
+          plain() { grep -v -e '-windows-' -e '\.dmg$' "$1"; }
+          plain "$RUNNER_TEMP/built/ecran-$VERSION.txt" > "$RUNNER_TEMP/plain.built"
+          plain "$release/ecran-$VERSION.txt" > "$RUNNER_TEMP/plain.release"
+          cmp "$RUNNER_TEMP/plain.built" "$RUNNER_TEMP/plain.release"
+          {
+            echo "The list of version $VERSION, from $GITHUB_SHA, over the files as they are signed:"
+            echo '```'
+            cat "$release/ecran-$VERSION.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: What is handed on
+        id: handed
+        working-directory: ${{ runner.temp }}/release
+        run: |
+          { echo 'files<<HANDED'; sha256sum ./*; echo HANDED; } >> "$GITHUB_OUTPUT"
+
+      - name: Keep the files with the run
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: listed
+          path: ${{ runner.temp }}/release
+          if-no-files-found: error
+          retention-days: 1
+
+  # A setup out of that list, installed on a machine that is thrown away
+  # after, a processor each: opened with nobody to ask, started as a sign-in
+  # starts it, installed again over itself and taken away
+  # (tools/installed.ps1, docs/spec/on-windows.md). A signature that left a
+  # program unable to start would be found here, before the list is signed.
+  installed:
+    needs: [ready, list]
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [windows-latest, windows-11-arm]
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 20
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # A machine nobody ever signed in to may show a first screen of
+      # Windows' own in place of its taskbar, and then has no tray.
+      - name: End a first screen of Windows' own
+        shell: powershell
+        run: |
+          $first = @(Get-Process WWAHost -ErrorAction SilentlyContinue)
+          if ($first.Count -gt 0) { $first | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 8 }
+
+      - name: Fetch the listed files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: listed
+          path: ${{ runner.temp }}/release
+
+      - name: Each is what was handed on
+        shell: bash
+        env:
+          HANDED: ${{ needs.list.outputs.handed }}
+        run: |
+          cd "$(cygpath "$RUNNER_TEMP")/release"
+          echo "$HANDED" | sha256sum --check --strict -
+
+      - name: The setup, installed
+        shell: powershell
+        run: powershell -ExecutionPolicy Bypass -File tools/installed.ps1 "$env:RUNNER_TEMP\release"
+
+  # The list's own signature: what makes a release the project's. The key
+  # is this job's alone, is written into a file for the one command that
+  # signs, and the signature is then held to the keys the server is built
+  # with, as anybody holds it.
+  sign:
+    needs: [ready, list, installed]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: release
+    env:
+      VERSION: ${{ needs.ready.outputs.version }}
+      USE: ${{ needs.ready.outputs.use }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Fetch the listed files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: listed
+          path: ${{ runner.temp }}/release
+
+      - name: Each is what was handed on
+        env:
+          HANDED: ${{ needs.list.outputs.handed }}
+        working-directory: ${{ runner.temp }}/release
+        run: echo "$HANDED" | sha256sum --check --strict -
+
+      - name: Sign the list
+        if: needs.ready.outputs.key == 'true'
+        env:
+          RELEASE_KEY: ${{ secrets.RELEASE_KEY }}
+        run: |
+          list="$RUNNER_TEMP/release/ecran-$VERSION.txt"
+          ( umask 077 && printf '%s\n' "$RELEASE_KEY" | tr -d '\r' > "$RUNNER_TEMP/key" )
+          tools/release.sh sign "$list" "$RUNNER_TEMP/key" $USE
+          rm -f "$RUNNER_TEMP/key"
+          tools/release.sh held "$list" "$list.sig" $USE
+          echo "The list is signed${USE:+, for a dry run: no server takes this signature for a release's}." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Take the key away
+        if: always()
+        run: rm -f "$RUNNER_TEMP/key"
+
+      - name: Keep the release with the run
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ecran-${{ needs.ready.outputs.version }}
+          path: ${{ runner.temp }}/release
+          if-no-files-found: error
+          retention-days: 7
+
+  # From a tag: a draft of all of it. Nothing here publishes it.
   draft:
     if: github.event_name == 'push'
-    needs: build
+    needs: [ready, sign]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: write
     steps:
-      - name: Fetch the files
+      - name: Fetch the release
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: release
+          name: ecran-${{ needs.ready.outputs.version }}
           path: release
 
       - name: Make the draft
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          VERSION: ${{ needs.build.outputs.version }}
+          VERSION: ${{ needs.ready.outputs.version }}
         run: |
-          gh release create "v$VERSION" --draft --verify-tag --title "Ecran $VERSION" \
-            --notes "The server's programs, a system each, a setup for Windows, a package and a container's image for Linux, and the list of them. The list is the project's when its signature holds: docs/spec/releases.md says how to hold it, and how to build the same bytes." \
+          case $VERSION in *-beta.*) kind=--prerelease ;; *) kind= ;; esac
+          gh release create "v$VERSION" --draft $kind --verify-tag --title "Ecran $VERSION" \
+            --notes "The server's programs, a system each, a setup for Windows, a package and a container's image for Linux, the app that starts the server on a Mac, Ecran for a Mac, and the list of them. The list is the project's when its signature holds: docs/spec/releases.md says how to hold it, and how to build the same bytes." \
             release/*

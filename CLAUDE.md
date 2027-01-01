@@ -61,10 +61,13 @@ pnpm turbo build
 pnpm biome check .    # lint and format, for what is not Go or Swift
 pnpm lint:fix
 tools/scan.sh         # the scan (below), over the files and the whole history
-tools/release.sh same 0.1.0 <a list>      # a release's programs, its setups for Windows and its packages and images for Linux, built again from a clean clone, their list held equal to the one given
+tools/release.sh same 0.1.0 <a list> <a folder>   # a release built again from a clean clone, and held to its list: a file nobody signed by its line, a program for Windows out of the folder the release's files are in, by what is under Microsoft's signature
+tools/release.sh setups 0.1.0 <a folder>  # the two setups for Windows alone, over the two programs for Windows in the folder: a release's are built between Microsoft's two signatures
+tools/release.sh sign <a list> <a key>    # a list signed by OpenSSH's own tool; `dry-run` after them signs for a use no server takes
+(cd apps/server/windows && go run ./cmd/same-but-signed <a signed program> <the one built>)   # a signed program for Windows held to the one that was built
 tools/release.sh held <a list> <its .sig> # a release's list held to the project's keys, by OpenSSH's own tool
-tools/release.sh mac 0.1.0 <a folder> <a Developer ID> <a profile>   # on a Mac: the app and its image, from a release built into the folder; `none` for the profile sends nothing to Apple
-tools/release.sh mac-app 0.1.0 <a folder> <a Developer ID> <a profile>   # on a Mac: Ecran itself, the app that plays, and its image, built from a clean clone of the commit that is checked out; `none` the same way
+tools/release.sh mac 0.1.0 <a folder> <a Developer ID> <a profile>   # on a Mac: the app and its image, from a release built into the folder; `none` for the profile sends nothing to Apple; a keychain other than the login's is named last
+tools/release.sh mac-app 0.1.0 <a folder> <a Developer ID> <a profile>   # on a Mac: Ecran itself, the app that plays, and its image, built from a clean clone of the commit that is checked out; `none` and a keychain the same way
 packages/apple-player/licences.sh         # the licence texts of what the player's package links, fetched anew from each library's own source
 packages/apple-player/licences.sh held    # the same folder held to its list, asking nobody
 sudo tools/installed.sh package <a folder>   # on a Linux machine that is thrown away after, the CI's: a release's package installed by apt, removed, purged, each held; never where a server is kept
@@ -156,6 +159,7 @@ ecran/
 │  └─ prize-winners/                 a file plugin: its one file, and its page
 ├─ tools/
 │  └─ scan.sh  hooks/  release.sh    the scan and the git hooks that run it; a release's programs and their list
+│     signed.ps1                     Windows' own word on a program that was signed, read back by the release's run
 │     release-safe.txt               the lowest safe versions a release's list is written with, a person's to raise before a tag
 │     installed.sh  installed.ps1    a release's package and image, and its setup for Windows, installed on a machine the CI throws away
 ├─ docs/                             how the repository is worked on
@@ -564,8 +568,23 @@ README (`apps/server/core/README.md`) has the layers and their rules;
   `ecran-release`, and every way it is not held is one answer. That
   file is the one list of keys: the build carries it and
   `tools/release.sh held` hands it to OpenSSH. **A key's secret half is
-  in no repository, no CI and no session**: a key is made, and a list
-  signed, by a person's own hand.
+  in no repository and no session**: a key is made by a person's own
+  hand, and the one in use is typed by that hand into the CI's
+  environment `release`, where the release's run signs the list with
+  it; the spare is in no CI.
+- **A release is made by the CI whole, from a tag, and no person is
+  asked** (`.github/workflows/release.yml`; `docs/spec/releases.md`,
+  "How a release is made"): built once; Microsoft's signature on the
+  four files for Windows, a setup built over the program as it is
+  signed; Apple's on the two images for a Mac; then the list over the
+  files as they are signed, and its signature. **What signs is in the
+  environment and in no file**: no account's name, no team's id, no
+  certificate. A job is handed the secrets it names; what a job hands
+  the next is held by its hash. **Run by hand it is the dry run**, whose
+  list is signed for a use no server takes (`ecran-dry-run`). **A
+  signed program for Windows is held to the one that was built by
+  `apps/server/windows/internal/signature` alone**: the three things a
+  signature writes, and no fourth.
 - **The server asks the internet two things by itself, and the first
   is whether a newer version is out** (`acts.Updates`;
   `docs/spec/releases.md`, "A newer version"): the update feed, one
@@ -679,8 +698,8 @@ README (`apps/server/core/README.md`) has the layers and their rules;
 - **A release's bytes are the same whoever builds them**
   (`tools/release.sh build`): no cgo, `-trimpath`, the Go that `go.mod`
   names and no newer, a checkout without changes, and a CI that
-  restores no cache. A list is signed only after a second machine
-  wrote the same (`same`). A list is written one way, and a test holds
+  restores no cache. No release waits for a second build: anybody
+  builds a tag again and holds its list (`same`). A list is written one way, and a test holds
   the script that writes it to `domain.ReadRelease`.
 - **On a Mac the server is started by an app, as its child**
   (`apps/server/macos`, `docs/spec/on-a-mac.md`): the system's questions
@@ -698,8 +717,8 @@ README (`apps/server/core/README.md`) has the layers and their rules;
   (`domain.WordToShow`). The app has no dependency, and no Xcode project:
   `tools/release.sh mac` builds, signs and notarizes it, with a
   Developer ID and a notary's credential that are in a keychain and in
-  no file here. The image's line is the one line of a release's list
-  that no second machine wrote.
+  no file here: a release's run makes a keychain for itself and takes
+  it away. The image's line is one no second machine can write.
 - **On Linux the server is a service under an account of its own, or a
   container on the machine's own network** (`docs/spec/on-linux.md`).
   The unit (`internal/linux/files/ecran-server.service`) gives the
@@ -709,7 +728,8 @@ README (`apps/server/core/README.md`) has the layers and their rules;
   package and image are written by `internal/linux` alone**, with the
   standard library and by no tool of a system's: every time the
   commit's, every owner a number, nothing packed but by Go, so that a
-  second machine writes the same bytes and both are lines `same` holds.
+  second machine writes the same bytes and both are lines `same` holds
+  by their hash.
   A written package is held to dpkg's own tool by a test, and
   `tools/installed.sh` installs both on the CI's own machine: **it
   changes the machine it runs on, and is run nowhere a server is
@@ -738,7 +758,8 @@ README (`apps/server/core/README.md`) has the layers and their rules;
   and takes no word for it**: the firewall's rule for the server beside
   that very program, with Windows' own tool found by Windows' own word.
   **An uninstall removes its two programs and no folder with what is in
-  it.** A setup is a line of a release's list that `same` holds; its
+  it.** A release's setup holds the program as Microsoft signed it and
+  is signed itself, and `same` holds it under that signature; its
   picture and words are a kept file that a program of the repository's
   own writes (`cmd/make-resource`) and a test holds equal.
   `tools/installed.ps1` installs a setup on the CI's machines: **it
@@ -1054,7 +1075,8 @@ a number is what it is. Until each has a change of its own:
   program, the identifier, the version, the licences; then the sandbox
   with the entitlements the repository keeps and no other, in the
   hardened runtime). The Developer ID and the notary's credential are
-  in a keychain and named on the command line; the app it is to Trakt
+  in a keychain and named on the command line (a release's run makes
+  the keychain for itself); the app it is to Trakt
   is named by whoever runs the word (`TRAKT_CLIENT_ID`), and the
   repository names none. **No second machine wrote any part of that
   image**, and the docs say so.
@@ -1314,6 +1336,9 @@ built yet"), and of its own:
 | What a built app carries of what others wrote | the folder `Acknowledgements` in its resources, and beside the app in its image; the libraries' own part of it `Licences` (`libraries.json`, `texts/`), kept in `packages/apple-player` |
 | A release's list | `ecran-<version>.txt`, its signature `ecran-<version>.txt.sig`; the newest of each kind at the update feed, the signature's lines after it |
 | What a release's signature is made for | the namespace `ecran-release`; its signer is `releases@ecran.live` in the file of keys |
+| What a dry run's signature is made for | the namespace `ecran-dry-run`: the release's key tried by a run started by hand, over a list that is a release's to no server |
+| The CI's environment for a release | `release`: what a release's tag and the main branch alone may use, and where what signs is kept. Its secrets: `RELEASE_KEY` (the key in use, as OpenSSH writes one, with no passphrase); `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`, `AZURE_SIGNING_ENDPOINT`, `AZURE_SIGNING_ACCOUNT`, `AZURE_SIGNING_PROFILE` (Microsoft's signature; the last three are names and no secrets, kept as secrets so that no run's lines say them); `MACOS_CERTIFICATE` (the Developer ID's `.p12`, in base64), `MACOS_CERTIFICATE_PASSWORD`; `NOTARY_APPLE_ID`, `NOTARY_PASSWORD` (an app-specific one), `NOTARY_TEAM_ID`. Its one variable: `TRAKT_CLIENT_ID` |
+| The program that holds a signed program for Windows to the one built | `same-but-signed` (`apps/server/windows/cmd/same-but-signed`), over `internal/signature`; run by the release's run and by `tools/release.sh same`, and no part of the app |
 | What a fetch for a file plugin says it is | `Ecran-plugin/1 (https://ecran.live)`: the contract's version of what a file is, never the server's own version |
 | Kinds of content (in the API and in a plugin's manifest) | `movie`, `series`, and room for `channel` |
 | Platform words (folders, CI, logs) | `tvos` `ios` `macos` `android` `androidtv` `web` `desktop` `tizen` `webos` |

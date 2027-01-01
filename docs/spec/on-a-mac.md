@@ -145,17 +145,24 @@ A folder under Movies is asked about by no question.
 was built into a folder. It holds each of the two macOS programs to its
 line of the list before it signs it, builds the app from the same
 commit, and writes the image's line into the list, which is then signed
-([releases.md](releases.md)).
+([releases.md](releases.md)). **A release's image is made by the CI**,
+on a Mac of its host's: Apple's certificate and the notary's credential
+are put into a keychain that is made for the run and taken away after
+it, and the script is handed that keychain and reads no secret. The
+notary is asked in two calls, what is sent and the wait for its answer,
+each made again where the network dropped: a wait that ended is not a
+submission that did.
 
-**The image is the one line of a list that no second machine wrote.**
+**The image is a line of a list that no second machine can write.**
 Apple's signature carries the moment it was made, and the key that
-makes it is one person's: the image cannot be built twice to the same
-bytes. So:
+makes it is the project's alone: the image cannot be built twice to the
+same bytes. So:
 
 - **That the image is the project's** is what the list's signature
   says, as of every file of a release.
-- **That it is the source** is shown for the six bare programs, by a
-  second machine. Of the image it is not shown: the server inside
+- **That it is the source** can be held for the bare programs, by
+  anybody who builds the commit. Of the image it is not shown: the
+  server inside
   differs from the list's own program by Apple's signature and by a few
   bytes at its head that say where the signature is, and nothing here
   compares the two for a stranger; the app's own program is built by

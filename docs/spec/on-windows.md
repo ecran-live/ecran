@@ -246,8 +246,8 @@ Windows' rules against the server out with it.
 
 | Shown | When | What it is |
 |---|---|---|
-| "Windows protected your PC" | the setup is opened after it was downloaded | Nobody's signature that Windows knows is on the setup: "More info", then "Run anyway", runs it. A machine set to run only what Windows knows refuses it. |
-| "Do you want to allow this app from an unknown publisher to make changes to your device?" | as the setup installs, and as it is taken away | The one thing the app does as an administrator: the firewall's rule. Answered no, the install goes on. |
+| "Windows protected your PC" | the setup is opened after it was downloaded, where Windows has seen that program on few machines | A release's setup carries Microsoft's signature, and Windows may still say this of a program that is new to it: "More info", which names the publisher, then "Run anyway", runs it. Of a setup that is no release's, which nobody signed, it says so always, and a machine set to run only what Windows knows refuses that one. |
+| "Do you want to allow this app to make changes to your device?", with its publisher | as the setup installs, and as it is taken away | The one thing the app does as an administrator: the firewall's rule. Of a release's setup Windows names the publisher its signature was made for; of one nobody signed, "unknown publisher". Answered no, the install goes on. |
 | "Do you want to allow public and private networks to access this app?" | the server first listens, and only where no rule was added | Windows' firewall, about "ecran-server". "Allow" lets devices in; anything else leaves the rule against it. |
 
 ## The setup and the release's list
@@ -256,10 +256,9 @@ The setups are lines of a release's list, as the programs are
 ([releases.md](releases.md)). **A setup is a Go program as the server
 is**, of a module beside the server's
 ([`apps/server/windows`](../../apps/server/windows)), built by the
-release's script the same way with the same Go: so a second machine
-that builds the commit writes the same setup, byte for byte, and
-`tools/release.sh same` holds it with the rest. Nothing a Windows
-machine installs rests on the one machine that made it.
+release's script the same way with the same Go: so any machine that
+builds the commit over the same program for Windows writes the same
+setup, byte for byte.
 
 **The app's picture and its own words are written by a program of this
 repository's own** (`cmd/make-resource` there), from the brand's
@@ -267,15 +266,46 @@ numbers, into the file Go's linker takes them from. The file is kept,
 and a test holds it equal to what the program writes: no tool of
 anybody's stands behind what a setup holds.
 
-**No signature of Microsoft's is on a setup.** That a setup is the
-project's is what the list's signature says, as of every file of a
-release; Windows itself says "Publisher: Unknown". Anybody holds a
-setup, and the server it installed, to a release's list:
+**A release's four files for Windows carry Microsoft's signature**:
+the two programs and the two setups. Windows' own gate asks for one,
+and says whose it is. It is beside the list's signature and never in
+its place: that a setup is the project's is what the list says, as of
+every file of a release. Anybody holds a setup, and the server it
+installed, to a release's list:
 
 ```powershell
 Get-FileHash ecran-server-0.1.0-windows-amd64-setup.exe   # and look for the hash in the list
 Get-FileHash "$env:LOCALAPPDATA\Programs\Ecran Server\ecran-server.exe"   # the list's own program for the processor
 ```
+
+**A signature is put on after the build, in this order**: the two
+programs are signed; the two setups are built over them as they are
+signed (`tools/release.sh setups`), since a setup holds the program it
+installs and the program installed is the list's own; the setups are
+signed. Every signature carries a time from Microsoft's clock, and
+Windows' own word is read back of each file (`tools/signed.ps1`).
+
+**A signed file is still held to the source.** A signature changes a
+file, so a signed program's hash is nobody's who builds the commit. What
+a signature may write is set down by its format, and is three things:
+a table of certificates after the program's last byte, that byte
+brought to a multiple of eight by noughts first; the eight bytes of the
+program's head that say where the table is; the four that are the
+file's checksum.
+[`cmd/same-but-signed`](../../apps/server/windows/cmd/same-but-signed)
+holds that a signed file differs from the built one in those alone,
+with the standard library and on any system:
+
+```bash
+go run ./cmd/same-but-signed <the signed file> <the file that was built>      # in apps/server/windows
+```
+
+The release's run holds each of the four so before the list is written,
+and `tools/release.sh same` does it for anybody, out of the folder a
+release's files were downloaded into: a program to the one built there,
+a setup to the one built there over the release's signed program. **It
+judges nothing of the signature itself**: whose it is, and whether it
+holds, is Windows' to say.
 
 `tools/installed.ps1`, which the CI runs on a machine it throws away,
 a processor each, installs a setup out of a release built there, and
@@ -313,7 +343,8 @@ holds each step of this page to what Windows then says.
 - **Only two processors, and Windows as Go still builds for it**: a
   32-bit Windows has no program.
 - **Not seen by any job, and so by nobody**: Windows' warning on a
-  downloaded setup, and a machine that refuses it; the question for an
+  downloaded setup, with a signature and without one, and a machine
+  that refuses it; the publisher Windows names; the question for an
   administrator, answered yes, answered no, and asked of a person who
   is none; a sign-out and a sign-in; a device of a home finding the
   server through the rule; a drive mapped to a letter and a shared

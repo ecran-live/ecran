@@ -96,9 +96,19 @@ On Windows, `go test ./...` runs the tests of Windows' own calls too.
 puts the release's own Windows program where `internal/inside` takes it
 in from (a place git does not look at), builds this module with the tag
 `release`, without a console, the version put in by the linker, and
-takes the program away again. **The setup is then a line of the
-release's list that a second machine writes the same**
-([releases.md](../../../docs/spec/releases.md)).
+takes the program away again. `tools/release.sh setups <version> <a
+folder>` builds the two setups alone, over the two programs for Windows
+that are in the folder: **a release's setup holds the program as
+Microsoft signed it**, so the release's run builds it between the two
+signatures ([on-windows.md](../../../docs/spec/on-windows.md), "The
+setup and the release's list").
+
+**`cmd/same-but-signed`** holds a signed program to the one that was
+built (`internal/signature`): the same bytes, but for the three things
+a signature writes. It is how a release's files for Windows, whose
+hashes are nobody's who builds the commit, are held to the source all
+the same, by the release's run and by `tools/release.sh same`. It is
+run on any system, and is no part of the app.
 
 A build without the tag has no server inside it: it installs nothing,
 and says so.

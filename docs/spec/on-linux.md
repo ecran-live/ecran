@@ -319,7 +319,7 @@ no tool of a system's: every time in them is the commit's, every owner
 a number, every list in a fixed order, and nothing is compressed by
 anything but Go. So a second machine that builds the commit writes the
 same package and the same image, byte for byte, and
-`tools/release.sh same` holds them with the rest. Nothing a Linux
+`tools/release.sh same` holds them by their lines. Nothing a Linux
 machine installs rests on the one machine that made it.
 
 Anybody shows that the program inside is the list's own:

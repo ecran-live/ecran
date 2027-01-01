@@ -680,7 +680,11 @@ tools/release.sh mac-app 0.1.0 <the folder a release was built into> "Developer 
   signs the build for nobody. The script then holds the app, and signs
   it itself, as it signs the server's app: the Developer ID and the
   notary's credential are in a keychain (`xcrun notarytool
-  store-credentials <a profile>`) and in no file here.
+  store-credentials <a profile>`) and in no file here. **A release's
+  image is made by the CI**, on a Mac of its host's, in a keychain that
+  is made for the run and named after the profile, and taken away after
+  it ([docs/spec/releases.md](../../../docs/spec/releases.md), "How a
+  release is made").
 - **What Xcode leaves of each library is signed first.** The libraries
   are linked into the app's one program; of each, Xcode still puts a
   small framework with no code of the library's into the app, and a
@@ -712,8 +716,8 @@ tools/release.sh mac-app 0.1.0 <the folder a release was built into> "Developer 
   beside the app in the image, with the commit the app was built from.
   The script refuses an app that lacks a text its list names.
 - **No second machine wrote any part of the image.** The server's
-  image holds two programs that a second machine built to the same
-  bytes; nothing in this one is such a file. It is Xcode's build on
+  image holds two programs that anybody who builds the commit writes to
+  the same bytes; nothing in this one is such a file. It is Xcode's build on
   the one Mac, with libraries the MPVKit project built and published,
   held to the hashes its package names. That the image is the
   project's is what the list's signature says; that it is this source,

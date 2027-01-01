@@ -5,35 +5,51 @@
 #   tools/release.sh build <version> <folder>   the six programs, the setups a Windows machine
 #                                               installs from, the packages and the images a Linux
 #                                               machine installs from, and their list, built from
-#                                               this checkout, into a new folder outside it
-#   tools/release.sh same <version> <list>      the same built again, from a clean clone of the commit
-#                                               that is checked out, and its list held equal to the
-#                                               one given, byte for byte
-#   tools/release.sh held <list> <signature>    a list held to the project's keys, by OpenSSH's own tool
+#                                               this checkout, into a new folder outside it, with
+#                                               nobody's signature on any of them
+#   tools/release.sh setups <version> <folder>  the two setups for Windows built again, over the two
+#                                               programs for Windows that are in the folder: a
+#                                               release's setup holds the program as Microsoft signed
+#                                               it, so it is built after that signature
 #   tools/release.sh list <version> <day> <folder> [<floors>]
 #                                               the list of the programs in a folder, written out;
 #                                               the lowest safe version from the file named, or
 #                                               from tools/release-safe.txt
-#   tools/release.sh mac <version> <folder> <identity> <profile>
+#   tools/release.sh sign <list> <key> [dry-run]
+#                                               the list signed, by OpenSSH's own tool, with the key
+#                                               in the file named; with the word `dry-run`, for a
+#                                               use that no server takes for a release's
+#   tools/release.sh held <list> <signature> [dry-run]
+#                                               a list held to the project's keys, by OpenSSH's own
+#                                               tool
+#   tools/release.sh same <version> <list> [<folder>]
+#                                               the same built again, from a clean clone of the commit
+#                                               that is checked out, and held to the list given: a
+#                                               file nobody signed by its line, byte for byte, and a
+#                                               program for Windows that Microsoft signed, out of the
+#                                               folder a release's files were downloaded into, by
+#                                               what is under its signature
+#   tools/release.sh mac <version> <folder> <identity> <profile> [<keychain>]
 #                                               on a Mac: the app and its disk image, from the two
 #                                               macOS programs of the release built into the folder,
 #                                               signed with the Developer ID named, notarized with
-#                                               the credential the keychain keeps under the profile's
+#                                               the credential a keychain keeps under the profile's
 #                                               name, and written into the folder's list
-#   tools/release.sh mac-app <version> <folder> <identity> <profile>
+#   tools/release.sh mac-app <version> <folder> <identity> <profile> [<keychain>]
 #                                               on a Mac: Ecran itself, the app that plays, and its disk
 #                                               image, built from a clean clone of the commit that is
 #                                               checked out, signed and notarized the same way, and
 #                                               written into the folder's list
 #
-# The CI runs `build` from a tag. Whoever signs runs `same` over the CI's
-# list first: a list is signed only when a second machine made the same
-# bytes. Anybody else may run `same` too, and `held` over what they
-# downloaded. `mac` comes after `same` and before the list is signed: the
-# image is made on one machine, so its line is the one line of a list that
-# no second machine wrote (docs/spec/on-a-mac.md). `mac-app` is run beside
-# it: of its image no second machine wrote any part (apps/client/mac/README.md,
-# "A build for other Macs").
+# A release is made by the CI, from a tag (.github/workflows/release.yml):
+# `build`; then, for what a system's own gate asks a signature for,
+# Microsoft's on the programs for Windows, `setups` between the two it puts
+# there, and `mac` and `mac-app` on a Mac; then `list` over the files as
+# they are signed, and `sign`. Anybody may run `build` and `same` over what
+# they downloaded, and `held`: a list's line is the tagged source, built as
+# this script builds it. Two files are not held so, since each is made on
+# one machine: the two images for a Mac (docs/spec/on-a-mac.md;
+# apps/client/mac/README.md, "A build for other Macs").
 #
 # A version is stable, as 0.1.0, or a beta's, as 0.1.0-beta.1: the shape is
 # the channel it is released on. A list says the lowest safe version of its
@@ -55,6 +71,7 @@ set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
 keys="$root/apps/server/core/internal/signed/keys"
 namespace=ecran-release
+rehearsal=ecran-dry-run
 signer=releases@ecran.live
 systems="darwin/amd64 darwin/arm64 linux/amd64 linux/arm64 windows/amd64 windows/arm64"
 
@@ -130,17 +147,66 @@ list() {
   done
 }
 
+# The Go that go.mod names: every machine builds with that one.
+toolchain_of() {
+  toolchain=$(awk '$1 == "toolchain" { print $2 }' "$root/apps/server/core/go.mod")
+  [ -n "$toolchain" ] || die "apps/server/core/go.mod names no toolchain"
+  echo "$toolchain"
+}
+
+# Go writes into a program whether the checkout was changed. A file that git
+# does not know counts, and a folder built into too, were it in here.
+unchanged() {
+  [ -z "$(git -C "$root" status --porcelain)" ] || die "the checkout has changes, or the folder is inside it: a program built from it would say so in its bytes"
+}
+
+# What a Windows machine installs from: the app that starts the server
+# there, which is its own setup, a processor each, with the program for
+# Windows that is in the folder inside it. The program is put where the
+# app's code takes it in from for the moment of the build, a place git does
+# not look at, so that the checkout stays one without changes.
+setups_over() {
+  version=$1; out=$2; toolchain=$3
+  inside="$root/apps/server/windows/internal/inside/server"
+  trap 'rm -f "$inside"/ecran-server-*.exe' EXIT
+  for arch in amd64 arm64; do
+    [ -f "$out/ecran-server-$version-windows-$arch.exe" ] || die "$out/ecran-server-$version-windows-$arch.exe is not there: the program a setup holds"
+    cp "$out/ecran-server-$version-windows-$arch.exe" "$inside/ecran-server-$arch.exe"
+    ( cd "$root/apps/server/windows" &&
+      GOTOOLCHAIN=$toolchain GOFLAGS=-mod=readonly CGO_ENABLED=0 GOOS=windows GOARCH=$arch \
+        go build -trimpath -buildvcs=true -tags release -ldflags "-H=windowsgui -X ecran.live/server-windows/internal/piece.Version=$version" \
+        -o "$out/ecran-server-$version-windows-$arch-setup.exe" ./cmd/ecran-server-windows )
+    rm -f "$inside/ecran-server-$arch.exe"
+  done
+}
+
+# The setups alone, over the two programs for Windows in a folder. A
+# release's setup holds the program as Microsoft signed it, and is then
+# signed itself: so it is built between the two signatures, and by anybody
+# who holds a release's setup to the source.
+setups() {
+  version=$1; out=$2
+  version_of "$version"
+  [ -d "$out" ] || die "$out is no folder: the one the two programs for Windows are in"
+  out=$(cd "$out" && pwd)
+  unchanged
+  toolchain=$(toolchain_of) || exit 1
+  setups_over "$version" "$out" "$toolchain"
+  echo "built from $(git -C "$root" rev-parse HEAD) with $toolchain, over the programs in $out:"
+  for arch in amd64 arm64; do
+    name="ecran-server-$version-windows-$arch-setup.exe"
+    printf '%s  %s  %s\n' "$(hash_of "$out/$name")" "$(wc -c < "$out/$name" | tr -d ' ')" "$name"
+  done
+}
+
 build() {
   version=$1; out=$2
   version_of "$version"
   [ ! -e "$out" ] || die "$out is there already: a release is built into a new folder"
   mkdir -p "$out"
   out=$(cd "$out" && pwd)
-  # Go writes into the program whether the checkout was changed. A file that
-  # git does not know counts, the folder built into too, were it in here.
-  [ -z "$(git -C "$root" status --porcelain)" ] || die "the checkout has changes, or the folder is inside it: a program built from it would say so in its bytes"
-  toolchain=$(awk '$1 == "toolchain" { print $2 }' "$root/apps/server/core/go.mod")
-  [ -n "$toolchain" ] || die "apps/server/core/go.mod names no toolchain"
+  unchanged
+  toolchain=$(toolchain_of) || exit 1
   for system in $systems; do
     os=${system%/*}; arch=${system#*/}
     case $os in darwin) word=macos ;; *) word=$os ;; esac
@@ -150,21 +216,7 @@ build() {
         go build -trimpath -buildvcs=true -ldflags "-X ecran.live/server/internal/domain.Version=$version" \
         -o "$out/ecran-server-$version-$word-$arch$end" ./cmd/ecran-server )
   done
-  # What a Windows machine installs from: the app that starts the server
-  # there, which is its own setup, a processor each, with the program built
-  # just now inside it. The program is put where the app's code takes it in
-  # from for the moment of the build, a place git does not look at, so that
-  # the checkout stays one without changes.
-  inside="$root/apps/server/windows/internal/inside/server"
-  trap 'rm -f "$inside"/ecran-server-*.exe' EXIT
-  for arch in amd64 arm64; do
-    cp "$out/ecran-server-$version-windows-$arch.exe" "$inside/ecran-server-$arch.exe"
-    ( cd "$root/apps/server/windows" &&
-      GOTOOLCHAIN=$toolchain GOFLAGS=-mod=readonly CGO_ENABLED=0 GOOS=windows GOARCH=$arch \
-        go build -trimpath -buildvcs=true -tags release -ldflags "-H=windowsgui -X ecran.live/server-windows/internal/piece.Version=$version" \
-        -o "$out/ecran-server-$version-windows-$arch-setup.exe" ./cmd/ecran-server-windows )
-    rm -f "$inside/ecran-server-$arch.exe"
-  done
+  setups_over "$version" "$out" "$toolchain"
   # What a Linux machine installs from: a package, and the image of a
   # container, a processor each, holding the program built just now.
   when=$(git -C "$root" log -1 --format=%ct)
@@ -182,46 +234,173 @@ build() {
   cat "$out/ecran-$version.txt"
 }
 
+# One file's line of a list, by its name.
+line_of() { awk -v name="$2" 'NR > 4 && $3 == name' "$1"; }
+
+# A release built again, and held to its list. A file that nobody signed is
+# held by its line: the same hash, so the same bytes. A program for Windows
+# is signed after it is built, and its line is the signed file's: it is held
+# out of the folder a release's files were downloaded into, as the built one
+# under a signature (apps/server/windows/cmd/same-but-signed), the setup
+# built here over the signed program the release has, since that is what a
+# release's setup holds. The two images for a Mac are each made on one
+# machine, and nothing here holds them.
 same() {
-  version=$1; theirs=$2
+  version=$1; theirs=$2; files=${3:-}
   version_of "$version"
   [ -f "$theirs" ] || die "$theirs is no file"
+  [ -z "$files" ] || [ -d "$files" ] || die "$files is no folder: the one a release's files were downloaded into"
+  [ -z "$files" ] || files=$(cd "$files" && pwd)
   scratch=$(mktemp -d)
   trap 'rm -rf "$scratch"' EXIT
   commit=$(git -C "$root" rev-parse HEAD)
   git clone -q "$root" "$scratch/source"
   git -C "$scratch/source" checkout -q --detach "$commit"
   "$scratch/source/tools/release.sh" build "$version" "$scratch/built" > "$scratch/said"
-  if cmp -s "$scratch/built/ecran-$version.txt" "$theirs"; then
+  ours="$scratch/built/ecran-$version.txt"
+  if cmp -s "$ours" "$theirs"; then
     echo "the same: this machine built commit $commit into the programs that list names, byte for byte."
-    echo "to sign it:  ssh-keygen -Y sign -f <the key> -n $namespace $theirs"
-  else
-    echo "NOT the same. The list given, and the one built here from $commit:"
-    diff "$theirs" "$scratch/built/ecran-$version.txt" || true
+    return
+  fi
+  head -4 "$theirs" > "$scratch/theirs.head"; head -4 "$ours" > "$scratch/ours.head"
+  if ! cmp -s "$scratch/theirs.head" "$scratch/ours.head"; then
+    echo "NOT the same. The first lines of the list given, and of the one built here from $commit:"
+    diff "$scratch/theirs.head" "$scratch/ours.head" || true
     exit 1
   fi
+  toolchain=$(toolchain_of) || exit 1
+  over=
+  if [ -n "$files" ] && [ -f "$files/ecran-server-$version-windows-amd64.exe" ] && [ -f "$files/ecran-server-$version-windows-arm64.exe" ]; then
+    mkdir "$scratch/over"
+    cp "$files/ecran-server-$version-windows-amd64.exe" "$files/ecran-server-$version-windows-arm64.exe" "$scratch/over/"
+    "$scratch/source/tools/release.sh" setups "$version" "$scratch/over" > "$scratch/said.setups"
+    over=$scratch/over
+  fi
+  wrong=0; unseen=0
+  for name in $( { awk 'NR > 4 { print $3 }' "$theirs"; awk 'NR > 4 { print $3 }' "$ours"; } | LC_ALL=C sort -u); do
+    mine=$(line_of "$ours" "$name"); yours=$(line_of "$theirs" "$name")
+    if [ "$mine" = "$yours" ]; then
+      echo "the same                     $name"
+      continue
+    fi
+    case $name in
+      *.dmg)
+        if [ -z "$mine" ]; then
+          echo "not held                     $name: an image for a Mac is made on one machine"
+          unseen=$((unseen + 1))
+          continue
+        fi ;;
+      ecran-server-"$version"-windows-*.exe)
+        if [ -n "$mine" ] && [ -n "$yours" ] && [ -z "$files" ]; then
+          echo "not looked at                $name: signed after it was built; name the folder the release's files are in"
+          unseen=$((unseen + 1))
+          continue
+        fi
+        if [ -n "$mine" ] && [ -n "$yours" ] && [ -f "$files/$name" ]; then
+          if [ "$(hash_of "$files/$name")  $(wc -c < "$files/$name" | tr -d ' ')  $name" != "$yours" ]; then
+            echo "NOT the list's own           $name, as it is in $files"
+            wrong=1
+            continue
+          fi
+          case $name in *-setup.exe) built=$over/$name ;; *) built=$scratch/built/$name ;; esac
+          if [ -f "$built" ] && ( cd "$scratch/source/apps/server/windows" && GOTOOLCHAIN=$toolchain GOFLAGS=-mod=readonly go run ./cmd/same-but-signed "$files/$name" "$built" ); then
+            echo "the same, under a signature  $name"
+            continue
+          fi
+        fi ;;
+    esac
+    echo "NOT the same                 $name"
+    wrong=1
+  done
+  if [ "$wrong" != 0 ]; then
+    echo "NOT the same: this machine built commit $commit into other files than that list names."
+    exit 1
+  fi
+  echo "the same, but for $unseen that nothing here holds: this machine built commit $commit into the files that list names."
+}
+
+# What a signature is made for, and held for: a release's list, or with the
+# word `dry-run` a list that is no release's. The name is inside what is
+# signed, and a server takes the first alone.
+use_of() {
+  case ${1:-} in
+    '') echo "$namespace" ;;
+    dry-run) echo "$rehearsal" ;;
+    *) die "\"$1\" is no use of a signature: nothing, or dry-run" ;;
+  esac
+}
+
+# The list signed with the key in a file, which is whoever runs this's to
+# keep: the signature is written beside the list.
+sign() {
+  use=$(use_of "${3:-}") || exit 1
+  [ -f "$1" ] && [ -f "$2" ] || die "a list and a key are two files"
+  [ ! -e "$1.sig" ] || die "$1.sig is there already"
+  ssh-keygen -Y sign -f "$2" -n "$use" "$1"
 }
 
 held() {
+  use=$(use_of "${3:-}") || exit 1
   [ -f "$1" ] && [ -f "$2" ] || die "a list and its signature are two files"
-  ssh-keygen -Y verify -f "$keys" -I "$signer" -n "$namespace" -s "$2" < "$1"
+  ssh-keygen -Y verify -f "$keys" -I "$signer" -n "$use" -s "$2" < "$1"
 }
 
-# Apple's notary, asked with the credential the keychain keeps under the
-# profile's name: it answers once it has looked.
-notarized() {
-  xcrun notarytool submit "$1" --keychain-profile "$profile" --wait >&2 || die "the notary did not take $1"
+# Apple's notary, asked with the credential a keychain keeps under the
+# profile's name: the login keychain, or the one named.
+notary() {
+  if [ -n "$keychain" ]; then
+    xcrun notarytool "$@" --keychain-profile "$profile" --keychain "$keychain" --output-format json
+  else
+    xcrun notarytool "$@" --keychain-profile "$profile" --output-format json
+  fi
 }
+
+# One member of the notary's answer, whatever it printed beside it.
+answered() { tr -d '\n' | sed -n 's/^[^{]*\({.*}\)[^}]*$/\1/p' | plutil -extract "$1" raw -o - - 2>/dev/null; }
+
+# A file sent to the notary, and its answer waited for. The two are two
+# calls: a machine that loses its network while Apple looks has ended the
+# wait and not what was sent, so the wait is taken up again by what was
+# sent's own id, and an upload that got no id is made again.
+notarized() {
+  sent=
+  for try in 1 2 3; do
+    sent=$(notary submit "$1" 2>/dev/null | answered id) || sent=
+    [ -z "$sent" ] || break
+    echo "release: the notary took no upload of $1 ($try of 3)" >&2
+    sleep 30
+  done
+  [ -n "$sent" ] || die "the notary took no upload of $1"
+  state=
+  for try in 1 2 3 4 5; do
+    state=$(notary wait "$sent" 2>/dev/null | answered status) || state=
+    [ -z "$state" ] || break
+    echo "release: the wait for the notary's answer ended without one ($try of 5)" >&2
+    sleep 30
+  done
+  if [ "$state" != Accepted ]; then
+    notary log "$sent" >&2 || true
+    die "the notary did not take $1: ${state:-no answer}"
+  fi
+}
+
+# Apple's clock is asked for the time of a signature, which a notary wants:
+# not of one made with no identity (`-`), which nobody is asked for.
+stamp_of() { case $1 in -) echo --timestamp=none ;; *) echo --timestamp ;; esac; }
 
 # The Mac's app, and the disk image it is downloaded in. The server inside
 # the app is the list's own program, each held to its line before Apple's
 # signature is put on it. What signs is named by whoever runs this and is in
-# their keychain: a Developer ID, and the profile `xcrun notarytool
-# store-credentials` kept a notary's credential under. With the word `none`
-# for the profile nothing is sent to Apple: such an image opens on the Mac
-# it was made on and is refused on every other, and is written into no list.
+# a keychain: a Developer ID, and the profile `xcrun notarytool
+# store-credentials` kept a notary's credential under; the login keychain,
+# or one named after them, which the CI makes for one run and takes away.
+# With the word `none` for the profile nothing is sent to Apple: such an
+# image opens on the Mac it was made on and is refused on every other, and
+# is written into no list. With `-` for the identity nobody signs at all.
 mac() {
-  version=$1; folder=$2; identity=$3; profile=$4
+  version=$1; folder=$2; identity=$3; profile=$4; keychain=${5:-}
+  [ "$identity" != - ] || [ "$profile" = none ] || die "the notary takes nothing that nobody signed"
+  stamp=$(stamp_of "$identity")
   version_of "$version"
   [ "$(uname)" = Darwin ] || die "the Mac's app is made on a Mac"
   [ -d "$folder" ] || die "$folder is no folder: the one a release was built into"
@@ -266,9 +445,9 @@ mac() {
   # them. The hardened runtime and a time from Apple's own clock are what a
   # notary asks for.
   for arch in arm64 amd64; do
-    codesign --force --sign "$identity" --options runtime --timestamp --identifier "$prefix.server.program" "$app/Contents/MacOS/ecran-server-$arch" >&2
+    codesign --force --sign "$identity" --options runtime $stamp --identifier "$prefix.server.program" "$app/Contents/MacOS/ecran-server-$arch" >&2
   done
-  codesign --force --sign "$identity" --options runtime --timestamp "$app" >&2
+  codesign --force --sign "$identity" --options runtime $stamp "$app" >&2
   codesign --verify --strict --deep "$app" >&2
 
   # The app is notarized and carries its ticket itself, and the image that
@@ -280,7 +459,7 @@ mac() {
   fi
   ln -s /Applications "$work/image/Applications"
   hdiutil create -quiet -volname "Ecran Server" -srcfolder "$work/image" -format UDZO -fs HFS+ "$work/$image" >&2
-  codesign --sign "$identity" --timestamp "$work/$image" >&2
+  codesign --sign "$identity" $stamp "$work/$image" >&2
   if [ "$profile" = none ]; then
     # Under a name no list takes: a list is of the files named as a
     # release's are.
@@ -316,7 +495,9 @@ mac() {
 # of what it links; and after it, that it is the hardened runtime in the
 # sandbox, with the entitlements the repository keeps and no other.
 mac_app() {
-  version=$1; folder=$2; identity=$3; profile=$4
+  version=$1; folder=$2; identity=$3; profile=$4; keychain=${5:-}
+  [ "$identity" != - ] || [ "$profile" = none ] || die "the notary takes nothing that nobody signed"
+  stamp=$(stamp_of "$identity")
   version_of "$version"
   [ "$(uname)" = Darwin ] || die "the app for a Mac is made on a Mac"
   [ -d "$folder" ] || die "$folder is no folder: the one a release was built into"
@@ -375,10 +556,10 @@ mac_app() {
   entitlements="$source/apps/client/mac/Config/Ecran.entitlements"
   if [ -d "$app/Contents/Frameworks" ]; then
     for framework in "$app/Contents/Frameworks"/*; do
-      codesign --force --sign "$identity" --options runtime --timestamp "$framework" >&2
+      codesign --force --sign "$identity" --options runtime $stamp "$framework" >&2
     done
   fi
-  codesign --force --sign "$identity" --options runtime --timestamp --entitlements "$entitlements" "$app" >&2
+  codesign --force --sign "$identity" --options runtime $stamp --entitlements "$entitlements" "$app" >&2
   codesign --verify --strict --deep "$app" >&2
   # Held again, as it is signed: what the signature itself says.
   codesign -d --entitlements - --xml "$app" > "$work/signed.plist" 2>/dev/null
@@ -398,7 +579,7 @@ mac_app() {
   ln -s /Applications "$work/image/Applications"
   ditto "$said" "$work/image/Acknowledgements"
   hdiutil create -quiet -volname "Ecran" -srcfolder "$work/image" -format UDZO -fs HFS+ "$work/$image" >&2
-  codesign --sign "$identity" --timestamp "$work/$image" >&2
+  codesign --sign "$identity" $stamp "$work/$image" >&2
   if [ "$profile" = none ]; then
     mv "$work/$image" "$folder/not-notarized-$image"
     echo "made $folder/not-notarized-$image from $commit: signed, and not notarized. It opens on this Mac alone, and is in no list."
@@ -416,10 +597,12 @@ mac_app() {
 
 case ${1:-} in
   build) [ $# -eq 3 ] || die "build <version> <folder>"; build "$2" "$3" ;;
-  same)  [ $# -eq 3 ] || die "same <version> <list>"; same "$2" "$3" ;;
-  held)  [ $# -eq 3 ] || die "held <list> <signature>"; held "$2" "$3" ;;
+  setups) [ $# -eq 3 ] || die "setups <version> <folder>"; setups "$2" "$3" ;;
+  same)  [ $# -eq 3 ] || [ $# -eq 4 ] || die "same <version> <list> [<folder>]"; same "$2" "$3" "${4:-}" ;;
+  sign)  [ $# -eq 3 ] || [ $# -eq 4 ] || die "sign <list> <key> [dry-run]"; sign "$2" "$3" "${4:-}" ;;
+  held)  [ $# -eq 3 ] || [ $# -eq 4 ] || die "held <list> <signature> [dry-run]"; held "$2" "$3" "${4:-}" ;;
   list)  [ $# -eq 4 ] || [ $# -eq 5 ] || die "list <version> <day> <folder> [<floors>]"; version_of "$2"; list "$2" "$3" "$4" "${5:-}" ;;
-  mac)   [ $# -eq 5 ] || die "mac <version> <folder> <identity> <profile>"; mac "$2" "$3" "$4" "$5" ;;
-  mac-app) [ $# -eq 5 ] || die "mac-app <version> <folder> <identity> <profile>"; mac_app "$2" "$3" "$4" "$5" ;;
-  *) die "build <version> <folder> | same <version> <list> | held <list> <signature> | list <version> <day> <folder> [<floors>] | mac <version> <folder> <identity> <profile> | mac-app <version> <folder> <identity> <profile>" ;;
+  mac)   [ $# -eq 5 ] || [ $# -eq 6 ] || die "mac <version> <folder> <identity> <profile> [<keychain>]"; mac "$2" "$3" "$4" "$5" "${6:-}" ;;
+  mac-app) [ $# -eq 5 ] || [ $# -eq 6 ] || die "mac-app <version> <folder> <identity> <profile> [<keychain>]"; mac_app "$2" "$3" "$4" "$5" "${6:-}" ;;
+  *) die "build <version> <folder> | setups <version> <folder> | same <version> <list> [<folder>] | sign <list> <key> [dry-run] | held <list> <signature> [dry-run] | list <version> <day> <folder> [<floors>] | mac <version> <folder> <identity> <profile> [<keychain>] | mac-app <version> <folder> <identity> <profile> [<keychain>]" ;;
 esac

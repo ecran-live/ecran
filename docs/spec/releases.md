@@ -6,20 +6,23 @@ tells its owner that a newer one is out, and that the one it runs has a
 fault of security. It tells, and installs nothing.
 
 ```
- a tag, v0.1.0
-     │  the CI builds the server for six systems, and what a Windows and a
-     │  Linux machine install it from, and writes their list: each file's
-     │  name, size and SHA-256, under the version
+ a tag, v0.1.0 or v0.1.0-beta.1
+     │  the CI builds the server for six systems, and what a Linux
+     │  machine installs it from
      ▼
- a draft: the programs, the setups for Windows, the packages and images
- for Linux, one list, no signature
-     │  a second machine builds the same commit and holds its list
-     │  equal to the CI's, byte for byte (tools/release.sh same)
+ for what a system's own gate asks a signature for:
+   Windows   Microsoft's signature on the two programs, the two setups
+             built over them as they are signed, and signed themselves
+   a Mac     the app that starts the server, and the app that plays, each
+             in an image, signed by Apple's certificate and notarized
      ▼
- the list signed, by a person, with a key that is at no host of code
-     │  ssh-keygen -Y sign -n ecran-release
+ the list, over the files as they are signed: each file's name, size and
+ SHA-256, under the version
+     │  ssh-keygen -Y sign -n ecran-release, with the release's key
      ▼
  the release: those files, the list, its signature
+     │  anybody builds the tag and holds the list to what they built
+     │  (tools/release.sh same)
      │  the newest list of each kind and its signature, as one file, at the
      │  update feed: stable.txt, beta.txt
      ▼
@@ -37,6 +40,8 @@ fault of security. It tells, and installs nothing.
   tree that is not the tagged commit.
 - **A signing key in the wrong hands**, or lost, with every server
   already installed holding to it.
+- **A release made by whoever can start a run of the CI**, with every
+  signature on it.
 - **A server told of a version that does not exist**, or sent to fetch
   one, by whoever answers in the feed's place.
 - **A beta told to somebody who follows the stable releases**, by a
@@ -162,38 +167,51 @@ are written by a program of this repository's own, with Go's standard
 library and the same Go, out of the programs built a moment before
 ([on-linux.md](on-linux.md), "The release's list"): no tool of a
 system's packs them, every time in them is the tagged commit's, and
-nothing in them names the machine. So `same` holds them with the
-programs. **And the setups for Windows**: each is a Go program as the
-server is, of a module beside the server's, built the same way with the
-same Go, the program built a moment before taken into it
-([on-windows.md](on-windows.md), "The setup and the release's list").
+nothing in them names the machine. **And the setups for Windows**:
+each is a Go program as the server is, of a module beside the server's,
+built the same way with the same Go, a program for Windows taken into
+it ([on-windows.md](on-windows.md), "The setup and the release's
+list").
 
-So a signature never rests on the CI alone. **A list is signed only
-after a second machine built the same commit and wrote the same list**
-(`tools/release.sh same <version> <the CI's list>`). And anybody can do
-the same later: a program whose hash is in a signed list is the tagged
-source, built as the script builds it.
+**So anybody can build a release again and hold it to its list**
+(`tools/release.sh same <version> <the list> <the folder its files are
+in>`): the tagged commit, built on their own machine from a clean clone.
+No release waits for that: a list is signed by the run that built its
+files, once. What a second build holds:
+
+| A file | Held |
+|---|---|
+| A program for macOS or Linux, a package, a container's image | By its line: the same hash, so the same bytes. |
+| A program for Windows, and a setup | **As the built one under a signature.** Microsoft's signature is put on after the build and changes the file, so its line is nobody's who builds the commit. What a signature may write is three things (a table after the program's last byte, where that table is, and a checksum), and a program of this repository's own holds that the signed file differs from the built one in those alone ([on-windows.md](on-windows.md), "The setup and the release's list"). |
+| The two images for a Mac | Not at all: each is made on one machine (below). |
 
 ## The signature
 
 The list is signed with OpenSSH's own tool, by an Ed25519 key:
 
 ```bash
-ssh-keygen -Y sign -f <the key> -n ecran-release ecran-0.1.0.txt   # writes ecran-0.1.0.txt.sig
+tools/release.sh sign ecran-0.1.0.txt <the key>   # ssh-keygen -Y sign -n ecran-release; writes ecran-0.1.0.txt.sig
 ```
 
-- **By a person, each release.** The key is in a file under a
-  passphrase, on that person's machine. It is in no repository, not at
-  the host of the code and not in the CI: whoever takes those can
-  build and publish, and cannot sign.
-- **Two keys are trusted**: the one in use, and a spare that is kept
-  elsewhere and signs nothing while the first is there. A key that is
-  lost is replaced by a release the other one signs; a server built
-  before it trusts that release.
+- **By the run that made the release, as its last step.** The key is a
+  secret of the CI's environment `release`, which a release's tag and
+  the main branch alone may use. It is handed to the one job that signs
+  the list, is written into a file for the one command, and that job
+  then holds the signature to the keys the server is built with. **The
+  key is in no repository**, and nobody reads it back out of the CI.
+- **Whoever can push a tag makes a release.** No person's approval
+  stands between a tag and a signed list. What that rests on is who may
+  push to the repository, and who may change the environment.
+- **Two keys are trusted**: the one in use, and a spare that is in no
+  CI, is kept elsewhere and signs nothing while the first is there. A
+  key that is lost or taken is replaced by a release the other one
+  signs; a server built before it trusts that release.
 - **For this use alone.** A signature names what it was made for, its
   namespace, and that name is inside what is signed. Only
   `ecran-release` holds a list; a signature the same key made of the
-  same bytes for anything else does not.
+  same bytes for anything else does not. **A dry run's list is signed
+  for a use of its own**, `ecran-dry-run`: the key is tried, and what
+  it wrote is a release's list to no server.
 - **The keys are one file**,
   [`apps/server/core/internal/signed/keys`](../../apps/server/core/internal/signed/keys),
   a line a key as OpenSSH's file of allowed signers has them. The
@@ -217,37 +235,47 @@ answer**, "not signed": which way it was is told to nobody.
 
 ## How a release is made
 
-1. A tag `v0.1.0` is pushed. The CI
-   ([release.yml](../../.github/workflows/release.yml)) builds the
-   programs and the list from it and makes a draft release of them,
-   with no signature. Its build restores no cache.
-2. On a second machine, at the tagged commit:
-   `tools/release.sh same 0.1.0 ecran-0.1.0.txt`, over the list the
-   draft holds. It builds the six programs again from a clean clone and
-   says whether its list is the same: the six programs, the setups for
-   Windows, and the packages and images for Linux.
-3. On a Mac, over the folder the six programs are in:
-   `tools/release.sh mac 0.1.0 <the folder> <a Developer ID> <a notary's profile>`.
-   It holds the two macOS programs to their lines of the list, makes
-   the app and its image from them, has Apple sign for both, and writes
-   the image's line into the list. And for the app that plays, at the
-   same commit:
-   `tools/release.sh mac-app 0.1.0 <the folder> <a Developer ID> <a notary's profile>`.
-   It builds the app from a clean clone, holds it, has Apple sign for it
-   and its image, and writes that image's line into the list too.
-4. Only then the list is signed, as above; the list, its signature and
-   the two images are added to the draft, which is published.
-5. The newest list, with its signature's lines after it, is put at the
-   update feed as one file, at the address of its kind.
+A tag is pushed, `v0.1.0` or of a beta `v0.1.0-beta.1`, and the CI
+([release.yml](../../.github/workflows/release.yml)) does the rest, a
+job a step:
 
-The workflow can also be run by hand, with a version typed: the same
-build, its files kept with the run for a day, and neither a tag nor a
-release.
+1. **`ready`** holds the version, and that every signature can be made:
+   a release that would lack one is not begun.
+2. **`build`**: `tools/release.sh build`, the six programs and what a
+   Linux machine installs from. It restores no cache.
+3. **`windows`**, on a Windows machine: Microsoft's signature on the
+   two programs; the two setups built over them as they are signed
+   (`tools/release.sh setups`), and signed in their turn. Windows' own
+   word is read back of each (`tools/signed.ps1`), and each is held to
+   the one that was built.
+4. **`mac`**, on a Mac, beside it: `tools/release.sh mac` and
+   `mac-app`, with Apple's certificate and the notary's credential in a
+   keychain that is made for the run and taken away after it.
+5. **`list`**: `tools/release.sh list`, over the files as they are
+   signed. The lines of the files nobody signed are held to the build's
+   own.
+6. **`installed`**: a setup out of that list installed, started and
+   taken away on Windows, a processor each
+   ([on-windows.md](on-windows.md)): a signature that left a program
+   unable to start is found before the list is signed.
+7. **`sign`**: the list signed and held, as above.
+8. **`draft`**: a draft release of the files, the list and its
+   signature. Nothing of the workflow publishes it, and nothing puts a
+   list at the update feed.
 
-**A beta is built by the same word of the script**
-(`tools/release.sh build 0.1.0-beta.1 <a folder>`), and its list is
-written and held the same way. The workflow is started by a stable
-release's tag alone.
+**What a job hands the next is held there by its hash**, which goes
+another way than the files do.
+
+**What signs is in the environment and in no file here**: Microsoft's
+account, Apple's certificate and the notary's credential, and the
+release's key. A job is handed the ones it names.
+
+**Run by hand, with a version typed, the workflow is the dry run**: the
+same jobs, and neither a tag nor a release; its list is signed for a
+use no server takes (above). A dry run goes on without a signature
+whose credentials are not in the environment, and says so at its top:
+the programs for Windows are then as they were built, and an image for
+a Mac is under a name no list takes.
 
 ## A newer version
 
@@ -391,22 +419,40 @@ for the betas' list whatever its channel says.
 - **A source that is itself wrong.** The same bytes from a second
   machine show that a program is the tagged commit, and nothing about
   what the commit holds.
+- **A release that nobody built again.** The list is signed by the run
+  that built its files, on machines of the CI's host. That a file is
+  the tagged source is something anybody can hold afterwards, and
+  nothing holds before the signature: a machine that built something
+  else is found by whoever builds again, and by nobody until then.
+- **A tag pushed by the wrong hand**, or a workflow changed on the main
+  branch: either makes a release with every signature, and no person
+  is asked.
+- **The keys that sign, at the CI's host.** Whoever holds an account
+  that may change the environment, or the host itself, can sign. The
+  spare key is what is left to the project then.
 - **The Mac's image, built twice.** It is made on one machine and
   carries the moment Apple signed it: no second machine writes the same
-  bytes, and its line is the one line of a list that rests on the
-  machine that made it. The list's signature says that the image is the
-  project's; that it is the source is shown for the six bare programs
-  alone ([on-a-mac.md](on-a-mac.md)). **Of the image of the app that
+  bytes, and its line rests on the machine that made it. The list's
+  signature says that the image is the project's; that it is the source
+  can be held for the programs, the packages and what is for Windows
+  ([on-a-mac.md](on-a-mac.md)). **Of the image of the app that
   plays, no second machine wrote any part**: nothing inside it is a
   line of the list, it is built by Xcode on the one Mac, and the
   libraries linked into it were built by MPVKit's project and are taken
   as that project published them, held to the hashes its package names.
+- **What is inside a signature.** A signed program for Windows is held
+  to the built one but for its signature, and nothing here reads the
+  signature's own bytes: that it is Microsoft's, made for the project's
+  publisher, is Windows' own word.
 - **One version for the server and an app.** A release has one version
   and one list, and an app's file is a file of it. A release made for
   an app's sake is a newer version to every server, which says so on
   its page, though the server in it may be the one that runs.
 - **The system's own word on a program** (a signature a system's own
   gatekeeper asks for) is beside the list's signature and never in its
-  place: Apple's says who signed, and not that the bytes are this
-  release's. A setup for Windows carries none: Windows says of it that
-  its publisher is unknown ([on-windows.md](on-windows.md)).
+  place: Apple's and Microsoft's say who signed, and not that the bytes
+  are this release's.
+- **Seen by no run**: Microsoft's signature made here, Apple's
+  certificate in a run's keychain, the notary asked from the CI, and a
+  list signed there. The workflow is written to what each tool's own
+  pages say; a dry run is what shows it.

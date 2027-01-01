@@ -84,13 +84,13 @@ Which of the two files: under Settings, "System", "About", the line
 "System type" says "x64-based processor" on most PCs (`amd64`), and
 "ARM-based processor" on some (`arm64`).
 
-1. **Open the file.** Windows may say "Windows protected your PC",
-   since no signature that Windows knows is on the setup: "More info",
-   then "Run anyway".
+1. **Open the file.** The setup carries Microsoft's signature. Windows
+   may still say "Windows protected your PC" of a program that is new
+   to it: "More info", which names the publisher, then "Run anyway".
 2. **The setup asks one question**: "Install Ecran Server 0.1.0 for you
    on this PC?" Answer yes. It installs for you alone.
-3. **Windows asks whether to allow the app, from an unknown publisher,
-   to make changes to your device.** Answer yes: it is for one thing,
+3. **Windows asks whether to allow the app to make changes to your
+   device, and names its publisher.** Answer yes: it is for one thing,
    that Windows' firewall lets the devices of your home reach the
    server. Answered no, the install goes on, and devices may not find
    the server until "Let devices reach this server" is chosen in the

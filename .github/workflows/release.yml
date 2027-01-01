@@ -336,7 +336,15 @@ jobs:
           security set-keychain-settings -lut 21600 "$keychain"
           security unlock-keychain -p "$word" "$keychain"
           echo "$CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/certificate.p12"
-          security import "$RUNNER_TEMP/certificate.p12" -k "$keychain" -P "$CERTIFICATE_PASSWORD" -T /usr/bin/codesign > /dev/null
+          # What the file held is said in the system's own words, which name
+          # a count and a kind and nobody: a certificate with its key is
+          # "1 identity", and a file with one of the two alone signs nothing.
+          if held=$(security import "$RUNNER_TEMP/certificate.p12" -k "$keychain" -P "$CERTIFICATE_PASSWORD" -T /usr/bin/codesign 2>&1); then
+            echo "the certificate's file held: $held"
+          else
+            echo "::error::The certificate's file was not taken (a .p12, in base64, under the password given?): $held"
+            exit 1
+          fi
           rm "$RUNNER_TEMP/certificate.p12"
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$word" "$keychain" > /dev/null
           # A Developer ID is held to Apple through one of Apple's two
@@ -354,7 +362,7 @@ jobs:
           if [ -z "$identity" ]; then
             # What is there and why it is not taken, and never whose it is.
             security find-identity -p codesigning "$keychain" | sed -E 's/"([^:"]*)[^"]*"/"\1"/; s/[0-9A-F]{40}/…/'
-            echo "::error::The keychain holds no Developer ID Application that this machine takes"
+            echo "::error::The keychain holds no Developer ID Application that this machine takes. The certificate's file held: $held"
             exit 1
           fi
           xcrun notarytool store-credentials ecran-notary --apple-id "$NOTARY_APPLE_ID" --team-id "$NOTARY_TEAM_ID" --password "$NOTARY_PASSWORD" --keychain "$keychain" > /dev/null

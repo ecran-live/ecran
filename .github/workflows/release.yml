@@ -555,7 +555,11 @@ jobs:
           tools/release.sh sign "$list" "$RUNNER_TEMP/key" $USE
           rm -f "$RUNNER_TEMP/key"
           tools/release.sh held "$list" "$list.sig" $USE
-          echo "The list is signed${USE:+, for a dry run: no server takes this signature for a release's}." >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$USE" ]; then
+            echo "The list is signed for a dry run: no server takes this signature for that of a release." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "The list is signed." >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Take the key away
         if: always()

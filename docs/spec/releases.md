@@ -5,7 +5,9 @@ proves that one is the project's, and how a server that is a release
 tells its owner that a newer one is out, and that the one it runs has a
 fault of security. Where what started the server can install a
 release's file, the server has the newer version's file ready, held to
-the signed list. It installs nothing itself.
+the signed list. It installs nothing itself: it passes on its owner's
+word to install, and says that word by itself only where its owner
+switched that on.
 
 ```
  a tag, v0.1.0 or v0.1.0-beta.1
@@ -34,7 +36,9 @@ the signed list. It installs nothing itself.
      │  where what started it installs a release's file
      ▼
  it fetches that one file, holds it to its line of the list, keeps it,
- and says that it can be installed; its owner's press is passed on
+ and says that it can be installed; its owner's press is passed on,
+and where the owner switched that on, the server says the same by
+itself once no device has played from it for 30 minutes
 ```
 
 ## What is feared
@@ -445,12 +449,15 @@ On the page "This server", under "Updates", for the signed-in owner:
 | **Check for updates** | "All releases": told of every newer version. "Security fixes only": told only where the version that runs is below the lowest safe one. "Off": the feed is asked nothing, and nothing is told, a security fix neither. |
 | **Channel** | "Stable": the stable releases. "Beta": the betas too, and the newest of the two is what is told. |
 | **Fetch a newer version by itself** | Only where something installs a newer version on the server's machine (below). Ticked, which it is until its owner says otherwise: the file of the version the owner is told of is fetched once they are told. Not ticked: nothing is fetched but on the page's button, and a file that was fetched goes. |
+| **Install a newer version by itself** | Only where something installs a newer version on the server's machine. **Not ticked, until its owner ticks it**: nothing is installed but on a press. Ticked: a version whose file is kept is installed by the server's own word, once no device has played from the server for 30 minutes (below, "A newer version, installed by itself"). |
 
 Until its owner chooses, a server is told of every release of the kind
 it is itself: one that was installed as a beta follows the betas.
-None of the three is an act that widens the server, and none asks for
-the password again: they change what the server tells, and what it asks
-the feed for. **Where `ECRAN_UPDATES=off` is set it
+None of the four is an act that widens the server, and none asks for
+the password again: they change what the server tells, what it asks
+the feed for, and when it passes on the word to install a file that
+the project's signed list names. What that last one does give is said
+under "What this does not answer". **Where `ECRAN_UPDATES=off` is set it
 rules**: the page has nothing to choose and says so in the variable's
 name, and what was chosen before is kept and not used.
 
@@ -571,6 +578,74 @@ the page says why the newer version is installed by hand there.
   server no reach it had not. The page says that an install stops the
   server, and how many plays flow then.
 
+### A newer version, installed by itself
+
+**Where its owner switched that on, the server says the word to install
+by itself.** The box is "Install a newer version by itself", on the
+page "This server", there only where something installs a newer version
+on the server's machine, and not ticked until its owner ticks it.
+
+```
+ a version's file is kept, and held to its line of the signed list
+     │  the owner ticked "Install a newer version by itself"
+     ▼
+ no device has played from the server for 30 minutes?   no ──▶ it waits
+     │ yes
+     ▼
+ this version was said by itself before?   yes ──▶ nothing: the button does
+     │ no
+     ▼
+ the file's bytes are read anew and are still its line's?   no ──▶ thrown away
+     │ yes
+     ▼
+ the try is kept in the records: the version, and the moment
+     │  the same line of the log as the owner's press
+     ▼
+ what started the server installs it, asking nobody
+```
+
+- **The word is the owner's own, to the letter**: the one line of the
+  log that a press at the page writes (`testdata/said/install.txt`).
+  What started the server reads one sentence, whoever said it, and acts
+  on it as on a press at the page, which asks nobody. The server still
+  installs nothing and starts no program.
+- **Only of the version its owner is told of, whose file is kept**:
+  what is installed by itself is what the button would install, and
+  nothing else. An owner who chose security fixes alone has only a
+  version that mends the one that runs installed by itself; one who
+  chose to hear nothing has nothing fetched, and so nothing installed.
+- **Once no device has played from the server for 30 minutes**
+  (`domain.InstallQuiet`): an install stops the server, and what plays
+  from it is cut. The count of plays says whether one flows, and since
+  when none has: the moment the last connection of a play closed, or
+  the server's start where none did since. **It is in memory, and of no
+  device**: nothing of it is kept, and a server that just started has
+  played nothing since its start, so that its 30 minutes begin there.
+- **A play is bytes that flow, and the server knows of no pause.** A
+  film that is paused is a play for as long as its connection stays
+  open, which is a minute after the last byte moved
+  ([play.md](play.md)); after that it is none. **A film paused for more
+  than half an hour is not held against an install**: a device that
+  goes on with it then may find the server away for a moment, and asks
+  again.
+- **A version is tried once by itself.** The install ends the server,
+  so the try is kept in the records, the version and the moment, before
+  the word is said: the server that starts after it knows by that
+  whether it was installed by itself, and says so on its page, with the
+  moment; or that the install left the old server running, and then
+  says that, and does not say the word of that version by itself again.
+  Else an install that fails would be tried again every half hour. **A
+  try that cannot be kept is not made.** The button tries as often as it is
+  pressed; a newer release is another version, and is tried.
+- **The file is held to its line once more**, by its bytes as they
+  stand, as at a press: one that was changed where it is kept is thrown
+  away, and nothing is said.
+- **Never twice within a minute, whoever said the first**: a press a
+  moment ago is not said again by the server.
+- **Switching it on takes a sign-in and no password**, as the three
+  choices beside it. It gives the server no new reach and no new file:
+  what it changes is that nobody presses.
+
 ## What this does not answer
 
 - **A list that is withheld.** A feed that goes on giving an old list,
@@ -610,6 +685,19 @@ the page says why the newer version is installed by hand there.
   the project's team as well. A release
   signed with the spare key, which replaces the key that was taken, is
   what ends that, for the servers that are installed by then.
+- **The same, with nobody pressing, where the owner switched on
+  installing by itself.** Whoever has a key and the feed then has a
+  program of theirs installed in that home once nothing has played for
+  30 minutes: on Windows behind the list's signature alone, on a Mac
+  behind Apple's signature of the project's team as well. That is what
+  the box gives away for a server that keeps itself new, and why it is
+  not ticked until its owner ticks it.
+- **A pause, known as one.** The server counts bytes. Under a film
+  that is paused for longer than 30 minutes and a minute, the server
+  may install a newer version by itself.
+- **A whole install by itself, seen.** The rule, the count, the try
+  and the line are each held by a test; no server of a release was
+  seen to install a newer release by its own word.
 - **A source that is itself wrong.** The same bytes from a second
   machine show that a program is the tagged commit, and nothing about
   what the commit holds.

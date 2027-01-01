@@ -71,7 +71,10 @@ swift build         # the app's program alone: it finds no server beside it, and
 
 Where the app can put a newer one in its own place, it tells the server
 so, the server fetches the newer image and holds it to the project's
-signed list, and the menu has "Install version … and restart". The app
+signed list, and the menu has "Install version … and restart". The
+server's own line to install, which the app acts on asking nobody, is
+its owner's press at the page, or the server's own word where its owner
+switched on installing by itself: one sentence, whoever said it. The app
 opens the image, copies the app in it beside itself, asks the system
 whether the team that signed this app signed that one
 (`Signed.holds`), and starts the copy's own program with the app's one

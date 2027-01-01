@@ -15,7 +15,9 @@ import (
 // out, and holds what it is told for the owner's page. It tells; and where
 // what started the server can install a release's file, it fetches that
 // file, holds it to its line of the signed list, keeps it, and passes its
-// owner's word to install on. It installs nothing itself.
+// owner's word to install on; where its owner switched that on, it says that
+// word by itself, once, of a version whose file is kept, when no device has
+// played for a while. It installs nothing itself.
 //
 // It asks one host: the newest stable release's list, and the newest beta's
 // where the server follows betas or runs one. Each through the same port as
@@ -64,6 +66,9 @@ type Updates struct {
 	by      domain.InstalledBy
 	fileNet domain.FileInternet
 	files   domain.UpdateFiles
+	// plays is the count of plays, which says since when no device has
+	// played: nothing where nothing is installed by the server's own word.
+	plays domain.PlayCount
 	// chose is when a file is fetched as the records have it, which says
 	// nothing where the owner never said.
 	chose domain.UpdateFetch
@@ -98,7 +103,9 @@ func NewUpdates(on bool, version string, keys []signed.Key, records domain.Updat
 		u.state.Check, u.state.Channel, u.state.Chosen = choice.Check, choice.Channel, true
 		u.chose = choice.Fetch
 		u.state.Fetch, _ = domain.ReadUpdateFetch(string(choice.Fetch))
+		u.state.Install, _ = domain.ReadUpdateInstall(string(choice.Install))
 	}
+	u.state.Tried = records.UpdateTried()
 	u.stable, u.beta = records.UpdatesHeld()
 	u.state = u.state.Hearing(u.stable, u.beta)
 	return u
@@ -125,39 +132,43 @@ func (u *Updates) Wake() <-chan struct{} { return u.wake }
 
 // Choose keeps what the owner chose: what to be told of, which releases to
 // follow, and, where something installs a newer version here, whether its
-// file is fetched by itself. A channel that changed, or an asking that was
-// off, has the feed asked by itself, as soon as two asks may be.
+// file is fetched by itself and whether it is installed by itself. A channel
+// that changed, or an asking that was off, has the feed asked by itself, as
+// soon as two asks may be.
 //
 // A file that is kept goes where it is no longer the one to be had: its
 // owner chose to hear nothing, the version told of is another, or the
 // fetching by itself was switched off.
-func (u *Updates) Choose(check, channel, fetch string) error {
+func (u *Updates) Choose(check, channel, fetch, install string) error {
 	chosenCheck, isCheck := domain.ReadUpdateCheck(check)
 	chosenChannel, isChannel := domain.ReadUpdateChannel(channel)
 	u.mu.Lock()
 	defer u.mu.Unlock()
-	// Where nothing installs, the page has no box for the fetching, and
-	// what the records say of it stays as it is.
+	// Where nothing installs, the page has no box for the fetching and none
+	// for the installing, and what the records say of each stays as it is.
 	chosenFetch, isFetch := u.chose, true
+	chosenInstall, isInstall := u.state.Install, true
 	if u.by.Any() {
 		chosenFetch, isFetch = domain.FormUpdateFetch(fetch)
+		chosenInstall, isInstall = domain.ReadUpdateInstall(install)
 	}
 	switch {
 	case u.state.Off:
 		return domain.ErrUpdatesRuled
 	case u.state.NoRelease:
 		return domain.ErrUpdatesNoRelease
-	case !isCheck || !isChannel || !isFetch:
+	case !isCheck || !isChannel || !isFetch || !isInstall:
 		return domain.ErrNotAnUpdateChoice
 	}
 	now := u.clock.Now()
-	if err := u.records.KeepUpdateChoice(domain.UpdateChoice{Check: chosenCheck, Channel: chosenChannel, Fetch: chosenFetch}, now); err != nil {
+	if err := u.records.KeepUpdateChoice(domain.UpdateChoice{Check: chosenCheck, Channel: chosenChannel, Fetch: chosenFetch, Install: chosenInstall}, now); err != nil {
 		return err
 	}
 	asked := u.state.Asks() && u.state.Channel == chosenChannel
 	switchedOff := u.state.Fetch == domain.FetchItself && chosenFetch == domain.FetchPress
 	u.state.Check, u.state.Channel, u.state.Chosen, u.chose = chosenCheck, chosenChannel, true, chosenFetch
 	u.state.Fetch, _ = domain.ReadUpdateFetch(string(chosenFetch))
+	u.state.Install = chosenInstall
 	u.state = u.state.Hearing(u.stable, u.beta)
 	if u.by.Any() {
 		if switchedOff || (!u.state.Fetched.IsNone() && !u.state.Ready()) {
@@ -204,11 +215,15 @@ func (u *Updates) woken() {
 // the start, a day after an ask that learnt what there is, an hour after
 // one that did not, and when the owner asked for it. And it fetches the
 // file of the version its owner is told of, where something installs it
-// here and the file is not kept yet. It is called by the server's own
-// clock.
+// here and the file is not kept yet. And where its owner switched that on,
+// it says by itself that the kept version be installed, once no device has
+// played for a while. It is called by the server's own clock.
 func (u *Updates) Tick(ctx context.Context) {
 	u.hear(ctx)
 	u.fetch(ctx)
+	if ctx.Err() == nil {
+		u.itself()
+	}
 }
 
 // hear is the ask of the feed's lists.
@@ -325,19 +340,21 @@ func (u *Updates) log(line string) {
 // Installs tells the asking that something installs a newer version where
 // the server runs: what, how a release's file is fetched, and where it is
 // kept. The server then fetches the file of the version its owner is told
-// of. It is said once, before the server's clock first looks.
+// of. plays is the count of plays, which says since when no device has
+// played; with none, nothing is installed by the server's own word. It is
+// said once, before the server's clock first looks.
 //
 // What is kept from before is looked at: a file that is the one to be had,
 // by its size and its hash read anew, is said to be fetched; anything else
 // in the folder goes, which is the file of a version this server now is.
-func (u *Updates) Installs(by domain.InstalledBy, internet domain.FileInternet, files domain.UpdateFiles) {
+func (u *Updates) Installs(by domain.InstalledBy, internet domain.FileInternet, files domain.UpdateFiles, plays domain.PlayCount) {
 	u.mu.Lock()
 	defer u.mu.Unlock()
 	if !by.Any() {
 		u.state.ByHand = by.ByHand()
 		return
 	}
-	u.by, u.fileNet, u.files = by, internet, files
+	u.by, u.fileNet, u.files, u.plays = by, internet, files, plays
 	u.state.Installs = true
 	// A file's line that was kept is the one of the file installed here,
 	// by the name the server writes itself, or it is none.
@@ -401,17 +418,62 @@ func (u *Updates) Install() error {
 	if asked := u.state.InstallAsked; !asked.IsZero() && now.Before(asked.Add(domain.UpdatesApart)) {
 		return nil
 	}
+	if !u.stillHeld() {
+		return domain.ErrUpdateFileOther
+	}
+	u.state.Installing, u.state.InstallAsked = u.state.Fetched, now
+	u.sayInstall()
+	return nil
+}
+
+// stillHeld holds the kept file to its line once more, by its bytes as they
+// stand now. One that is no longer the list's is thrown away.
+func (u *Updates) stillHeld() bool {
 	file := u.state.File
 	if size, sum, there := u.files.Kept(file.Name); !there || !file.Holds(size, sum) {
 		u.clear()
 		u.state.FetchWhy = domain.ErrUpdateFileOther
-		return domain.ErrUpdateFileOther
+		return false
 	}
-	u.state.Installing, u.state.InstallAsked = u.state.Fetched, now
+	return true
+}
+
+// sayInstall is the one line that what started the server reads as the
+// word to install: the same whoever said it, the owner with a press or the
+// server by itself.
+func (u *Updates) sayInstall() {
 	if u.logf != nil {
 		u.logf("%s", "version "+u.state.Fetched.String()+" of the server is to be installed now; this one is "+u.state.Own.String())
 	}
-	return nil
+}
+
+// itself says the word to install by itself, where the time for it has
+// come: the owner switched that on, the version's file is kept, and no
+// device has played for InstallQuiet. The file is held to its line once
+// more, as at the owner's press.
+//
+// A version is tried once by itself, and the try is kept before the word is
+// said: the install ends the server, and the one that starts after it must
+// know of the try, or a version whose install leaves the old server running
+// would be installed again every half hour. A try that cannot be kept is
+// not made. The owner's button tries as often as it is pressed.
+func (u *Updates) itself() {
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	if !u.by.Any() || u.plays == nil {
+		return
+	}
+	now := u.clock.Now()
+	if !u.state.ByItself(now, u.plays.Quiet()) || !u.stillHeld() {
+		return
+	}
+	try := domain.InstallTry{Version: u.state.Fetched, At: now}
+	if err := u.records.KeepUpdateTried(try); err != nil {
+		u.logFile("the server does not install version " + try.Version.String() + " by itself, since it could not keep that it did: " + err.Error())
+		return
+	}
+	u.state.Tried, u.state.InstallAsked = try, now
+	u.sayInstall()
 }
 
 // fetch fetches the file of the version the owner is told of, where the

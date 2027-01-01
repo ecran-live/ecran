@@ -75,7 +75,9 @@ and counted the same way, from its folder by the server itself
 - **The count is held in memory, and nothing of a play is kept**
   ([records](../server/records.md)). The owner's first page reads it to
   say which devices play at that moment, and from where
-  ([devices.md](devices.md)).
+  ([devices.md](devices.md)). It also says since when no play has
+  flowed, of no device: what a server that installs a newer version by
+  itself waits 30 minutes of ([releases.md](releases.md)).
 
 ## How long
 

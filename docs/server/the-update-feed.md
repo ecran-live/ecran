@@ -90,7 +90,8 @@ server", what its owner chose to be told of.
 Of a file: its bytes, which the server holds to the file's line of that
 signed list, by its size and its SHA-256, before it is kept under its
 name; anything else is thrown away. The server installs nothing: the
-app that started it does, on its owner's press.
+app that started it does, on its owner's press, or on the server's own
+word where its owner switched that on at the page.
 
 Where the feed says that it has no release of a kind yet, that is no
 failure, and the server asks again in a day.

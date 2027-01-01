@@ -46,7 +46,7 @@ func (f *feed) releases(stable, stableSafe, beta, betaSafe string) {
 // its file is kept in.
 func (f *feed) installed(version string, files *doubles.UpdateFiles) *acts.Updates {
 	updates := f.updates(version)
-	updates.Installs(bySetup, f.internet, files)
+	updates.Installs(bySetup, f.internet, files, nil)
 	return updates
 }
 
@@ -108,7 +108,7 @@ func TestAServerThatNothingInstallsFetchesNoFile(t *testing.T) {
 	f := aFeed()
 	f.releases("0.2.0", "0.0.1", "", "")
 	updates := f.updates("0.1.0")
-	updates.Installs(domain.InstalledBy{}, f.internet, &doubles.UpdateFiles{})
+	updates.Installs(domain.InstalledBy{}, f.internet, &doubles.UpdateFiles{}, nil)
 	if state := first(f, updates); !state.Tells() || state.Installs || state.Ready() || !state.File.IsNone() || len(f.fetchedAt()) != 0 {
 		t.Fatalf("%+v, fetched %v", state, f.fetchedAt())
 	}
@@ -271,7 +271,7 @@ func TestFetchingByItselfIsTheOwnersSwitch(t *testing.T) {
 		t.Fatal("not fetched by itself")
 	}
 	// The form's box not ticked.
-	if err := updates.Choose("all", "stable", ""); err != nil {
+	if err := updates.Choose("all", "stable", "", ""); err != nil {
 		t.Fatal(err)
 	}
 	if state := updates.State(); state.Fetch != domain.FetchPress || state.Ready() || len(files.Names()) != 0 {
@@ -293,25 +293,25 @@ func TestFetchingByItselfIsTheOwnersSwitch(t *testing.T) {
 		t.Fatalf("after a press: %+v", state)
 	}
 	// A file fetched on a press stays while the switch stays off.
-	if err := updates.Choose("all", "stable", ""); err != nil {
+	if err := updates.Choose("all", "stable", "", ""); err != nil {
 		t.Fatal(err)
 	}
 	if !updates.State().Ready() {
 		t.Fatal("a file fetched on a press went with a choice that changed nothing")
 	}
 	// A word the form does not say is no choice.
-	if err := updates.Choose("all", "stable", "always"); !errors.Is(err, domain.ErrNotAnUpdateChoice) {
+	if err := updates.Choose("all", "stable", "always", ""); !errors.Is(err, domain.ErrNotAnUpdateChoice) {
 		t.Fatalf("%v", err)
 	}
 	// Chosen to hear nothing: the file goes.
-	if err := updates.Choose("off", "stable", "itself"); err != nil {
+	if err := updates.Choose("off", "stable", "itself", ""); err != nil {
 		t.Fatal(err)
 	}
 	if state := updates.State(); state.Ready() || len(files.Names()) != 0 {
 		t.Fatalf("chosen to hear nothing: %+v, kept %v", state, files.Names())
 	}
 	// And switched on again, it is fetched as soon as the clock looks.
-	if err := updates.Choose("all", "stable", "itself"); err != nil {
+	if err := updates.Choose("all", "stable", "itself", ""); err != nil {
 		t.Fatal(err)
 	}
 	f.clock.Advance(domain.UpdatesApart)
@@ -325,7 +325,7 @@ func TestFetchingByItselfIsTheOwnersSwitch(t *testing.T) {
 	g := aFeed()
 	g.records.KeepUpdateChoice(domain.UpdateChoice{Check: domain.CheckAll, Channel: domain.ChannelStable, Fetch: domain.FetchItself}, g.clock.Now())
 	bare := g.updates("0.1.0")
-	if err := bare.Choose("security", "stable", ""); err != nil {
+	if err := bare.Choose("security", "stable", "", ""); err != nil {
 		t.Fatal(err)
 	}
 	if choice, _ := g.records.UpdateChoice(); choice.Fetch != domain.FetchItself || choice.Check != domain.CheckSecurity {
@@ -399,13 +399,13 @@ func TestWhatIsKeptOfAFileOverAStart(t *testing.T) {
 	// A server that nothing installs leaves the folder as it is: it is told
 	// of none.
 	files.Put("a-file", []byte("x"))
-	f.updates("0.1.0").Installs(domain.InstalledBy{}, f.internet, files)
+	f.updates("0.1.0").Installs(domain.InstalledBy{}, f.internet, files, nil)
 	if len(files.Names()) != 1 {
 		t.Fatal("a server that nothing installs emptied the folder")
 	}
 	// One that was switched off keeps no file.
 	off := acts.NewUpdates(false, "0.1.0", f.signer.Keys(), f.records, f.internet, f.clock, f.logf)
-	off.Installs(bySetup, f.internet, files)
+	off.Installs(bySetup, f.internet, files, nil)
 	if len(files.Names()) != 0 || off.State().Ready() {
 		t.Fatalf("a server switched off keeps %v", files.Names())
 	}
@@ -421,7 +421,7 @@ func TestAMacsImageIsFetchedAndAnAppThatInstallsByHandFetchesNothing(t *testing.
 	f.internet.File = func(string, int64) (int, []byte, error) { return 200, doubles.AnImage("0.2.0"), nil }
 	byImage, _ := domain.ReadInstalledBy("image", "darwin", "arm64")
 	updates := f.updates("0.1.0")
-	updates.Installs(byImage, f.internet, files)
+	updates.Installs(byImage, f.internet, files, nil)
 	state := first(f, updates)
 	if !state.Ready() || state.ByHand || !slices.Equal(files.Names(), []string{doubles.ImageName("0.2.0")}) {
 		t.Fatalf("%+v, kept %v", state, files.Names())
@@ -434,7 +434,7 @@ func TestAMacsImageIsFetchedAndAnAppThatInstallsByHandFetchesNothing(t *testing.
 	g.releases("0.2.0", "0.0.1", "", "")
 	byHand, _ := domain.ReadInstalledBy("hand", "darwin", "arm64")
 	stuck := g.updates("0.1.0")
-	stuck.Installs(byHand, g.internet, none)
+	stuck.Installs(byHand, g.internet, none, nil)
 	state = first(g, stuck)
 	if !state.ByHand || state.Installs || state.Ready() || !state.Tells() || len(g.fetchedAt()) != 0 || len(none.Names()) != 0 {
 		t.Fatalf("by hand: %+v, fetched %v, kept %v", state, g.fetchedAt(), none.Names())
@@ -452,7 +452,7 @@ func TestAKeptLineOfAnotherFileIsNotUsed(t *testing.T) {
 	f.releases("0.2.0", "0.0.1", "", "")
 	arm, _ := domain.ReadInstalledBy("setup", "windows", "arm64")
 	there := f.updates("0.1.0")
-	there.Installs(arm, f.internet, &doubles.UpdateFiles{})
+	there.Installs(arm, f.internet, &doubles.UpdateFiles{}, nil)
 	first(f, there)
 	if stable, _ := f.records.UpdatesHeld(); stable.File.Name != doubles.SetupName("0.2.0", "arm64") {
 		t.Fatalf("%+v", stable.File)

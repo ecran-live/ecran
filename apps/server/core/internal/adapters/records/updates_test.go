@@ -87,7 +87,13 @@ func TestUpdatesThatAreNoneAreARefusal(t *testing.T) {
 		"a held version that is none":     `{"stable": {"version": "newest", ` + day + `, "safe": "0.2.1"}}`,
 		"a lowest safe one above it":      `{"stable": {"version": "0.2.0", ` + day + `, "safe": "0.2.1"}}`,
 		"a stable list held to a beta":    `{"stable": {"version": "0.2.0", ` + day + `, "safe": "0.2.0-beta.1"}}`,
-		"a member nobody wrote":           `{"check": "all", "channel": "stable", "install": true}`,
+		"a member nobody wrote":           `{"check": "all", "channel": "stable", "later": true}`,
+		"an installing that is none":      `{"check": "all", "channel": "stable", "install": "always"}`,
+		"an installing with no choice":    `{"install": "itself"}`,
+		"a try of no version":             `{"tried": {"version": "newest", "at": "2030-01-31T03:00:00Z"}}`,
+		"a try of the version of none":    `{"tried": {"version": "0.0.0", "at": "2030-01-31T03:00:00Z"}}`,
+		"a try at no moment":              `{"tried": {"version": "0.2.1"}}`,
+		"a try with a member more":        `{"tried": {"version": "0.2.1", "at": "2030-01-31T03:00:00Z", "again": true}}`,
 	} {
 		t.Run(name, func(t *testing.T) {
 			dir := t.TempDir()
@@ -275,5 +281,75 @@ func TestNoNameOfAFileLeadsOutOfItsFolder(t *testing.T) {
 		if _, _, there := files.Kept("a-link.exe"); there {
 			t.Fatal("a link out of the folder is read as a file of it")
 		}
+	}
+}
+
+// Whether a fetched version is installed by the server's own word, and the
+// one version it tried so, outlive the server: the second is what keeps a
+// version from being tried again after the start an install makes. Neither
+// is written where it says nothing, so that records whose owner never
+// switched it on are as they were before a server installed by itself.
+func TestInstallingByItselfAndItsOneTryOutliveTheServer(t *testing.T) {
+	dir := t.TempDir()
+	f := open(t, dir)
+	if try := f.UpdateTried(); !try.IsNone() {
+		t.Fatalf("an empty folder has a try: %+v", try)
+	}
+	choice := domain.UpdateChoice{Check: domain.CheckAll, Channel: domain.ChannelBeta, Fetch: domain.FetchItself}
+	if err := f.KeepUpdateChoice(choice, since); err != nil {
+		t.Fatal(err)
+	}
+	written := func() string {
+		t.Helper()
+		kept, err := os.ReadFile(filepath.Join(dir, "records.json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(kept)
+	}
+	if kept := written(); strings.Contains(kept, "install") || strings.Contains(kept, "tried") {
+		t.Fatalf("written where nothing was said of it:\n%s", kept)
+	}
+	choice.Install = domain.InstallItself
+	if err := f.KeepUpdateChoice(choice, since); err != nil {
+		t.Fatal(err)
+	}
+	try, ok := domain.ReadInstallTry("0.3.0-beta.2", time.Date(2030, 1, 31, 3, 0, 0, 0, time.UTC))
+	if !ok {
+		t.Fatal("no try")
+	}
+	if err := f.KeepUpdateTried(try); err != nil {
+		t.Fatal(err)
+	}
+	// A list that is held, and a choice that is made, each leave the try.
+	if err := f.KeepUpdatesHeld(heldList(t, domain.ChannelStable, "0.2.1", "0.2.1"), domain.HeldRelease{}); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.KeepUpdateChoice(choice, since); err != nil {
+		t.Fatal(err)
+	}
+	f.Close()
+
+	again := open(t, dir)
+	defer again.Close()
+	if kept, chosen := again.UpdateChoice(); !chosen || kept != choice {
+		t.Fatalf("the choice after a start: %+v %v", kept, chosen)
+	}
+	if kept := again.UpdateTried(); kept.Version != try.Version || !kept.At.Equal(try.At) {
+		t.Fatalf("the try after a start: %+v", kept)
+	}
+	if stable, _ := again.UpdatesHeld(); stable.Version.String() != "0.2.1" {
+		t.Fatalf("the list after a try was kept: %+v", stable)
+	}
+	// Switched off, it is written as it was before there was a switch.
+	choice.Install = domain.InstallPress
+	if err := again.KeepUpdateChoice(choice, since); err != nil {
+		t.Fatal(err)
+	}
+	if kept := written(); strings.Contains(kept, "install") {
+		t.Fatalf("written where it is off:\n%s", kept)
+	}
+	if err := again.KeepUpdateTried(domain.InstallTry{}); err != nil || !again.UpdateTried().IsNone() || strings.Contains(written(), "tried") {
+		t.Fatalf("a try that is none: %v", err)
 	}
 }

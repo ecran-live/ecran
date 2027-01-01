@@ -13,8 +13,8 @@ import (
 // The owner's page for the server itself: what it is called, whether the
 // devices on the home's network find it, which version it is, what its
 // owner is told of a newer one and which releases it follows, the newer
-// version's file where something installs it here, and where it keeps its
-// records.
+// version's file where something installs it here, whether the server has
+// it installed by itself, and where it keeps its records.
 
 // findingRefreshSeconds is how often the page asks again while the server's
 // name is tried on the network, and fetchingRefreshSeconds while a newer
@@ -51,6 +51,14 @@ type selfView struct {
 	Fetches    bool
 	MayInstall bool
 	Plays      int
+	// InstallsItself: its owner switched on that a fetched version is
+	// installed by the server's own word too; QuietMinutes how long no
+	// device must have played for that. ItselfNow: the server said that word
+	// by itself a moment ago; ItselfStuck: it said it, and still runs.
+	InstallsItself bool
+	QuietMinutes   int
+	ItselfNow      bool
+	ItselfStuck    bool
 }
 
 // networkView is one network of the machine's.
@@ -76,6 +84,11 @@ func selfOf(state acts.ServerState, now time.Time, plays int) selfView {
 	// installed within the time two presses are apart.
 	asked := state.Updates.InstallAsked
 	v.MayInstall = state.Updates.Ready() && (asked.IsZero() || !now.Before(asked.Add(domain.UpdatesApart)))
+	v.InstallsItself, v.QuietMinutes = state.Updates.Install == domain.InstallItself, int(domain.InstallQuiet/time.Minute)
+	if state.Updates.TriedItself() {
+		v.ItselfNow = now.Before(state.Updates.Tried.At.Add(domain.UpdatesApart))
+		v.ItselfStuck = !v.ItselfNow
+	}
 	for _, on := range finding.Networks {
 		network := networkView{Network: on.Network, Announced: on.Announced, Why: on.Why}
 		for _, address := range on.Addresses {
@@ -135,12 +148,14 @@ func (s *Server) drawServer(w http.ResponseWriter, status int, c *call, typed, p
 const updatesPlace = "/server#updates"
 
 // updatesForm keeps what the owner chose of the updates: what to be told
-// of, and which releases to follow.
+// of, which releases to follow, and where something installs a newer
+// version here, whether its file is fetched and whether it is installed by
+// itself.
 func (s *Server) updatesForm(w http.ResponseWriter, r *http.Request, c *call) {
 	if !s.form(w, r) {
 		return
 	}
-	if err := s.self.ChooseUpdates(c.token, r.PostForm.Get("check"), r.PostForm.Get("channel"), r.PostForm.Get("fetch")); err != nil {
+	if err := s.self.ChooseUpdates(c.token, r.PostForm.Get("check"), r.PostForm.Get("channel"), r.PostForm.Get("fetch"), r.PostForm.Get("install")); err != nil {
 		status, text := s.explain(w, err)
 		s.drawServer(w, status, c, "", text)
 		return

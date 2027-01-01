@@ -369,7 +369,7 @@ For those the server is started at a terminal, as
 A server that is a release asks the project's update feed once a day
 whether a newer version is out, and says so: on its page, under "This
 server", and in the mark's menu on a Mac and on Windows. **It installs
-nothing by itself.** The feed is told nothing of the server
+nothing by itself, unless you switch that on** (below). The feed is told nothing of the server
 ([what it sees](the-update-feed.md)).
 
 **On Windows the server has the newer setup ready**: it fetches it
@@ -392,6 +392,16 @@ change, the page says that the newer version is installed by hand.
 **Nobody has seen Ecran Server put a newer version in its own place on
 a Mac**: each part was tried apart
 ([on-a-mac.md](../spec/on-a-mac.md), "What this does not answer").
+
+**"Install a newer version by itself"**, on the page "This server"
+where the mark's menu can install one, is not ticked. Ticked, the
+server has a newer version installed once it is fetched and no device
+has played from the server for 30 minutes; a film that is paused counts
+for about a minute. Each version is tried once so, and the page says
+afterwards that the server installed itself, and when. **Nobody has
+seen a server of a release install a newer release by itself**: its
+parts were tried apart ([releases.md](../spec/releases.md), "A newer
+version, installed by itself").
 
 **A server built from this repository with no version asks nobody**: it
 says it is version `0.0.0`, which is no release's, and has no version to

@@ -137,7 +137,7 @@ func TestAFetchedVersionAndTheWordToInstallAreSaidAsTheFilesHaveThem(t *testing.
 	if !ok {
 		t.Fatal("no setup installs on Windows")
 	}
-	updates.Installs(by, internet, &doubles.UpdateFiles{})
+	updates.Installs(by, internet, &doubles.UpdateFiles{}, nil)
 	clock.Advance(domain.UpdatesFirst)
 	updates.Tick(context.Background())
 	if err := updates.Install(); err != nil {
@@ -151,5 +151,38 @@ func TestAFetchedVersionAndTheWordToInstallAreSaidAsTheFilesHaveThem(t *testing.
 		if is, kept := unstamped(t, line), unstamped(t, said(t, file)); is != kept {
 			t.Errorf("the server writes %q and testdata/said/%s has %q", is, file, kept)
 		}
+	}
+}
+
+// The word to install that the server says by itself is the owner's own,
+// to the letter: what installs a newer version reads one sentence, whoever
+// said it.
+func TestTheWordToInstallSaidByItselfIsTheOwnersOwn(t *testing.T) {
+	signer, internet, clock, kept := doubles.NewSigner(), &doubles.Internet{}, doubles.NewClock(), &doubles.Records{}
+	internet.Answer = func(_ []string, address string) (domain.Fetched, error) {
+		if address != domain.UpdatesAddress(domain.ChannelStable) {
+			return domain.Fetched{Status: 404}, nil
+		}
+		return domain.Fetched{Status: 200, Body: signer.NewestWithSetups(domain.ReleaseNamespace, "0.2.0", "0.0.1")}, nil
+	}
+	internet.File = func(string, int64) (int, []byte, error) { return 200, doubles.ASetup("0.2.0", "amd64"), nil }
+	kept.KeepUpdateChoice(domain.UpdateChoice{Check: domain.CheckAll, Channel: domain.ChannelStable, Fetch: domain.FetchItself, Install: domain.InstallItself}, clock.Now())
+	var out bytes.Buffer
+	updates := acts.NewUpdates(true, "0.1.0", signer.Keys(), kept, internet, clock, log.New(&out, "", log.LstdFlags).Printf)
+	by, ok := domain.ReadInstalledBy("setup", "windows", "amd64")
+	if !ok {
+		t.Fatal("no setup installs on Windows")
+	}
+	updates.Installs(by, internet, &doubles.UpdateFiles{}, acts.NewPlaying(clock))
+	clock.Advance(domain.UpdatesFirst)
+	updates.Tick(context.Background())
+	clock.Advance(domain.InstallQuiet)
+	updates.Tick(context.Background())
+	lines := strings.SplitAfter(out.String(), "\n")
+	if len(lines) != 4 {
+		t.Fatalf("the server writes %q", out.String())
+	}
+	if is, kept := unstamped(t, lines[2]), unstamped(t, said(t, "install.txt")); is != kept {
+		t.Errorf("the server writes %q by itself and testdata/said/install.txt has %q", is, kept)
 	}
 }

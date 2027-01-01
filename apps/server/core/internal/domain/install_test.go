@@ -221,3 +221,107 @@ func TestTheFileToBeHadIsThatOfTheVersionToldOf(t *testing.T) {
 		}
 	}
 }
+
+// When a fetched version is installed is the press alone until its owner
+// says otherwise, and the box says one word.
+func TestTheWordsOfWhenAVersionIsInstalled(t *testing.T) {
+	if install, ok := ReadUpdateInstall(""); !ok || install != InstallPress {
+		t.Fatalf("nothing said: %q %v", install, ok)
+	}
+	if install, ok := ReadUpdateInstall("itself"); !ok || install != InstallItself {
+		t.Fatalf("itself: %q %v", install, ok)
+	}
+	for _, given := range []string{"press", "always", "Itself", "itself ", "on", "true"} {
+		if install, ok := ReadUpdateInstall(given); ok || install != InstallPress {
+			t.Errorf("%q is read as %q", given, install)
+		}
+	}
+	at := time.Date(2030, 1, 31, 3, 0, 0, 0, time.UTC)
+	if try, ok := ReadInstallTry("0.2.0-beta.3", at); !ok || try.IsNone() || try.Version != (ReleaseVersion{0, 2, 0, 3}) || !try.At.Equal(at) {
+		t.Fatalf("a try: %+v %v", try, ok)
+	}
+	for what, c := range map[string]struct {
+		version string
+		at      time.Time
+	}{
+		"no version":           {"", at},
+		"the version of none":  {"0.0.0", at},
+		"a word for a version": {"newest", at},
+		"no moment":            {"0.2.0", time.Time{}},
+	} {
+		if try, ok := ReadInstallTry(c.version, c.at); ok || !try.IsNone() {
+			t.Errorf("%s is read as a try: %+v", what, try)
+		}
+	}
+}
+
+// A version is installed by the server's own word only where all of it
+// holds: the owner switched that on, the file is kept and held, no device
+// has played for InstallQuiet, the version was not tried by itself before,
+// and the word was not said a moment ago.
+func TestAVersionIsInstalledByItselfOnlyWhereAllOfItHolds(t *testing.T) {
+	now := time.Date(2030, 1, 31, 3, 0, 0, 0, time.UTC)
+	newer, own := ReleaseVersion{0, 2, 0, 0}, ReleaseVersion{0, 1, 0, 0}
+	ready := Updates{Own: own, Check: CheckAll, Channel: ChannelStable, Newest: newer, Installs: true,
+		File: ReleaseFile{Name: "ecran-server-0.2.0-macos.dmg", Size: 1, SHA256: strings.Repeat("a", 64)}, Fetched: newer, Install: InstallItself}
+	quiet := Quiet{Since: now.Add(-InstallQuiet)}
+	if !ready.Ready() || !ready.ByItself(now, quiet) {
+		t.Fatalf("all of it holds, and nothing is installed: %+v", ready)
+	}
+	for what, c := range map[string]struct {
+		change func(*Updates)
+		quiet  Quiet
+	}{
+		"the owner did not switch it on":  {func(u *Updates) { u.Install = InstallPress }, quiet},
+		"no file is kept":                 {func(u *Updates) { u.Fetched = ReleaseVersion{} }, quiet},
+		"the kept file is another's":      {func(u *Updates) { u.Fetched = ReleaseVersion{0, 1, 5, 0} }, quiet},
+		"nothing installs here":           {func(u *Updates) { u.Installs = false }, quiet},
+		"the owner hears of nothing":      {func(u *Updates) { u.Check = CheckOff }, quiet},
+		"whoever started it said not to":  {func(u *Updates) { u.Off = true }, quiet},
+		"a device plays":                  {func(*Updates) {}, Quiet{Plays: true, Since: now.Add(-24 * time.Hour)}},
+		"a play ended a second too late":  {func(*Updates) {}, Quiet{Since: now.Add(-InstallQuiet + time.Second)}},
+		"a play ended a moment ago":       {func(*Updates) {}, Quiet{Since: now}},
+		"nothing is known of the plays":   {func(*Updates) {}, Quiet{}},
+		"the version was tried by itself": {func(u *Updates) { u.Tried = InstallTry{Version: newer, At: now.Add(-48 * time.Hour)} }, quiet},
+		"the word was said a moment ago":  {func(u *Updates) { u.InstallAsked = now.Add(-UpdatesApart + time.Second) }, quiet},
+	} {
+		changed := ready
+		c.change(&changed)
+		if changed.ByItself(now, c.quiet) {
+			t.Errorf("%s, and the version is installed by itself", what)
+		}
+	}
+	// An older version that was tried does not hold a newer one back, and a
+	// word said longer ago does not either.
+	later := ready
+	later.Tried, later.InstallAsked = InstallTry{Version: ReleaseVersion{0, 1, 5, 0}, At: now.Add(-time.Hour)}, now.Add(-UpdatesApart)
+	if !later.ByItself(now, quiet) {
+		t.Fatal("an older try holds a newer version back")
+	}
+	// Only where its own version is below the lowest safe one, for an owner
+	// who chose security fixes.
+	security := ready
+	security.Check = CheckSecurity
+	if security.ByItself(now, quiet) {
+		t.Fatal("a release that mends nothing is installed for an owner who chose security fixes")
+	}
+	security.Safe, security.Mends = newer, newer
+	if !security.ByItself(now, quiet) {
+		t.Fatal("a security fix is not installed by itself")
+	}
+
+	// What the page says afterwards: the version that runs was installed by
+	// itself, or one was tried and the server still runs.
+	tried := ready
+	tried.Tried = InstallTry{Version: newer, At: now}
+	if !tried.TriedItself() || tried.InstalledItself() || ready.TriedItself() || ready.InstalledItself() {
+		t.Fatalf("a try that left the server running: %+v", tried)
+	}
+	after := Updates{Own: newer, Check: CheckAll, Channel: ChannelStable, Newest: newer, Installs: true, Tried: tried.Tried}
+	if !after.InstalledItself() || after.TriedItself() {
+		t.Fatalf("the newer server: %+v", after)
+	}
+	if (Updates{}).InstalledItself() || (Updates{Own: newer}).InstalledItself() {
+		t.Fatal("a server that nothing installed by itself says it was")
+	}
+}

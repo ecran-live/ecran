@@ -132,7 +132,7 @@ func run(ctx context.Context, getenv func(string) string, out io.Writer, listeni
 	// Where what started the server installs a newer version, the server
 	// has that version's file ready: fetched from the same host, by the
 	// same fetcher, and kept in a folder beside the records.
-	updates.Installs(cfg.installedBy, internet, kept.Updates())
+	updates.Installs(cfg.installedBy, internet, kept.Updates(), playing)
 	self.ToldBy(updates)
 	// And the catalogue's source, with the key its owner typed at the page:
 	// the second thing it asks by itself, and only once there is a key.

@@ -111,10 +111,13 @@ func (s *Server) State(token string) (ServerState, error) {
 }
 
 // ChooseUpdates keeps what the owner chose of the updates: what to be told
-// of, which releases the server follows, and whether a newer version's file
-// is fetched by itself. It changes what the server tells and what it asks
-// the update feed for, and takes the sign-in.
-func (s *Server) ChooseUpdates(token, check, channel, fetch string) error {
+// of, which releases the server follows, whether a newer version's file is
+// fetched by itself, and whether that version is installed by itself once
+// nothing has played for a while. It changes what the server tells, what it
+// asks the update feed for, and when it passes on the word to install a
+// file the project's signed list names; it gives the server no reach it had
+// not, and takes the sign-in.
+func (s *Server) ChooseUpdates(token, check, channel, fetch, install string) error {
 	if err := s.owner.SignedIn(token); err != nil {
 		return err
 	}
@@ -122,7 +125,7 @@ func (s *Server) ChooseUpdates(token, check, channel, fetch string) error {
 	if updates == nil {
 		return domain.ErrUpdatesNoRelease
 	}
-	return updates.Choose(check, channel, fetch)
+	return updates.Choose(check, channel, fetch, install)
 }
 
 // AskForUpdates has the update feed asked now, for the owner: where the

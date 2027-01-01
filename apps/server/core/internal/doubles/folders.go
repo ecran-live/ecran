@@ -64,6 +64,24 @@ func (r *Records) KeepUpdateChoice(choice domain.UpdateChoice, _ time.Time) erro
 	return nil
 }
 
+// UpdateTried is the version that was installed by the server's own word.
+func (r *Records) UpdateTried() domain.InstallTry {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.tried
+}
+
+// KeepUpdateTried keeps it, or fails with NoTry where that is set.
+func (r *Records) KeepUpdateTried(try domain.InstallTry) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.NoTry != nil {
+		return r.NoTry
+	}
+	r.tried = try
+	return nil
+}
+
 // UpdatesHeld is the newest list of each kind that was held.
 func (r *Records) UpdatesHeld() (stable, beta domain.HeldRelease) {
 	r.mu.Lock()

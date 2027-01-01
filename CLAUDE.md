@@ -636,6 +636,21 @@ README (`apps/server/core/README.md`) has the layers and their rules;
   **one line of the log that the starter reads**
   (`testdata/said/fetched.txt`, `install.txt`): the server starts no
   program. The acts that widen the server stay four.
+- **The server says the word to install by itself only where its owner
+  switched that on, and once a version** (`docs/spec/releases.md`, "A
+  newer version, installed by itself"; `domain.Updates.ByItself`, pure,
+  the moment handed in; `acts.Updates.itself`). The box is not ticked
+  at first, is there only where something installs, and takes a sign-in
+  and no password. **The word is the owner's own line, to the letter**:
+  the starters read one sentence and no new one. It is said of the
+  version whose file is kept and held, once **no device has played for
+  30 minutes** (`acts.Playing.Quiet`: since when no play has flowed, in
+  memory, of no device; a paused film is a play for `PlayStall` and no
+  longer, and the docs say so). **The try is kept before the word is
+  said, and a try that cannot be kept is not made**
+  (`records` → `tried`): the server that starts after it says that it
+  was installed by itself, or does not try that version by itself
+  again. The records write neither member where it says nothing.
 - **A release is stable or a beta by the shape of its version, and
   said so nowhere else** (`domain.ReadReleaseVersion`: three numbers,
   and of a beta `-beta.` and a number from 1; no other word). The
@@ -658,8 +673,9 @@ README (`apps/server/core/README.md`) has the layers and their rules;
   hear nothing**, on its page, the first page, and in a line of the log
   the apps that start it read (`testdata/said/security.txt`).
 - **What its owner chose of the updates takes a sign-in and no
-  password** (`acts.Server.ChooseUpdates`): what to be told of, and the
-  channel. Neither widens the server; the acts that do stay four. Until
+  password** (`acts.Server.ChooseUpdates`): what to be told of, the
+  channel, and where something installs, whether a newer version is
+  fetched and whether it is installed by itself. None widens the server; the acts that do stay four. Until
   the owner chooses, a server follows the kind it is itself. **The feed
   is asked once a minute at the most, whoever wants the second ask**
   (`domain.UpdatesApart`; "Ask now", a channel that changed). **The
@@ -1390,6 +1406,7 @@ built yet"), and of its own:
 | Where the update feed's files are kept | a bucket at Cloudflare's R2, `ecran-updates`, which the name `updates.ecran.live` is connected to: `stable.txt`, `beta.txt`, a release's files that a server fetches under `releases/<version>/`, and a dry run's under `dry-run/`, where no server asks. Written by the release's run alone (its job `publish`) |
 | What installs a newer version where a server runs | what the server's starter says in `ECRAN_INSTALLED_BY`: `setup`, a release's setup for Windows; `image`, the app in a release's image for a Mac; and `hand`, that app where it cannot put a newer one in its own place, for which nothing is fetched. In Go `domain.Installer`, `domain.InstalledBy` (with the processor); a server told of none fetches no file |
 | When a newer version's file is fetched | `itself` (once its owner is told of the version) or `press` (on the page's button alone). On the page "Fetch a newer version by itself", a box; in Go `domain.UpdateFetch` |
+| When a newer version that was fetched is installed | on its owner's press alone, which is what records that say nothing say, or `itself`: by the server's own word too, once no device has played from it for 30 minutes, one try a version. On the page "Install a newer version by itself", a box that is not ticked at first; in Go `domain.UpdateInstall` (`InstallPress`, `InstallItself`), the one try `domain.InstallTry`, the time `domain.InstallQuiet`, and how the server stands with its plays `domain.Quiet` |
 | Where a server keeps the newer version's file | the folder `updates` in the records' folder: one file at the most, under the release's own name for it; `coming.new-file` while one comes |
 | The stand-in for the server, on Windows | `server-standin` (`apps/server/windows/cmd/server-standin`): says the lines a file tells it to, as the server's log says a line, and waits; put in the server's place by `tools/installed.ps1` on the CI's machine, and no part of the app or of a release |
 | A release's own words | `docs/releases/<version>.md`: what is in the release, written by a person in a commit before the tag; the run puts it on the release's page under what it writes itself |

@@ -28,6 +28,10 @@ const (
 	// UpdateFileAgain is how long after a fetch that kept nothing the file
 	// is fetched again by itself.
 	UpdateFileAgain = time.Hour
+	// InstallQuiet is how long no device must have played from the server
+	// before it has a newer version installed by itself, where its owner
+	// switched that on.
+	InstallQuiet = 30 * time.Minute
 	// updateFiles is where the update feed has a release's files that a
 	// server fetches, a folder a version.
 	updateFiles = "releases"
@@ -140,6 +144,74 @@ func FormUpdateFetch(given string) (UpdateFetch, bool) {
 		return FetchItself, true
 	}
 	return "", false
+}
+
+// An UpdateInstall is when a newer version whose file is kept is installed:
+// on its owner's press alone, or by the server's own word too, once no
+// device has played from it for InstallQuiet.
+type UpdateInstall string
+
+const (
+	// InstallPress is the press alone, and is what saying nothing says: a
+	// server installs nothing by itself until its owner switched that on.
+	InstallPress UpdateInstall = ""
+	// InstallItself is by itself too.
+	InstallItself UpdateInstall = "itself"
+)
+
+// ReadUpdateInstall reads it as the records and the page's form say it: a
+// box that is ticked says its word, and one that is not says nothing, which
+// is also what records say that were written before a server installed
+// anything by itself.
+func ReadUpdateInstall(given string) (UpdateInstall, bool) {
+	switch install := UpdateInstall(given); install {
+	case InstallPress, InstallItself:
+		return install, true
+	}
+	return InstallPress, false
+}
+
+// An InstallTry is the one time a server said by itself that a version be
+// installed: which version, and when. It is kept, since the install ends
+// the server: the one that starts after it, which is the newer version
+// where the install was made and the same one where it was not, knows by
+// it that the version was tried.
+type InstallTry struct {
+	Version ReleaseVersion
+	At      time.Time
+}
+
+// IsNone says that nothing was tried.
+func (t InstallTry) IsNone() bool { return t.Version.IsNone() }
+
+// ReadInstallTry is a try as it is read back from where it is kept: a
+// release's version, and a moment.
+func ReadInstallTry(version string, at time.Time) (InstallTry, bool) {
+	v, ok := ReadReleaseVersion(version)
+	if !ok || v.IsNone() || at.IsZero() {
+		return InstallTry{}, false
+	}
+	return InstallTry{Version: v, At: at}, true
+}
+
+// Quiet is how a server stands with its plays at a moment: whether one
+// flows, and since when none has, which is the moment the last one ended,
+// or the server's start where none was since. The zero one knows of no such
+// moment, and is never long.
+type Quiet struct {
+	Plays bool
+	Since time.Time
+}
+
+// Long says that no device has played for InstallQuiet, at a moment.
+func (q Quiet) Long(now time.Time) bool {
+	return !q.Plays && !q.Since.IsZero() && !now.Before(q.Since.Add(InstallQuiet))
+}
+
+// PlayCount is the count of plays, as what installs by itself asks it.
+type PlayCount interface {
+	// Quiet is how the server stands with its plays now.
+	Quiet() Quiet
 }
 
 // ReadHeldFile is a file's line as it is read back from where it is kept

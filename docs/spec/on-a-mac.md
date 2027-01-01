@@ -90,7 +90,11 @@ the folders its owner names, wherever they are.
    can put one in its own place: from its menu, "Install version … and
    restart", which asks once, since what plays is cut; or on the
    server's line that its owner asked for it at the page, which asks
-   nobody. It opens the image the server kept, by a name it writes
+   nobody. The server says that same line by itself where its owner
+   switched on "Install a newer version by itself" and no device has
+   played for 30 minutes ([releases.md](releases.md), "A newer version,
+   installed by itself"): the app reads one sentence, and does not know
+   who said it. It opens the image the server kept, by a name it writes
    itself, for reading alone and in no window; copies the app in it
    beside itself; asks the system whether that copy is signed by the
    team that signed the app that runs; and starts the copy's own program

@@ -492,7 +492,7 @@ func TestTheNewerVersionIsFetchedAndInstalledAtThePage(t *testing.T) {
 	// hand there, and nothing of a file.
 	byHand, _ := domain.ReadInstalledBy("hand", "darwin", "arm64")
 	stuck := acts.NewUpdates(true, "0.1.0", signer.Keys(), &doubles.Records{}, internet, b.clock, logf)
-	stuck.Installs(byHand, internet, &doubles.UpdateFiles{})
+	stuck.Installs(byHand, internet, &doubles.UpdateFiles{}, nil)
 	b.self.ToldBy(stuck)
 	b.clock.Advance(domain.UpdatesFirst)
 	stuck.Tick(context.Background())
@@ -502,7 +502,7 @@ func TestTheNewerVersionIsFetchedAndInstalledAtThePage(t *testing.T) {
 	// and offers to fetch it now.
 	by, _ := domain.ReadInstalledBy("setup", "windows", "amd64")
 	updates := acts.NewUpdates(true, "0.1.0", signer.Keys(), kept, internet, b.clock, logf)
-	updates.Installs(by, internet, files)
+	updates.Installs(by, internet, files, nil)
 	b.self.ToldBy(updates)
 	has("before it asked", page(), []string{box + " checked>", "Fetch a newer version by itself", "which file is asked for"}, []string{install, fetch, "is fetched"})
 	b.clock.Advance(domain.UpdatesFirst)
@@ -561,4 +561,117 @@ func TestTheNewerVersionIsFetchedAndInstalledAtThePage(t *testing.T) {
 	if got := b.postAs("/server/updates", url.Values{"check": {"all"}, "channel": {"stable"}, "fetch": {"always"}}, cookie); got.Code != http.StatusBadRequest {
 		t.Errorf("a word the box does not say: %d", got.Code)
 	}
+}
+
+// Installing by itself is a box of the page "This server", there only where
+// something installs a newer version, not ticked at first, and the
+// signed-in owner's to tick; and the page says what the server did by
+// itself, and when.
+func TestInstallingByItselfIsChosenAndSaidAtThePage(t *testing.T) {
+	b, cookie := unnamed(t)
+	signer, internet, kept, files := doubles.NewSigner(), &doubles.Internet{}, &doubles.Records{}, &doubles.UpdateFiles{}
+	internet.Answer = func(_ []string, address string) (domain.Fetched, error) {
+		if address != "https://updates.ecran.live/stable.txt" {
+			return domain.Fetched{Status: 404}, nil
+		}
+		return domain.Fetched{Status: 200, Body: signer.NewestWithSetups(domain.ReleaseNamespace, "0.2.0", "0.0.1")}, nil
+	}
+	internet.File = func(string, int64) (int, []byte, error) { return 200, doubles.ASetup("0.2.0", "amd64"), nil }
+	var mu sync.Mutex
+	var logged []string
+	logf := func(format string, args ...any) {
+		mu.Lock()
+		defer mu.Unlock()
+		logged = append(logged, fmt.Sprintf(format, args...))
+	}
+	said := func() int {
+		mu.Lock()
+		defer mu.Unlock()
+		return strings.Count(strings.Join(logged, "\n"), "version 0.2.0 of the server is to be installed now; this one is 0.1.0")
+	}
+	page := func() string {
+		t.Helper()
+		got := b.get("/server", cookie)
+		if got.Code != http.StatusOK {
+			t.Fatalf("%d", got.Code)
+		}
+		return got.Body.String()
+	}
+	has := func(name, text string, says, not []string) {
+		t.Helper()
+		for _, want := range says {
+			if !strings.Contains(text, want) {
+				t.Errorf("%s: the page lacks %q:\n%s", name, want, text)
+			}
+		}
+		for _, no := range not {
+			if strings.Contains(text, no) {
+				t.Errorf("%s: the page says %q", name, no)
+			}
+		}
+	}
+	const box, button = `name="install" type="checkbox" value="itself"`, `action="/server/updates/install"`
+	const waits, now, stuck, was = "The server has it installed by itself once no device has played from it for 30 minutes", "is having version <strong>0.2.0</strong> installed by itself now",
+		"had version <strong>0.2.0</strong> installed by itself, ", "The server had it installed by itself, "
+
+	// Nothing installs here: no box, and nothing of it.
+	bare := acts.NewUpdates(true, "0.1.0", signer.Keys(), &doubles.Records{}, internet, b.clock, logf)
+	b.self.ToldBy(bare)
+	has("nothing installs", page(), nil, []string{box, "Install a newer version by itself", waits, was})
+
+	// A setup installs: the box is there and not ticked, and the page says
+	// what ticking it does.
+	by, _ := domain.ReadInstalledBy("setup", "windows", "amd64")
+	updates := acts.NewUpdates(true, "0.1.0", signer.Keys(), kept, internet, b.clock, logf)
+	updates.Installs(by, internet, files, acts.NewPlaying(b.clock))
+	b.self.ToldBy(updates)
+	b.clock.Advance(domain.UpdatesFirst)
+	updates.Tick(context.Background())
+	has("not ticked at first", page(), []string{box + "> Install a newer version by itself", "once no device has played from the server for 30 minutes", "A film that is paused", "By itself each version is tried once", button},
+		[]string{box + " checked", waits, now, stuck, was})
+
+	// Ticked without a sign-in: nothing is kept.
+	ticked := url.Values{"check": {"all"}, "channel": {"stable"}, "fetch": {"itself"}, "install": {"itself"}}
+	if got := b.postAs("/server/updates", ticked, nil); got.Code == http.StatusSeeOther && strings.HasPrefix(got.Header().Get("Location"), "/server") {
+		t.Errorf("without a sign-in: %d to %s", got.Code, got.Header().Get("Location"))
+	}
+	if choice, chosen := kept.UpdateChoice(); chosen || choice.Install != domain.InstallPress {
+		t.Fatalf("kept without a sign-in: %+v", choice)
+	}
+	// A word the box does not say.
+	if got := b.postAs("/server/updates", url.Values{"check": {"all"}, "channel": {"stable"}, "fetch": {"itself"}, "install": {"always"}}, cookie); got.Code != http.StatusBadRequest {
+		t.Errorf("a word the box does not say: %d", got.Code)
+	}
+	// Ticked by the signed-in owner, on the sign-in alone: kept, and the
+	// page says what the server waits for.
+	if got := b.postAs("/server/updates", ticked, cookie); got.Code != http.StatusSeeOther || got.Header().Get("Location") != "/server#updates" {
+		t.Fatalf("%d to %q: %s", got.Code, got.Header().Get("Location"), got.Body)
+	}
+	if choice, _ := kept.UpdateChoice(); choice.Install != domain.InstallItself || choice.Fetch != domain.FetchItself {
+		t.Fatalf("kept: %+v", choice)
+	}
+	has("ticked", page(), []string{box + " checked> Install a newer version by itself", waits, button}, []string{now, stuck, was})
+	if said() != 0 {
+		t.Fatal("installed a minute after the start")
+	}
+
+	// Nothing has played for the while: the server says the word, and the
+	// page that it did, with no button for a moment.
+	b.clock.Advance(domain.InstallQuiet)
+	updates.Tick(context.Background())
+	if said() != 1 {
+		t.Fatalf("said %d times", said())
+	}
+	has("installing by itself", page(), []string{now, "no device has played from it for 30 minutes"}, []string{button, waits, stuck, was, "You asked for"})
+	// The server still runs: the page says that the version was tried, and
+	// that the button is what tries it again.
+	b.clock.Advance(domain.UpdatesApart)
+	has("still running", page(), []string{stuck, "and it still runs as this one", "It does not try that version by itself again", button}, []string{now, waits, was, "You asked for"})
+
+	// The server that starts as the newer version says that it was
+	// installed by itself, and when.
+	newer := acts.NewUpdates(true, "0.2.0", signer.Keys(), kept, internet, b.clock, logf)
+	newer.Installs(by, internet, files, acts.NewPlaying(b.clock))
+	b.self.ToldBy(newer)
+	has("the newer server", page(), []string{"This server is version <strong>0.2.0</strong>. " + was, "when no device had played from it for 30 minutes", box + " checked"}, []string{now, stuck, waits, button})
 }

@@ -97,10 +97,33 @@ type updatesRecord struct {
 	Channel string `json:"channel,omitzero"`
 	// Fetch is when the file of a newer version is fetched, where the owner
 	// of a server that something installs said so.
-	Fetch  string      `json:"fetch,omitzero"`
-	Since  time.Time   `json:"since,omitzero"`
-	Stable *heldRecord `json:"stable,omitzero"`
-	Beta   *heldRecord `json:"beta,omitzero"`
+	Fetch string `json:"fetch,omitzero"`
+	// Install is "itself" where the owner switched on that a fetched version
+	// is installed by the server's own word too, and is not written else.
+	Install string      `json:"install,omitzero"`
+	Since   time.Time   `json:"since,omitzero"`
+	Stable  *heldRecord `json:"stable,omitzero"`
+	Beta    *heldRecord `json:"beta,omitzero"`
+	// Tried is the version the server last said by itself be installed.
+	Tried *triedRecord `json:"tried,omitzero"`
+}
+
+// triedRecord is the one try by itself: the version, and the moment.
+type triedRecord struct {
+	Version string    `json:"version"`
+	At      time.Time `json:"at"`
+}
+
+// tried is the try that is kept; the zero one where there is none.
+func (r updatesRecord) tried() (domain.InstallTry, error) {
+	if r.Tried == nil {
+		return domain.InstallTry{}, nil
+	}
+	try, ok := domain.ReadInstallTry(r.Tried.Version, r.Tried.At)
+	if !ok {
+		return domain.InstallTry{}, errors.New("a version installed by itself that is no release's, or at no moment")
+	}
+	return try, nil
 }
 
 // heldRecord is a list that was held: its version, its day and the lowest
@@ -134,15 +157,17 @@ func heldOf(held domain.HeldRelease) *heldRecord {
 // choice is what the owner chose, and whether they chose: both words or
 // neither.
 func (r updatesRecord) choice() (domain.UpdateChoice, bool, error) {
-	if r.Check == "" && r.Channel == "" && r.Fetch == "" {
+	if r.Check == "" && r.Channel == "" && r.Fetch == "" && r.Install == "" {
 		return domain.UpdateChoice{}, false, nil
 	}
 	check, isCheck := domain.ReadUpdateCheck(r.Check)
 	channel, isChannel := domain.ReadUpdateChannel(r.Channel)
-	if _, isFetch := domain.ReadUpdateFetch(r.Fetch); !isCheck || !isChannel || !isFetch {
+	_, isFetch := domain.ReadUpdateFetch(r.Fetch)
+	install, isInstall := domain.ReadUpdateInstall(r.Install)
+	if !isCheck || !isChannel || !isFetch || !isInstall {
 		return domain.UpdateChoice{}, false, errors.New("a choice of the updates that is none the page offers")
 	}
-	return domain.UpdateChoice{Check: check, Channel: channel, Fetch: domain.UpdateFetch(r.Fetch)}, true, nil
+	return domain.UpdateChoice{Check: check, Channel: channel, Fetch: domain.UpdateFetch(r.Fetch), Install: install}, true, nil
 }
 
 // held is the two lists that were held, each of the kind it is kept as.
@@ -759,6 +784,36 @@ func (f *File) KeepUpdateChoice(choice domain.UpdateChoice, since time.Time) err
 			next = *doc.Updates
 		}
 		next.Check, next.Channel, next.Fetch, next.Since = string(choice.Check), string(choice.Channel), string(choice.Fetch), since.UTC()
+		next.Install = string(choice.Install)
+		doc.Updates = &next
+	})
+}
+
+// UpdateTried is the version the server last said by itself be installed,
+// and when.
+func (f *File) UpdateTried() domain.InstallTry {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.doc.Updates == nil {
+		return domain.InstallTry{}
+	}
+	try, _ := f.doc.Updates.tried()
+	return try
+}
+
+// KeepUpdateTried keeps it, in the place of the one before.
+func (f *File) KeepUpdateTried(try domain.InstallTry) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.change(func(doc *document) {
+		next := updatesRecord{}
+		if doc.Updates != nil {
+			next = *doc.Updates
+		}
+		next.Tried = nil
+		if !try.IsNone() {
+			next.Tried = &triedRecord{Version: try.Version.String(), At: try.At.UTC()}
+		}
 		doc.Updates = &next
 	})
 }
@@ -923,6 +978,9 @@ func (f *File) read() error {
 			return fmt.Errorf("%w: %v", ErrUnreadable, err)
 		}
 		if _, _, err := doc.Updates.held(); err != nil {
+			return fmt.Errorf("%w: %v", ErrUnreadable, err)
+		}
+		if _, err := doc.Updates.tried(); err != nil {
 			return fmt.Errorf("%w: %v", ErrUnreadable, err)
 		}
 	}

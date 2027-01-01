@@ -133,7 +133,11 @@ server installed again finds its owner.
 9. **It installs a newer version that the server fetched**: from its
    menu, "Install version … and restart", asked once more since an
    install cuts what plays; and on its owner's press at the server's
-   page, which the server passes on (below, "A newer version").
+   page, which the server passes on (below, "A newer version"). The
+   server says that same line by itself where its owner switched on
+   "Install a newer version by itself" and no device has played for 30
+   minutes ([releases.md](releases.md), "A newer version, installed by
+   itself"): the app reads one sentence, and does not know who said it.
 
 ## A newer version
 
@@ -391,9 +395,14 @@ signature on the setup it installs.
   (above).
 - **A server that ends by itself stays ended** until it is started from
   the menu, or the app is opened again.
-- **A newer version is not installed by itself**: the server has it
-  ready, and its owner chooses "Install version … and restart", or
-  opens the newer setup. A server that is stopped fetches nothing.
+- **A newer version is not installed by itself, unless the server's
+  owner switched that on at its page**: the server has it ready, and
+  its owner chooses "Install version … and restart", or opens the newer
+  setup. Switched on, the server says the word once nothing has played
+  for 30 minutes, and **between the feed and what is installed then is
+  the list's signature alone**: the app reads no signature
+  ([releases.md](releases.md), "What this does not answer"). A server
+  that is stopped fetches nothing.
 - **A setup changed where it waits.** The server read its bytes anew at
   its start, and at its owner's press at the page; the app reads none
   before it runs it. Whoever can write into the records' folder runs as

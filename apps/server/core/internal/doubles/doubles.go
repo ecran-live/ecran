@@ -82,6 +82,10 @@ type Records struct {
 	// the lists that were held.
 	updates      domain.UpdateChoice
 	stable, beta domain.HeldRelease
+	// tried is the version that was installed by the server's own word, and
+	// NoTry what keeping one fails with, where a test says so.
+	tried domain.InstallTry
+	NoTry error
 	// profiles are the people who watch, the home's and those under a guest.
 	profiles []domain.Profile
 	// standings are where each profile's films and episodes stand, and

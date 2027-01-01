@@ -378,11 +378,19 @@ type UpdateChoice struct {
 	Check   UpdateCheck
 	Channel UpdateChannel
 	Fetch   UpdateFetch
+	// Install is whether a version that was fetched is installed by the
+	// server's own word too.
+	Install UpdateInstall
 }
 
-// UpdateRecords keeps what the owner chose of the updates, and the newest
-// list of each kind the server held.
+// UpdateRecords keeps what the owner chose of the updates, the newest list
+// of each kind the server held, and the version it had installed by itself.
 type UpdateRecords interface {
+	// UpdateTried is the version the server last said by itself be
+	// installed, and when; the zero one where it never did.
+	UpdateTried() InstallTry
+	// KeepUpdateTried keeps it, in the place of the one before.
+	KeepUpdateTried(try InstallTry) error
 	// UpdateChoice is what the owner chose, and whether they chose.
 	UpdateChoice() (UpdateChoice, bool)
 	// KeepUpdateChoice keeps a choice, in the place of the one before.
@@ -448,6 +456,34 @@ type Updates struct {
 	// InstallAsked when.
 	Installing   ReleaseVersion
 	InstallAsked time.Time
+	// Install is whether the server says that word by itself too, and Tried
+	// the version it last said it of by itself, and when: a version is
+	// tried once by itself.
+	Install UpdateInstall
+	Tried   InstallTry
+}
+
+// ByItself says that the server has the fetched version installed by its
+// own word at a moment: its owner switched that on, the version's file is
+// kept and held, no device has played for InstallQuiet, the version was not
+// tried by itself before, and the word was not said within the time two of
+// them are apart.
+func (u Updates) ByItself(now time.Time, quiet Quiet) bool {
+	return u.Ready() && u.Install == InstallItself && u.Tried.Version != u.Fetched && quiet.Long(now) &&
+		(u.InstallAsked.IsZero() || !now.Before(u.InstallAsked.Add(UpdatesApart)))
+}
+
+// InstalledItself says that the version that runs is one the server had
+// installed by itself.
+func (u Updates) InstalledItself() bool {
+	return !u.Own.IsNone() && !u.Tried.IsNone() && u.Tried.Version == u.Own
+}
+
+// TriedItself says that the version that can be installed is one the
+// server said by itself be installed, and still does not run: it is not
+// tried by itself again.
+func (u Updates) TriedItself() bool {
+	return u.Ready() && !u.Tried.IsNone() && u.Tried.Version == u.Fetched
 }
 
 // CouldAsk says that the server may ask the update feed at all: whatever its

@@ -37,18 +37,21 @@
 <header><h2>Updates</h2>{{if .Updates.Unsafe}}<span class="label fault">{{template "icon-heed"}}{{.Updates.Mends}} is out, a security fix</span>{{else if .Updates.Tells}}<span class="label heed">{{template "icon-heed"}}{{.Updates.Newest}} is out</span>{{end}}</header>
 <div class="inside">
 {{if .Updates.NoRelease}}<p>This server is no release of the project's: it was built from the source, and says it is version <code>{{.Updates.Own}}</code>. It does not ask whether a newer version is out, since it could not tell one.</p>
-{{else}}<p>This server is version <strong>{{.Updates.Own}}</strong>{{if .Updates.Own.IsBeta}}, a beta{{end}}.</p>
+{{else}}<p>This server is version <strong>{{.Updates.Own}}</strong>{{if .Updates.Own.IsBeta}}, a beta{{end}}.{{if .Updates.InstalledItself}} The server had it installed by itself, {{at $.Now .Updates.Tried.At}}, when no device had played from it for {{.QuietMinutes}} minutes.{{end}}</p>
 {{if .Updates.Off}}<p>It does not ask whether a newer version is out: whoever started it switched that off (<code>ECRAN_UPDATES=off</code>). To choose here what it tells you of, start the server without that variable.</p>
 {{else}}{{if .Updates.Unsafe}}<p class="problem" role="alert">Version <strong>{{.Updates.Own}}</strong>, which this server runs, has a fault of security. Version <strong>{{.Updates.Mends}}</strong> mends it.{{if .Updates.ByHand}} It is installed by hand here: the app that started this server cannot put a newer one in its own place where it is. Dragged into a folder of applications that you can change, and opened there, it installs one on a click.{{else if not .Updates.Installs}} The server installs nothing by itself: the newer version is installed as this one was.{{end}}</p>
 {{else if .Updates.Tells}}<p class="problem" role="note">Version <strong>{{.Updates.Newest}}</strong> is out, of <time datetime="{{.Updates.Day.Format "2006-01-02"}}">{{.Updates.Day.Format "2 January 2006"}}</time>.{{if .Updates.ByHand}} It is installed by hand here: the app that started this server cannot put a newer one in its own place where it is. Dragged into a folder of applications that you can change, and opened there, it installs one on a click.{{else if not .Updates.Installs}} The server installs nothing by itself: the newer version is installed as this one was.{{end}}</p>
 {{else if and .Updates.Asks (not .Updates.Heard.IsZero) (not .NoNews)}}<p>{{if eq .Updates.Check "security"}}No security fix is out for the version this server runs.{{else}}No newer version is out.{{end}}</p>
 {{end}}{{if and .Updates.Installs .Updates.Tells}}{{if not .Updates.Installing.IsNone}}{{if .MayInstall}}<p>You asked for version <strong>{{.Updates.Installing}}</strong> to be installed, and the server still runs. What started it installs a newer version: it may not have heard.</p>
 {{else}}<p>You asked for version <strong>{{.Updates.Installing}}</strong> to be installed. The server stops for a moment and starts again as the newer version: this page answers again then.</p>
-{{end}}{{end}}{{if .Updates.Ready}}{{if .MayInstall}}<p>Version <strong>{{.Updates.Fetched}}</strong> is fetched, and is the file that the project's signed list names. Installing it stops the server for a moment{{if .Plays}}: {{.Plays}} {{if eq .Plays 1}}play that flows{{else}}plays that flow{{end}} now {{if eq .Plays 1}}is{{else}}are{{end}} cut{{else}}, and cuts whatever plays from it then{{end}}.</p>
+{{end}}{{end}}{{if .ItselfNow}}<p>The server is having version <strong>{{.Updates.Fetched}}</strong> installed by itself now: no device has played from it for {{.QuietMinutes}} minutes. It stops for a moment and starts again as the newer version: this page answers again then.</p>
+{{else if .ItselfStuck}}<p>The server had version <strong>{{.Updates.Fetched}}</strong> installed by itself, {{at $.Now .Updates.Tried.At}}, and it still runs as this one. It does not try that version by itself again: the button does.</p>
+{{end}}{{if .Updates.Ready}}{{if .MayInstall}}<p>Version <strong>{{.Updates.Fetched}}</strong> is fetched, and is the file that the project's signed list names. Installing it stops the server for a moment{{if .Plays}}: {{.Plays}} {{if eq .Plays 1}}play that flows{{else}}plays that flow{{end}} now {{if eq .Plays 1}}is{{else}}are{{end}} cut{{else}}, and cuts whatever plays from it then{{end}}.</p>
 <form method="post" action="/server/updates/install">
 <button type="submit">Install version {{.Updates.Fetched}} and restart</button>
 </form>
-{{end}}{{else if not .Updates.Fetching.IsNone}}<p>It is fetching version <strong>{{.Updates.Fetching}}</strong> from the update feed now.</p>
+{{if and .InstallsItself (not .ItselfStuck)}}<p>The server has it installed by itself once no device has played from it for {{.QuietMinutes}} minutes.</p>
+{{end}}{{end}}{{else if not .Updates.Fetching.IsNone}}<p>It is fetching version <strong>{{.Updates.Fetching}}</strong> from the update feed now.</p>
 {{else if not .Updates.File.Name}}<p>The list of version <strong>{{.Updates.Told}}</strong> names no file that is installed on this machine: it is installed as this one was.</p>
 {{else}}{{if .NoFile}}<p>It could not fetch version <strong>{{.Updates.Told}}</strong>: {{.NoFile}}.{{if .Fetches}} It tries again within the hour.{{end}}</p>
 {{else if .Fetches}}<p>It fetches version <strong>{{.Updates.Told}}</strong> from the update feed, by itself.</p>
@@ -70,7 +73,9 @@
 {{if .Updates.Installs}}<fieldset>
 <legend>A newer version</legend>
 <label class="choice"><input name="fetch" type="checkbox" value="itself"{{if .Fetches}} checked{{end}}> Fetch a newer version by itself</label>
+<label class="choice"><input name="install" type="checkbox" value="itself"{{if .InstallsItself}} checked{{end}}> Install a newer version by itself</label>
 </fieldset>
+<p class="quiet">Installed by itself, a newer version whose file the server has takes this one's place once no device has played from the server for {{.QuietMinutes}} minutes: the server stops for a moment and starts again. A film that is paused is a play for about a minute more, and then is not. By itself each version is tried once.</p>
 {{end}}<button type="submit">Keep</button>
 </form>
 {{if not .Updates.Asks}}<p>The server asks nobody whether a newer version is out: you chose to hear of none. It does not hear of a security fix either.</p>

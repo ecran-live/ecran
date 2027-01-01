@@ -25,6 +25,10 @@ type Playing struct {
 
 	mu    sync.Mutex
 	plays map[string]*play
+	// quiet is the moment a connection of a play last closed, or where none
+	// did, the moment the count was made, which is the server's start:
+	// since when nothing has played, while nothing does.
+	quiet time.Time
 }
 
 // play is one version of one device, while it is counted.
@@ -38,7 +42,7 @@ type play struct {
 
 // NewPlaying is the count, empty.
 func NewPlaying(clock domain.Clock) *Playing {
-	return &Playing{clock: clock, plays: map[string]*play{}}
+	return &Playing{clock: clock, plays: map[string]*play{}, quiet: clock.Now()}
 }
 
 // flowing says whether a play is still playing at a moment.
@@ -95,6 +99,9 @@ func (g *Playing) Begin(reference string, device domain.Device, plugin string) (
 			defer g.mu.Unlock()
 			this.open--
 			this.closed = g.clock.Now()
+			if this.closed.After(g.quiet) {
+				g.quiet = this.closed
+			}
 		})
 	}, nil
 }
@@ -124,6 +131,24 @@ func (g *Playing) end(whose func(*play) bool) {
 			delete(g.plays, key)
 		}
 	}
+}
+
+// Quiet is how the server stands with its plays now: whether one flows, and
+// since when none has. A film that is paused flows for as long as its
+// connection stays open, which is PlayStall after its last byte: the count
+// knows bytes and no pause. It is in memory as the count is, and is of no
+// device: nothing of it is kept, and a server that starts knows of no play
+// before its start.
+func (g *Playing) Quiet() domain.Quiet {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	now := g.clock.Now()
+	for _, p := range g.plays {
+		if p.flowing(now) {
+			return domain.Quiet{Plays: true}
+		}
+	}
+	return domain.Quiet{Since: g.quiet}
 }
 
 // Flow is one play that flows: the device it is on and the plugin its bytes

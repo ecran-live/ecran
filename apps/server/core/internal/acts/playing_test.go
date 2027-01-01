@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"testing"
+	"time"
 
 	"ecran.live/server/internal/acts"
 	"ecran.live/server/internal/domain"
@@ -92,5 +93,62 @@ func TestAPluginTakenOutHasItsPlaysCut(t *testing.T) {
 	g.EndPlugin("media")
 	if !errors.Is(context.Cause(media), domain.ErrPlayCut) || other.Err() != nil {
 		t.Fatalf("media's play: %v; library's: %v", context.Cause(media), other.Err())
+	}
+}
+
+// Since when nothing has played: the server's start, and then the moment
+// the last connection of a play closed. While a play flows there is no such
+// moment.
+func TestTheCountSaysSinceWhenNothingHasPlayed(t *testing.T) {
+	clock := doubles.NewClock()
+	start := clock.Now()
+	g := acts.NewPlaying(clock)
+	if quiet := g.Quiet(); quiet.Plays || !quiet.Since.Equal(start) {
+		t.Fatalf("a count that was just made: %+v", quiet)
+	}
+	clock.Advance(domain.InstallQuiet)
+	if quiet := g.Quiet(); !quiet.Long(clock.Now()) || !quiet.Since.Equal(start) {
+		t.Fatalf("nothing played since the start: %+v", quiet)
+	}
+
+	_, one := begin(t, g, "one", "the-television", "media")
+	_, two := begin(t, g, "two", "the-laptop", "media")
+	clock.Advance(24 * time.Hour)
+	if quiet := g.Quiet(); !quiet.Plays || quiet.Long(clock.Now()) {
+		t.Fatalf("two plays flow: %+v", quiet)
+	}
+	one()
+	clock.Advance(time.Hour)
+	if quiet := g.Quiet(); !quiet.Plays {
+		t.Fatalf("one play still flows: %+v", quiet)
+	}
+	two()
+	ended := clock.Now()
+	// Between two of its ranges a play is still playing.
+	clock.Advance(domain.PlayHold - time.Second)
+	if quiet := g.Quiet(); !quiet.Plays {
+		t.Fatalf("a play that closed a moment ago: %+v", quiet)
+	}
+	clock.Advance(time.Second)
+	if quiet := g.Quiet(); quiet.Plays || !quiet.Since.Equal(ended) || quiet.Long(clock.Now()) {
+		t.Fatalf("after the last play: %+v, which ended %v", quiet, ended)
+	}
+	clock.Advance(domain.InstallQuiet - domain.PlayHold - time.Second)
+	if g.Quiet().Long(clock.Now()) {
+		t.Fatal("quiet for long, a second early")
+	}
+	clock.Advance(time.Second)
+	if !g.Quiet().Long(clock.Now()) {
+		t.Fatal("not quiet for long, at its time")
+	}
+
+	// A play that was cut ends when its connection does, and not before.
+	_, cut := begin(t, g, "three", "the-television", "media")
+	clock.Advance(time.Minute)
+	g.EndDevice("the-television")
+	clock.Advance(time.Minute)
+	cut()
+	if quiet := g.Quiet(); quiet.Plays || !quiet.Since.Equal(clock.Now()) {
+		t.Fatalf("after a play that was cut: %+v at %v", quiet, clock.Now())
 	}
 }

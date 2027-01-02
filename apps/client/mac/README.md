@@ -218,6 +218,10 @@ playback engine, shared likewise; it alone names libmpv.
 | `DesignSystem/` | what the pages share: the brand (below), the sizes, a picture from the catalogue and where pictures are kept, a title's logo, its wide picture and the line of facts under its name, a thin line for how much has played, a profile's picture, an address as a picture for a phone's camera, the note a page shows in place of content it could not have |
 | `Assets.xcassets` | the app's icon and the accent colour, written whole by `Config/make-icons.swift` from the brand's file (`pnpm --filter @ecran/mac icons`), never by hand |
 
+**`Installer/`, the installer's target**: one file, which starts the
+package's `InstallerProgram` ("A newer version", below). It links the
+package's `Releases` and `Installer` and nothing else of it.
+
 - **Every page is SwiftUI.** AppKit is for what SwiftUI has no way to
   do, each use named here when it is made. There are four. Two are
   the surface mpv draws into: `MPVSurface` of the player's package (a
@@ -559,6 +563,125 @@ page and the window after it were seen by nobody**: their part of the
 spec is written and was not run, no hand typed or pasted a word into
 the app, and no password was chosen through it.
 
+## A newer version
+
+**Made so far: the installer, and the rules it goes by. The app itself
+asks nobody yet whether a newer version is out, fetches nothing and
+shows nothing of one** ("Not built yet").
+
+The app is in the sandbox and cannot write where it is installed. A
+newer Ecran is put in its place by a program of the app's own that is
+outside the sandbox: the installer, `EcranInstaller`, a service in the
+app's bundle (`Contents/XPCServices/EcranInstaller.xpc`; the target
+`Ecran-macOSInstaller`, whose one file is `Installer/main.swift`). The
+system starts it for the app that asks and for no other program, and
+ends it with that app. It is signed with no entitlement at all, which is
+what leaves it outside the sandbox; the app is given no entitlement more
+to reach it.
+
+```
+ Ecran, in the sandbox
+     │  hands over: a release's list · its signature · the image, as a
+     │  file that is open
+     ▼
+ the installer, outside the sandbox, finds itself:
+     where the app is · who signed it · which version it is ·
+     which program asked (the other end of the connection)
+ and holds, in this order:
+     the list        signed by a key of the project's, for a release
+     the version     newer than the one installed
+     the image       the list's own line of it: its size, its SHA-256,
+                     as its bytes are copied into a folder of the
+                     installer's own
+     the app in it   signed by the team that signed this installer, as
+                     a Developer ID's; and the installer in it as well
+     │  the app is copied beside the installed one, and its own
+     │  installer is started:  install <the app> <the program> open|leave
+     ▼
+ the newer app's installer
+     waits for the program that asked to end, then for nothing to run
+     from the installed app; puts its app in that one's place; after a
+     press, opens what stands there
+```
+
+- **It trusts nothing the app says.** What the app hands over is three
+  things, and each is held by the installer itself; where the app is,
+  who signed it, which version it is and which program must have ended
+  are the installer's own to find (`InstallerAnswers`, in the package's
+  `Installer`). An app that were made to ask for something else could
+  have a real, newer release of Ecran installed, and nothing besides.
+- **The list is the project's by its signature, and nothing of a list
+  that is not signed is read as one** (`Install.line`). It is held as
+  the server holds one: OpenSSH's own way of writing a signature,
+  Ed25519, one of the project's keys, for a release and no other use
+  (`ReleaseSignature`, `ReleaseKeys`, `Release`, in the package's
+  `Releases`). The keys are the server's own lines, and a test of the
+  server's holds the two equal; both read a list, a version and a
+  signature by the same vectors
+  ([packages/contract](../../../packages/contract/README.md), "A
+  release's list, and its vectors").
+- **A version newer than the one installed, and no other.** The app's
+  version whole is a key of its bundle, `EcranVersion`, which a
+  release's build writes: the system's own two keys say three numbers,
+  so two betas say the same there. A signed list of long ago installs
+  nothing, and an app that is no release installs nothing.
+- **The image is the list's by its line.** The installer writes the
+  image's name itself from the list's version
+  (`ecran-<version>-macos.dmg`) and takes the list's line of that very
+  name. As many bytes as the line says are copied from the file it is
+  handed into a folder of the installer's own, hashed as they are
+  copied, and never one more (`Bringing.take`). **What is opened is that copy**: whoever handed
+  the file over cannot change it after it was held.
+- **The app in the image is run only once the system says who signed
+  it** (`AppSignature.holds`): Apple's own chain, a Developer ID's, the
+  team that signed the installer that runs, under the app's identifier;
+  and the installer in it the same, under its own. So a key of the
+  project's that were taken installs nothing on a Mac by itself: the
+  list's signature and Apple's are two keys. A build nobody signed for
+  a team has no team to ask for, and installs nothing.
+- **The place is taken by the newer app's own installer**, as the app
+  that starts the server on a Mac does it
+  ([docs/spec/on-a-mac.md](../../../docs/spec/on-a-mac.md), "A newer
+  version"). The newer app is copied beside the installed one as
+  `.Ecran (coming).app`, and its installer is started with its one
+  word, `install`, the app whose place it takes, the number of the
+  program that asked, and `open` or `leave`: it opens what stands there
+  after a press, and nothing after a quit. It moves an app of the app's
+  own name, in the folder it stands in, and nothing else
+  (`Install.Asked`); each move is a rename in the one folder, and the
+  old app is put back where the newer could not be moved there
+  (`Swap.exchange`).
+- **It is a program of its own that waits, and not the service.** The
+  system ends an app's services with the app. The program is started
+  in a session of its own, with no environment and none of the
+  service's open files (`Bringing.start`), and is given a minute for
+  the app to end.
+- **An app is not taken from under a program that runs from it.**
+  Where Ecran is open twice, or open for somebody else who is signed
+  in to the Mac, the installer waits ten seconds more and then moves
+  nothing (`Swap.take`, `Swap.running`): the next try finds out anew.
+- **Where the app cannot be replaced it is told of a newer version and
+  installs none** (`Install.canReplaceItself`, `Install.Here`): opened
+  from its image, never moved by hand since it was downloaded, or in a
+  folder its person cannot change. Nobody is asked for a password.
+- **No dependency.** It is the package's own code, with the system's
+  tool for a disk image (`/usr/bin/hdiutil`, by its whole path, the
+  image opened for reading alone and in no window).
+- **What of this was run, and what was not.** The rules and what
+  carries them out are held by the package's tests, on a Mac: a
+  signature and a list by the vectors; an image made by the system's
+  own tool handed over, copied, opened, and the app in it left beside
+  the installed one only where it is held; the exchange; the wait. How
+  the system treats such a service was tried in an app put together
+  for it and signed by nobody: an app in the sandbox reaches a service
+  in its bundle that is not, with no entitlement more; the service is
+  ended with its app; a program the service started goes on, and sees
+  the app end; two apps that are open each have a service of their own,
+  and each sees every program that runs from the app, of another
+  account too. **Nobody ran the installer in a signed, notarized app,
+  and nobody ran the whole**: no app asks it yet, and no release of
+  Ecran was put in another's place by it.
+
 ## What the app may do on a Mac
 
 It runs in Apple's sandbox from its first build
@@ -568,6 +691,12 @@ out (`com.apple.security.network.client`), to its server, to the
 catalogue, and, where the build names a Trakt app and a profile signed
 in, to Trakt. Nothing connects to it, and it opens no file of the Mac's.
 An entitlement is added with what it is for.
+
+**One program of the app is outside the sandbox, and has no
+entitlement**: the installer ("A newer version", above), which can
+write where the app is installed, and does one thing there. The app
+reaches it as the service of its own bundle that it is, which takes no
+entitlement; nothing else on the Mac is connected to it.
 
 - **The local network.** The app looks for `_ecran._tcp` there
   (`NSBonjourServices`), and macOS asks once whether it may. The list
@@ -656,13 +785,17 @@ tools/release.sh mac-app 0.1.0 <the folder a release was built into> "Developer 
      │  Xcode's Release build, for arm64 and x86_64, with the packages
      │  the kept Package.resolved names; signed by nobody
      ▼
- held:  one program · both processors · the identifier · the version
-        · the licences of what it links, each text
+ held:  one program and one installer · both processors · the two
+        identifiers · the version · the licences of what it links,
+        each text
      │  signed from the inside out with a Developer ID: the hardened
-     │  runtime, a time from Apple's clock, the two entitlements
+     │  runtime, a time from Apple's clock; the app with its two
+     │  entitlements, the installer with none
      ▼
  held again, as it is signed:  the sandbox · the entitlements the
-        repository keeps and no other · the hardened runtime
+        repository keeps and no other · no entitlement on the
+        installer · the hardened runtime on both · each signed as an
+        older Ecran asks of a newer one
      │  Apple's notary; its ticket stapled; this Mac's own gate asked
      ▼
  the image:  Ecran.app · a link to Applications · Acknowledgements
@@ -701,6 +834,16 @@ tools/release.sh mac-app 0.1.0 <the folder a release was built into> "Developer 
   ([the player's README](../../../packages/apple-player/README.md), "On
   a Mac"). It is the spec, driving a build for other Macs, that holds
   this: a build for the Mac it is made on plays either way.
+- **The installer is signed with no entitlement, and held to that.**
+  It is what puts a newer version in the app's place ("A newer
+  version", above), and is outside the sandbox only because its
+  signature names none: the script signs it so, reads the signature
+  back, and refuses an installer that came out with any.
+- **A release's app is one an older Ecran would take.** Where a
+  Developer ID signs, the app and the installer in it are held, as they
+  are signed, to the very words an older installer asks the system of a
+  newer app (`Install.requirement`; a test of the package's holds the
+  script's words equal to them).
 - **`none` for the profile** sends nothing to Apple. The image is then
   `not-notarized-….dmg`, opens on the Mac it was made on and on no
   other, and is written into no list: for trying the word.
@@ -710,7 +853,10 @@ tools/release.sh mac-app 0.1.0 <the folder a release was built into> "Developer 
   app: a release made with none shares no history, and its settings
   say so.
 - **The version is the release's**, written into the built app; what
-  `project.yml` names is the version of a build that is no release.
+  `project.yml` names is the version of a build that is no release. A
+  bundle's own two keys say three numbers, and the version whole is
+  written under `EcranVersion`, which a build that is no release does
+  not have.
 - **The app says what it holds of others, and the image says it
   again**: the folder `Acknowledgements` is in the app's resources and
   beside the app in the image, with the commit the app was built from.
@@ -1080,6 +1226,11 @@ shows is the spec's.
   button opens the page; a guest with a phone reads the address. At an
   address of the home's there is none to make: a phone's browser is
   shown no page there.
+- **A newer version, asked for and shown.** The installer and its
+  rules are made ("A newer version"); the app does not ask the update
+  feed, fetches no image, and has nothing in its settings or its menu
+  about a newer version. Until it has, a newer Ecran is downloaded and
+  dragged into the old one's place.
 - **A release.** The script that builds one for other Macs is here; no
   release is out, and nothing is published to download.
 - **Some lines of the log name an Apple TV** where they mean the

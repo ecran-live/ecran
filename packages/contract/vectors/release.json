@@ -1,0 +1,1012 @@
+{
+  "what": "A release's list, as the update feed gives one: what a server and an app each make of the same bytes. Every text is as it stands, byte for byte.",
+  "signature": {
+    "what": "A text signed by OpenSSH's own tool (ssh-keygen -Y sign -n ecran-release), with a key made for this file and kept nowhere. Each case says only what differs from these four.",
+    "namespace": "ecran-release",
+    "keys": "tests@example.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPq91vB3so8tz3GXUFKux5MqaLzBNbi3cLa5OwGi9i7x a key made for a test",
+    "text": "ecran-release 1\nversion 0.1.0\nday 2026-01-01\n",
+    "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg+r3W8Heyjy3PcZdQUq7HkypovM\nE1uLdwtrk7AaL2LvEAAAANZWNyYW4tcmVsZWFzZQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEAgw9hRE0AbUJ+MoNENHCcc1KnXyCamjaVbyHRY+nbucqLk7IlS8T\nzNrDgyjpvFl9HJkRjv7vsSiQ4TJxkzUxsA\n-----END SSH SIGNATURE-----\n",
+    "held": [
+      {
+        "what": "as OpenSSH's own tool wrote it"
+      },
+      {
+        "what": "its lines ended as a checkout on Windows ends them",
+        "signature": "-----BEGIN SSH SIGNATURE-----\r\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg+r3W8Heyjy3PcZdQUq7HkypovM\r\nE1uLdwtrk7AaL2LvEAAAANZWNyYW4tcmVsZWFzZQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\r\nc2gtZWQyNTUxOQAAAEAgw9hRE0AbUJ+MoNENHCcc1KnXyCamjaVbyHRY+nbucqLk7IlS8T\r\nzNrDgyjpvFl9HJkRjv7vsSiQ4TJxkzUxsA\r\n-----END SSH SIGNATURE-----\r\n"
+      },
+      {
+        "what": "another key trusted beside it",
+        "keys": "other@example.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINdamAGCsQq31Uv+08lkBzoO4XLz2qYjJa8CGmj3B1Ea\ntests@example.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPq91vB3so8tz3GXUFKux5MqaLzBNbi3cLa5OwGi9i7x a key made for a test\n"
+      },
+      {
+        "what": "a file of keys with its comments",
+        "keys": "# the key in use\n\ntests@example.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPq91vB3so8tz3GXUFKux5MqaLzBNbi3cLa5OwGi9i7x a key made for a test\r\n  # the spare\nother@example.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINdamAGCsQq31Uv+08lkBzoO4XLz2qYjJa8CGmj3B1Ea\n"
+      }
+    ],
+    "refused": [
+      {
+        "what": "a version that changed",
+        "text": "ecran-release 1\nversion 0.1.1\nday 2026-01-01\n"
+      },
+      {
+        "what": "a line feed more",
+        "text": "ecran-release 1\nversion 0.1.0\nday 2026-01-01\n\n"
+      },
+      {
+        "what": "a line feed less",
+        "text": "ecran-release 1\nversion 0.1.0\nday 2026-01-01"
+      },
+      {
+        "what": "no text",
+        "text": ""
+      },
+      {
+        "what": "made for another use",
+        "namespace": "ecran-plugin"
+      },
+      {
+        "what": "made for a release, asked for a dry run",
+        "namespace": "ecran-dry-run"
+      },
+      {
+        "what": "another use written over in the signature's own lines, and asked for",
+        "namespace": "ecran-plugin",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg+r3W8Heyjy3PcZdQUq7HkypovM\nE1uLdwtrk7AaL2LvEAAAAMZWNyYW4tcGx1Z2luAAAAAAAAAAZzaGE1MTIAAABTAAAAC3Nz\naC1lZDI1NTE5AAAAQCDD2FETQBtQn4yg0Q0cJxzUqdfIJqaNpVvIdFj6du5youTsiVLxPM\n2sODKOm8WX0cmRGO/u+xKJDhMnGTNTGwA=\n-----END SSH SIGNATURE-----\n"
+      },
+      {
+        "what": "no key is trusted",
+        "keys": ""
+      },
+      {
+        "what": "another key is trusted",
+        "keys": "other@example.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINdamAGCsQq31Uv+08lkBzoO4XLz2qYjJa8CGmj3B1Ea"
+      },
+      {
+        "what": "the trusted key written in the signer's place",
+        "keys": "other@example.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINdamAGCsQq31Uv+08lkBzoO4XLz2qYjJa8CGmj3B1Ea",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg11qYAYKxCrfVS/7TyWQHOg7hcv\nPapiMlrwIaaPcHURoAAAANZWNyYW4tcmVsZWFzZQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEAgw9hRE0AbUJ+MoNENHCcc1KnXyCamjaVbyHRY+nbucqLk7IlS8T\nzNrDgyjpvFl9HJkRjv7vsSiQ4TJxkzUxsA\n-----END SSH SIGNATURE-----\n"
+      },
+      {
+        "what": "no signature",
+        "signature": ""
+      },
+      {
+        "what": "no lines about it",
+        "signature": "U1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg+r3W8Heyjy3PcZdQUq7HkypovME1uLdwtrk7AaL2LvEAAAANZWNyYW4tcmVsZWFzZQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEAgw9hRE0AbUJ+MoNENHCcc1KnXyCamjaVbyHRY+nbucqLk7IlS8TzNrDgyjpvFl9HJkRjv7vsSiQ4TJxkzUxsA\n"
+      },
+      {
+        "what": "not base64",
+        "signature": "-----BEGIN SSH SIGNATURE-----\n!!!!\n-----END SSH SIGNATURE-----\n"
+      },
+      {
+        "what": "one bit turned",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg+r3W8Heyjy3PcZdQUq7HkypovM\nE1uLdwtrk7AaL2LvEAAAANZWNyYW4tcmVsZWFzZQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEAgw9hRE0AbUJ+MoNENHCcc1KnXyCamjaVbyHRY+nbucqLk7IlS8T\nzNrDgyjpvFl9HJkRjv7vsSiQ4TJxkzUxsB\n-----END SSH SIGNATURE-----\n"
+      },
+      {
+        "what": "cut short",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg+r3W8Heyjy3PcZdQUq7HkypovM\nE1uLdwtrk7AaL2LvEAAAANZWNyYW4tcmVsZWFzZQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEAgw9hRE0AbUJ+MoNENHCcc1KnXyCamjaVbyHRY+nbucqLk7IlS8T\nzNrDgyjpvFl9HJkRjv7vs=\n-----END SSH SIGNATURE-----\n"
+      },
+      {
+        "what": "cut inside a length",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAA\n-----END SSH SIGNATURE-----\n"
+      },
+      {
+        "what": "bytes after it",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg+r3W8Heyjy3PcZdQUq7HkypovM\nE1uLdwtrk7AaL2LvEAAAANZWNyYW4tcmVsZWFzZQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEAgw9hRE0AbUJ+MoNENHCcc1KnXyCamjaVbyHRY+nbucqLk7IlS8T\nzNrDgyjpvFl9HJkRjv7vsSiQ4TJxkzUxsAAA==\n-----END SSH SIGNATURE-----\n"
+      },
+      {
+        "what": "another version of how one is written",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAgAAADMAAAALc3NoLWVkMjU1MTkAAAAg+r3W8Heyjy3PcZdQUq7HkypovM\nE1uLdwtrk7AaL2LvEAAAANZWNyYW4tcmVsZWFzZQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEAgw9hRE0AbUJ+MoNENHCcc1KnXyCamjaVbyHRY+nbucqLk7IlS8T\nzNrDgyjpvFl9HJkRjv7vsSiQ4TJxkzUxsA\n-----END SSH SIGNATURE-----\n"
+      },
+      {
+        "what": "another kind of key",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTgAAAAg+r3W8Heyjy3PcZdQUq7HkypovM\nE1uLdwtrk7AaL2LvEAAAANZWNyYW4tcmVsZWFzZQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEAgw9hRE0AbUJ+MoNENHCcc1KnXyCamjaVbyHRY+nbucqLk7IlS8T\nzNrDgyjpvFl9HJkRjv7vsSiQ4TJxkzUxsA\n-----END SSH SIGNATURE-----\n"
+      },
+      {
+        "what": "another word before it",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lIAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg+r3W8Heyjy3PcZdQUq7HkypovM\nE1uLdwtrk7AaL2LvEAAAANZWNyYW4tcmVsZWFzZQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEAgw9hRE0AbUJ+MoNENHCcc1KnXyCamjaVbyHRY+nbucqLk7IlS8T\nzNrDgyjpvFl9HJkRjv7vsSiQ4TJxkzUxsA\n-----END SSH SIGNATURE-----\n"
+      },
+      {
+        "what": "a length past the end",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAf////8=\n-----END SSH SIGNATURE-----\n"
+      },
+      {
+        "what": "a hash that is not taken",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg+r3W8Heyjy3PcZdQUq7HkypovM\nE1uLdwtrk7AaL2LvEAAAANZWNyYW4tcmVsZWFzZQAAAAAAAAADbWQ1AAAAUwAAAAtzc2gt\nZWQyNTUxOQAAAEAgw9hRE0AbUJ+MoNENHCcc1KnXyCamjaVbyHRY+nbucqLk7IlS8TzNrD\ngyjpvFl9HJkRjv7vsSiQ4TJxkzUxsA\n-----END SSH SIGNATURE-----\n"
+      },
+      {
+        "what": "longer than a signature is",
+        "signature": "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg+r3W8Heyjy3PcZdQUq7HkypovM\nE1uLdwtrk7AaL2LvEAAAANZWNyYW4tcmVsZWFzZQAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAEAgw9hRE0AbUJ+MoNENHCcc1KnXyCamjaVbyHRY+nbucqLk7IlS8T\nzNrDgyjpvFl9HJkRjv7vsSiQ4TJxkzUxsA\n-----END SSH SIGNATURE-----\n"
+      }
+    ]
+  },
+  "versions": {
+    "what": "Versions as they are written, the later after the earlier; and what is no version.",
+    "ordered": [
+      "0.0.0",
+      "0.0.1",
+      "0.1.0-beta.1",
+      "0.1.0-beta.2",
+      "0.1.0-beta.9",
+      "0.1.0-beta.10",
+      "0.1.0",
+      "0.1.1-beta.1",
+      "0.1.1",
+      "0.9.0",
+      "0.10.0-beta.3",
+      "0.10.0",
+      "1.0.0",
+      "1.0.2",
+      "1.1.0",
+      "2.0.0-beta.1",
+      "2.0.0",
+      "12.0.99999",
+      "99999.99999.99999-beta.99999",
+      "99999.99999.99999"
+    ],
+    "refused": [
+      "",
+      "1",
+      "1.2",
+      "1.2.3.4",
+      "1.2.",
+      ".1.2",
+      "01.2.3",
+      "1.02.3",
+      "1.2.03",
+      "v1.2.3",
+      "1.2.3-rc1",
+      "1.2.x",
+      "1.2.100000",
+      "1. 2.3",
+      "-1.2.3",
+      "+1.2.3",
+      "1.2.3\n",
+      "\u0661.2.3",
+      "1.2.3-beta",
+      "1.2.3-beta.",
+      "1.2.3-beta.0",
+      "1.2.3-beta.01",
+      "1.2.3-beta.100000",
+      "1.2.3-beta.1.2",
+      "1.2.3-beta.1-beta.2",
+      "1.2.3-Beta.1",
+      "1.2.3-rc.1",
+      "1.2.3-alpha.1",
+      "1.2.3.beta.1",
+      "1.2.3~beta.1",
+      "1.2.3-beta1",
+      "1.2-beta.1",
+      "0.0.0-beta.1",
+      "1.2.3-beta.x",
+      "1.2.3-beta.1 ",
+      "1.2.3-beta.+1",
+      "-beta.1"
+    ]
+  },
+  "lists": {
+    "what": "Lists that are read, with what is read of each; and what is no list.",
+    "read": [
+      {
+        "what": "a stable release's",
+        "text": "ecran-release 1\nversion 0.1.0\nday 2026-01-31\nsafe 0.1.0\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  28286447  ecran-server-0.1.0-linux-amd64\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64\n",
+        "version": "0.1.0",
+        "day": "2026-01-31",
+        "safe": "0.1.0",
+        "files": [
+          {
+            "name": "ecran-server-0.1.0-linux-amd64",
+            "size": 28286447,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "ecran-server-0.1.0-linux-arm64",
+            "size": 25973748,
+            "sha256": "c2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db"
+          }
+        ]
+      },
+      {
+        "what": "a beta's, held to a beta's number",
+        "text": "ecran-release 1\nversion 0.2.0-beta.3\nday 2026-01-31\nsafe 0.2.0-beta.2\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  28286447  ecran-server-0.1.0-linux-amd64\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64\n",
+        "version": "0.2.0-beta.3",
+        "day": "2026-01-31",
+        "safe": "0.2.0-beta.2",
+        "files": [
+          {
+            "name": "ecran-server-0.1.0-linux-amd64",
+            "size": 28286447,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "ecran-server-0.1.0-linux-arm64",
+            "size": 25973748,
+            "sha256": "c2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db"
+          }
+        ]
+      },
+      {
+        "what": "a beta's, held to a stable version",
+        "text": "ecran-release 1\nversion 0.2.0-beta.3\nday 2026-01-31\nsafe 0.1.4\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  28286447  ecran-server-0.1.0-linux-amd64\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64\n",
+        "version": "0.2.0-beta.3",
+        "day": "2026-01-31",
+        "safe": "0.1.4",
+        "files": [
+          {
+            "name": "ecran-server-0.1.0-linux-amd64",
+            "size": 28286447,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "ecran-server-0.1.0-linux-arm64",
+            "size": 25973748,
+            "sha256": "c2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db"
+          }
+        ]
+      },
+      {
+        "what": "as many files as the most",
+        "text": "ecran-release 1\nversion 0.1.0\nday 2026-01-31\nsafe 0.1.0\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f000\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f001\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f002\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f003\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f004\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f005\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f006\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f007\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f008\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f009\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f010\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f011\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f012\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f013\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f014\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f015\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f016\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f017\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f018\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f019\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f020\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f021\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f022\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f023\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f024\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f025\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f026\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f027\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f028\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f029\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f030\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f031\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f032\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f033\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f034\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f035\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f036\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f037\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f038\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f039\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f040\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f041\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f042\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f043\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f044\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f045\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f046\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f047\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f048\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f049\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f050\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f051\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f052\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f053\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f054\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f055\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f056\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f057\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f058\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f059\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f060\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f061\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f062\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f063\n",
+        "version": "0.1.0",
+        "day": "2026-01-31",
+        "safe": "0.1.0",
+        "files": [
+          {
+            "name": "f000",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f001",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f002",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f003",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f004",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f005",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f006",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f007",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f008",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f009",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f010",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f011",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f012",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f013",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f014",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f015",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f016",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f017",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f018",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f019",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f020",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f021",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f022",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f023",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f024",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f025",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f026",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f027",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f028",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f029",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f030",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f031",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f032",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f033",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f034",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f035",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f036",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f037",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f038",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f039",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f040",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f041",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f042",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f043",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f044",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f045",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f046",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f047",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f048",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f049",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f050",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f051",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f052",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f053",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f054",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f055",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f056",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f057",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f058",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f059",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f060",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f061",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f062",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          },
+          {
+            "name": "f063",
+            "size": 1,
+            "sha256": "93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913"
+          }
+        ]
+      }
+    ],
+    "refused": [
+      {
+        "what": "nothing",
+        "text": ""
+      },
+      {
+        "what": "no line feed at its end",
+        "text": "ecran-release 1\nversion 0.1.0\nday 2026-01-31\nsafe 0.1.0\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  28286447  ecran-server-0.1.0-linux-amd64\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64"
+      },
+      {
+        "what": "a line more, empty",
+        "text": "ecran-release 1\nversion 0.1.0\nday 2026-01-31\nsafe 0.1.0\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  28286447  ecran-server-0.1.0-linux-amd64\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64\n\n"
+      },
+      {
+        "what": "a carriage return",
+        "text": "ecran-release 1\r\nversion 0.1.0\r\nday 2026-01-31\r\nsafe 0.1.0\r\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  28286447  ecran-server-0.1.0-linux-amd64\r\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64\r\n"
+      },
+      {
+        "what": "another head",
+        "text": "ecran-release 2\nversion 0.1.0\nday 2026-01-31\nsafe 0.1.0\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  28286447  ecran-server-0.1.0-linux-amd64\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64\n"
+      },
+      {
+        "what": "no head",
+        "text": "version 0.1.0\nday 2026-01-31\nsafe 0.1.0\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  28286447  ecran-server-0.1.0-linux-amd64\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64\n"
+      },
+      {
+        "what": "no file",
+        "text": "ecran-release 1\nversion 0.1.0\nday 2026-01-31\nsafe 0.1.0\n"
+      },
+      {
+        "what": "no version",
+        "text": "ecran-release 1\nday 2026-01-31\nsafe 0.1.0\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  28286447  ecran-server-0.1.0-linux-amd64\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64\n"
+      },
+      {
+        "what": "a version of two numbers",
+        "text": "ecran-release 1\nversion 0.1\nday 2026-01-31\nsafe 0.1.0\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  28286447  ecran-server-0.1.0-linux-amd64\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64\n"
+      },
+      {
+        "what": "a version with a letter",
+        "text": "ecran-release 1\nversion 0.1.0b\nday 2026-01-31\nsafe 0.1.0\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  28286447  ecran-server-0.1.0-linux-amd64\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64\n"
+      },
+      {
+        "what": "the version of no release",
+        "text": "ecran-release 1\nversion 0.0.0\nday 2026-01-31\nsafe 0.1.0\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  28286447  ecran-server-0.1.0-linux-amd64\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64\n"
+      },
+      {
+        "what": "no lowest safe version",
+        "text": "ecran-release 1\nversion 0.1.0\nday 2026-01-31\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  28286447  ecran-server-0.1.0-linux-amd64\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64\n"
+      },
+      {
+        "what": "the lowest safe one before the day",
+        "text": "ecran-release 1\nversion 0.1.0\nsafe 0.1.0\nday 2026-01-31\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  28286447  ecran-server-0.1.0-linux-amd64\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64\n"
+      },
+      {
+        "what": "a lowest safe one above it",
+        "text": "ecran-release 1\nversion 0.1.0\nday 2026-01-31\nsafe 0.1.1\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  28286447  ecran-server-0.1.0-linux-amd64\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64\n"
+      },
+      {
+        "what": "a lowest safe one that is none",
+        "text": "ecran-release 1\nversion 0.1.0\nday 2026-01-31\nsafe 0.0.0\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  28286447  ecran-server-0.1.0-linux-amd64\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64\n"
+      },
+      {
+        "what": "a stable list held to a beta",
+        "text": "ecran-release 1\nversion 0.1.0\nday 2026-01-31\nsafe 0.1.0-beta.3\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  28286447  ecran-server-0.1.0-linux-amd64\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64\n"
+      },
+      {
+        "what": "a beta's list held to its own stable release, which is above it",
+        "text": "ecran-release 1\nversion 0.2.0-beta.3\nday 2026-01-31\nsafe 0.2.0\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  28286447  ecran-server-0.1.0-linux-amd64\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64\n"
+      },
+      {
+        "what": "a lowest safe one, two words",
+        "text": "ecran-release 1\nversion 0.1.0\nday 2026-01-31\nsafe 0.1.0 0.0.9\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  28286447  ecran-server-0.1.0-linux-amd64\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64\n"
+      },
+      {
+        "what": "a beta with no number",
+        "text": "ecran-release 1\nversion 0.1.0-beta\nday 2026-01-31\nsafe 0.1.0\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  28286447  ecran-server-0.1.0-linux-amd64\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64\n"
+      },
+      {
+        "what": "a release candidate",
+        "text": "ecran-release 1\nversion 0.1.0-rc.1\nday 2026-01-31\nsafe 0.1.0\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  28286447  ecran-server-0.1.0-linux-amd64\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64\n"
+      },
+      {
+        "what": "a day that is none",
+        "text": "ecran-release 1\nversion 0.1.0\nday 2026-02-31\nsafe 0.1.0\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  28286447  ecran-server-0.1.0-linux-amd64\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64\n"
+      },
+      {
+        "what": "a day written another way",
+        "text": "ecran-release 1\nversion 0.1.0\nday 2026-1-31\nsafe 0.1.0\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  28286447  ecran-server-0.1.0-linux-amd64\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64\n"
+      },
+      {
+        "what": "a time after the day",
+        "text": "ecran-release 1\nversion 0.1.0\nday 2026-01-31T00:00:00Z\nsafe 0.1.0\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  28286447  ecran-server-0.1.0-linux-amd64\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64\n"
+      },
+      {
+        "what": "one space between",
+        "text": "ecran-release 1\nversion 0.1.0\nday 2026-01-31\nsafe 0.1.0\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913 28286447 ecran-server-0.1.0-linux-amd64\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64\n"
+      },
+      {
+        "what": "a tab",
+        "text": "ecran-release 1\nversion 0.1.0\nday 2026-01-31\nsafe 0.1.0\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913\t28286447  ecran-server-0.1.0-linux-amd64\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64\n"
+      },
+      {
+        "what": "a hash in capitals",
+        "text": "ecran-release 1\nversion 0.1.0\nday 2026-01-31\nsafe 0.1.0\n93E620FF3AF517B3FFE90238063FCE48C8559B817E8CACBEECB945F4B7761913  28286447  ecran-server-0.1.0-linux-amd64\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64\n"
+      },
+      {
+        "what": "a short hash",
+        "text": "ecran-release 1\nversion 0.1.0\nday 2026-01-31\nsafe 0.1.0\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b776191  28286447  ecran-server-0.1.0-linux-amd64\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64\n"
+      },
+      {
+        "what": "a size of nothing",
+        "text": "ecran-release 1\nversion 0.1.0\nday 2026-01-31\nsafe 0.1.0\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  0  ecran-server-0.1.0-linux-amd64\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64\n"
+      },
+      {
+        "what": "a size with a zero before",
+        "text": "ecran-release 1\nversion 0.1.0\nday 2026-01-31\nsafe 0.1.0\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  028286447  ecran-server-0.1.0-linux-amd64\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64\n"
+      },
+      {
+        "what": "a size with a sign",
+        "text": "ecran-release 1\nversion 0.1.0\nday 2026-01-31\nsafe 0.1.0\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  +28286447  ecran-server-0.1.0-linux-amd64\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64\n"
+      },
+      {
+        "what": "a size past the most",
+        "text": "ecran-release 1\nversion 0.1.0\nday 2026-01-31\nsafe 0.1.0\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1099511627777  ecran-server-0.1.0-linux-amd64\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64\n"
+      },
+      {
+        "what": "a size past what a number holds",
+        "text": "ecran-release 1\nversion 0.1.0\nday 2026-01-31\nsafe 0.1.0\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  99999999999999999999  ecran-server-0.1.0-linux-amd64\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64\n"
+      },
+      {
+        "what": "a name with a slash",
+        "text": "ecran-release 1\nversion 0.1.0\nday 2026-01-31\nsafe 0.1.0\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  28286447  ../ecran-server\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64\n"
+      },
+      {
+        "what": "a name in capitals",
+        "text": "ecran-release 1\nversion 0.1.0\nday 2026-01-31\nsafe 0.1.0\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  28286447  Ecran-server\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64\n"
+      },
+      {
+        "what": "a name that begins with a dot",
+        "text": "ecran-release 1\nversion 0.1.0\nday 2026-01-31\nsafe 0.1.0\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  28286447  .ecran-server\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64\n"
+      },
+      {
+        "what": "a name with a space",
+        "text": "ecran-release 1\nversion 0.1.0\nday 2026-01-31\nsafe 0.1.0\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  28286447  ecran server\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64\n"
+      },
+      {
+        "what": "a name too long",
+        "text": "ecran-release 1\nversion 0.1.0\nday 2026-01-31\nsafe 0.1.0\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+      },
+      {
+        "what": "a name twice",
+        "text": "ecran-release 1\nversion 0.1.0\nday 2026-01-31\nsafe 0.1.0\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  28286447  ecran-server-0.1.0-linux-amd64\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  28286447  ecran-server-0.1.0-linux-amd64\n"
+      },
+      {
+        "what": "names out of their order",
+        "text": "ecran-release 1\nversion 0.1.0\nday 2026-01-31\nsafe 0.1.0\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  28286447  ecran-server-0.1.0-linux-amd64\n"
+      },
+      {
+        "what": "more files than the most",
+        "text": "ecran-release 1\nversion 0.1.0\nday 2026-01-31\nsafe 0.1.0\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f000\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f001\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f002\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f003\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f004\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f005\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f006\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f007\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f008\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f009\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f010\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f011\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f012\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f013\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f014\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f015\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f016\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f017\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f018\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f019\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f020\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f021\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f022\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f023\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f024\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f025\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f026\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f027\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f028\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f029\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f030\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f031\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f032\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f033\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f034\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f035\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f036\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f037\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f038\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f039\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f040\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f041\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f042\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f043\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f044\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f045\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f046\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f047\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f048\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f049\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f050\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f051\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f052\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f053\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f054\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f055\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f056\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f057\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f058\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f059\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f060\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f061\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f062\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f063\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  1  f064\n"
+      },
+      {
+        "what": "a letter that is not ASCII",
+        "text": "ecran-release 1\nversion 0.1.0\nday 2026-01-31\nsafe 0.1.0\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  28286447  ecran-server-0.1.0-linux-amd\u00e964\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64\n"
+      },
+      {
+        "what": "a byte of nothing",
+        "text": "ecran-release 1\nversion 0.1.0\nday 2026-01-31\nsafe 0.1.0\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  28286447  ecran-server-0.1.0-linux-amd64\u0000\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64\n"
+      }
+    ]
+  },
+  "feed": {
+    "what": "What the feed gives, taken apart into a list and its signature's lines; neither is read by that.",
+    "split": [
+      {
+        "what": "a list and its signature's lines after it",
+        "answer": "ecran-release 1\nversion 0.1.0\nday 2026-01-31\nsafe 0.1.0\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  28286447  ecran-server-0.1.0-linux-amd64\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64\n-----BEGIN SSH SIGNATURE-----\nAAAA\n-----END SSH SIGNATURE-----\n",
+        "list": "ecran-release 1\nversion 0.1.0\nday 2026-01-31\nsafe 0.1.0\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  28286447  ecran-server-0.1.0-linux-amd64\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64\n",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nAAAA\n-----END SSH SIGNATURE-----\n"
+      }
+    ],
+    "refused": [
+      {
+        "what": "nothing",
+        "answer": ""
+      },
+      {
+        "what": "a list alone",
+        "answer": "ecran-release 1\nversion 0.1.0\nday 2026-01-31\nsafe 0.1.0\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  28286447  ecran-server-0.1.0-linux-amd64\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64\n"
+      },
+      {
+        "what": "a signature alone",
+        "answer": "-----BEGIN SSH SIGNATURE-----\nAAAA\n-----END SSH SIGNATURE-----\n"
+      },
+      {
+        "what": "a list whose last line is not ended",
+        "answer": "ecran-release 1\nversion 0.1.0\nday 2026-01-31\nsafe 0.1.0\n93e620ff3af517b3ffe90238063fce48c8559b817e8cacbeecb945f4b7761913  28286447  ecran-server-0.1.0-linux-amd64\nc2dbe6e017d3d582bb548797d295b670f010a92bc5422ff6f65b01dcd742c5db  25973748  ecran-server-0.1.0-linux-arm64-----BEGIN SSH SIGNATURE-----\nAAAA\n-----END SSH SIGNATURE-----\n"
+      },
+      {
+        "what": "a page that says it is not there",
+        "answer": "<html>not found</html>"
+      }
+    ]
+  },
+  "hearing": {
+    "what": "What is made of the newest list of each kind that is held: by a version that runs, the releases it follows and what its owner wants to be told of.",
+    "cases": [
+      {
+        "what": "on stable, below the stable's",
+        "own": "0.2.0",
+        "channel": "stable",
+        "check": "all",
+        "stable": {
+          "version": "0.2.1",
+          "safe": "0.2.1"
+        },
+        "beta": null,
+        "newest": "0.2.1",
+        "unsafe": true,
+        "mends": "0.2.1",
+        "tells": true,
+        "told": "0.2.1"
+      },
+      {
+        "what": "on stable, safe",
+        "own": "0.2.1",
+        "channel": "stable",
+        "check": "all",
+        "stable": {
+          "version": "0.2.1",
+          "safe": "0.2.1"
+        },
+        "beta": null,
+        "newest": "0.2.1",
+        "unsafe": false,
+        "mends": "0.0.0",
+        "tells": false,
+        "told": null
+      },
+      {
+        "what": "on stable, a beta's list is not its own",
+        "own": "0.2.1",
+        "channel": "stable",
+        "check": "all",
+        "stable": {
+          "version": "0.2.1",
+          "safe": "0.2.1"
+        },
+        "beta": {
+          "version": "0.3.0-beta.2",
+          "safe": "0.3.0-beta.2"
+        },
+        "newest": "0.2.1",
+        "unsafe": false,
+        "mends": "0.0.0",
+        "tells": false,
+        "told": null
+      },
+      {
+        "what": "on beta, a safe stable one, told as news",
+        "own": "0.2.1",
+        "channel": "beta",
+        "check": "all",
+        "stable": {
+          "version": "0.2.1",
+          "safe": "0.2.1"
+        },
+        "beta": {
+          "version": "0.3.0-beta.2",
+          "safe": "0.3.0-beta.2"
+        },
+        "newest": "0.3.0-beta.2",
+        "unsafe": false,
+        "mends": "0.0.0",
+        "tells": true,
+        "told": "0.3.0-beta.2"
+      },
+      {
+        "what": "on beta, a safe stable one, security alone",
+        "own": "0.2.1",
+        "channel": "beta",
+        "check": "security",
+        "stable": {
+          "version": "0.2.1",
+          "safe": "0.2.1"
+        },
+        "beta": {
+          "version": "0.3.0-beta.2",
+          "safe": "0.3.0-beta.2"
+        },
+        "newest": "0.3.0-beta.2",
+        "unsafe": false,
+        "mends": "0.0.0",
+        "tells": false,
+        "told": null
+      },
+      {
+        "what": "on beta, a faulty beta",
+        "own": "0.3.0-beta.1",
+        "channel": "beta",
+        "check": "security",
+        "stable": {
+          "version": "0.2.1",
+          "safe": "0.2.1"
+        },
+        "beta": {
+          "version": "0.3.0-beta.2",
+          "safe": "0.3.0-beta.2"
+        },
+        "newest": "0.3.0-beta.2",
+        "unsafe": true,
+        "mends": "0.3.0-beta.2",
+        "tells": true,
+        "told": "0.3.0-beta.2"
+      },
+      {
+        "what": "a faulty beta, gone back to stable",
+        "own": "0.3.0-beta.1",
+        "channel": "stable",
+        "check": "all",
+        "stable": {
+          "version": "0.2.1",
+          "safe": "0.2.1"
+        },
+        "beta": {
+          "version": "0.3.0-beta.2",
+          "safe": "0.3.0-beta.2"
+        },
+        "newest": "0.2.1",
+        "unsafe": true,
+        "mends": "0.3.0-beta.2",
+        "tells": true,
+        "told": "0.3.0-beta.2"
+      },
+      {
+        "what": "an old beta below the stable's",
+        "own": "0.2.0-beta.4",
+        "channel": "beta",
+        "check": "all",
+        "stable": {
+          "version": "0.2.1",
+          "safe": "0.2.1"
+        },
+        "beta": null,
+        "newest": "0.2.1",
+        "unsafe": true,
+        "mends": "0.2.1",
+        "tells": true,
+        "told": "0.2.1"
+      },
+      {
+        "what": "a stable one overtakes the beta",
+        "own": "0.3.0-beta.2",
+        "channel": "beta",
+        "check": "all",
+        "stable": {
+          "version": "0.3.0",
+          "safe": "0.2.1"
+        },
+        "beta": {
+          "version": "0.3.0-beta.2",
+          "safe": "0.3.0-beta.2"
+        },
+        "newest": "0.3.0",
+        "unsafe": false,
+        "mends": "0.0.0",
+        "tells": true,
+        "told": "0.3.0"
+      },
+      {
+        "what": "security alone, a newer one that is safe",
+        "own": "0.2.1",
+        "channel": "stable",
+        "check": "security",
+        "stable": {
+          "version": "0.2.2",
+          "safe": "0.2.1"
+        },
+        "beta": null,
+        "newest": "0.2.2",
+        "unsafe": false,
+        "mends": "0.0.0",
+        "tells": false,
+        "told": null
+      },
+      {
+        "what": "nothing held",
+        "own": "0.2.0",
+        "channel": "beta",
+        "check": "all",
+        "stable": null,
+        "beta": null,
+        "newest": "0.0.0",
+        "unsafe": false,
+        "mends": "0.0.0",
+        "tells": false,
+        "told": null
+      },
+      {
+        "what": "only betas are out yet",
+        "own": "0.1.0-beta.1",
+        "channel": "beta",
+        "check": "all",
+        "stable": null,
+        "beta": {
+          "version": "0.1.0-beta.2",
+          "safe": "0.1.0-beta.2"
+        },
+        "newest": "0.1.0-beta.2",
+        "unsafe": true,
+        "mends": "0.1.0-beta.2",
+        "tells": true,
+        "told": "0.1.0-beta.2"
+      },
+      {
+        "what": "who chose to hear nothing is told nothing",
+        "own": "0.2.0",
+        "channel": "stable",
+        "check": "off",
+        "stable": {
+          "version": "0.2.1",
+          "safe": "0.2.1"
+        },
+        "beta": {
+          "version": "0.3.0-beta.2",
+          "safe": "0.3.0-beta.2"
+        },
+        "newest": "0.2.1",
+        "unsafe": false,
+        "mends": "0.2.1",
+        "tells": false,
+        "told": null
+      }
+    ]
+  }
+}

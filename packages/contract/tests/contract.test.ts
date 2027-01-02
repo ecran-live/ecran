@@ -62,15 +62,35 @@ describe('the vectors', () => {
     return Object.entries(node).flatMap(([key, value]) => notHex(value, key));
   };
 
-  it("are the draft's, one whole pairing and one whole first start from an app", () => {
-    expect(files).toEqual(['cpace-x25519-sha512.json', 'first-start.json', 'pairing.json']);
+  it("are the draft's, one whole pairing, one whole first start from an app, and a release's list", () => {
+    expect(files).toEqual(['cpace-x25519-sha512.json', 'first-start.json', 'pairing.json', 'release.json']);
   });
 
-  for (const file of files) {
+  // A release's list is text, held as its bytes stand: its vectors are
+  // texts, and no arithmetic's values.
+  for (const file of files.filter((file) => file !== 'release.json')) {
     it(`${file}: every value is hex`, () => {
       expect(notHex(read(`vectors/${file}`))).toEqual([]);
     });
   }
+
+  it('release.json: says of each part what it is, and has cases that are taken and cases that are refused', () => {
+    const release = read('vectors/release.json') as Record<string, Record<string, unknown>>;
+    expect(Object.keys(release)).toEqual(['what', 'signature', 'versions', 'lists', 'feed', 'hearing']);
+    for (const part of ['signature', 'versions', 'lists', 'feed', 'hearing']) {
+      expect(typeof release[part].what).toBe('string');
+    }
+    for (const [part, taken] of [
+      ['signature', 'held'],
+      ['versions', 'ordered'],
+      ['lists', 'read'],
+      ['feed', 'split'],
+    ]) {
+      expect((release[part][taken] as unknown[]).length).toBeGreaterThan(0);
+      expect((release[part].refused as unknown[]).length).toBeGreaterThan(0);
+    }
+    expect((release.hearing.cases as unknown[]).length).toBeGreaterThan(0);
+  });
 
   it('pairs with a code the server takes, and says what the examples say', () => {
     const pairing = read('vectors/pairing.json') as {

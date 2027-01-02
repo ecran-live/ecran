@@ -35,7 +35,7 @@ profiles, places, the history, a list, the choices, a title and its
 pictures, what a press does; and a plugin's side), the Apple TV app, which finds a server, pairs with
 it, shows its rows and plays from it, the Mac app
 (`apps/client/mac`: it finds a server, pairs with it, shows its library and
-plays from it, and is built for other Macs as a signed image), the app for iPhone and iPad
+plays from it, and is built for other Macs as a signed image, with what puts a newer version in its place inside it), the app for iPhone and iPad
 (`apps/client/ios`: it finds a server, pairs with it, shows its library
 and plays from it), the Swift packages they are built over
 (`packages/apple-kit`, and the playback engine, `packages/apple-player`),
@@ -132,6 +132,7 @@ ecran/
 │  │  │  └─ Config/  project.yml     build settings; the project is made by xcodegen
 │  │  ├─ mac/       @ecran/mac       the Mac app: one Xcode project, over packages/apple-kit
 │  │  │  ├─ macOS/                   the Mac's views and wiring
+│  │  │  ├─ Installer/               the one file of the installer: what puts a newer version in the app's place
 │  │  │  ├─ UITests/                 the app's end-to-end spec, and what starts a stage for it and for the package's tests against one
 │  │  │  └─ Config/  project.yml     build settings; the project is made by xcodegen
 │  │  ├─ ios/       @ecran/ios       the app for iPhone and iPad: one Xcode project, over packages/apple-kit
@@ -191,7 +192,7 @@ Dependencies run from `apps/` to `packages/`, never the other way;
 nothing depends on a tool. The Swift app and the Go server each have a
 thin `package.json` so that `pnpm turbo test` runs their tests with
 the others', and so have the Mac's app for the server and the one for Windows. The server's tests read the contract's files and the brand's, so
-`@ecran/server` names `@ecran/contract` and `@ecran/brand`; the app for Windows draws its picture from the brand's numbers, so `@ecran/server-windows` names `@ecran/brand`. The Swift package's tests read the contract's files too, so `@ecran/apple-kit` names `@ecran/contract`, and the Apple TV app is built over the package, so `@ecran/apple-tv` names `@ecran/apple-kit`; the Mac app is built over it too and draws the brand from its files, so `@ecran/mac` names `@ecran/apple-kit` and `@ecran/brand`. Both apps play through the player's package, so each names `@ecran/apple-player`, which names `@ecran/apple-kit`; and the Mac app's end-to-end spec starts the server's stage, so `@ecran/mac` names `@ecran/server`. The app for iPhone and iPad is built over the kit, draws the brand from its files and starts the stage for its spec, so `@ecran/ios` names `@ecran/apple-kit`, `@ecran/brand` and `@ecran/server`; and it plays through the player's package, so it names `@ecran/apple-player` as the other two.
+`@ecran/server` names `@ecran/contract` and `@ecran/brand`; and they hold the keys an app carries to the server's own, so it names `@ecran/apple-kit` too; the app for Windows draws its picture from the brand's numbers, so `@ecran/server-windows` names `@ecran/brand`. The Swift package's tests read the contract's files too, so `@ecran/apple-kit` names `@ecran/contract`, and the Apple TV app is built over the package, so `@ecran/apple-tv` names `@ecran/apple-kit`; the Mac app is built over it too and draws the brand from its files, so `@ecran/mac` names `@ecran/apple-kit` and `@ecran/brand`. Both apps play through the player's package, so each names `@ecran/apple-player`, which names `@ecran/apple-kit`; and the Mac app's end-to-end spec starts the server's stage, so `@ecran/mac` names `@ecran/server`. The app for iPhone and iPad is built over the kit, draws the brand from its files and starts the stage for its spec, so `@ecran/ios` names `@ecran/apple-kit`, `@ecran/brand` and `@ecran/server`; and it plays through the player's package, so it names `@ecran/apple-player` as the other two.
 
 ## The docs
 
@@ -576,7 +577,15 @@ README (`apps/server/core/README.md`) has the layers and their rules;
   Ed25519, one of the keys of `internal/signed/keys`, the namespace
   `ecran-release`, and every way it is not held is one answer. That
   file is the one list of keys: the build carries it and
-  `tools/release.sh held` hands it to OpenSSH. **A key's secret half is
+  `tools/release.sh held` hands it to OpenSSH. **An app that holds a
+  list itself carries the file's lines in its own source**
+  (`packages/apple-kit/Sources/Releases/ReleaseKeys.swift`), held equal
+  by `TestTheAppsCarryTheSameKeys`: a key that changes changes in both,
+  in the same commit. **And it reads a list as the server does**: a
+  version, a list, a signature, what the feed gives and what is made of
+  two lists are vectors (`packages/contract/vectors/release.json`) that
+  the server's tests and the app's are both held to; a rule of either
+  that changes changes the file, and then the other. **A key's secret half is
   in no repository and no session**: a key is made by a person's own
   hand, and the one in use is typed by that hand into the CI's
   environment `release`, where the release's run signs the list with
@@ -1167,6 +1176,36 @@ a number is what it is. Until each has a change of its own:
   (`MPVPreset.noScripts`), and no exception of the runtime is asked for
   what the app has no use for. A change to how mpv is set up, or to
   what is linked, is run that way before it is handed on.
+- **A newer version is put in the app's place by the installer, and
+  the installer trusts nothing the app says** (the README's "A newer
+  version"; the kit's `Releases` and `Installer`; `Installer/main.swift`
+  starts them and decides nothing). It is a service in the app's bundle,
+  signed with no entitlement, which is what leaves it outside the
+  sandbox; **the app is given no entitlement to reach it, and the
+  installer is given none at all**. It is handed a list, its signature
+  and the image as an open file, and holds each itself, in this order:
+  the list's signature by the project's keys (`Install.line`: nothing of
+  a list that is not signed is read), a version newer than the one
+  installed, the image's bytes to the list's line as it copies them
+  (`Bringing.take`: the copy is what is opened), and Apple's signature
+  of the team that signed the installer that runs, on the app in the
+  image and on the installer in it (`AppSignature.holds`). **Where the
+  app is, who signed it, which version it is and which program must
+  have ended are the installer's own to find**, never a word of the
+  app's. The place is taken by the newer app's own installer, started
+  with its word in a session of its own, since the system ends a
+  service with its app; it waits for the app to end, **takes no app
+  from under a program that still runs from it**, and moves an app of
+  the app's own name beside it and nothing else. Where the app cannot
+  be replaced it installs nothing, and nobody is asked for a password.
+  No dependency. **Everything of it that decides is in the kit and is
+  tested; nobody ran it in a signed, notarized app, or the whole, and
+  the docs say so.**
+- **A test runs nothing from inside a bundle that looks like an app.**
+  The system's gate judges a program started from one, and says on the
+  screen of whoever uses the Mac that an app put together by a test is
+  damaged. What a test must start is in a plain folder; what is asked
+  of an app's folder (who runs from it) is handed in.
 - **A built app carries the licences of what it links**
   (`Acknowledgements`, in its resources, shown by the app's own menu):
   the app's own words and list (`apps/client/mac/Acknowledgements`), Ecran's
@@ -1320,7 +1359,7 @@ built yet"), and of its own:
 | The domain | ecran.live |
 | npm | the scope `@ecran/<name>`; every package private |
 | The root of identifiers | `live.ecran` (the domain, turned round) |
-| Apple apps, every platform | `live.ecran.app`; `live.ecran.app.topshelf`; `live.ecran.app.uitests`; the group `group.live.ecran.app`. The root is a build setting, `BUNDLE_ID_PREFIX`: a build signed by another team sets its own in `Config/Local.xcconfig`, and nothing in the code names an identifier whole |
+| Apple apps, every platform | `live.ecran.app`; `live.ecran.app.topshelf`; `live.ecran.app.uitests`; on a Mac `live.ecran.app.installer`; the group `group.live.ecran.app`. The root is a build setting, `BUNDLE_ID_PREFIX`: a build signed by another team sets its own in `Config/Local.xcconfig`, and nothing in the code names an identifier whole |
 | An app's folder | `apps/client/<device>` for an app that plays; `apps/server/<piece>` for the server itself (`core`) and for what starts it on a system (`macos`, `windows`). The group says which side a folder is on, and a package keeps its own name whole (`@ecran/mac`, `@ecran/server`, `@ecran/server-macos`) |
 | The Apple TV app, its folder and its package | `apps/client/apple-tv`, `@ecran/apple-tv`: the device by its name. The Mac's app has a folder of its own, and the iPhone and the iPad one between them |
 | The Swift package, the Xcode project | `EcranKit`, `Ecran.xcodeproj`; targets named by platform, `Ecran-tvOS`, and its tests `Ecran-tvOSUITests`; the app itself is `Ecran.app` on every platform |
@@ -1336,6 +1375,14 @@ built yet"), and of its own:
 | The one word of the app that starts the server on a Mac | `install`, then the app whose place it takes and the number of the program that must have ended: said by an older app to the newer one it copied beside itself, and by nobody else. In Swift `Install.word`, `Install.Asked`, `Swap` |
 | A newer app on a Mac, while it takes the old one's place | `.Ecran Server (coming).app` beside the installed app, and the old one as `.Ecran Server (going).app` until it is taken away |
 | The version whole, in the bundle of the app that starts the server on a Mac | the key `EcranVersion` of its `Info.plist`, written by `tools/release.sh mac`: `0.1.0-beta.3`, where the system's own two keys say three numbers |
+| The installer inside Ecran for a Mac | `EcranInstaller`: a service in the app's bundle, `Contents/XPCServices/EcranInstaller.xpc`, signed with no entitlement and so outside the sandbox; its identifier the app's and `.installer` (`live.ecran.app.installer`); its target `Ecran-macOSInstaller`, its one file `apps/client/mac/Installer/main.swift`. Never "the helper" in what a stranger reads. In Swift `InstallerProgram` (the program whole), `InstallerAsking` (what the app asks it), and the kit's target `Installer` (what it does to the machine: `AppSignature`, `Installed`, `Bringing`, `Swap`) |
+| The installer's one word | `install`, then the app whose place it takes, the number of the program that must have ended, and `open` (after a press) or `leave` (after a quit): said by an older installer to the one in the newer app it copied beside its own, and by nobody else. In Swift `Install.word`, `Install.Asked`, `Install.Plan` |
+| A newer Ecran on a Mac, while it takes the old one's place | `.Ecran (coming).app` beside the installed app, and the old one as `.Ecran (going).app` until it is taken away |
+| The version whole, in the bundle of Ecran for a Mac | the key `EcranVersion` of the app's `Info.plist`, written by `tools/release.sh mac-app`, as the app that starts the server has it; a build that is no release has none |
+| A release's list, in Swift | the kit's target `Releases`: `ReleaseVersion`, `Release` and `ReleaseFile` (a list and a line of it), `ReleaseSignature` and `ReleaseKeys` (the signature, and the project's keys), `HeldRelease` and `Updates` (what is made of the newest list of each kind), `UpdateChannel`, `UpdateCheck`, `Install` (the rules of an install) |
+| Why a newer Ecran was not installed on a Mac | one word each, which the installer answers and the app has the sentence for: `not-here`, `not-signed`, `no-release`, `not-the-projects`, `not-newer`, `no-image`, `not-the-image`, `not-opened`, `no-app-in-it`, `not-copied`, `not-signed-as-this-one`, `not-started`. In Swift `NotInstalled` |
+| A release's vectors | `packages/contract/vectors/release.json`: what the server and an app each make of a version, a list, a signature, what the feed gives, and the newest list of each kind |
+| The Swift package's product for the installer | `InstallerKit`: the targets `Releases` and `Installer`, and nothing else of the package |
 | The firewall's rule on Windows | `Ecran Server`: the server's program, from the local subnet |
 | Android, later | `live.ecran.app` |
 | The desktop app, later | `live.ecran.desktop` |

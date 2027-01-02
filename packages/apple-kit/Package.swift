@@ -33,6 +33,16 @@ import PackageDescription
 //   Phrasebook    everything the app says, once per language: a page per
 //                 screen, a file per page and language. No logic of a
 //                 screen, and nothing but `Domain` to name its values.
+//   Releases      a release's list, read and held to its signature by the
+//                 project's keys; what is made of the newest list of each
+//                 kind; and the rules by which a newer Ecran is installed
+//                 on a Mac. CryptoKit, and nothing of the package. The
+//                 server's own rules in Swift, held to the same vectors
+//                 (`packages/contract/vectors/release.json`).
+//   Installer     adapter: what the Mac's installer does to the machine
+//                 it is on: asks the system who signed an app, opens an
+//                 image, puts one app in another's place. The one target
+//                 that starts a program; a Mac's alone.
 //   Presentation  what each screen knows and does, against the ports
 //                 only: no view, no adapter, no URL. What it says, it
 //                 takes from the phrasebook.
@@ -63,6 +73,10 @@ let package = Package(
         // For the tests of an adapter that is kept in another package:
         // the stand-ins for HTTP and the fakes of the ports.
         .library(name: "EcranKitTesting", targets: ["TestSupport"]),
+        // For the installer inside Ecran for a Mac, which runs outside
+        // the sandbox: the rules of an install and what carries them out,
+        // and no network, no storage, no screen model.
+        .library(name: "InstallerKit", targets: ["Releases", "Installer"]),
     ],
     targets: [
         .target(name: "Domain"),
@@ -72,6 +86,8 @@ let package = Package(
         .target(name: "Pairing", exclude: ["Field/LICENSE", "Field/README.md"]),
         .target(name: "EcranServer", dependencies: ["Domain", "Networking", "Pairing", "Storage"]),
         .target(name: "Playback", swiftSettings: queueBased),
+        .target(name: "Releases"),
+        .target(name: "Installer", dependencies: ["Releases"]),
         .target(name: "Phrasebook", dependencies: ["Domain"]),
         .target(name: "Presentation", dependencies: ["Domain", "Phrasebook"]),
 
@@ -87,6 +103,8 @@ let package = Package(
         .testTarget(name: "PlaybackTests", dependencies: ["Playback", "Networking", "TestSupport"], swiftSettings: queueBased),
         .testTarget(name: "StageTests", dependencies: ["Domain", "EcranServer", "Networking", "Playback", "TestSupport"],
                     swiftSettings: queueBased),
+        .testTarget(name: "ReleasesTests", dependencies: ["Releases"]),
+        .testTarget(name: "InstallerTests", dependencies: ["Installer", "Releases"]),
         .testTarget(name: "PhrasebookTests", dependencies: ["Phrasebook"]),
         .testTarget(name: "PresentationTests", dependencies: ["Presentation", "Phrasebook", "TestSupport"]),
     ]

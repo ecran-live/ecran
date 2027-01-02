@@ -27,6 +27,7 @@
 		276D1066A1897B4E678927B9 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33C7131FDF885A90E130371F /* SettingsView.swift */; };
 		29A4DFFFB0F3E16571B70030 /* Stage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A459EAE895FA0A4D9EB98099 /* Stage.swift */; };
 		2BD8CF369758F1551C603A8F /* VersionsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DEDF97498B82A26288F4A1A /* VersionsSheet.swift */; };
+		2C21A72205AD638DC06D1074 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E49B5BC903AD467FE936724 /* main.swift */; };
 		2FCF682673C095D0CF1496DB /* ProfileEditSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A661266622973D7382D0154E /* ProfileEditSheet.swift */; };
 		34C22DD676D6D480DF7097CE /* AcknowledgedFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88F40B48E6CA85A9DD518182 /* AcknowledgedFiles.swift */; };
 		370488AF773F1E08D1FC8066 /* JoinServerPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD720B8DFEC13C5CB7B776DC /* JoinServerPage.swift */; };
@@ -87,6 +88,7 @@
 		D56D8AF7BA6B1997E81E1B3E /* PagesStores.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAD2CA5D895F0D5D75593E89 /* PagesStores.swift */; };
 		D6FD92FE81CC7D7E40CF60C9 /* PlayerBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = F723C56692B26EABF04BED21 /* PlayerBar.swift */; };
 		DB4163B4517EF1F81E2725A6 /* Layout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B32C5B2CE1578DB3A6FDA48 /* Layout.swift */; };
+		DC186790B37433C901BD5A1C /* Ecran-macOSInstaller.xpc in CopyFiles */ = {isa = PBXBuildFile; fileRef = AD76621EDAF61E0C13B2D093 /* Ecran-macOSInstaller.xpc */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		DDB954F23EE80DB060CD921F /* PlayerPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B73C7ED6305CFD587218F88 /* PlayerPage.swift */; };
 		E01A842959453255825B3AC3 /* wordmark.json in Resources */ = {isa = PBXBuildFile; fileRef = 533B7F3B58207BBC28191958 /* wordmark.json */; };
 		E0CA0435D94E3D795B5C5088 /* PosterTile.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC426E71F96EDDD6C3130810 /* PosterTile.swift */; };
@@ -98,10 +100,18 @@
 		EE934DA1454D32A94E8CFAB5 /* ServerPagesWeb.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3FA9CEC8DD9F700794F122C /* ServerPagesWeb.swift */; };
 		EF86D24FC958F8C2931E71E7 /* EcranCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = 067A415776BB9F7B7F2D25D0 /* EcranCommands.swift */; };
 		F0C9CA90CD4DC4B222C891D4 /* StderrLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD694832F5839561C50C316C /* StderrLog.swift */; };
+		F5703ACEDE837C338049FCBD /* InstallerKit in Frameworks */ = {isa = PBXBuildFile; productRef = 09B814BD0C6989BE1BC30655 /* InstallerKit */; };
 		FFDF2971F21981380003F962 /* NOTICE in CopyFiles */ = {isa = PBXBuildFile; fileRef = 2DA375F711BDBF99AA15C286 /* NOTICE */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		42037EB5D20978BB4D58B8C2 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6130A44C8BE9B6967F152701 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = DD8DE4F7DDB57A71348F9068;
+			remoteInfo = "Ecran-macOSInstaller";
+		};
 		B88FDE642D250EE066DB0130 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 6130A44C8BE9B6967F152701 /* Project object */;
@@ -115,12 +125,10 @@
 		2A00106BA9F9E6FBDF116AE7 /* CopyFiles */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
-			dstPath = Acknowledgements;
-			dstSubfolderSpec = 7;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/XPCServices";
+			dstSubfolderSpec = 16;
 			files = (
-				78F181DFB59DACEACAB97953 /* ABOUT.txt in CopyFiles */,
-				546CDF033B20B8EF9AE5CD2D /* Licences in CopyFiles */,
-				243594AC91E694F2EC0CAFBF /* pieces.json in CopyFiles */,
+				DC186790B37433C901BD5A1C /* Ecran-macOSInstaller.xpc in CopyFiles */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -142,6 +150,18 @@
 			files = (
 				51DCBC90BA11DB40474D8FC8 /* LICENSE in CopyFiles */,
 				FFDF2971F21981380003F962 /* NOTICE in CopyFiles */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DA31443A51E246CB6B90C4B6 /* CopyFiles */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = Acknowledgements;
+			dstSubfolderSpec = 7;
+			files = (
+				78F181DFB59DACEACAB97953 /* ABOUT.txt in CopyFiles */,
+				546CDF033B20B8EF9AE5CD2D /* Licences in CopyFiles */,
+				243594AC91E694F2EC0CAFBF /* pieces.json in CopyFiles */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -172,6 +192,7 @@
 		28A2520992893B2F007261C2 /* Ecran-macOSUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Ecran-macOSUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		29D471B816B0101E2184BECD /* PlayerOffers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerOffers.swift; sourceTree = "<group>"; };
 		2DA375F711BDBF99AA15C286 /* NOTICE */ = {isa = PBXFileReference; path = NOTICE; sourceTree = "<group>"; };
+		2E49B5BC903AD467FE936724 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
 		33C7131FDF885A90E130371F /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		357A55E5B14AFFFD857771F5 /* LogoTones.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogoTones.swift; sourceTree = "<group>"; };
 		376018B9871597BED754CE27 /* ThisApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThisApp.swift; sourceTree = "<group>"; };
@@ -223,6 +244,7 @@
 		A69A933B578AD707C967026E /* Ecran-macOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Ecran-macOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		AAD2CA5D895F0D5D75593E89 /* PagesStores.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PagesStores.swift; sourceTree = "<group>"; };
 		AC426E71F96EDDD6C3130810 /* PosterTile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PosterTile.swift; sourceTree = "<group>"; };
+		AD76621EDAF61E0C13B2D093 /* Ecran-macOSInstaller.xpc */ = {isa = PBXFileReference; explicitFileType = "wrapper.xpc-service"; includeInIndex = 0; path = "Ecran-macOSInstaller.xpc"; sourceTree = BUILT_PRODUCTS_DIR; };
 		AFC57BF1B62FD03A0BFE68A4 /* HistoryPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryPage.swift; sourceTree = "<group>"; };
 		B3FA9CEC8DD9F700794F122C /* ServerPagesWeb.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerPagesWeb.swift; sourceTree = "<group>"; };
 		B885C20862FEA1FAE573ECED /* FirstStartTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirstStartTests.swift; sourceTree = "<group>"; };
@@ -256,6 +278,14 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		33A47957C3373BF294897BC8 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F5703ACEDE837C338049FCBD /* InstallerKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		BC104EE650D2EF368E65F3D0 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -357,6 +387,14 @@
 				3BC28CC3678637A091E377C5 /* brand */,
 			);
 			path = packages;
+			sourceTree = "<group>";
+		};
+		41D3B1ED6E402847C426FC70 /* Installer */ = {
+			isa = PBXGroup;
+			children = (
+				2E49B5BC903AD467FE936724 /* main.swift */,
+			);
+			path = Installer;
 			sourceTree = "<group>";
 		};
 		508474BCFD41268B399A1D90 /* ServerPages */ = {
@@ -474,6 +512,7 @@
 			isa = PBXGroup;
 			children = (
 				A69A933B578AD707C967026E /* Ecran-macOS.app */,
+				AD76621EDAF61E0C13B2D093 /* Ecran-macOSInstaller.xpc */,
 				28A2520992893B2F007261C2 /* Ecran-macOSUITests.xctest */,
 			);
 			name = Products;
@@ -619,6 +658,7 @@
 				6C5B9F12BDEEE7A96CB0F803 /* Acknowledgements */,
 				325A2426962C06B85209A115 /* Config */,
 				CA944407460223E6C09FC400 /* ecran */,
+				41D3B1ED6E402847C426FC70 /* Installer */,
 				87394FE6132D0EFD0E928ED3 /* macOS */,
 				78B029B9CF8163F11BDABF6D /* Packages */,
 				A97400656491A3ED8E147940 /* UITests */,
@@ -665,11 +705,13 @@
 				B883BCD07F4BF0DD24750906 /* CopyFiles */,
 				2A00106BA9F9E6FBDF116AE7 /* CopyFiles */,
 				F1AF96F6F621BD13A22E0577 /* CopyFiles */,
+				DA31443A51E246CB6B90C4B6 /* CopyFiles */,
 				BC104EE650D2EF368E65F3D0 /* Frameworks */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				C075ED9F28BF3CDEE1A89C7C /* PBXTargetDependency */,
 			);
 			name = "Ecran-macOS";
 			packageProductDependencies = (
@@ -679,6 +721,25 @@
 			productName = "Ecran-macOS";
 			productReference = A69A933B578AD707C967026E /* Ecran-macOS.app */;
 			productType = "com.apple.product-type.application";
+		};
+		DD8DE4F7DDB57A71348F9068 /* Ecran-macOSInstaller */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 38895614796C5BCFFABB6982 /* Build configuration list for PBXNativeTarget "Ecran-macOSInstaller" */;
+			buildPhases = (
+				49549993A84057985FCE61AF /* Sources */,
+				33A47957C3373BF294897BC8 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "Ecran-macOSInstaller";
+			packageProductDependencies = (
+				09B814BD0C6989BE1BC30655 /* InstallerKit */,
+			);
+			productName = "Ecran-macOSInstaller";
+			productReference = AD76621EDAF61E0C13B2D093 /* Ecran-macOSInstaller.xpc */;
+			productType = "com.apple.product-type.xpc-service";
 		};
 /* End PBXNativeTarget section */
 
@@ -693,6 +754,9 @@
 						TestTargetID = C7CBAFFC035BCAC276263A69;
 					};
 					C7CBAFFC035BCAC276263A69 = {
+						ProvisioningStyle = Automatic;
+					};
+					DD8DE4F7DDB57A71348F9068 = {
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -716,6 +780,7 @@
 			projectRoot = "";
 			targets = (
 				C7CBAFFC035BCAC276263A69 /* Ecran-macOS */,
+				DD8DE4F7DDB57A71348F9068 /* Ecran-macOSInstaller */,
 				ADE642870173C7C631E64AEE /* Ecran-macOSUITests */,
 			);
 		};
@@ -819,6 +884,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		49549993A84057985FCE61AF /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2C21A72205AD638DC06D1074 /* main.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		EAD37C9403D9821A6C0538F9 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -836,6 +909,11 @@
 			isa = PBXTargetDependency;
 			target = C7CBAFFC035BCAC276263A69 /* Ecran-macOS */;
 			targetProxy = B88FDE642D250EE066DB0130 /* PBXContainerItemProxy */;
+		};
+		C075ED9F28BF3CDEE1A89C7C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = DD8DE4F7DDB57A71348F9068 /* Ecran-macOSInstaller */;
+			targetProxy = 42037EB5D20978BB4D58B8C2 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -901,6 +979,28 @@
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		05202D1F9014DE10484ACE39 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "Config/Installer-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_ID_PREFIX).app.installer";
+				PRODUCT_NAME = EcranInstaller;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 6.0;
 			};
 			name = Debug;
 		};
@@ -1025,6 +1125,28 @@
 			};
 			name = Release;
 		};
+		AC5BDAC6E6056135A31FC367 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "Config/Installer-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_ID_PREFIX).app.installer";
+				PRODUCT_NAME = EcranInstaller;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
 		BB54122F326D40D11BF35846 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -1051,6 +1173,15 @@
 			buildConfigurations = (
 				BB54122F326D40D11BF35846 /* Debug */,
 				479BCE1BC5611C4110F221EC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		38895614796C5BCFFABB6982 /* Build configuration list for PBXNativeTarget "Ecran-macOSInstaller" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				05202D1F9014DE10484ACE39 /* Debug */,
+				AC5BDAC6E6056135A31FC367 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
@@ -1087,6 +1218,10 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		09B814BD0C6989BE1BC30655 /* InstallerKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = InstallerKit;
+		};
 		19F92FFF235DA9C18CE86666 /* EcranKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = EcranKit;

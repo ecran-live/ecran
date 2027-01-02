@@ -4,6 +4,9 @@
 # is the package `packages/apple-kit` (models, ports, adapters, screen
 # models), which the Apple TV's app is built over too.
 #
+# The target `Ecran-macOSInstaller` is the one program of the app that is
+# outside the sandbox: what puts a newer version in the app's place.
+#
 # Regenerate the Xcode project after adding or removing a file: `xcodegen`
 # in this directory.
 name: Ecran
@@ -68,6 +71,9 @@ targets:
         product: EcranKit
       - package: EcranPlayer
         product: EcranPlayer
+      # The installer, carried in the app's `Contents/XPCServices`, where
+      # the system starts it for this app alone.
+      - target: Ecran-macOSInstaller
     info:
       path: Config/Info.plist
       properties:
@@ -118,6 +124,43 @@ targets:
       # MoltenVK trips Metal API validation on HDR content (KhronosGroup/MoltenVK#2226).
       enableGPUValidationMode: disabled
       enableGPUFrameCaptureMode: disabled
+  # The installer (README, "A newer version"): a service in the app's
+  # bundle that the system starts outside the sandbox, since it is signed
+  # with no entitlement at all. An app in the sandbox cannot write where
+  # it is installed; this program can, and does one thing there: it puts
+  # a newer Ecran, which it held itself, in this one's place. It links the
+  # package's rules of an install and what carries them out, and nothing
+  # else of the package: no network, no storage, no page.
+  Ecran-macOSInstaller:
+    type: xpc-service
+    platform: macOS
+    sources:
+      - path: Installer
+    dependencies:
+      - package: EcranKit
+        product: InstallerKit
+    info:
+      path: Config/Installer-Info.plist
+      properties:
+        CFBundleDisplayName: Ecran Installer
+        CFBundleShortVersionString: "0.1"
+        # One for each Ecran that runs, started when that app asks and
+        # ended with it.
+        XPCService:
+          ServiceType: Application
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).app.installer
+        PRODUCT_NAME: EcranInstaller
+        SWIFT_VERSION: "6.0"
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_HARDENED_RUNTIME: YES
+        # No entitlement, and so no sandbox: said here so that a default
+        # of Xcode's does not put it in one.
+        ENABLE_APP_SANDBOX: NO
+        ENABLE_USER_SCRIPT_SANDBOXING: YES
+        GENERATE_INFOPLIST_FILE: NO
+        SKIP_INSTALL: YES
   # The app's end-to-end spec: the app itself, driven as a person drives
   # it, against a real server. `UITests/run.sh` starts that server and
   # then this: what Xcode runs a Mac's UI tests in is sandboxed, and

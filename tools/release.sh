@@ -524,6 +524,12 @@ notarized() {
   fi
 }
 
+# What an older Ecran for a Mac asks the system of a newer one before it is
+# put in its place: a Developer ID's, of this team, under this identifier.
+developer_id_of() {
+  echo "anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate leaf[field.1.2.840.113635.100.6.1.13] exists and certificate leaf[subject.OU] = \"$1\" and identifier \"$2\""
+}
+
 # Apple's clock is asked for the time of a signature, which a notary wants:
 # not of one made with no identity (`-`), which nobody is asked for.
 stamp_of() { case $1 in -) echo --timestamp=none ;; *) echo --timestamp ;; esac; }
@@ -644,9 +650,12 @@ mac() {
 # shares no history.
 #
 # Before Apple's signature is put on it the app is held: both processors,
-# the one program, the identifier and the version asked for, the licences
-# of what it links; and after it, that it is the hardened runtime in the
-# sandbox, with the entitlements the repository keeps and no other.
+# the one program and the one installer in it, the identifiers and the
+# version asked for, the licences of what it links; and after it, that it
+# is the hardened runtime in the sandbox, with the entitlements the
+# repository keeps and no other, that the installer in it has no
+# entitlement at all, and that both are signed as an older Ecran asks of a
+# newer one before it lets it take its place.
 mac_app() {
   version=$1; folder=$2; identity=$3; profile=$4; keychain=${5:-}
   [ "$identity" != - ] || [ "$profile" = none ] || die "the notary takes nothing that nobody signed"
@@ -684,13 +693,22 @@ mac_app() {
   # three numbers.
   plutil -replace CFBundleShortVersionString -string "$(numbers_of "$version")" "$plist"
   plutil -replace CFBundleVersion -string "$(numbers_of "$version")" "$plist"
+  # And the version whole under a key of the app's own, which the installer
+  # in it reads to know a newer one from an older.
+  plutil -replace EcranVersion -string "$version" "$plist"
+  # The installer: the one program of the app that is outside the sandbox.
+  installer="$app/Contents/XPCServices/EcranInstaller.xpc"
 
   # Held, before anything signs for it.
   [ "$(ls "$app/Contents/MacOS")" = Ecran ] || die "the app holds more than its one program: $(ls "$app/Contents/MacOS" | tr '\n' ' ')"
+  [ "$(ls "$app/Contents/XPCServices")" = EcranInstaller.xpc ] || die "the app holds more than its one installer: $(ls "$app/Contents/XPCServices" | tr '\n' ' ')"
+  [ "$(ls "$installer/Contents/MacOS")" = EcranInstaller ] || die "the installer holds more than its one program: $(ls "$installer/Contents/MacOS" | tr '\n' ' ')"
   for arch in arm64 x86_64; do
     case " $(lipo -archs "$app/Contents/MacOS/Ecran") " in *" $arch "*) ;; *) die "the app is not built for $arch" ;; esac
+    case " $(lipo -archs "$installer/Contents/MacOS/EcranInstaller") " in *" $arch "*) ;; *) die "the installer is not built for $arch" ;; esac
   done
   [ "$(plutil -extract CFBundleIdentifier raw "$plist")" = "$prefix.app" ] || die "the app is not $prefix.app"
+  [ "$(plutil -extract CFBundleIdentifier raw "$installer/Contents/Info.plist")" = "$prefix.app.installer" ] || die "the installer is not $prefix.app.installer"
   [ "$(plutil -extract TraktClientID raw "$plist")" = "$trakt" ] || die "the app is not the app to Trakt that was asked for"
   # The licences of what is linked into it go where the app goes, with
   # the commit a changed library is put in from.
@@ -703,15 +721,17 @@ mac_app() {
   echo "$commit" > "$said/REVISION"
 
   # Signed from the inside out: what Xcode leaves in the app's Frameworks
-  # of each library it linked into the program, then the app, with the
-  # hardened runtime, a time from Apple's own clock, and the entitlements
-  # the repository keeps.
+  # of each library it linked into the program, the installer, then the
+  # app, with the hardened runtime, a time from Apple's own clock, and the
+  # entitlements the repository keeps. The installer is signed with none:
+  # that is what leaves it outside the sandbox.
   entitlements="$source/apps/client/mac/Config/Ecran.entitlements"
   if [ -d "$app/Contents/Frameworks" ]; then
     for framework in "$app/Contents/Frameworks"/*; do
       codesign --force --sign "$identity" --options runtime $stamp "$framework" >&2
     done
   fi
+  codesign --force --sign "$identity" --options runtime $stamp "$installer" >&2
   codesign --force --sign "$identity" --options runtime $stamp --entitlements "$entitlements" "$app" >&2
   codesign --verify --strict --deep "$app" >&2
   # Held again, as it is signed: what the signature itself says.
@@ -719,6 +739,22 @@ mac_app() {
   [ "$(plutil -p "$work/signed.plist")" = "$(plutil -p "$entitlements")" ] || die "the app is not signed with the entitlements the repository keeps"
   [ "$(plutil -extract 'com\.apple\.security\.app-sandbox' raw "$work/signed.plist")" = true ] || die "the app is not in the sandbox"
   codesign -d --verbose=2 "$app" 2>&1 | grep -q '^CodeDirectory.*flags=.*runtime' || die "the app is not signed for the hardened runtime"
+  # The installer's signature says no entitlement, or an empty list of them.
+  codesign -d --entitlements - --xml "$installer" > "$work/installer.plist" 2>/dev/null || true
+  [ ! -s "$work/installer.plist" ] || [ "$(plutil -p "$work/installer.plist")" = "$(printf '{\n}')" ] || die "the installer is signed with an entitlement: it has none"
+  codesign -d --verbose=2 "$installer" 2>&1 | grep -q '^CodeDirectory.*flags=.*runtime' || die "the installer is not signed for the hardened runtime"
+  # An older Ecran lets a newer one take its place only where the system
+  # says that the same team signed the app and the installer in it, each as
+  # a Developer ID's under its own identifier. A release's app is held to
+  # those very words as it is signed: one that no older app would take is no
+  # release's. What nobody signed has no team, and installs nothing.
+  if [ "$identity" != - ]; then
+    team=$(codesign -dv "$app" 2>&1 | awk -F= '$1 == "TeamIdentifier" { print $2 }')
+    codesign --verify -R="$(developer_id_of "$team" "$prefix.app")" "$app" >&2 \
+      || die "the app is not signed as an older one of it asks: a Developer ID's, of one team, under $prefix.app"
+    codesign --verify -R="$(developer_id_of "$team" "$prefix.app.installer")" "$installer" >&2 \
+      || die "the installer is not signed as an older one of it asks: a Developer ID's, of the app's team, under $prefix.app.installer"
+  fi
 
   if [ "$profile" != none ]; then
     ditto -c -k --keepParent "$app" "$work/app.zip"

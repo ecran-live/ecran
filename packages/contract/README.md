@@ -10,7 +10,8 @@ plugin-openapi.json       what a server asks a service plugin, the same way
 schemas/<kind>.json       one JSON Schema (2020-12) for each kind of answer
 examples/<kind>/good/     answers of that kind as they should be
 examples/<kind>/bad/      answers that must be refused, each named after its fault
-vectors/                  what a pairing's arithmetic must give, value by value
+vectors/                  what a pairing's arithmetic must give, value by value;
+                          and what is made of a release's list, text by text
 tests/contract.test.ts    holds them to each other
 ```
 
@@ -146,6 +147,25 @@ answered on the home's network alone. The server's side is specified in
 - `vectors/first-start.json`: one whole first start from an app with
   nothing left to chance, as `pairing.json` is one whole pairing: the
   word, what is held of it, the channel, and every value after.
+
+## A release's list, and its vectors
+
+A release's list is no part of what an app asks a server: it is what the
+project's update feed gives, a text signed by a key of the project's,
+and a server reads one to tell its owner of a newer version. **An app
+that installs a newer version of itself reads one too**, Ecran for a Mac
+the first, and holds the signature itself. So that the two read the same
+bytes the same way, both are held to one file:
+
+- `vectors/release.json`: a text signed by OpenSSH's own tool, with the
+  ways it is held and the ways it is refused; versions in their order,
+  and what is no version; lists that are read, with what is read of each,
+  and what is no list; what the feed gives, taken apart; and what is made
+  of the newest list of each kind that is held. Every text is as it
+  stands, byte for byte.
+
+How a list is written and signed, and what a server makes of one, is in
+[docs/spec/releases.md](../../docs/spec/releases.md).
 
 ## Encrypted, and to whom
 

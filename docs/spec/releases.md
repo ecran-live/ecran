@@ -230,8 +230,12 @@ tools/release.sh sign ecran-0.1.0.txt <the key>   # ssh-keygen -Y sign -n ecran-
   [`apps/server/core/internal/signed/keys`](../../apps/server/core/internal/signed/keys),
   a line a key as OpenSSH's file of allowed signers has them. The
   server is built with it, and `tools/release.sh held` hands the same
-  file to OpenSSH: there is no second list of keys to differ from it.
-  A build whose file names no key trusts no list.
+  file to OpenSSH. **An app that holds a list itself carries the same
+  lines**, in its own source (Ecran for a Mac:
+  `packages/apple-kit/Sources/Releases/ReleaseKeys.swift`), and a test
+  of the server's holds them equal to the file: there is no list of
+  keys that can differ from it unseen. A build whose file names no key
+  trusts no list.
 
 Anybody holds a release with a tool they have already:
 
@@ -246,6 +250,18 @@ Ed25519 and nothing else, a signer that is one of its keys, the
 namespace, and then the signature. Its tests hold it to a signature
 that OpenSSH's own tool made. **Every way a list is not held is one
 answer**, "not signed": which way it was is told to nobody.
+
+**An app that installs a newer version of itself holds a list the same
+way, and is held to the server's reading of one.** Ecran for a Mac is
+the first: the installer inside it is handed a list and its signature
+and holds both itself, in Swift, before anything of a newer app is
+opened ([the app's README](../../apps/client/mac/README.md), "A newer
+version"). What is a version, what is a list, which signature holds,
+how what the feed gives is taken apart and what is made of the newest
+list of each kind are written once as vectors
+([packages/contract](../../packages/contract/README.md), "A release's
+list, and its vectors"), and the server's tests and the app's are both
+held to that file: the two cannot come to read the same bytes two ways.
 
 ## How a release is made
 

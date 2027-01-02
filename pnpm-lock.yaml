@@ -32,6 +32,9 @@ importers:
 
   apps/client/flutter:
     devDependencies:
+      '@ecran/brand':
+        specifier: workspace:*
+        version: link:../../../packages/brand
       '@ecran/contract':
         specifier: workspace:*
         version: link:../../../packages/contract

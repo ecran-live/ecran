@@ -4,10 +4,12 @@ Ecran's app for what is not Apple's: a television with Google TV first,
 then Android phones, Windows and Linux, one app for the four. This page
 is its design record: what each part does, how it is built, and why.
 
-**So far it is the kit alone**, and no app is built from this folder
-yet: nothing here shows a page. The kit has what the first pages do and
-say: finding a server, the page with a code, a server with no owner,
-Home, Series, Films and Anime under a remote.
+**So far it is the kit and the pages of a first launch**, and nothing
+of it was built for Android yet: the pages are drawn and pressed by
+their tests, and were seen on no screen. The kit has what the first
+pages do and say: finding a server, the page with a code, a server with
+no owner, Home, Series, Films and Anime under a remote. Over it the app
+has the pages that join a server; the library's pages are not made.
 
 ## How it is built
 
@@ -51,7 +53,28 @@ wherever Dart does and its tests need no device.
   a kind, and with it only a status, the seconds that were waited or
   the name of a host whose certificate is not in order.
 
-**The app over it** is views and wiring, and is not made yet.
+**The app over it is views and wiring** (`lib/`, the package `ecran`),
+drawn with Flutter's plain widgets: none of Material's, and no package
+of others'.
+
+| folder | what it is |
+|---|---|
+| `lib/app/` | which page shows, by where the session stands (`app.dart`); what the pages are handed, made of ports (`root.dart`); **the one file that names an adapter** (`on_android.dart`), which the entry point alone asks for; how a page listens to its model (`listening.dart`); what the remote's Back does (`back.dart`) |
+| `lib/design/` | the colours and sizes, said once (`look.dart`); what a remote presses, and a page of words (`pressable.dart`) |
+| `lib/setup/` | the pages that join a server, and which of them shows (`join_flow.dart`) |
+| `lib/system/` | what is Android's own, each behind one interface of the kit's: the finder, the place a server is kept in, the television's name |
+
+- **A page is handed its model and the words, and decides nothing**: it
+  sees no adapter, no server's way, no file and no socket, which a test
+  holds (`test/layers_test.dart`). A page names no other page.
+- **Everything that can be pressed takes the focus and shows that it
+  has it** (`Pressable`): the ink as its ground, whichever way the
+  focus came. The centre presses it; nothing is reached by a key alone.
+- **Back is put to the page that shows** (`OnBack`), and where no page
+  has a use for it the app is left, as a television's rules ask.
+- **What the system says is read and held before a model sees it**
+  (`readFound`, `readLink`, `deviceName`): a name and an address of the
+  network's are what anybody there may say.
 
 ## The pairing's arithmetic
 
@@ -169,6 +192,38 @@ one is changed in the other by hand.
   address of the home's the two ways to the server's pages, and
   nothing that leads a browser to that address.
 
+## The pages of a first launch
+
+- **The first page lists the home's servers, picked with the remote**
+  (`FindServerPage`), and its last entry is an address typed. The first
+  server that is found takes the focus while the network is still
+  looked through; one found later leaves the focus where it is. A found
+  server is an address in numbers of the home's network: a name the
+  network says is not looked up. What is asked, or why a server was not
+  taken, is said in a place of its own under the list, which does not
+  move.
+- **The typed address is a field in its entry's place**: the system's
+  own keyboard comes with its focus, and again at a press of the
+  centre; up and down leave it as they leave an entry; Back closes it.
+- **The page with a code draws what `CodePlace` says** (`PairPage`): at
+  a name with a certificate the address, then the code; at an address
+  of the home's the code and the two ways to the server's pages. Its
+  one button, and Back, choose another server. **Everything it says
+  fits a television's screen in both languages**, which its tests hold
+  at the longest name and address.
+- **A server with no owner is one sentence** (`NoOwnerPage`), and its
+  code's page comes by itself once it has one. **A server that took the
+  television back, or at whose address another answers, is one page
+  with one button** (`PartedPage`); "Pair again" shows that server's
+  code at once.
+- **Until what was kept of a server is read, nothing is drawn**: a
+  television that is paired shows no page of a first launch, not for a
+  moment.
+- **What is kept of a server is sealed by a key that stays in the
+  system's keystore**, and read back strictly: anything off gives
+  nothing, never half of a server. The television is called by its
+  maker's name for the model, never by the name its owner gave it.
+
 ## The library
 
 Home, Series, Films and Anime are each a page to browse (`BrowseModel`):
@@ -220,7 +275,9 @@ contract's files where they are in this repository.
 ```bash
 (cd apps/client/flutter/kit && flutter pub get && flutter test)   # seconds, no device
 (cd apps/client/flutter/kit && flutter analyze)
-pnpm --filter @ecran/flutter test      # the same, and nothing where Flutter is not installed
+(cd apps/client/flutter && flutter pub get && flutter test)       # the pages under a remote: seconds, no device
+(cd apps/client/flutter && flutter analyze)
+pnpm --filter @ecran/flutter test      # both, and nothing where Flutter is not installed
 apps/client/flutter/tool/kit-against-a-stage.sh   # the kit's ways against a real server: seconds, no device; it needs Go
 ```
 
@@ -241,13 +298,21 @@ typed to the home page, the code typed by the stage as the server's
 owner. `flutter test` by itself starts no server, and does not run
 them. **A mistyped code was run against no real server**: what the
 owner typed stands there for a minute, so that is held against the
-tests' own server's side alone. The third, a page under a remote, comes
-with the pages.
+tests' own server's side alone. **The pages under a remote**
+(`flutter test` in the app's folder): each page drawn in memory at a
+television's size, a remote's arrows, centre and Back pressed, and read
+where the focus went and what the page says; the app whole over the
+kit's own fakes, from a first launch to a television that is paired;
+and what crosses from the system, read and held. What does not fit the
+screen fails the test that drew it.
 
 ## Not built yet
 
-Everything a person sees: the pages themselves, and a play. Of what the
-pages stand on: the finder of the home's network and the place a server
-is kept in, which are a system's own and come with the app; the picture
-a phone's camera reads on the page with a code; and everything a press
-on a poster does.
+**Android's own side**: the Kotlin behind the finder, the keystore and
+the television's name, the manifest and the launcher's banner. So no
+build for a television was made, and no page was seen on a screen or
+pressed by a remote. The library's pages: a television that is paired
+shows the app's ground and nothing on it. A way to send the server's
+address from a phone, so that nothing is typed with a remote; the
+picture a phone's camera reads on the page with a code; a play; and
+everything a press on a poster does.

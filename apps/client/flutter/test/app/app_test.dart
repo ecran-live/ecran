@@ -1,0 +1,164 @@
+// The app whole, over fakes: which page shows by where the session
+// stands, from a first launch to a television that is paired, and what
+// the remote's Back does on each.
+
+import 'dart:async';
+
+import 'package:ecran/app/app.dart';
+import 'package:ecran_kit/domain/address.dart';
+import 'package:ecran_kit/domain/ports.dart';
+import 'package:ecran_kit/domain/server.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../support.dart';
+
+void main() {
+  late Fakes fakes;
+  late List<String> toldTheSystem;
+
+  Future<void> launch(WidgetTester tester) async {
+    onATelevision(tester);
+    toldTheSystem = [];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      toldTheSystem.add(call.method);
+      return null;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    await tester.pumpWidget(EcranApp(root: fakes.root));
+    await tester.pump();
+    await tester.pump();
+  }
+
+  Future<void> finds(WidgetTester tester, String name, String numbers) async {
+    fakes.finding.found.add([FoundServer(name: name, address: ServerAddress.typed(numbers))]);
+    await tester.pump();
+    await tester.pump();
+  }
+
+  Future<void> settle(WidgetTester tester) async {
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
+  }
+
+  /// Back, as Android hands it to the app: whether the app took it.
+  Future<bool> back(WidgetTester tester) async {
+    final took = await tester.binding.handlePopRoute();
+    await settle(tester);
+    return took as bool? ?? !toldTheSystem.contains('SystemNavigator.pop');
+  }
+
+  bool shows(String name) => find.byKey(ValueKey(name)).evaluate().isNotEmpty;
+
+  setUp(() => fakes = Fakes());
+
+  testWidgets('a first launch: a server is picked, its code shows, and once it is typed the television is paired and kept', (tester) async {
+    await launch(tester);
+    expect(toldTheSystem, contains('SystemNavigator.setFrameworkHandlesBack'));
+    await finds(tester, 'Ecran', '192.168.1.20');
+    expect(focused(), 'find.server.Ecran');
+    await centre(tester);
+    await settle(tester);
+    expect(fakes.joining.looked, ['http://192.168.1.20:32726']);
+    expect(shows('pair.code'), isTrue);
+    expect(focused(), 'pair.another');
+    expect(fakes.finding.listeners, 0, reason: 'the network is looked through while its page shows, and no longer');
+
+    fakes.joining.pairing!.add(const CodeShown('1234 5678', afterAnother: false));
+    await settle(tester);
+    expect(said(tester, 'pair.code'), '1234 5678');
+    final link = linkTo('192.168.1.20', name: 'Ecran');
+    fakes.joining.pairing!.add(Joined(link));
+    await settle(tester);
+    expect(shows('library'), isTrue);
+    expect(shows('pair.code'), isFalse);
+    expect(fakes.store.kept, link);
+    expect(fakes.joining.pairingLeft, isTrue);
+    await tester.pump(const Duration(seconds: 2));
+  });
+
+  testWidgets('Back on the code\'s page chooses another server, and Back on the first page leaves the app', (tester) async {
+    await launch(tester);
+    await finds(tester, 'Ecran', '192.168.1.20');
+    await centre(tester);
+    await settle(tester);
+    expect(shows('pair.code'), isTrue);
+    expect(await back(tester), isTrue);
+    expect(shows('pair.code'), isFalse);
+    expect(shows('find.type'), isTrue);
+    expect(fakes.joining.pairingLeft, isTrue);
+    expect(toldTheSystem, isNot(contains('SystemNavigator.pop')));
+    await back(tester);
+    expect(toldTheSystem, contains('SystemNavigator.pop'));
+    await tester.pump(const Duration(seconds: 2));
+  });
+
+  testWidgets('a server with no owner says its sentence, and shows its code once it has one', (tester) async {
+    fakes.joining.says = [FirstStart.open, FirstStart.open, FirstStart.owned];
+    await launch(tester);
+    await finds(tester, 'Ecran', '192.168.1.20');
+    await centre(tester);
+    await settle(tester);
+    expect(shows('no-owner.title'), isTrue);
+    expect(fakes.joining.pairings, 0, reason: 'no code is asked for of a server with no owner');
+    await tester.pump(const Duration(seconds: 5));
+    expect(shows('no-owner.title'), isTrue);
+    await tester.pump(const Duration(seconds: 5));
+    await settle(tester);
+    expect(shows('pair.code'), isTrue);
+    expect(fakes.joining.pairings, 1);
+  });
+
+  testWidgets('a server that took the television back: one page, and "Pair again" shows its code at once', (tester) async {
+    fakes = Fakes(store: FakeStore(linkTo('192.168.1.20', name: 'Ecran').parted));
+    await launch(tester);
+    expect(said(tester, 'parted.title'), english.setup.noLongerPairedWith('Ecran'));
+    expect(focused(), 'parted.again');
+    await centre(tester);
+    await settle(tester);
+    expect(shows('pair.code'), isTrue);
+    expect(fakes.joining.pairings, 1);
+    expect(fakes.joining.pairedAs, 'Ecran');
+    expect(fakes.joining.looked, isEmpty, reason: 'it is the server the television was paired with: its code is asked for at once');
+    fakes.joining.pairing!.add(Joined(linkTo('192.168.1.20', name: 'Ecran')));
+    await settle(tester);
+    expect(shows('library'), isTrue);
+  });
+
+  testWidgets('a television that is paired shows no page of a first launch, not for a moment', (tester) async {
+    final held = Completer<ServerLink?>();
+    fakes = Fakes(store: _SlowStore(held.future));
+    await launch(tester);
+    expect(shows('find.type'), isFalse, reason: 'what was kept is not read yet');
+    held.complete(linkTo('192.168.1.20'));
+    await settle(tester);
+    expect(shows('library'), isTrue);
+    expect(shows('find.type'), isFalse);
+    expect(fakes.finding.listeners, 0);
+  });
+
+  testWidgets('another server at its address: the page says so, nothing is forgotten, and coming back to the app asks again', (tester) async {
+    final link = linkTo('192.168.1.20', name: 'Ecran');
+    fakes = Fakes(store: FakeStore(link));
+    await launch(tester);
+    expect(shows('library'), isTrue);
+    fakes.root.session.anotherAnswers(link);
+    await settle(tester);
+    expect(said(tester, 'parted.title'), english.setup.anotherAnswersFor('Ecran'));
+    expect(fakes.store.kept, link);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await settle(tester);
+    expect(shows('library'), isTrue);
+  });
+}
+
+class _SlowStore extends FakeStore {
+  _SlowStore(this._kept);
+  final Future<ServerLink?> _kept;
+
+  @override
+  Future<ServerLink?> load() => _kept;
+}

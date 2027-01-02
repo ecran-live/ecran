@@ -1,0 +1,34 @@
+# The analyzer's own rules, named here one by one: no package of lints is
+# fetched for them.
+analyzer:
+  exclude:
+    - build/**
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+
+linter:
+  rules:
+    - always_declare_return_types
+    - annotate_overrides
+    - avoid_dynamic_calls
+    - avoid_empty_else
+    - avoid_print
+    - avoid_relative_lib_imports
+    - avoid_types_as_parameter_names
+    - await_only_futures
+    - cancel_subscriptions
+    - close_sinks
+    - collection_methods_unrelated_type
+    - empty_catches
+    - hash_and_equals
+    - no_duplicate_case_values
+    - prefer_const_constructors
+    - prefer_final_fields
+    - prefer_final_locals
+    - prefer_single_quotes
+    - unawaited_futures
+    - unnecessary_null_checks
+    - unrelated_type_equality_checks
+    - valid_regexps

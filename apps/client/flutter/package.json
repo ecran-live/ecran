@@ -2,14 +2,15 @@
   "name": "@ecran/flutter",
   "version": "0.0.0",
   "private": true,
-  "description": "Ecran's app in Flutter, for a television with Google TV first: so far its kit, everything of it that is not a page",
+  "description": "Ecran's app in Flutter, for a television with Google TV first: its kit, everything of it that is not a page, and the pages of a first launch",
   "license": "Apache-2.0",
   "scripts": {
-    "test": "if command -v flutter >/dev/null 2>&1; then (cd kit && flutter test); else echo 'The Flutter app is tested where Flutter is: skipped here.'; fi",
-    "lint": "if command -v flutter >/dev/null 2>&1; then (cd kit && flutter analyze); else echo 'The Flutter app is analysed where Flutter is: skipped here.'; fi",
+    "test": "if command -v flutter >/dev/null 2>&1; then (cd kit && flutter test) && flutter test; else echo 'The Flutter app is tested where Flutter is: skipped here.'; fi",
+    "lint": "if command -v flutter >/dev/null 2>&1; then (cd kit && flutter analyze) && flutter analyze; else echo 'The Flutter app is analysed where Flutter is: skipped here.'; fi",
     "stage": "tool/kit-against-a-stage.sh"
   },
   "devDependencies": {
+    "@ecran/brand": "workspace:*",
     "@ecran/contract": "workspace:*",
     "@ecran/server": "workspace:*"
   }

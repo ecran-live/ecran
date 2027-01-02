@@ -1,0 +1,21 @@
+name: ecran
+description: "Ecran's app in Flutter: the pages and the wiring, over the kit."
+publish_to: 'none'
+version: 0.0.0+1
+
+environment:
+  sdk: ^3.14.4
+
+# Flutter itself, and the kit beside this file. No package of others' is
+# named here: the pages are drawn with Flutter's plain widgets, and what
+# is the system's own (finding a server, keeping one) is reached by the
+# app's own Kotlin.
+dependencies:
+  flutter:
+    sdk: flutter
+  ecran_kit:
+    path: kit
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

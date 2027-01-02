@@ -16,6 +16,12 @@ extension Phrasebook {
         date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: locale))
     }
 
+    /// "2 January", "2 ianuarie": a day of the year that is now, where the
+    /// device is.
+    public func dayAndMonth(_ date: Date, calendar: Calendar = .current) -> String {
+        date.formatted(Date.FormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone).day().month(.wide))
+    }
+
     /// "21:40", as this language writes an hour of the day, where the
     /// device is.
     public func hour(_ date: Date, in zone: TimeZone = .current) -> String {

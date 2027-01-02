@@ -146,4 +146,10 @@ public struct ReleaseFile: Equatable, Sendable {
         self.size = size
         self.sha256 = sha256
     }
+
+    /// Whether bytes of this size and this hash are the file: both as the
+    /// line says them. Where a file came from proves nothing of it.
+    public func holds(size: Int64, sha256: String) -> Bool {
+        size == self.size && sha256 == self.sha256
+    }
 }

@@ -47,6 +47,9 @@ public struct Phrasebook: Sendable {
     public let failures: any FailurePhrases
     /// The menu bar's, on a device that has one.
     public let menus: any MenuPhrases
+    /// A newer version of the app itself, on a device whose app installs
+    /// its own.
+    public let updates: any UpdatePhrases
     /// The server's own page; nil where it brings none.
     public var server: (any ServerPhrases)?
 
@@ -91,7 +94,7 @@ public struct Phrasebook: Sendable {
             myList: EnglishMyList(device: device), history: EnglishHistory(device: device), title: EnglishTitle(), versions: EnglishVersions(), player: EnglishPlayer(device: device),
             tracks: EnglishTracks(), connection: EnglishConnection(device: device), settings: EnglishSettings(device: device),
             profiles: EnglishProfiles(device: device), setup: EnglishSetup(device: device), failures: EnglishFailures(device: device),
-            menus: EnglishMenus())
+            menus: EnglishMenus(), updates: EnglishUpdates())
     }
 
     private static func romanian(on device: Device) -> Phrasebook {
@@ -102,7 +105,7 @@ public struct Phrasebook: Sendable {
             myList: RomanianMyList(device: device), history: RomanianHistory(device: device), title: RomanianTitle(), versions: RomanianVersions(), player: RomanianPlayer(device: device),
             tracks: RomanianTracks(), connection: RomanianConnection(device: device), settings: RomanianSettings(device: device),
             profiles: RomanianProfiles(device: device), setup: RomanianSetup(device: device), failures: RomanianFailures(device: device),
-            menus: RomanianMenus())
+            menus: RomanianMenus(), updates: RomanianUpdates())
     }
 }
 

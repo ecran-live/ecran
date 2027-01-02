@@ -52,6 +52,9 @@ public struct Updates: Equatable, Sendable {
     /// The line of the file that is to be had: that of the version that is
     /// told of, where something installs it here.
     public private(set) var file: ReleaseFile?
+    /// The version whose file is kept here, held to its line of the list;
+    /// none where no file is kept.
+    public var fetched: ReleaseVersion = .none
 
     public init(own: ReleaseVersion, check: UpdateCheck, channel: UpdateChannel, installs: Bool = false) {
         self.own = own
@@ -88,6 +91,29 @@ public struct Updates: Equatable, Sendable {
     public var told: ReleaseVersion? {
         guard tells else { return nil }
         return isUnsafe ? mends : newest
+    }
+
+    /// The version whose file is to be fetched: the one that is told of,
+    /// where something installs it here, its list names the file, and the
+    /// file is not kept yet.
+    public var toFetch: ReleaseVersion? {
+        guard installs, file != nil, let told, fetched != told else { return nil }
+        return told
+    }
+
+    /// The file of the version that is told of is kept, held to its line,
+    /// and can be installed.
+    public var isReady: Bool {
+        installs && !fetched.isNone && told == fetched
+    }
+
+    /// Whether the version that is ready is installed as the app is quit:
+    /// where that was chosen, and that version was not tried at a quit
+    /// before. A version is tried once by itself: one whose install leaves
+    /// the old app standing would else be copied and tried at every quit,
+    /// with nobody told. A press tries as often as it is pressed.
+    public func installsAtQuit(chosen: Bool, tried: ReleaseVersion) -> Bool {
+        chosen && isReady && tried != fetched
     }
 
     /// How it stands once it holds these lists, the newest of each kind.

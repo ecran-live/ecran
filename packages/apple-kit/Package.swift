@@ -7,7 +7,8 @@ import PackageDescription
 //   Domain        the app's own words (titles, episodes, rows, playback)
 //                 and the ports the rest is reached through. Depends on
 //                 nothing.
-//   Networking    one HTTP GET with a deadline. Knows no service.
+//   Networking    one HTTP GET with a deadline, and one whose body is
+//                 handed on as it comes, within a most. Knows no service.
 //   Trakt         adapter: the watch history shared with Trakt, straight
 //                 from the app (sign-in by a code, plays told, plays
 //                 read back). The one target that knows Trakt.
@@ -32,13 +33,20 @@ import PackageDescription
 //                 A tool that measures a play links this same target.
 //   Phrasebook    everything the app says, once per language: a page per
 //                 screen, a file per page and language. No logic of a
-//                 screen, and nothing but `Domain` to name its values.
+//                 screen, and nothing but `Domain` to name its values,
+//                 and `Releases` for a version and why one was not had.
 //   Releases      a release's list, read and held to its signature by the
 //                 project's keys; what is made of the newest list of each
 //                 kind; and the rules by which a newer Ecran is installed
-//                 on a Mac. CryptoKit, and nothing of the package. The
+//                 on a Mac; when the update feed is asked, and the ports
+//                 an app that asks for its own updates reaches everything
+//                 through. CryptoKit, and nothing of the package. The
 //                 server's own rules in Swift, held to the same vectors
 //                 (`packages/contract/vectors/release.json`).
+//   Updating      adapters: the update feed asked over HTTPS, a newer
+//                 version's image kept in a folder, and what was chosen
+//                 and held kept in the preferences. The one target that
+//                 asks the update feed.
 //   Installer     adapter: what the Mac's installer does to the machine
 //                 it is on: asks the system who signed an app, opens an
 //                 image, puts one app in another's place. The one target
@@ -63,7 +71,8 @@ let package = Package(
     platforms: [.tvOS(.v18), .iOS(.v18), .macOS(.v14)],
     products: [
         .library(name: "EcranKit",
-                 targets: ["Domain", "Networking", "Trakt", "Storage", "EcranServer", "Playback", "Phrasebook", "Presentation"]),
+                 targets: ["Domain", "Networking", "Trakt", "Storage", "EcranServer", "Playback", "Phrasebook", "Presentation",
+                           "Releases", "Updating"]),
         // For a tool that measures a play: the downloader and nothing else.
         .library(name: "Playback", targets: ["Playback"]),
         // For the Top Shelf extension, which runs apart from the app on
@@ -88,12 +97,13 @@ let package = Package(
         .target(name: "Playback", swiftSettings: queueBased),
         .target(name: "Releases"),
         .target(name: "Installer", dependencies: ["Releases"]),
-        .target(name: "Phrasebook", dependencies: ["Domain"]),
-        .target(name: "Presentation", dependencies: ["Domain", "Phrasebook"]),
+        .target(name: "Updating", dependencies: ["Releases", "Networking"]),
+        .target(name: "Phrasebook", dependencies: ["Domain", "Releases"]),
+        .target(name: "Presentation", dependencies: ["Domain", "Phrasebook", "Releases"]),
 
         .executableTarget(name: "dltest", dependencies: ["Playback"], swiftSettings: queueBased),
 
-        .target(name: "TestSupport", dependencies: ["Domain", "Networking"], path: "Tests/TestSupport"),
+        .target(name: "TestSupport", dependencies: ["Domain", "Networking", "Releases"], path: "Tests/TestSupport"),
         .testTarget(name: "DomainTests", dependencies: ["Domain"]),
         .testTarget(name: "NetworkingTests", dependencies: ["Networking", "TestSupport"]),
         .testTarget(name: "TraktTests", dependencies: ["Trakt", "TestSupport"]),
@@ -103,9 +113,10 @@ let package = Package(
         .testTarget(name: "PlaybackTests", dependencies: ["Playback", "Networking", "TestSupport"], swiftSettings: queueBased),
         .testTarget(name: "StageTests", dependencies: ["Domain", "EcranServer", "Networking", "Playback", "TestSupport"],
                     swiftSettings: queueBased),
-        .testTarget(name: "ReleasesTests", dependencies: ["Releases"]),
+        .testTarget(name: "ReleasesTests", dependencies: ["Releases", "TestSupport"]),
         .testTarget(name: "InstallerTests", dependencies: ["Installer", "Releases"]),
-        .testTarget(name: "PhrasebookTests", dependencies: ["Phrasebook"]),
-        .testTarget(name: "PresentationTests", dependencies: ["Presentation", "Phrasebook", "TestSupport"]),
+        .testTarget(name: "UpdatingTests", dependencies: ["Updating", "Releases", "Networking", "TestSupport"]),
+        .testTarget(name: "PhrasebookTests", dependencies: ["Phrasebook", "Releases"]),
+        .testTarget(name: "PresentationTests", dependencies: ["Presentation", "Phrasebook", "Releases", "TestSupport"]),
     ]
 )

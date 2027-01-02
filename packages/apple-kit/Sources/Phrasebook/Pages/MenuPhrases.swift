@@ -37,4 +37,7 @@ public protocol MenuPhrases: Sendable {
     var acknowledgements: String { get }
     /// The way to the server's own pages, which its owner manages it by.
     var manageThisServer: String { get }
+    /// The item of the app's own menu that opens the settings' part of a
+    /// newer version, and asks whether one is out.
+    var checkForUpdates: String { get }
 }

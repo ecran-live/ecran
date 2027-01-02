@@ -16,4 +16,5 @@ struct EnglishMenus: MenuPhrases {
     let volumeDown = "Volume Down"
     let acknowledgements = "Acknowledgements"
     let manageThisServer = "Manage This Server…"
+    let checkForUpdates = "Check for Updates…"
 }

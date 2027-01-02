@@ -16,4 +16,5 @@ struct RomanianMenus: MenuPhrases {
     let volumeDown = "Volum mai încet"
     let acknowledgements = "Mențiuni"
     let manageThisServer = "Administrează acest server…"
+    let checkForUpdates = "Caută actualizări…"
 }

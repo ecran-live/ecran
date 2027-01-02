@@ -1,6 +1,7 @@
 import Domain
 import Foundation
 @testable import Phrasebook
+import Releases
 import Testing
 
 /// The phrasebook: that each language has every page, says what it
@@ -37,7 +38,7 @@ import Testing
          ("tracks", english.tracks, romanian.tracks), ("connection", english.connection, romanian.connection),
          ("settings", english.settings, romanian.settings), ("profiles", english.profiles, romanian.profiles),
          ("setup", english.setup, romanian.setup), ("failures", english.failures, romanian.failures),
-         ("menus", english.menus, romanian.menus)]
+         ("menus", english.menus, romanian.menus), ("updates", english.updates, romanian.updates)]
     }
 
     @Test func noSentenceIsEmptyInEitherLanguage() {
@@ -56,13 +57,43 @@ import Testing
     /// words the two languages share are named, so that a new one is a
     /// decision and not an oversight.
     @Test func romanianSaysNothingInEnglishButTheWordsTheTwoShare() {
-        let shared: Set<String> = ["Server", "Standard", "Anime", "Audio", "Trailer"]
+        let shared: Set<String> = ["Server", "Standard", "Anime", "Audio", "Trailer", "Beta"]
         for page in pages {
             let inEnglish = sentences(of: page.english)
             for (name, text) in sentences(of: page.romanian) where inEnglish[name] == text {
                 #expect(shared.contains(text), "Romanian \(page.name).\(name) is the English \"\(text)\"")
             }
         }
+    }
+
+    /// Why a newer version was not heard of, not fetched or not installed:
+    /// a sentence of its own for every word, in both languages, none the
+    /// word itself and none left in English.
+    @Test func everyReasonANewerVersionWasNotHadHasItsOwnSentence() {
+        let installs: [InstallAnswer] = [.waits, .silent] + NotInstalled.allCases.map(InstallAnswer.not)
+        for (book, other) in [(english.updates, romanian.updates), (romanian.updates, english.updates)] {
+            let heard = NotHeard.allCases.map(book.notHeard), fetched = NotFetched.allCases.map(book.notFetched)
+            let installed = installs.map(book.notInstalled)
+            #expect(Set(heard).count == NotHeard.allCases.count)
+            #expect(Set(fetched).count == NotFetched.allCases.count)
+            #expect(Set(installed).count == installs.count && installs.count == 14)
+            for sentence in heard + fetched + installed {
+                #expect(sentence.count > 20 && !sentence.hasSuffix(".") && sentence.contains(" "), "\(sentence)")
+            }
+            #expect(Set(heard + fetched + installed).isDisjoint(with: NotHeard.allCases.map(other.notHeard) + NotFetched.allCases.map(other.notFetched) + installs.map(other.notInstalled)))
+        }
+        // The bounds are the rules' own numbers.
+        #expect(english.updates.notHeard(.tooLarge).contains("16 KiB") && english.updates.notFetched(.tooLarge).contains("256 MiB"))
+    }
+
+    /// The choices are named as the server's own page names them: whoever
+    /// chose there chooses here.
+    @Test func theChoicesOfAnUpdateAreTheServersOwnWords() {
+        let page = english.updates
+        #expect([page.checkForUpdates, page.allReleases, page.securityFixesOnly, page.off] == ["Check for updates", "All releases", "Security fixes only", "Off"])
+        #expect([page.channel, page.stable, page.beta] == ["Channel", "Stable", "Beta"])
+        #expect(page.fetchByItself == "Fetch a newer version by itself" && page.askNow == "Ask now")
+        #expect(english.menus.checkForUpdates == "Check for Updates…" && romanian.menus.checkForUpdates == "Caută actualizări…")
     }
 
     /// A menu's item is written as its language writes one, with the

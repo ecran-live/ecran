@@ -1201,6 +1201,32 @@ a number is what it is. Until each has a change of its own:
   No dependency. **Everything of it that decides is in the kit and is
   tested; nobody ran it in a signed, notarized app, or the whole, and
   the docs say so.**
+- **A newer version is asked for by the app itself, of the update feed,
+  and the feed is told nothing of it** (the kit's `UpdatesModel`, over
+  the rules of `Releases` and the adapters of `Updating`; no app is
+  wired to it yet): once a day, which is kept from one run to the next,
+  and a minute apart at the least (`UpdateFeed.isDue`); the ask says
+  that an Ecran for a Mac asks and never a version (`UpdateFeed.asker`),
+  and follows nobody on (`HTTPDownload`). **Nothing of an answer is read
+  before its signature holds, and nothing of one that is not held is
+  kept**; a list is taken only at the address of its own kind, and
+  never an older one in a held one's place, as the server has it
+  (`UpdateFeed.read`, `taking`). What was held is held to its signature
+  again when it is read back from the preferences. **The image is the
+  project's by its line of the signed list alone**: fetched from the
+  feed's one host, never more bytes than the line says, kept under its
+  name only once its size and SHA-256 are the line's
+  (`UpdatesModel.have`), one file at the most, gone once it is no
+  longer the one to be had. **What was chosen is the Mac's own**
+  (`UpdateChoice`): told to no server, and following no person.
+  **A version is installed at a quit once, and the try is kept before
+  anything is handed over** (`Updates.installsAtQuit`,
+  `UpdatesModel.atQuit`); a press tries as often as it is pressed, and
+  never under a play. **The installer's answers never need the main
+  thread** (`InstallerReaching`): an app that is asked to quit waits for
+  the last of them there. The server's rules of the same things are
+  written a second time here, in Swift, and a rule of either that
+  changes is looked for in the other.
 - **A test runs nothing from inside a bundle that looks like an app.**
   The system's gate judges a program started from one, and says on the
   screen of whoever uses the Mac that an app put together by a test is
@@ -1380,6 +1406,11 @@ built yet"), and of its own:
 | A newer Ecran on a Mac, while it takes the old one's place | `.Ecran (coming).app` beside the installed app, and the old one as `.Ecran (going).app` until it is taken away |
 | The version whole, in the bundle of Ecran for a Mac | the key `EcranVersion` of the app's `Info.plist`, written by `tools/release.sh mac-app`, as the app that starts the server has it; a build that is no release has none |
 | A release's list, in Swift | the kit's target `Releases`: `ReleaseVersion`, `Release` and `ReleaseFile` (a list and a line of it), `ReleaseSignature` and `ReleaseKeys` (the signature, and the project's keys), `HeldRelease` and `Updates` (what is made of the newest list of each kind), `UpdateChannel`, `UpdateCheck`, `Install` (the rules of an install) |
+| An app's own updates, in Swift | the kit's target `Releases` has their rules and their ports: `UpdateFeed` (where the feed is asked, how much and how often, and what is made of an answer), `UpdateChoice` (what somebody chose, the device's own), `UpdateAsk`, `QuitInstall`, `InstallAnswer`, and the ports `UpdateFeedAsking`, `UpdateImages` with `ComingImage`, `UpdateKeeping` and `InstallerReaching`; the target `Updating` has their adapters (`HTTPUpdateFeed`, `FolderImages`, `DefaultsUpdates`); the page's model is `UpdatesModel`, and its words the phrasebook's page `updates` (`UpdatePhrases`) |
+| What an app's own ask of the update feed says it is | `Ecran-macOS (https://ecran.live)`: that an Ecran for a Mac asks, and never its version. In Swift `UpdateFeed.asker(on:)` |
+| Why an app's ask of the update feed learnt nothing | one word each, which the app has the sentence for: `not-reached`, `nothing-to-give`, `too-large`, `not-signed`, `no-list`, `other-kind`, `older`. In Swift `NotHeard` |
+| Why an app did not fetch a newer version's file | one word each: `not-reached`, `not-there`, `too-large`, `not-the-file`, `not-kept`. In Swift `NotFetched` |
+| How an app's ask of its installer ended, as the app keeps it | `waits` (the newer app waits for this one to end), `silent` (the installer did not answer), or the installer's own word for why not. In Swift `InstallAnswer` |
 | Why a newer Ecran was not installed on a Mac | one word each, which the installer answers and the app has the sentence for: `not-here`, `not-signed`, `no-release`, `not-the-projects`, `not-newer`, `no-image`, `not-the-image`, `not-opened`, `no-app-in-it`, `not-copied`, `not-signed-as-this-one`, `not-started`. In Swift `NotInstalled` |
 | A release's vectors | `packages/contract/vectors/release.json`: what the server and an app each make of a version, a list, a signature, what the feed gives, and the newest list of each kind |
 | The Swift package's product for the installer | `InstallerKit`: the targets `Releases` and `Installer`, and nothing else of the package |

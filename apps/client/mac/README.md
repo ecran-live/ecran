@@ -565,9 +565,12 @@ the app, and no password was chosen through it.
 
 ## A newer version
 
-**Made so far: the installer, and the rules it goes by. The app itself
-asks nobody yet whether a newer version is out, fetches nothing and
-shows nothing of one** ("Not built yet").
+**Made so far: the installer and the rules it goes by; and, in the
+package, what asks the update feed, fetches a newer version's image and
+hands it to the installer ("What asks, fetches and hands over", below).
+The app itself is not wired to it yet: it asks nobody whether a newer
+version is out, fetches nothing and shows nothing of one** ("Not built
+yet").
 
 The app is in the sandbox and cannot write where it is installed. A
 newer Ecran is put in its place by a program of the app's own that is
@@ -681,6 +684,60 @@ to reach it.
   account too. **Nobody ran the installer in a signed, notarized app,
   and nobody ran the whole**: no app asks it yet, and no release of
   Ecran was put in another's place by it.
+
+### What asks, fetches and hands over
+
+It is in the package (`UpdatesModel`, in `Presentation`; its rules and
+its ports in `Releases`; its adapters in `Updating`), held by the
+package's tests, and no page shows it yet.
+
+- **The app asks the update feed itself, and not its server**: a Mac
+  that is paired with no server, or whose server is no release, hears
+  of a newer Ecran all the same. It reads the newest stable release's
+  list, and the newest beta's too where it follows the betas or is one,
+  at the addresses a server reads them at
+  ([docs/spec/releases.md](../../../docs/spec/releases.md), "A newer
+  version").
+- **The feed's host is told nothing of the Mac.** The ask says that an
+  Ecran for a Mac asks (`Ecran-macOS (https://ecran.live)`), and never
+  which version runs; no cookie is kept, and an answer that sends on to
+  another address is not followed. **What the host sees is the address
+  the Mac asks from, when, and whether it asks for the betas too; and,
+  where a newer version is fetched, which version that is.** A laptop
+  asks from whatever network it is on.
+- **Once a day, however often the app is opened**: when it last asked
+  is kept. An ask that learnt nothing is made again after an hour, and
+  "Ask now" asks a minute after the last ask at the soonest.
+- **Nothing of an answer is read before its signature holds, and
+  nothing of one that is not held is kept** (`UpdateFeed.read`): the
+  same keys, the same reading of a list and the same rules as the
+  server's, so a feed that is somebody else's for a day says nothing
+  here. A list is taken only at the address of its own kind, and never
+  an older one in the place of one that was held. What was held is kept
+  as it came, and held to its signature again when it is read back.
+- **The image is fetched from the feed's host and kept only where it is
+  its line of the signed list**: never more bytes than the line says,
+  under no release's name while it comes, and under its name once its
+  size and its SHA-256 are the line's. One file at the most; it goes
+  once it is installed, or another version is the one to be had. The
+  installer holds it all again, and trusts none of this.
+- **What somebody chose is this Mac's own**: what to be told of (every
+  release, security fixes only, nothing), the channel, whether a newer
+  version is fetched by itself and whether it is installed when Ecran
+  is quit. It is kept in the app's preferences, told to no server, and
+  follows no person to another device. Until somebody chooses, the app
+  follows the kind of release it is itself, fetches by itself and
+  installs at a quit.
+- **A fault of security is said whatever was chosen but "Off"**: the
+  app is held to the list's lowest safe version as a server is.
+- **A version is installed at a quit once.** The try is kept before
+  anything is handed to the installer; the app that opens after, and is
+  still the older one, says so and does not try that version at a quit
+  again. The button tries as often as it is pressed, and never while
+  something plays.
+- **Where the app cannot be replaced** (the installer's own answer) it
+  tells of a newer version and fetches nothing; a build that is no
+  release, or that nobody signed, asks nobody.
 
 ## What the app may do on a Mac
 

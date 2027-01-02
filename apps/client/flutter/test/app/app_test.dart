@@ -8,6 +8,7 @@ import 'package:ecran/app/app.dart';
 import 'package:ecran_kit/domain/address.dart';
 import 'package:ecran_kit/domain/ports.dart';
 import 'package:ecran_kit/domain/server.dart';
+import 'package:ecran_kit/phrasebook/phrasebook.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -191,6 +192,65 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await settle(tester);
     expect(shows('library'), isTrue);
+  });
+  testWidgets('the library is made with the server the television is paired with, and asks it at once', (tester) async {
+    final link = linkTo('192.168.1.20', name: 'Ecran');
+    fakes = Fakes(store: FakeStore(link));
+    await launch(tester);
+    expect(fakes.joinedTo, [link]);
+    expect(fakes.pictures.library, same(fakes.library));
+    expect(fakes.pictures.language, AppLanguage.english);
+    expect(fakes.library.asked.toSet(), {'shelves home', 'rows'});
+    expect(fakes.pictures.forgotten, 0, reason: 'what is kept of its pictures stays over a launch');
+  });
+
+  testWidgets('a server that took the television back is told by whichever ask met it: its page shows, and the library is ended', (tester) async {
+    final link = linkTo('192.168.1.20', name: 'Ecran');
+    fakes = Fakes(store: FakeStore(link));
+    await launch(tester);
+    expect(shows('library'), isTrue);
+    fakes.parted!();
+    await settle(tester);
+    expect(said(tester, 'parted.title'), english.setup.noLongerPairedWith('Ecran'));
+    expect(shows('library'), isFalse);
+    expect(fakes.store.kept!.isParted, isTrue, reason: 'what opened the server is forgotten at once');
+    expect(fakes.library.closed, isTrue);
+    expect(fakes.pictures.library, isNull, reason: 'no picture is asked of a server the app has left');
+  });
+
+  testWidgets('another server at the address, met by an ask: the page says so, and the library is ended with nothing forgotten', (tester) async {
+    final link = linkTo('192.168.1.20', name: 'Ecran');
+    fakes = Fakes(store: FakeStore(link));
+    await launch(tester);
+    fakes.another!();
+    await settle(tester);
+    expect(said(tester, 'parted.title'), english.setup.anotherAnswersFor('Ecran'));
+    expect(fakes.store.kept, link);
+    expect(fakes.library.closed, isTrue);
+  });
+
+  testWidgets('a pairing throws away the pictures kept of another server before its library is made', (tester) async {
+    await launch(tester);
+    await finds(tester, 'Ecran', '192.168.1.20');
+    await centre(tester);
+    await settle(tester);
+    expect(fakes.pictures.forgotten, 0);
+    fakes.joining.pairing!.add(Joined(linkTo('192.168.1.20', name: 'Ecran')));
+    await settle(tester);
+    expect(shows('library'), isTrue);
+    expect(fakes.pictures.forgotten, 1);
+    expect(fakes.joinedTo, hasLength(1));
+    // (The two seconds the network was looked through.)
+    await tester.pump(const Duration(seconds: 2));
+  });
+
+  testWidgets('Back in the library opens the side bar, and Back there leaves the app', (tester) async {
+    fakes = Fakes(store: FakeStore(linkTo('192.168.1.20', name: 'Ecran')));
+    await launch(tester);
+    expect(shows('sidebar.focus'), isFalse);
+    expect(await back(tester), isTrue);
+    expect(shows('sidebar.focus'), isTrue);
+    expect(await back(tester), isFalse);
   });
 }
 

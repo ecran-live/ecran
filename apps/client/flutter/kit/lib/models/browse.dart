@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../domain/failure.dart';
 import '../domain/ports.dart';
 import '../domain/titles.dart';
@@ -41,6 +43,9 @@ class BrowseCard {
   @override
   String toString() => '$title in $row';
 }
+
+/// A remote's four arrows.
+enum Move { left, right, up, down }
 
 /// What the top of a page shows: the title under the focus.
 class Preview {
@@ -178,6 +183,10 @@ class BrowseModel extends Model {
 
   /// The card that had the focus last; null before any had it.
   BrowseCard? lastFocus;
+
+  /// Per row, the title that had the focus there last: the row is drawn
+  /// from it, and the focus comes back to it.
+  final Map<String, String> _lastInRow = {};
 
   /// The catalogue is still to say which shelves the page has.
   bool _awaitsShelves = true;
@@ -463,6 +472,7 @@ class BrowseModel extends Model {
   void focus(ListedTitle title, BrowseRow row) {
     _previewIsChosen = true;
     lastFocus = BrowseCard(row.key, title.id);
+    _lastInRow[row.key] = title.id;
     preview = Preview(_described[title.id] ?? title, notHere: isNotHere(title, row));
     changed();
   }
@@ -474,19 +484,84 @@ class BrowseModel extends Model {
     return row == null || first == null ? null : BrowseCard(row.key, first.id);
   }
 
-  /// Where Back takes the focus from further down the page: the first
-  /// card of the first row. Null in that row already, and before any
-  /// card had the focus.
-  BrowseCard? get top {
+  /// The card under the focus: the one that had it last, where the page
+  /// still has it; the first of its row where the row lost it; and else
+  /// the page's first. Null while the page has no card.
+  BrowseCard? get focused {
     final last = lastFocus;
-    final first = firstCard;
-    if (last == null || first == null || last.row == first.row) return null;
-    return first;
+    if (last != null) {
+      final row = visibleRows.where((one) => one.key == last.row).firstOrNull;
+      final its = row == null ? null : titles(row);
+      if (row != null && its != null && its.isNotEmpty) {
+        return its.any((title) => title.id == last.title) ? last : BrowseCard(row.key, its.first.id);
+      }
+    }
+    return firstCard;
   }
 
-  /// The page is left by the side bar: it is left at its top, so that
+  /// Where a row is drawn from: the place of the title that had the
+  /// focus there last, and its first where none had.
+  int leads(BrowseRow row) {
+    final last = _lastInRow[row.key];
+    if (last == null) return 0;
+    final at = titles(row)?.indexWhere((title) => title.id == last) ?? -1;
+    return at < 0 ? 0 : at;
+  }
+
+  /// One of the remote's arrows, from the card under the focus. Along a
+  /// row to the card beside it; up or down to the row beside it, at the
+  /// card that had the focus there last. False: nothing is that way, or
+  /// the row that way has not come yet. **Left of a row's first card is
+  /// no card**: what is there is the library's to say.
+  bool move(Move to) {
+    final from = focused;
+    if (from == null) return false;
+    final rows = visibleRows;
+    final at = rows.indexWhere((row) => row.key == from.row);
+    final its = at < 0 ? null : titles(rows[at]);
+    if (its == null) return false;
+    final place = its.indexWhere((title) => title.id == from.title);
+    switch (to) {
+      case Move.left || Move.right:
+        final next = place + (to == Move.left ? -1 : 1);
+        if (place < 0 || next < 0 || next >= its.length) return false;
+        focus(its[next], rows[at]);
+      case Move.up || Move.down:
+        final next = at + (to == Move.up ? -1 : 1);
+        if (next < 0 || next >= rows.length) return false;
+        final theirs = titles(rows[next]);
+        if (theirs == null || theirs.isEmpty) return false;
+        focus(theirs[leads(rows[next])], rows[next]);
+    }
+    return true;
+  }
+
+  /// What is on the screen of a page that draws so many rows from the
+  /// one under the focus, and so many cards of each from the one it is
+  /// drawn from: those rows are asked for, and of the server's own rows
+  /// those cards are asked about. Nothing that is not on the screen is.
+  void see({required int rows, required int cards}) {
+    final all = visibleRows;
+    final from = focused;
+    final first = from == null ? 0 : all.indexWhere((row) => row.key == from.row);
+    for (final row in all.skip(first < 0 ? 0 : first).take(rows).toList()) {
+      unawaited(load(row));
+      for (final title in (titles(row) ?? const <ListedTitle>[]).skip(leads(row)).take(cards).toList()) {
+        unawaited(describe(title, row));
+      }
+    }
+  }
+
+  /// The page is left by the side bar, or sent back to its top: its
+  /// first card has the focus, every row is drawn from its first, and
   /// whoever comes back to it finds its first row.
   void leaveAtTheTop() {
-    lastFocus = firstCard;
+    _lastInRow.clear();
+    final first = firstCard;
+    lastFocus = first;
+    if (first == null) return;
+    final row = visibleRows.first;
+    final title = titles(row)!.first;
+    preview = Preview(_described[title.id] ?? title, notHere: isNotHere(title, row));
   }
 }

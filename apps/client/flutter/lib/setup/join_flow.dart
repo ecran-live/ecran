@@ -56,7 +56,7 @@ class _JoinFlowState extends State<JoinFlow> {
           model: model,
           phrases: root.phrases,
           onLeave: () => _show(null),
-          onJoined: root.session.connect,
+          onJoined: root.connect,
         ),
       final FindServerModel model => FindServerPage(key: ObjectKey(model), model: model, phrases: root.phrases, onChosen: _show),
       _ => const SizedBox.shrink(),

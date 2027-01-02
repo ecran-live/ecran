@@ -27,6 +27,9 @@ class EnglishBrowse extends BrowsePhrases {
       };
 
   @override
+  String rating(double outOfTen) => outOfTen.toStringAsFixed(1);
+
+  @override
   String get catalogueNotReached => 'The catalogue could not be reached';
   @override
   String get catalogueHasNothing => 'The catalogue has nothing to show.';

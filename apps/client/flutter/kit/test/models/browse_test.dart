@@ -348,6 +348,115 @@ void main() {
     });
   });
 
+  group('the focus on a page', () {
+    const many = ServerRow(id: 'media/many', name: 'Many', titles: [
+      ListedTitle(id: 'tt0000021', kind: TitleKind.film, name: 'A'),
+      ListedTitle(id: 'tt0000022', kind: TitleKind.film, name: 'B'),
+      ListedTitle(id: 'tt0000023', kind: TitleKind.film, name: 'C'),
+    ]);
+
+    Future<({BrowseModel model, FakeLibrary library, Lines log})> home() async {
+      final it = made(ShelfPage.home);
+      it.library.serverRows = const ServerRows(rows: [collection, many], partial: false);
+      it.library.named[ShelfPage.home] = [shelf('series-trending', TitleKind.series, 'trending'), shelf('movies-trending', TitleKind.film, 'trending')];
+      it.library.shelfTitles['series-trending'] = [const ListedTitle(id: 'tt0000031', kind: TitleKind.series, name: 'S')];
+      it.library.shelfTitles['movies-trending'] = [film('tt0000041', name: 'F')];
+      await it.model.show();
+      return it;
+    }
+
+    test('before anybody moved it, it is on the page\'s first card; with no card, on none', () async {
+      expect(made(ShelfPage.home).model.focused, isNull);
+      final it = await home();
+      expect(it.model.focused, const BrowseCard('collection/new', 'tt0063350'));
+      expect(it.model.lastFocus, isNull);
+    });
+
+    test('along a row to the card beside it, and no further than its ends', () async {
+      final it = await home();
+      expect(it.model.move(Move.left), isFalse, reason: 'left of a row\'s first card is no card');
+      expect(it.model.move(Move.right), isTrue);
+      expect(it.model.focused, const BrowseCard('collection/new', 'tt0000002'));
+      expect(it.model.preview!.title.id, 'tt0000002');
+      expect(it.model.move(Move.right), isFalse);
+      expect(it.model.focused, const BrowseCard('collection/new', 'tt0000002'));
+      expect(it.model.move(Move.left), isTrue);
+      expect(it.model.focused, const BrowseCard('collection/new', 'tt0063350'));
+    });
+
+    test('up and down to the row beside it, at the card that had the focus there last; a row is drawn from that card', () async {
+      final it = await home();
+      final rows = it.model.visibleRows;
+      expect(it.model.move(Move.up), isFalse);
+      expect(it.model.move(Move.down), isTrue);
+      expect(it.model.focused, const BrowseCard('media/many', 'tt0000021'));
+      it.model.move(Move.right);
+      it.model.move(Move.right);
+      expect(it.model.leads(rows[1]), 2);
+      expect(it.model.move(Move.up), isTrue);
+      expect(it.model.focused, const BrowseCard('collection/new', 'tt0063350'));
+      expect(it.model.leads(rows[1]), 2, reason: 'the row stays where it was left');
+      expect(it.model.move(Move.down), isTrue);
+      expect(it.model.focused, const BrowseCard('media/many', 'tt0000023'));
+    });
+
+    test('a row that has not come yet takes no focus, and one that came does', () async {
+      final it = await home();
+      it.model.move(Move.down);
+      final trending = it.model.visibleRows[2];
+      expect(it.model.state(trending), isNull);
+      expect(it.model.move(Move.down), isFalse);
+      expect(it.model.focused!.row, 'media/many');
+      await it.model.load(trending);
+      expect(it.model.move(Move.down), isTrue);
+      expect(it.model.focused, const BrowseCard('series-trending', 'tt0000031'));
+    });
+
+    test('what is on the screen is asked for, and nothing that is not', () async {
+      final it = await home();
+      it.library.asked.clear();
+      it.model.see(rows: 2, cards: 2);
+      await settled();
+      // Two rows from the first: both the server's own, which came with
+      // their titles; of each, the two cards it is drawn from.
+      expect(it.library.asked, ['title tt0063350', 'title tt0000002', 'title tt0000021', 'title tt0000022']);
+
+      it.library.asked.clear();
+      it.model.move(Move.down);
+      it.model.move(Move.right);
+      it.model.see(rows: 2, cards: 2);
+      await settled();
+      expect(it.library.asked, ['title tt0000023', 'shelf series-trending']);
+      expect(it.library.asked, isNot(contains('shelf movies-trending')));
+    });
+
+    test('a card that went away leaves the focus in its row, and a row that went away at the page\'s first card', () async {
+      final it = await home();
+      it.model.move(Move.down);
+      it.model.move(Move.right);
+      it.model.lastFocus = const BrowseCard('media/many', 'tt0000099');
+      expect(it.model.focused, const BrowseCard('media/many', 'tt0000021'));
+      it.model.lastFocus = const BrowseCard('media/gone', 'tt0000021');
+      expect(it.model.focused, const BrowseCard('collection/new', 'tt0063350'));
+    });
+
+    test('a page left at its top has its first card under the focus and shown large, and every row drawn from its first', () async {
+      final it = await home();
+      it.model.move(Move.down);
+      it.model.move(Move.right);
+      it.model.leaveAtTheTop();
+      expect(it.model.focused, const BrowseCard('collection/new', 'tt0063350'));
+      expect(it.model.preview!.title.id, 'tt0063350');
+      expect(it.model.leads(it.model.visibleRows[1]), 0);
+    });
+  });
+
+  test('a rating is written as the language writes a number', () {
+    expect(english.browse.rating(7.64), '7.6');
+    expect(romanian.browse.rating(7.64), '7,6');
+    expect(english.browse.rating(8), '8.0');
+  });
+
   test('a page that is left takes no answer that comes after', () async {
     final it = made(ShelfPage.home);
     it.library.serverRows = const ServerRows(rows: [collection], partial: false);
@@ -412,7 +521,7 @@ void main() {
       // A page somebody comes back to is the one they left, at its top.
       it.model.press(AppSection.home);
       expect(identical(it.model.page, home), isTrue);
-      expect(it.model.page.top, isNull);
+      expect(it.model.page.focused, it.model.page.firstCard);
     });
 
     test('right from the side bar gives the focus back to the card it came from', () async {
@@ -424,32 +533,63 @@ void main() {
       expect(it.model.sideBarIsOpen, isFalse);
     });
 
-    test('Back: the side bar closes; then to the page\'s top; then Home; then out of the app', () async {
+    test('Back: the side bar opens on the page\'s own entry; then Home, the side bar still open; then out of the app', () async {
       final it = library();
       await it.model.page.show();
       it.model.press(AppSection.series);
       final series = it.model.page;
       await series.show();
       await series.load(series.visibleRows.single);
-      // Series has one row: its top is where the focus is.
       series.focus(series.titles(series.visibleRows.single)!.last, series.visibleRows.single);
 
-      it.model.openSideBar();
-      expect((it.model.back() as ClosedTheSideBar).card, const BrowseCard('series-popular', 'tt0000012'));
+      expect(it.model.back(), isA<OpenedTheSideBar>());
+      expect(it.model.sideBarIsOpen, isTrue);
+      expect(it.model.entry, AppSection.series);
       expect(it.model.section, AppSection.series);
 
       expect(it.model.back(), isA<WentHome>());
       expect(it.model.section, AppSection.home);
+      expect(it.model.sideBarIsOpen, isTrue);
+      expect(it.model.entry, AppSection.home);
+      expect(it.log.lines.last, 'series: home opened by Back');
+      // The page that was left is left at its top.
+      expect(series.focused, const BrowseCard('series-popular', 'tt0000011'));
 
-      // Down the home page: first to its top.
+      // From Home's side bar, Back is the system's: out of the app.
+      expect(it.model.back(), isA<LeavesTheApp>());
+      expect(it.model.back(), isA<LeavesTheApp>());
+      expect(it.model.sideBarIsOpen, isTrue);
+    });
+
+    test('Back never closes the side bar: from Home, two presses leave the app wherever the focus was', () async {
+      final it = library();
+      await it.model.page.show();
       final home = it.model.page;
-      home.focus(plugins.titles.first, home.shelves.single);
-      expect((it.model.back() as WentToTheTop).card, const BrowseCard('collection/new', 'tt0063350'));
-      expect(it.model.section, AppSection.home);
+      home.focus(plugins.titles.last, home.shelves.single);
+      expect(it.model.back(), isA<OpenedTheSideBar>());
+      expect(it.model.back(), isA<LeavesTheApp>());
+      // Right gives the focus back to the card it came from.
+      expect(it.model.closeSideBar(), const BrowseCard('media/out-of-copyright', 'tt0000004'));
+    });
 
-      // At the top of Home, Back is the system's: out of the app.
-      expect(it.model.back(), isA<LeavesTheApp>());
-      expect(it.model.back(), isA<LeavesTheApp>());
+    test('up and down the side bar go over what is not made yet, and stop at its ends', () async {
+      final it = library();
+      expect(it.model.moveEntry(down: true), isFalse, reason: 'the side bar is closed');
+      it.model.press(AppSection.series);
+      it.model.openSideBar();
+      expect(it.model.entry, AppSection.series);
+      expect(it.model.moveEntry(down: false), isTrue);
+      expect(it.model.entry, AppSection.home);
+      // Over Home stands the search, which is not made.
+      expect(it.model.moveEntry(down: false), isFalse);
+      expect(it.model.entry, AppSection.home);
+      for (final next in [AppSection.series, AppSection.films, AppSection.anime]) {
+        expect(it.model.moveEntry(down: true), isTrue);
+        expect(it.model.entry, next);
+      }
+      // Under Anime stand the settings and who is watching, which are not.
+      expect(it.model.moveEntry(down: true), isFalse);
+      expect(it.model.entry, AppSection.anime);
     });
 
     test('a library that is left leaves its pages', () async {

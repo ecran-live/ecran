@@ -18,7 +18,7 @@ import '../domain/language.dart';
 import '../domain/ports.dart';
 import '../domain/titles.dart';
 
-class ServerPictures {
+class ServerPictures implements TitlePictures {
   /// `directory`: where the pictures are kept on this device.
   ServerPictures(this.directory, {this.freshFor = const Duration(days: 7), DateTime Function()? now})
       : _now = now ?? DateTime.now;
@@ -30,16 +30,14 @@ class ServerPictures {
   AppLanguage _language = AppLanguage.english;
   final Map<String, Future<Uint8List?>> _asking = {};
 
-  /// The server the pictures are asked of, from now on, and the language
-  /// they are asked in; null: none is.
+  @override
   void use(Library? library, {AppLanguage language = AppLanguage.english}) {
     _library = library;
     _language = language;
   }
 
-  /// A picture's bytes; null where there is none, or the server cannot
-  /// be asked now and nothing was kept. Two that ask for the same at once
-  /// are one ask of the server.
+  /// Two that ask for the same at once are one ask of the server.
+  @override
   Future<Uint8List?> picture(String id, Picture which) {
     final library = _library;
     if (library == null) return Future.value();
@@ -77,8 +75,7 @@ class ServerPictures {
     }
   }
 
-  /// Everything kept here is thrown away: when the app is connected to
-  /// another server, whose pictures are another's.
+  @override
   Future<void> forget() async {
     try {
       await for (final file in directory.list()) {

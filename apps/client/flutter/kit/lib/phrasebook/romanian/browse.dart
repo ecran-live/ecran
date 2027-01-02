@@ -26,6 +26,9 @@ class RomanianBrowse extends BrowsePhrases {
       };
 
   @override
+  String rating(double outOfTen) => outOfTen.toStringAsFixed(1).replaceFirst('.', ',');
+
+  @override
   String get catalogueNotReached => 'Catalogul nu a putut fi accesat';
   @override
   String get catalogueHasNothing => 'Catalogul nu are nimic de arătat.';

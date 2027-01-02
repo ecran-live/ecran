@@ -67,25 +67,20 @@ sealed class Back {
   const Back();
 }
 
-/// The side bar was open: it is closed, and the focus is back on the card
-/// it came from.
-final class ClosedTheSideBar extends Back {
-  const ClosedTheSideBar(this.card);
-  final BrowseCard? card;
+/// From a page: the side bar is open, with the focus on the page's own
+/// entry.
+final class OpenedTheSideBar extends Back {
+  const OpenedTheSideBar();
 }
 
-/// From further down a page: to its first card.
-final class WentToTheTop extends Back {
-  const WentToTheTop(this.card);
-  final BrowseCard card;
-}
-
-/// From the top of another page than Home: Home.
+/// From the side bar of another page than Home: Home, and the side bar
+/// stays open, on Home's entry.
 final class WentHome extends Back {
   const WentHome();
 }
 
-/// From the top of Home: out of the app, which is the system's to do.
+/// From the side bar of Home: out of the app, which is the system's to
+/// do.
 final class LeavesTheApp extends Back {
   const LeavesTheApp();
 }
@@ -94,10 +89,12 @@ final class LeavesTheApp extends Back {
 /// left edge, and what Back does.
 ///
 /// **The sections are a side bar, always there**: left from a row's first
-/// poster opens it to the sections' names, with the focus on the page's
-/// own entry; right or Back closes it, and the focus is back on the card
-/// it came from. **Back goes to a page's top, then Home, then out of the
-/// app**, and nothing depends on another button.
+/// poster, or Back, opens it to the sections' names, with the focus on
+/// the page's own entry; right closes it, and the focus is back on the
+/// card it came from. **Back opens the side bar, then goes Home, then out
+/// of the app**, as a television with a menu at its left has it: Back
+/// never closes the side bar, so nothing opens and closes in turn, and
+/// nothing depends on another button.
 class LibraryModel extends Model {
   LibraryModel({required Library library, required EventLog log, required Phrasebook phrases})
       : _library = library,
@@ -113,6 +110,9 @@ class LibraryModel extends Model {
   AppSection section = AppSection.home;
   bool sideBarIsOpen = false;
 
+  /// The side bar's entry under the focus, while it is open.
+  AppSection entry = AppSection.home;
+
   /// The side bar's entries, top to bottom.
   List<AppSection> get entries => AppSection.values;
 
@@ -126,11 +126,25 @@ class LibraryModel extends Model {
         () => BrowseModel(page: section.page ?? ShelfPage.home, library: _library, log: _log, phrases: _phrases),
       );
 
-  /// Left from a row's first poster.
+  /// Left from a row's first poster: the focus is on the entry of the
+  /// page that shows.
   void openSideBar() {
     if (sideBarIsOpen) return;
     sideBarIsOpen = true;
+    entry = section;
     changed();
+  }
+
+  /// Up or down the side bar, over what is not made yet. False: nothing
+  /// is that way.
+  bool moveEntry({required bool down}) {
+    if (!sideBarIsOpen) return false;
+    final built = entries.where((one) => one.isBuilt).toList();
+    final next = built.indexOf(entry) + (down ? 1 : -1);
+    if (next < 0 || next >= built.length) return false;
+    entry = built[next];
+    changed();
+    return true;
   }
 
   /// Right from the side bar: the focus is back on the card it came from.
@@ -162,17 +176,15 @@ class LibraryModel extends Model {
 
   /// The remote's Back.
   Back back() {
-    if (sideBarIsOpen) return ClosedTheSideBar(closeSideBar());
-    final top = page.top;
-    if (top != null) {
-      page.lastFocus = top;
-      changed();
-      return WentToTheTop(top);
+    if (!sideBarIsOpen) {
+      openSideBar();
+      return const OpenedTheSideBar();
     }
     if (section != AppSection.home) {
       _log.note('${_name(section)}: ${_name(AppSection.home)} opened by Back');
       page.leaveAtTheTop();
       section = AppSection.home;
+      entry = AppSection.home;
       changed();
       return const WentHome();
     }

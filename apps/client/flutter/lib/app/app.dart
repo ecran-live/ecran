@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../design/look.dart';
+import '../library/library_page.dart';
 import '../setup/join_flow.dart';
 import '../setup/parted_page.dart';
 import 'back.dart';
@@ -89,10 +90,12 @@ class _ShowingState extends State<_Showing> {
     // Until what was kept is read, nothing: no page of a first launch
     // flashes before the library.
     if (!session.hasBegun) return const SizedBox.expand();
-    if (session.link != null) {
+    final link = session.link;
+    if (link != null) {
       _again = null;
-      // The library's pages are not made yet: the app's ground.
-      return const SizedBox.expand(key: ValueKey('library'));
+      // A library for each server the app is joined to, made with what
+      // is kept of it and ended with it.
+      return LibraryPage(key: ObjectKey(link), root: root, link: link);
     }
     final again = _again;
     if (again != null) return JoinFlow(key: ObjectKey(again), root: root, beginningAt: again);

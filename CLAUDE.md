@@ -146,7 +146,7 @@ ecran/
 │  │  │  ├─ iOS/                     the iPhone's and the iPad's views and wiring
 │  │  │  ├─ UITests/                 the app's end-to-end spec, in a simulator, and what starts a stage for it
 │  │  │  └─ Config/  project.yml     build settings; the project is made by xcodegen
-│  │  ├─ flutter/   @ecran/flutter   the app in Flutter, for Google TV first, then Android phones, Windows and Linux: its kit, and the pages of a first launch
+│  │  ├─ flutter/   @ecran/flutter   the app in Flutter, for Google TV first, then Android phones, Windows and Linux: its kit, the pages of a first launch, and the library's
 │  │  │  ├─ kit/                     everything that is not a page: a Dart package that names no Flutter
 │  │  │  └─ android/                 what Android is handed: the manifest, the Kotlin behind the three doors, the pictures
 │  │  └─ web/  tizen/  webos/                           later
@@ -1390,8 +1390,9 @@ built yet"), and of its own:
 
 `apps/client/flutter` is new code, not carried: rule 3 does not bind it.
 Its README (`apps/client/flutter/README.md`) is its design record. So
-far it is its kit, the pages of a first launch and Android's own side
-of them, run in an emulator of a television and on no television.
+far it is its kit, the pages of a first launch, Android's own side of
+them and the library's pages, run in an emulator of a television and
+on no television.
 
 - **Two layers, as the apps for Apple's devices**: `kit/` is a Dart
   package of everything that is not a page, and names no Flutter, which
@@ -1427,9 +1428,19 @@ of them, run in an emulator of a television and on no television.
   none of its own** (`BrowseModel`): a shelf is worded by what the
   server says it is, and one without words is left out. **A mistyped
   code is followed by one new code** (`lib/server/joining.dart`).
-- **The sections are a side bar, and Back goes to a page's top, then
-  Home, then out of the app** (`LibraryModel`); what is not made yet
-  stands dimmed and takes no press.
+- **The sections are a side bar, and Back opens it, then goes Home,
+  then out of the app** (`LibraryModel`), as Google's guidance for a
+  television has it: Back never closes the side bar. What is not made
+  yet stands dimmed and takes no focus.
+- **In the library the remote's keys come to one place and are put to
+  the models** (`lib/library/library_page.dart`): which card or entry
+  has the focus is what `BrowseModel` and `LibraryModel` say, and a
+  page draws it and takes no key by itself. **Only what is on the
+  screen is built, asked for and asked about** (`BrowseModel.see`).
+  **A picture is drawn from its bytes, asked through the port
+  `TitlePictures`, and never from an address**; another title's never
+  stands in a title's place. The library is made with what is kept of
+  a server and ended with it (`Root.joined`).
 - **A page is handed its model and the words, and sees no adapter**
   (`lib/setup`; `test/layers_test.dart`): `lib/app/on_android.dart` is
   the one file that names one, and the entry point alone asks for it.
@@ -1514,6 +1525,7 @@ of them, run in an emulator of a television and on no television.
 | The Flutter app on Android | `live.ecran.app`, its id, its namespace and its Kotlin's package; to the system it is "Ecran". What it keeps of its server is the file `server` in the folder no backup reads, sealed by the key `live.ecran.app.server` of Android's keystore. Its banner `drawable/banner.xml`, its icon `mipmap-anydpi-v26/ic_launcher.xml` over `drawable/ic_launcher_background.xml` and `ic_launcher_foreground.xml` |
 | A door between the Flutter app's Dart and its Kotlin | `live.ecran.app/<what>`, one a thing of Android's own: `live.ecran.app/finding`, `live.ecran.app/keeping`, `live.ecran.app/device`; said once in Dart, in `lib/system/channels.dart`, and once in Kotlin, in `Channels.kt`, a test holding the two equal |
 | The phone's door | what a television with the Flutter app serves on the home's network while "Another server" shows, so that a server's address is typed on a phone: `http://<the television's address in numbers>:<a port the system gives>/<a word>`, the word eight letters and digits made anew at each opening; the form's one field is `address`. In Dart the port `PhoneDoor`, what is open `OpenDoor`, its page's words `DoorPage`, its adapter `SocketDoor` (`lib/system/door.dart`). It is no door of the app's Dart to its Kotlin, which is a channel |
+| Where the Flutter app keeps a server's pictures | the folder `pictures` in the app's own folder of caches (on Android, what Dart calls the system's folder for what is not kept): a file a picture, under a hash that says nothing of its title, a week; thrown away at a pairing |
 | The picture a phone's camera reads, in the Flutter app | `PhonePicture` (`kit/lib/picture`): a QR code worked out by the kit, drawn by `PhonePictureView`; the pictures it is held to are `kit/test/picture/known/<n>.txt`, written by `tool/known_pictures.swift` |
 | Android, in that app | `live.ecran.app` |
 | A desktop, in that app | `live.ecran.desktop` |

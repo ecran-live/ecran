@@ -5,6 +5,7 @@
 import 'dart:typed_data';
 
 import 'address.dart';
+import 'language.dart';
 import 'server.dart';
 import 'titles.dart';
 
@@ -184,6 +185,24 @@ abstract interface class Library {
 
   /// Ends the connections that were this library's alone.
   void close();
+}
+
+/// The pictures of a server's catalogue, as a page asks for them: each
+/// as its bytes, from what this device kept where it has it, and from
+/// the server with the device's credential where it has not. **A page is
+/// handed no address of a picture's.**
+abstract interface class TitlePictures {
+  /// The server the pictures are asked of, from now on, and the language
+  /// they are asked in; null: none is.
+  void use(Library? library, {AppLanguage language = AppLanguage.english});
+
+  /// Null where there is none, or the server cannot be asked now and
+  /// nothing was kept.
+  Future<Uint8List?> picture(String id, Picture which);
+
+  /// Everything kept here is thrown away: the app is joined to another
+  /// server, whose pictures are another's.
+  Future<void> forget();
 }
 
 /// The app's log: English, for whoever reads it. No line holds a

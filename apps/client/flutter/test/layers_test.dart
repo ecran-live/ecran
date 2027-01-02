@@ -17,7 +17,7 @@ Iterable<(String, String)> imports(String folder) sync* {
 
 void main() {
   test('a page sees no adapter: nothing of Android\'s, no server\'s ways, no file and no socket', () {
-    for (final folder in ['lib/setup', 'lib/design']) {
+    for (final folder in ['lib/setup', 'lib/library', 'lib/design']) {
       for (final (file, line) in imports(folder)) {
         final off = line.contains('/system/') || line.contains('ecran_kit/server/') || line.contains('ecran_kit/storage/') || line.contains('ecran_kit/pairing/') || line.contains("'dart:io'") || line.contains('on_android');
         expect(off, isFalse, reason: '$file: $line');

@@ -85,6 +85,10 @@ abstract class BrowsePhrases {
   String get notHereYet;
   String heading(ShelfHeading shelf);
 
+  /// The catalogue's rating of a title, out of ten, as the language
+  /// writes a number: "7.6".
+  String rating(double outOfTen);
+
   /// The page has nothing at all to show.
   String get catalogueNotReached;
   String get catalogueHasNothing;

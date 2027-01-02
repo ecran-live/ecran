@@ -4,17 +4,17 @@ Ecran's app for what is not Apple's: a television with Google TV first,
 then Android phones, Windows and Linux, one app for the four. This page
 is its design record: what each part does, how it is built, and why.
 
-**So far it is the kit, the pages of a first launch and Android's own
-side of them.** The app is built for Android, and in an emulator of a
-television it takes a typed address, shows a server's code and is
-paired by it. Where its server is not among those it finds, the
-television shows a picture for a phone's camera and serves one small
-page, so that the address is typed on a phone. **It was run on no television**, and what the emulator
-could not show is said under "Android's own side". The kit has what the
-first pages do and say: finding a server, the page with a code, a
-server with no owner, Home, Series, Films and Anime under a remote.
-Over it the app has the pages that join a server; the library's pages
-are not made.
+**So far it finds a server, is paired with it and shows its library.**
+The app is built for Android, and in an emulator of a television it
+takes a typed address, shows a server's code and is paired by it. Where
+its server is not among those it finds, the television shows a picture
+for a phone's camera and serves one small page, so that the address is
+typed on a phone. Paired, it shows Home, Series, Films and Anime: the
+server's own rows and its catalogue's, the title under the focus shown
+large, the sections in a side bar at the screen's left. **Nothing plays
+yet, and a press on a poster opens nothing. It was run on no
+television**, and what the emulator could not show is said under
+"Android's own side".
 
 ## How it is built
 
@@ -36,7 +36,7 @@ wherever Dart does and its tests need no device.
 
 - **A page's model sees no adapter**: what it asks for is an interface
   of `lib/domain/ports.dart` (`ServerFinding`, `ServerJoining`,
-  `ServerLinkStore`, `Library`, `PhoneDoor`, `EventLog`), and the app's root hands
+  `ServerLinkStore`, `Library`, `TitlePictures`, `PhoneDoor`, `EventLog`), and the app's root hands
   it one. A test holds each folder to what it may import.
 - **A model says when what it shows has changed** (`Model`, the kit's
   own, since it names no Flutter), and is told when its page is gone
@@ -66,8 +66,9 @@ of others'.
 | folder | what it is |
 |---|---|
 | `lib/app/` | which page shows, by where the session stands (`app.dart`); what the pages are handed, made of ports (`root.dart`); **the one file that names an adapter** (`on_android.dart`), which the entry point alone asks for; how a page listens to its model (`listening.dart`); what the remote's Back does (`back.dart`) |
-| `lib/design/` | the colours and sizes, said once (`look.dart`); what a remote presses, and a page of words (`pressable.dart`); the picture for a phone's camera, drawn (`picture.dart`) |
+| `lib/design/` | the colours and sizes, said once (`look.dart`); what a remote presses, and a page of words (`pressable.dart`); the picture for a phone's camera, drawn (`picture.dart`); a title's picture, drawn from its bytes (`title_picture.dart`); the side bar's icons, drawn here (`icons.dart`) |
 | `lib/setup/` | the pages that join a server, and which of them shows (`join_flow.dart`) |
+| `lib/library/` | the library of the server the app is joined to: where the remote's keys are put to the models (`library_page.dart`), the side bar (`side_bar.dart`), a page to browse (`browse_page.dart`) |
 | `lib/system/` | what is the device's own, each behind one interface of the kit's: Android's finder, the place a server is kept in, the television's name; and the page the television serves for a phone, over Dart's own sockets (`door.dart`) |
 
 - **A page is handed its model and the words, and decides nothing**: it
@@ -76,6 +77,8 @@ of others'.
 - **Everything that can be pressed takes the focus and shows that it
   has it** (`Pressable`): the ink as its ground, whichever way the
   focus came. The centre presses it; nothing is reached by a key alone.
+  In the library the focus is the models' to say, and is drawn the same
+  way: "The library", below.
 - **Back is put to the page that shows** (`OnBack`), and where no page
   has a use for it the app is left, as a television's rules ask.
 - **What the system says is read and held before a model sees it**
@@ -376,7 +379,35 @@ the television's question with "Connect" under the focus; a second
 address meanwhile, refused; "Connect", and the code's page. Nothing
 listened once the first page was gone, once "Type it with the remote"
 was pressed, and once the app had left the screen; each opening had an
-address of its own. **Seen by nothing**:
+address of its own.
+
+**The library, in the same emulator**, against the stage with its
+stand-in catalogue, and then against one with no catalogue. Home with
+the server's two rows and the catalogue's two, the first card under the
+focus and shown large with what the server says of it; the posters and
+the wide picture, which are the server's own bytes; right along a row
+and down a page, the row under the focus first under the preview; left
+to the side bar, its names beside its icons; Series and Anime opened
+from it, each with the rows the server names; Back, which opened the
+side bar, then Home, then left the app for the television's own home
+screen; the app started again, which shows Home at once. With another
+stage in the first one's place, the first thing the library asked
+brought the page of another server at the address, and "Pair again" its
+code. On the server with no catalogue, Home has the server's own rows
+with each title's name on a plain ground, and Series says its one
+sentence over "Try again". The keys were the emulator's own, sent from
+the machine it runs on. **Seen by nothing**:
+
+- **a server that took the television back**: the stage has no word that
+  takes a device back, so that page was brought by the
+  tests alone;
+- **a real catalogue's pictures**: the stand-in's are plain colours. A
+  photograph under the preview's words, a poster with its title in it,
+  and how long a television takes to read one, were seen by nothing;
+- **a row long enough to run off the screen at speed, and a held
+  arrow**: the stage's longest row is eight titles, and the keys were
+  sent one press at a time;
+- **a screen reader**;
 
 - **a phone at a television's page**: what asked the door was the
   machine the emulator runs on. No phone's camera read the picture off
@@ -394,9 +425,6 @@ address of its own. **Seen by nothing**:
   the drawing as a banner; whether a television's home screen draws a
   banner that is a vector is not known, and Google's pages on a
   television's banner say nothing of it;
-- **the page of a server that took the television back**: a television
-  that is paired asks its server nothing until the library's pages are
-  made;
 - **anything on a television**, and anything on an Android older
   than 14.
 
@@ -417,31 +445,84 @@ rows of titles under a large preview of the one under the focus.
   server with no catalogue the Series, Films and Anime pages say one
   sentence (`FailurePhrases.noCatalogueYet`), and are asked again when
   they next show: its owner may have given it a key since.
-- **Home has the server's own rows**, asked for at every return to it:
-  its collection first, under the app's words for it ("My collection"),
-  then those its plugins bring, by the names they give them. The row
-  under the focus is not changed by a newer answer; a server that
-  cannot be asked takes nothing away, and neither does a plugin that
-  did not answer. A title the server says it has nothing of yet is
-  dimmed.
+- **Home has the server's own rows**, asked for at every return to it
+  and when somebody comes back to the app: its collection first, under
+  the app's words for it ("My collection"), then those its plugins
+  bring, by the names they give them. The row under the focus is not
+  changed by a newer answer; a server that cannot be asked takes
+  nothing away, and neither does a plugin that did not answer. A title
+  the server says it has nothing of yet is dimmed, and the preview says
+  so.
 - **A title of the server's rows is asked of the server when its card
   comes onto the screen** (`describe`), and for no other card: a row
   names titles and little more. One the server does not know keeps what
   its row said.
-- **A picture is asked of the server with the device's credential, over
-  the connection held to its key** (`ServerPictures`), and is never an
-  address a system's picture view is handed. It is kept a week in the
-  app's caches, a file a picture under a name that says nothing of its
-  title; a server that cannot be asked now leaves the older copy.
 - **The sections are a side bar, always there** (`LibraryModel`,
-  `AppSection`): left from a row's first poster opens it, with the
-  focus on the page's own entry; a press on that entry goes back to the
-  page's top, on another opens that section, and a page left this way
-  is left at its top. **What is not made yet stands in its place,
-  dimmed, and takes no press.**
-- **Back goes to a page's top, then Home, then out of the app**
-  (`LibraryModel.back`), after it closed the side bar where that was
-  open; nothing depends on another button.
+  `AppSection`; `side_bar.dart`): closed it is their icons, the page's
+  own in the brand's violet; left from a row's first poster, or Back,
+  opens it to their names, with the focus on the page's own entry. Up
+  and down go over what is not made; a press on the page's own entry
+  goes back to the page's top, on another opens that section, and a
+  page left this way is left at its top; right closes it, and the focus
+  is back on the card it came from. **What is not made yet stands in
+  its place, dimmed, and takes no focus.** A name that is too long for
+  the bar is cut, never wrapped. The icons are drawn here
+  (`icons.dart`), a few lines each, and are no set of somebody else's.
+- **Back opens the side bar, then goes Home, then out of the app**
+  (`LibraryModel.back`), as Google's guidance for a television's app
+  with its menu at the left has it: from a poster the side bar opens on
+  the page's own entry; from the side bar of another page Home opens,
+  the side bar still open; from Home's, the app is left. **Back never
+  closes the side bar**, so nothing opens and closes in turn, and no
+  screen asks whether to leave.
+
+**How the pages are drawn.**
+
+- **The remote's keys come to one place, and are put to the models**
+  (`library_page.dart`): which card and which entry of the side bar has
+  the focus is what `BrowseModel` and `LibraryModel` say (`focused`,
+  `move`, `entry`, `moveEntry`), and a page draws it: a line in the ink
+  around the card, the ink as an entry's ground. Nothing on a page
+  takes a key by itself. **One thing has the focus**: while the side
+  bar is open no card is drawn with it. A held arrow goes on along a
+  row and up a page, and opens no side bar at a row's end; a held
+  centre is one press.
+- **The row under the focus stands first under the preview, and a row
+  is drawn from the card that had the focus there last**
+  (`BrowseModel.leads`): coming back to a row finds it where it was
+  left. Up and down go to the row beside the one under the focus; one
+  whose titles have not come yet takes no focus.
+- **Only what is on the screen is built, asked for and asked about**
+  (`BrowseModel.see`, told the three rows and nine posters a screen
+  holds): a row of any length costs a screen of it, and a shelf further
+  down is asked for when the focus comes near it.
+- **A page with nothing to show says why, and has one button**, "Try
+  again", which has the focus; left and Back still open the side bar.
+- **A picture is asked of the server with the device's credential, over
+  the connection held to its key** (`ServerPictures`, behind the port
+  `TitlePictures`), and is never an address a system's picture view is
+  handed: it is drawn from its bytes (`TitlePicture`), read no larger
+  than the screen shows it. A poster is asked for where the server says
+  the title has one; until it comes, and where there is none, the card
+  is the title's name on a plain ground. The preview has the title's
+  wide picture at its right, coming out of the ground. **Another
+  title's picture never stands in a title's place**: it is gone the
+  moment the focus moves, and one that comes late is drawn nowhere.
+- **The pictures are kept a week in the app's own folder of caches**, a
+  file a picture under a name that says nothing of its title: on
+  Android that is what Dart calls the system's folder for what is not
+  kept, which the system may empty and does when the app is put in
+  anew. A server that cannot be asked now leaves the older copy. **A
+  pairing throws away what was kept of another server's.**
+- **The library is made with what is kept of a server and ended with
+  it** (`Root.joined`): its pages are left, no picture is asked of it
+  and its connections are closed when the app is no longer joined to
+  it. **A server that took the television back, or at whose address
+  another answers, is told to the session by whichever ask met it**, so
+  its page shows as soon as the library asks anything, which it does as
+  it opens.
+- **A screen reader is told what has the focus** by what each card and
+  entry says of itself; nobody ran one.
 
 ## Build and test
 
@@ -482,14 +563,18 @@ tests' own server's side alone. **The pages under a remote**
 television's size, a remote's arrows, centre and Back pressed, and read
 where the focus went and what the page says; the app whole over the
 kit's own fakes, from a first launch to a television that is paired;
-and what crosses from the system, read and held. What does not fit the
-screen fails the test that drew it. **The phone's door is asked over
+and what crosses from the system, read and held; and the library over
+a library of the tests' own: where the focus is drawn after each arrow,
+where a row and a page stand, what Back does, what is asked of the
+server and when, and which bytes a picture is drawn from. What does not
+fit the screen fails the test that drew it. **The phone's door is asked over
 this machine's own sockets** (`test/system/door_test.dart`), as a
 phone's browser asks it and as somebody who is no phone might.
 
 ## Not built yet
 
-The library's pages: a television that is paired shows the app's ground
-and nothing on it, and asks its server nothing. The
-picture a phone's camera reads on the page with a code; a play; and
-everything a press on a poster does.
+Everything a press on a poster does: a title's page, its versions, a
+play. "Continue watching". The search, the settings and "Who is
+watching", which stand dimmed in the side bar. A title's name as its
+own artwork in the preview. The picture a phone's camera reads on the
+page with a code.

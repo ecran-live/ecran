@@ -2,9 +2,14 @@
 // remote's keys, where the focus is, and a root made of the kit's own
 // fakes.
 
+import 'dart:async';
+
 import 'package:ecran/app/back.dart';
 import 'package:ecran/app/root.dart';
 import 'package:ecran/design/look.dart';
+import 'package:ecran_kit/domain/ports.dart';
+import 'package:ecran_kit/domain/server.dart';
+import 'package:ecran_kit/domain/titles.dart';
 import 'package:ecran_kit/phrasebook/phrasebook.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -72,8 +77,33 @@ String said(WidgetTester tester, String name) => tester.widget<Text>(find.byKey(
 /// A root of fakes, each of which a test reads and steers.
 class Fakes {
   Fakes({FakeStore? store, AppLanguage language = AppLanguage.english}) : store = store ?? FakeStore() {
-    root = Root(finder: finding, joining: joining, store: this.store, log: log, language: language, door: door);
+    root = Root(
+      finder: finding,
+      joining: joining,
+      store: this.store,
+      log: log,
+      language: language,
+      door: door,
+      pictures: pictures,
+      libraryFor: (link, {required parted, required another}) {
+        joinedTo.add(link);
+        this.parted = parted;
+        this.another = another;
+        return library;
+      },
+    );
   }
+
+  /// What a paired television asks its server through, and the servers a
+  /// library was made for, in their order.
+  final FakeLibrary library = FakeLibrary();
+  final List<ServerLink> joinedTo = [];
+
+  /// What the ways to the server call when it says that this television
+  /// is none of its own any longer, and when another answers there.
+  void Function()? parted;
+  void Function()? another;
+  final FakePictures pictures = FakePictures();
 
   final FakeFinding finding = FakeFinding();
   final FakeJoining joining = FakeJoining();
@@ -84,4 +114,32 @@ class Fakes {
   final FakeStore store;
   final Lines log = Lines();
   late final Root root;
+}
+
+/// Pictures a test hands out by hand, and what was asked of them.
+class FakePictures implements TitlePictures {
+  final Map<String, Uint8List> has = {};
+
+  /// A picture whose answer a test gives by its own hand.
+  final Map<String, Completer<Uint8List?>> later = {};
+  final List<String> asked = [];
+  Library? library;
+  AppLanguage? language;
+  int forgotten = 0;
+
+  @override
+  void use(Library? library, {AppLanguage language = AppLanguage.english}) {
+    this.library = library;
+    this.language = library == null ? null : language;
+  }
+
+  @override
+  Future<Uint8List?> picture(String id, Picture which) async {
+    asked.add('$id ${which.name}');
+    final held = later['$id ${which.name}'];
+    return held != null ? held.future : has['$id ${which.name}'];
+  }
+
+  @override
+  Future<void> forget() async => forgotten++;
 }

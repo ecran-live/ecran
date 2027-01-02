@@ -72,11 +72,15 @@ String said(WidgetTester tester, String name) => tester.widget<Text>(find.byKey(
 /// A root of fakes, each of which a test reads and steers.
 class Fakes {
   Fakes({FakeStore? store, AppLanguage language = AppLanguage.english}) : store = store ?? FakeStore() {
-    root = Root(finder: finding, joining: joining, store: this.store, log: log, language: language);
+    root = Root(finder: finding, joining: joining, store: this.store, log: log, language: language, door: door);
   }
 
   final FakeFinding finding = FakeFinding();
   final FakeJoining joining = FakeJoining();
+
+  /// The door a phone comes in by. A test of the remote's way alone says
+  /// that this television cannot listen.
+  final FakeDoor door = FakeDoor();
   final FakeStore store;
   final Lines log = Lines();
   late final Root root;

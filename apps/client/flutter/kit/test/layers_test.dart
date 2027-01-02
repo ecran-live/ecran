@@ -47,11 +47,17 @@ void main() {
     }
   });
 
-  test('a page\'s model sees the domain and the phrasebook, and no adapter: no server\'s ways, no file, no socket', () {
+  test('the picture for a phone\'s camera knows nothing of the app: it is worked out of a text', () {
+    for (final (file, line) in imports('lib/picture')) {
+      expect(line, "import 'dart:typed_data';", reason: file);
+    }
+  });
+
+  test('a page\'s model sees the domain, the phrasebook and the picture, and no adapter: no server\'s ways, no file, no socket', () {
     for (final (file, line) in imports('lib/models')) {
       final beside = RegExp(r"^import '[a-z_]+\.dart'").hasMatch(line);
       final own = line == "import 'dart:async';";
-      expect(beside || own || brings(line, 'domain') || brings(line, 'phrasebook'), isTrue, reason: '$file: $line');
+      expect(beside || own || brings(line, 'domain') || brings(line, 'phrasebook') || brings(line, 'picture'), isTrue, reason: '$file: $line');
     }
   });
 

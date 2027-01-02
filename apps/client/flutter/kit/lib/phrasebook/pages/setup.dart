@@ -10,10 +10,39 @@ abstract class SetupPhrases {
   String get onYourNetwork;
   String get lookingForServers;
   String get noServerFoundYet;
-  String get typeAnAddress;
+
+  /// The list's last entry: a server that is not in it.
+  String get anotherServer;
 
   /// What the field of a typed address is called.
   String get theServersAddress;
+
+  // "Another server": the picture a phone's camera reads, which opens a
+  // page this device serves, and the remote's way beside it.
+  String get pointYourPhone;
+  String get phoneOnTheSameNetwork;
+
+  /// Followed by the address the picture holds, in words.
+  String get orOpenOnThePhone;
+  String get typeItWithTheRemote;
+
+  // What a phone sent, shown and asked about before anything is sent to
+  // it.
+  String get connectToThisServer;
+  String get aPhoneSentThisAddress;
+  String get notThisOne;
+
+  // The page a phone is shown. It names the device as somebody beside it
+  // does: "the TV".
+  String get phoneAsksTheAddress;
+  String get phoneSends;
+  String get phoneOnlyTheAddress;
+  String get phoneSent;
+  String get phoneThenTheDevice;
+  String get phoneSendsAnother;
+
+  /// To a phone that sends an address while another is asked about.
+  String get phoneAskingAboutAnother;
 
   /// `who`: a server's name, or the address typed.
   String asking(String who);
@@ -61,8 +90,22 @@ abstract class SetupPhrases {
         'onYourNetwork': onYourNetwork,
         'lookingForServers': lookingForServers,
         'noServerFoundYet': noServerFoundYet,
-        'typeAnAddress': typeAnAddress,
+        'anotherServer': anotherServer,
         'theServersAddress': theServersAddress,
+        'pointYourPhone': pointYourPhone,
+        'phoneOnTheSameNetwork': phoneOnTheSameNetwork,
+        'orOpenOnThePhone': orOpenOnThePhone,
+        'typeItWithTheRemote': typeItWithTheRemote,
+        'connectToThisServer': connectToThisServer,
+        'aPhoneSentThisAddress': aPhoneSentThisAddress,
+        'notThisOne': notThisOne,
+        'phoneAsksTheAddress': phoneAsksTheAddress,
+        'phoneSends': phoneSends,
+        'phoneOnlyTheAddress': phoneOnlyTheAddress,
+        'phoneSent': phoneSent,
+        'phoneThenTheDevice': phoneThenTheDevice,
+        'phoneSendsAnother': phoneSendsAnother,
+        'phoneAskingAboutAnother': phoneAskingAboutAnother,
         'notAnAddress': notAnAddress,
         'pairThisDevice': pairThisDevice,
         'onAPhoneOrComputerOpen': onAPhoneOrComputerOpen,

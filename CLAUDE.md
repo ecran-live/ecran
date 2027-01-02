@@ -122,6 +122,7 @@ pnpm --filter @ecran/flutter test       # the Flutter app's kit and its pages un
 (cd apps/client/flutter/kit && flutter analyze)
 (cd apps/client/flutter && dart tool/make_icons.dart)    # the Flutter app's banner and icon for Android, written anew from packages/brand
 (cd apps/client/flutter && flutter build apk --debug)     # the Flutter app for Android: it needs Android's SDK and a Java
+(cd apps/client/flutter && swift tool/known_pictures.swift)   # on a Mac: the pictures the Flutter kit's encoder is held to, made anew by macOS's own encoder
 apps/client/flutter/tool/kit-against-a-stage.sh   # the kit's ways to a server, against a stage it starts: seconds, no device; it needs Go and Flutter
 ```
 
@@ -1451,6 +1452,21 @@ of them, run in an emulator of a television and on no television.
   television's keyboard comes over the lower half, and the system says
   nothing of where it is. The README says what was run in an emulator
   and what nothing saw: a line that says a thing was seen says on what.
+- **An address is typed on a phone where the television can serve a
+  page** (the README's "Another server"; `FindServerModel.another`): the
+  phone's door is open from the press on the first page's last entry
+  until that page is left, and at no other time. **What a phone sent is
+  shown whole and asked about, and nothing is sent to it before
+  "Connect"**; while one is asked about, no second one takes its place.
+  It is held by `ServerAddress`, the rule a typed address is held by.
+  **`lib/system/door.dart` serves one path, made anew at each opening,
+  by two methods, two kibibytes at the most**, on the one address the
+  picture holds; its page has no script, fetches nothing and draws
+  every word as text; it decides nothing. **The picture is worked out
+  by the kit** (`lib/picture`), held to pictures that macOS's own
+  encoder made once (`test/picture/known`, by
+  `tool/known_pictures.swift`): no package. **Nobody's phone reached a
+  television by it, and the README says so.**
 - **Flutter's tools are installed by whoever builds it**: the
   package's `test` script does nothing where they are not, so the CI
   does not run these tests.
@@ -1497,6 +1513,8 @@ of them, run in an emulator of a television and on no television.
 | The app in Flutter, its folder and its package | `apps/client/flutter`, `@ecran/flutter`: one app for a television with Google TV, Android phones, Windows and Linux, named for what the four share, as `ios` is. Its kit, the Dart package of everything that is not a page, `ecran_kit` in `kit/`. To a server it says what it runs on, by the platform words: `Ecran-androidtv/<version>` on a television |
 | The Flutter app on Android | `live.ecran.app`, its id, its namespace and its Kotlin's package; to the system it is "Ecran". What it keeps of its server is the file `server` in the folder no backup reads, sealed by the key `live.ecran.app.server` of Android's keystore. Its banner `drawable/banner.xml`, its icon `mipmap-anydpi-v26/ic_launcher.xml` over `drawable/ic_launcher_background.xml` and `ic_launcher_foreground.xml` |
 | A door between the Flutter app's Dart and its Kotlin | `live.ecran.app/<what>`, one a thing of Android's own: `live.ecran.app/finding`, `live.ecran.app/keeping`, `live.ecran.app/device`; said once in Dart, in `lib/system/channels.dart`, and once in Kotlin, in `Channels.kt`, a test holding the two equal |
+| The phone's door | what a television with the Flutter app serves on the home's network while "Another server" shows, so that a server's address is typed on a phone: `http://<the television's address in numbers>:<a port the system gives>/<a word>`, the word eight letters and digits made anew at each opening; the form's one field is `address`. In Dart the port `PhoneDoor`, what is open `OpenDoor`, its page's words `DoorPage`, its adapter `SocketDoor` (`lib/system/door.dart`). It is no door of the app's Dart to its Kotlin, which is a channel |
+| The picture a phone's camera reads, in the Flutter app | `PhonePicture` (`kit/lib/picture`): a QR code worked out by the kit, drawn by `PhonePictureView`; the pictures it is held to are `kit/test/picture/known/<n>.txt`, written by `tool/known_pictures.swift` |
 | Android, in that app | `live.ecran.app` |
 | A desktop, in that app | `live.ecran.desktop` |
 | The Go module | `ecran.live/server`, in `apps/server/core`: the domain as Go writes it, bound to no host of code or folder |

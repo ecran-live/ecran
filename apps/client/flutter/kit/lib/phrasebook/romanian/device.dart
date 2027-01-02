@@ -11,6 +11,11 @@ class RomanianDevice {
   /// "Acest televizor", at a sentence's beginning.
   String get acestFirst => switch (kind) { Device.tv => 'Acest televizor' };
 
+  /// "televizor", as somebody beside it says it after a word that takes
+  /// it bare, and "Televizorul" at a sentence's beginning.
+  String get unul => switch (kind) { Device.tv => 'televizor' };
+  String get celFirst => switch (kind) { Device.tv => 'Televizorul' };
+
   /// What goes back: the remote's "Înapoi".
   String get back => switch (kind) { Device.tv => 'Înapoi' };
 }

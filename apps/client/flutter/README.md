@@ -7,7 +7,9 @@ is its design record: what each part does, how it is built, and why.
 **So far it is the kit, the pages of a first launch and Android's own
 side of them.** The app is built for Android, and in an emulator of a
 television it takes a typed address, shows a server's code and is
-paired by it. **It was run on no television**, and what the emulator
+paired by it. Where its server is not among those it finds, the
+television shows a picture for a phone's camera and serves one small
+page, so that the address is typed on a phone. **It was run on no television**, and what the emulator
 could not show is said under "Android's own side". The kit has what the
 first pages do and say: finding a server, the page with a code, a
 server with no owner, Home, Series, Films and Anime under a remote.
@@ -28,12 +30,13 @@ wherever Dart does and its tests need no device.
 | `lib/pairing/` | the device's side of a pairing's proof ([pairing.md](../../../docs/spec/pairing.md)): `PairingAsk` (from a code, the message that is sent; from the server's message and its proof, a session, and none without the proof) and `PairingSession` (the device's proof; what the device says sealed, what the server hands over opened). It knows no address and keeps nothing | `crypto` |
 | `lib/server/` | the ways to an Ecran server over the contract (`ways.dart`: `EcranWays`, and `PairedWays` for a device that is paired), the one file that knows the contract's shapes (`wire.dart`), one request whose status is part of the answer, plain or held to a key (`exchange.dart`), and the two ports the pages are handed over them: joining a server (`joining.dart`) and what a paired device asks to show its library (`library.dart`) | `domain`, `pairing` |
 | `lib/phrasebook/` | everything the app says, in one language: a page per screen (`pages/`), a file per page and language (`english/`, `romanian/`) | `domain` |
-| `lib/models/` | what each page does: finding a server, the page with a code, a server with no owner, which server the app is joined to, a page to browse, the library under a remote | `domain`, `phrasebook` |
+| `lib/models/` | what each page does: finding a server, the page with a code, a server with no owner, which server the app is joined to, a page to browse, the library under a remote | `domain`, `phrasebook`, `picture` |
+| `lib/picture/` | the picture a phone's camera reads, worked out of a text (`picture.dart`: `PhonePicture`) | nothing |
 | `lib/storage/` | what is kept on the device: the pictures of the server's catalogue, a week in the app's caches (`pictures.dart`) | `domain`, `crypto` |
 
 - **A page's model sees no adapter**: what it asks for is an interface
   of `lib/domain/ports.dart` (`ServerFinding`, `ServerJoining`,
-  `ServerLinkStore`, `Library`, `EventLog`), and the app's root hands
+  `ServerLinkStore`, `Library`, `PhoneDoor`, `EventLog`), and the app's root hands
   it one. A test holds each folder to what it may import.
 - **A model says when what it shows has changed** (`Model`, the kit's
   own, since it names no Flutter), and is told when its page is gone
@@ -63,9 +66,9 @@ of others'.
 | folder | what it is |
 |---|---|
 | `lib/app/` | which page shows, by where the session stands (`app.dart`); what the pages are handed, made of ports (`root.dart`); **the one file that names an adapter** (`on_android.dart`), which the entry point alone asks for; how a page listens to its model (`listening.dart`); what the remote's Back does (`back.dart`) |
-| `lib/design/` | the colours and sizes, said once (`look.dart`); what a remote presses, and a page of words (`pressable.dart`) |
+| `lib/design/` | the colours and sizes, said once (`look.dart`); what a remote presses, and a page of words (`pressable.dart`); the picture for a phone's camera, drawn (`picture.dart`) |
 | `lib/setup/` | the pages that join a server, and which of them shows (`join_flow.dart`) |
-| `lib/system/` | what is Android's own, each behind one interface of the kit's: the finder, the place a server is kept in, the television's name |
+| `lib/system/` | what is the device's own, each behind one interface of the kit's: Android's finder, the place a server is kept in, the television's name; and the page the television serves for a phone, over Dart's own sockets (`door.dart`) |
 
 - **A page is handed its model and the words, and decides nothing**: it
   sees no adapter, no server's way, no file and no socket, which a test
@@ -198,13 +201,17 @@ one is changed in the other by hand.
 ## The pages of a first launch
 
 - **The first page lists the home's servers, picked with the remote**
-  (`FindServerPage`), and its last entry is an address typed. The first
+  (`FindServerPage`), and its last entry is a server that is not among
+  them ("Another server"). The first
   server that is found takes the focus while the network is still
   looked through; one found later leaves the focus where it is. A found
   server is an address in numbers of the home's network: a name the
   network says is not looked up. What is asked, or why a server was not
   taken, is said in a place of its own under the list, which does not
   move.
+- **"Another server" is told its address by a phone, or by the
+  remote**: the section below. Where the television cannot serve its
+  page, the entry opens the remote's field at once.
 - **While an address is typed the field stands alone, at the screen's
   top**: a television's keyboard comes over the lower half of the
   screen, and the system says nothing of where it is, so a field in the
@@ -214,8 +221,9 @@ one is changed in the other by hand.
   address was sent**: one that is not taken is mended where it stands.
   The system's own keyboard comes with the field's focus, and again at
   a press of the centre where Back sent it away. **Back sends the
-  keyboard away, as Android has it; Back again closes the field**, and
-  the list is there with its last entry under the focus.
+  keyboard away, as Android has it; Back again closes the field**: the
+  picture is there again where the television serves its page, and
+  else the list, with its last entry under the focus.
 - **The page with a code draws what `CodePlace` says** (`PairPage`): at
   a name with a certificate the address, then the code; at an address
   of the home's the code and the two ways to the server's pages. Its
@@ -234,6 +242,75 @@ one is changed in the other by hand.
   system's keystore**, and read back strictly: anything off gives
   nothing, never half of a server. The television is called by its
   maker's name for the model, never by the name its owner gave it.
+
+## Another server: an address from a phone
+
+A server that the television does not find (a network that carries no
+announcement, a server at a name) is told to it by its address. A
+remote picks an address letter by letter; a phone types or pastes one.
+So the television shows a picture, a phone's camera opens the page the
+picture names, and that page is the television's own.
+
+- **The television serves one page, for as long as the page that shows
+  its address is on the screen** (`FindServerModel.another`, `shut`,
+  `leave`): from the press on "Another server" until Back, "Type it
+  with the remote", a server that was connected to, or the app leaving
+  the screen. Nothing listens while the list shows, so a television
+  that finds its server never listens at all.
+- **Its address is the television's own on the home's network, a port
+  the system gives, and a word of eight letters and digits made anew
+  at every opening** (`lib/system/door.dart`). It is in the picture and
+  in words beside it. Anything but that address is answered as nothing,
+  with no page: whoever has not seen the screen, or listened to the
+  network while a phone opened the page, cannot send the television
+  anything.
+- **It listens on the one address that is in the picture**: one in
+  numbers of the older kind, of a home's network by the kit's own rule
+  (`pickOwn`), a wired network's before a wireless one's. A television
+  with no such address, or one that may not listen, has no door, and
+  its last entry is the remote's way alone.
+- **The page is one field and one button** (`doorHtml`): no script,
+  nothing fetched, its style in its own text, every word drawn as
+  text, in the television's language, and a browser is told to keep
+  none of it. It takes two methods at its one address and two
+  kibibytes of what is sent, within seconds; a phone that sends more,
+  or does not finish, is cut off. It decides nothing: what was typed is
+  handed on as it was typed, and the phone is shown what came back.
+- **What a phone sent is held by the rule a typed address is held by**
+  (`ServerAddress`): what is no address, or is outside the home
+  without `https://`, is said on the phone, over the field, and the
+  television shows nothing of it. What follows the host and the port
+  is let go.
+- **The television shows the address whole and asks once**
+  ("Connect", which has the focus, and "Not this one"). **Nothing is
+  sent to an address before "Connect"**: anybody on the home's network
+  who learned the door's address could send one, so the person at the
+  screen is the one who chooses. **While one is asked about, or is
+  being asked, a second one takes no place**: the phone that sent it is
+  told so, and the address under the question is the one that is then
+  asked.
+- **"Connect" is an address typed**: the server is asked what it is
+  and whether it has an owner, and its code's page shows. One that
+  does not answer is said under the picture, and a phone may send
+  another.
+- **What crosses the home's network in the clear**: the television's
+  address and the door's word, as a phone opens the page, and once
+  what was typed there, which is meant to be the server's address. No
+  code and no password exists yet. Nobody outside the home is asked,
+  and the picture is worked out on the television.
+- **No line of the log has what a phone sent.**
+
+**The picture** (`kit/lib/picture`) is a QR code worked out by the kit:
+the text as bytes, the standard's level M of correction, the six
+smallest sizes, which hold 106 characters. **It is held to pictures
+that another encoder made**: macOS's own, once, of made-up names
+(`kit/test/picture/known`, written by `tool/known_pictures.swift`),
+module for module, with the pattern laid over it chosen as that
+encoder chooses it. That encoder writes a run of digits in the
+standard's shorter way for them, which this one has not, so the known
+pictures are of names; the picture of an address in numbers was read
+back once by macOS's own reader. Nothing secret is in a picture, and a
+wrong one is seen at once: a phone then opens nothing.
 
 ## Android's own side
 
@@ -285,7 +362,29 @@ nothing answers; the page with a code, and the television paired once
 the stage's owner typed it; what is kept of the server, which is there
 as bytes that read as nothing, and is read back after the app was
 stopped; a server with no owner; Back from each of them, and out of the
-app. **Seen by nothing**:
+app.
+
+**The phone's way, in the same emulator.** "Another server" shows the
+picture and the address in words; macOS's own reader reads the picture
+off a picture of the screen, and it is the door's address. Asked from
+the machine the emulator runs on, at the television's address on its
+network: the page, drawn by a browser at a phone's width; anything but
+the door's address, answered as nothing; what is no address, and what
+is outside the home without `https://`, said over the field while the
+television showed nothing of either; the stage's address, taken, and
+the television's question with "Connect" under the focus; a second
+address meanwhile, refused; "Connect", and the code's page. Nothing
+listened once the first page was gone, once "Type it with the remote"
+was pressed, and once the app had left the screen; each opening had an
+address of its own. **Seen by nothing**:
+
+- **a phone at a television's page**: what asked the door was the
+  machine the emulator runs on. No phone's camera read the picture off
+  a television, and neither a television's own firewall nor a network
+  that keeps its devices apart was met. Where the page does not open,
+  the remote's way is one press away on the same screen;
+- **a television with a wired and a wireless network, or with none**:
+  which address is told is held by a test, and was run on neither;
 
 - **the finder finding a server**: an emulator's network carries none
   of the home's multicast, so the finder was seen to start, and to find
@@ -355,6 +454,7 @@ contract's files where they are in this repository.
 (cd apps/client/flutter && flutter pub get && flutter test)       # the pages under a remote: seconds, no device
 (cd apps/client/flutter && flutter analyze)
 (cd apps/client/flutter && dart tool/make_icons.dart)            # the banner and the icon, written anew from packages/brand
+(cd apps/client/flutter && swift tool/known_pictures.swift)      # on a Mac: the pictures the encoder is held to, made anew
 (cd apps/client/flutter && flutter build apk --debug)             # the app for Android: minutes; it needs Android's SDK and a Java
 pnpm --filter @ecran/flutter test      # both, and nothing where Flutter is not installed
 apps/client/flutter/tool/kit-against-a-stage.sh   # the kit's ways against a real server: seconds, no device; it needs Go
@@ -383,12 +483,13 @@ television's size, a remote's arrows, centre and Back pressed, and read
 where the focus went and what the page says; the app whole over the
 kit's own fakes, from a first launch to a television that is paired;
 and what crosses from the system, read and held. What does not fit the
-screen fails the test that drew it.
+screen fails the test that drew it. **The phone's door is asked over
+this machine's own sockets** (`test/system/door_test.dart`), as a
+phone's browser asks it and as somebody who is no phone might.
 
 ## Not built yet
 
 The library's pages: a television that is paired shows the app's ground
-and nothing on it, and asks its server nothing. A way to send the server's
-address from a phone, so that nothing is typed with a remote; the
+and nothing on it, and asks its server nothing. The
 picture a phone's camera reads on the page with a code; a play; and
 everything a press on a poster does.

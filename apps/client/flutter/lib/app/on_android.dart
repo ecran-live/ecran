@@ -8,6 +8,7 @@ import 'package:ecran_kit/server/joining.dart';
 import 'package:ecran_kit/server/ways.dart';
 
 import '../system/device.dart';
+import '../system/door.dart';
 import '../system/finding.dart';
 import '../system/keeping.dart';
 import '../system/log.dart';
@@ -26,6 +27,7 @@ Future<Root> rootOnAndroid() async {
     joining: EcranJoining(ways, device: await AndroidDevice.name(), platform: platform, log: log),
     store: const AndroidLinkStore(),
     log: log,
+    door: SocketDoor(),
     // The television's own language, which Android says.
     language: AppLanguage.of(PlatformDispatcher.instance.locale.toLanguageTag()),
   );

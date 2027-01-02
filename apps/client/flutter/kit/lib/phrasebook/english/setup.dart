@@ -17,9 +17,42 @@ class EnglishSetup extends SetupPhrases {
   @override
   String get noServerFoundYet => 'No server found yet. It has to be running, and on the same network as ${device.thisOne}.';
   @override
-  String get typeAnAddress => 'Type an address';
+  String get anotherServer => 'Another server';
   @override
   String get theServersAddress => 'The server\'s address';
+
+  @override
+  String get pointYourPhone => 'Point your phone\'s camera at the picture, and type your server\'s address on the phone.';
+  @override
+  String get phoneOnTheSameNetwork => 'Your phone has to be on the same network as ${device.thisOne}.';
+  @override
+  String get orOpenOnThePhone => 'Or open on the phone:';
+  @override
+  String get typeItWithTheRemote => 'Type it with the remote';
+
+  @override
+  String get connectToThisServer => 'Connect to this server?';
+  @override
+  String get aPhoneSentThisAddress => 'A phone on your network sent this address.';
+  @override
+  String get notThisOne => 'Not this one';
+
+  @override
+  String get phoneAsksTheAddress => 'Your server\'s address, for ${device.theOne}';
+  @override
+  String get phoneSends => 'Send to ${device.theOne}';
+  @override
+  String get phoneOnlyTheAddress =>
+      'Only the address, as the server\'s own page is opened with: four numbers with dots between them, or a name that begins with https://';
+  @override
+  String get phoneSent => 'Sent. Look at ${device.theOne}.';
+  @override
+  String get phoneThenTheDevice => '${device.theFirst} shows the address and asks before it connects.';
+  @override
+  String get phoneSendsAnother => 'Send another address';
+  @override
+  String get phoneAskingAboutAnother =>
+      '${device.theFirst} is asking about another address. Answer it there first, then send this one again.';
   @override
   String asking(String who) => 'Asking $who…';
   @override

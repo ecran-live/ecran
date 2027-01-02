@@ -79,6 +79,45 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
   });
 
+  testWidgets('a first launch by a phone: "Another server", the address a phone sent, "Connect", the code, and the door shut behind it', (tester) async {
+    await launch(tester);
+    await tester.pump(const Duration(seconds: 2));
+    expect(focused(), 'find.another');
+    await centre(tester);
+    await settle(tester);
+    expect(shows('find.picture'), isTrue);
+    expect(fakes.door.phoneSends('https://server.example.com'), isNull);
+    await settle(tester);
+    expect(focused(), 'find.connect');
+    expect(fakes.joining.looked, isEmpty);
+    await centre(tester);
+    await settle(tester);
+    expect(fakes.joining.looked, ['https://server.example.com']);
+    expect(shows('pair.code'), isTrue);
+    expect(fakes.door.closed, 1, reason: 'nothing listens once the first page is gone');
+    expect(fakes.door.phoneSends('192.168.1.99'), isNotNull);
+
+    // Back from the code: the list again, and no door until it is asked for.
+    expect(await back(tester), isTrue);
+    expect(shows('find.another'), isTrue);
+    expect(fakes.door.opened, 1);
+    await tester.pump(const Duration(seconds: 2));
+  });
+
+  testWidgets('Back from the picture is the list, and Back from the list leaves the app', (tester) async {
+    await launch(tester);
+    await tester.pump(const Duration(seconds: 2));
+    await centre(tester);
+    await settle(tester);
+    expect(shows('find.picture'), isTrue);
+    expect(await back(tester), isTrue);
+    expect(shows('find.picture'), isFalse);
+    expect(fakes.door.closed, 1);
+    expect(toldTheSystem, isNot(contains('SystemNavigator.pop')));
+    await back(tester);
+    expect(toldTheSystem, contains('SystemNavigator.pop'));
+  });
+
   testWidgets('Back on the code\'s page chooses another server, and Back on the first page leaves the app', (tester) async {
     await launch(tester);
     await finds(tester, 'Ecran', '192.168.1.20');
@@ -87,7 +126,7 @@ void main() {
     expect(shows('pair.code'), isTrue);
     expect(await back(tester), isTrue);
     expect(shows('pair.code'), isFalse);
-    expect(shows('find.type'), isTrue);
+    expect(shows('find.another'), isTrue);
     expect(fakes.joining.pairingLeft, isTrue);
     expect(toldTheSystem, isNot(contains('SystemNavigator.pop')));
     await back(tester);
@@ -131,11 +170,11 @@ void main() {
     final held = Completer<ServerLink?>();
     fakes = Fakes(store: _SlowStore(held.future));
     await launch(tester);
-    expect(shows('find.type'), isFalse, reason: 'what was kept is not read yet');
+    expect(shows('find.another'), isFalse, reason: 'what was kept is not read yet');
     held.complete(linkTo('192.168.1.20'));
     await settle(tester);
     expect(shows('library'), isTrue);
-    expect(shows('find.type'), isFalse);
+    expect(shows('find.another'), isFalse);
     expect(fakes.finding.listeners, 0);
   });
 

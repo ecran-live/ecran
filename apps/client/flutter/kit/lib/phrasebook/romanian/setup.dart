@@ -18,9 +18,42 @@ class RomanianSetup extends SetupPhrases {
   String get noServerFoundYet =>
       'Încă nu s-a găsit niciun server. Trebuie să fie pornit și în aceeași rețea cu ${device.acest}.';
   @override
-  String get typeAnAddress => 'Scrie o adresă';
+  String get anotherServer => 'Alt server';
   @override
   String get theServersAddress => 'Adresa serverului';
+
+  @override
+  String get pointYourPhone => 'Îndreaptă camera telefonului spre imagine și scrie pe telefon adresa serverului tău.';
+  @override
+  String get phoneOnTheSameNetwork => 'Telefonul trebuie să fie în aceeași rețea cu ${device.acest}.';
+  @override
+  String get orOpenOnThePhone => 'Sau deschide pe telefon:';
+  @override
+  String get typeItWithTheRemote => 'Scrie-o cu telecomanda';
+
+  @override
+  String get connectToThisServer => 'Te conectezi la acest server?';
+  @override
+  String get aPhoneSentThisAddress => 'Un telefon din rețeaua ta a trimis această adresă.';
+  @override
+  String get notThisOne => 'Nu acesta';
+
+  @override
+  String get phoneAsksTheAddress => 'Adresa serverului tău, pentru ${device.unul}';
+  @override
+  String get phoneSends => 'Trimite la ${device.unul}';
+  @override
+  String get phoneOnlyTheAddress =>
+      'Doar adresa, cea cu care se deschide pagina serverului: patru numere cu puncte între ele, sau un nume care începe cu https://';
+  @override
+  String get phoneSent => 'Trimisă. Uită-te la ${device.unul}.';
+  @override
+  String get phoneThenTheDevice => '${device.celFirst} arată adresa și întreabă înainte să se conecteze.';
+  @override
+  String get phoneSendsAnother => 'Trimite altă adresă';
+  @override
+  String get phoneAskingAboutAnother =>
+      '${device.celFirst} întreabă despre altă adresă. Răspunde-i acolo întâi, apoi trimite-o din nou pe aceasta.';
   @override
   String asking(String who) => 'Se întreabă $who…';
   @override

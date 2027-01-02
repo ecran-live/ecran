@@ -94,6 +94,46 @@ class FakeJoining implements ServerJoining {
   }
 }
 
+/// A door a test opens, and sends through as a phone would.
+class FakeDoor implements PhoneDoor {
+  /// Whether this device can listen.
+  bool opens = true;
+
+  /// An opening that a test ends itself.
+  Completer<void>? held;
+  int opened = 0;
+  int closed = 0;
+  DoorPage? page;
+  String? Function(String typed)? _onSent;
+
+  @override
+  Future<OpenDoor?> open({required DoorPage page, required String? Function(String typed) onSent}) async {
+    if (held != null) await held!.future;
+    if (!opens) return null;
+    opened++;
+    this.page = page;
+    _onSent = onSent;
+    return _FakeOpen(this, 'k7m2q9x$opened');
+  }
+
+  /// A phone sends what it typed; what it is told of it.
+  String? phoneSends(String typed) => _onSent!(typed);
+}
+
+class _FakeOpen implements OpenDoor {
+  _FakeOpen(this._door, this._word);
+  final FakeDoor _door;
+  final String _word;
+
+  @override
+  String get address => 'http://$shown';
+  @override
+  String get shown => '192.168.1.57:41873/$_word';
+
+  @override
+  Future<void> close() async => _door.closed++;
+}
+
 class FakeStore implements ServerLinkStore {
   FakeStore([this.kept]);
   ServerLink? kept;

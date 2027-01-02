@@ -35,6 +35,65 @@ abstract interface class ServerFinding {
   Stream<List<FoundServer>> servers();
 }
 
+/// What the page a phone is shown says, in the device's language. They
+/// are words and nothing else: whatever serves the page draws each as
+/// text.
+class DoorPage {
+  const DoorPage({
+    required this.language,
+    required this.asks,
+    required this.send,
+    required this.hint,
+    required this.sent,
+    required this.then,
+    required this.another,
+  });
+
+  /// Two letters: the language the page says it is in.
+  final String language;
+
+  /// What the one field is for, over it.
+  final String asks;
+
+  /// The button.
+  final String send;
+
+  /// Under the button: what an address is.
+  final String hint;
+
+  /// Once an address was taken: that it was, what the device does with
+  /// it, and the way back to the field.
+  final String sent;
+  final String then;
+  final String another;
+}
+
+/// A page this device serves on the home's network while one of its own
+/// pages shows, so that an address is typed on a phone and not with a
+/// remote. It takes one text, and hands it on as it was typed.
+abstract interface class PhoneDoor {
+  /// Opens it. Null where this device cannot listen, or has no address
+  /// of a home's network.
+  ///
+  /// `onSent` is told what a phone typed. It gives back null where that
+  /// is taken, and else the sentence the phone is shown over its field.
+  Future<OpenDoor?> open({required DoorPage page, required String? Function(String typed) onSent});
+}
+
+/// The door, while it is open.
+abstract interface class OpenDoor {
+  /// What a phone opens, whole: `http://192.168.1.57:41873/k7m2q9xt`.
+  /// Its last part is made anew at every opening.
+  String get address;
+
+  /// The same as it is typed on a phone: without its scheme.
+  String get shown;
+
+  /// Shuts it: nothing listens after, and a phone that is still there is
+  /// cut off.
+  Future<void> close();
+}
+
 /// Why a server cannot be joined at an address.
 enum JoiningFault implements Exception {
   /// Nothing answers there, or something that is no Ecran server.

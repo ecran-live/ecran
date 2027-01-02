@@ -120,6 +120,8 @@ xcodebuild -project apps/client/ios/Ecran.xcodeproj -scheme Ecran-iOS \
 
 pnpm --filter @ecran/flutter test       # the Flutter app's kit and its pages under a remote: `flutter test` in apps/client/flutter/kit and in apps/client/flutter, where Flutter is installed; seconds, no device
 (cd apps/client/flutter/kit && flutter analyze)
+(cd apps/client/flutter && dart tool/make_icons.dart)    # the Flutter app's banner and icon for Android, written anew from packages/brand
+(cd apps/client/flutter && flutter build apk --debug)     # the Flutter app for Android: it needs Android's SDK and a Java
 apps/client/flutter/tool/kit-against-a-stage.sh   # the kit's ways to a server, against a stage it starts: seconds, no device; it needs Go and Flutter
 ```
 
@@ -144,7 +146,8 @@ ecran/
 │  │  │  ├─ UITests/                 the app's end-to-end spec, in a simulator, and what starts a stage for it
 │  │  │  └─ Config/  project.yml     build settings; the project is made by xcodegen
 │  │  ├─ flutter/   @ecran/flutter   the app in Flutter, for Google TV first, then Android phones, Windows and Linux: its kit, and the pages of a first launch
-│  │  │  └─ kit/                     everything that is not a page: a Dart package that names no Flutter
+│  │  │  ├─ kit/                     everything that is not a page: a Dart package that names no Flutter
+│  │  │  └─ android/                 what Android is handed: the manifest, the Kotlin behind the three doors, the pictures
 │  │  └─ web/  tizen/  webos/                           later
 │  └─ server/                        the server, and what starts it on a system
 │     ├─ core/      @ecran/server    the server: a Go module, `ecran.live/server`
@@ -1386,7 +1389,8 @@ built yet"), and of its own:
 
 `apps/client/flutter` is new code, not carried: rule 3 does not bind it.
 Its README (`apps/client/flutter/README.md`) is its design record. So
-far it is its kit and the pages of a first launch, built for no device.
+far it is its kit, the pages of a first launch and Android's own side
+of them, run in an emulator of a television and on no television.
 
 - **Two layers, as the apps for Apple's devices**: `kit/` is a Dart
   package of everything that is not a page, and names no Flutter, which
@@ -1436,6 +1440,17 @@ far it is its kit and the pages of a first launch, built for no device.
 - **What Android says is read and held before a model sees it**
   (`lib/system`: `readFound`, `readLink`, `deviceName`), each door to
   the system one channel by a name of the table's.
+- **Android's own side is `android/`, and a test in Dart holds what a
+  text can hold of it** (`test/system/android_test.dart`): the network
+  is the one thing the app asks Android for; nothing it keeps is backed
+  up or handed to another device; no library of others' is built in;
+  the Kotlin answers what it is asked and decides nothing. **Its
+  pictures are written by `tool/make_icons.dart` from `packages/brand`,
+  as drawings and never by hand**, and a test holds the kept files
+  equal. **A field that is typed into stands at the screen's top**: a
+  television's keyboard comes over the lower half, and the system says
+  nothing of where it is. The README says what was run in an emulator
+  and what nothing saw: a line that says a thing was seen says on what.
 - **Flutter's tools are installed by whoever builds it**: the
   package's `test` script does nothing where they are not, so the CI
   does not run these tests.
@@ -1480,7 +1495,8 @@ far it is its kit and the pages of a first launch, built for no device.
 | The Swift package's product for the installer | `InstallerKit`: the targets `Releases` and `Installer`, and nothing else of the package |
 | The firewall's rule on Windows | `Ecran Server`: the server's program, from the local subnet |
 | The app in Flutter, its folder and its package | `apps/client/flutter`, `@ecran/flutter`: one app for a television with Google TV, Android phones, Windows and Linux, named for what the four share, as `ios` is. Its kit, the Dart package of everything that is not a page, `ecran_kit` in `kit/`. To a server it says what it runs on, by the platform words: `Ecran-androidtv/<version>` on a television |
-| A door between the Flutter app's Dart and its Kotlin | `live.ecran.app/<what>`, one a thing of Android's own: `live.ecran.app/finding`, `live.ecran.app/keeping`, `live.ecran.app/device`; said once, in `lib/system/channels.dart` |
+| The Flutter app on Android | `live.ecran.app`, its id, its namespace and its Kotlin's package; to the system it is "Ecran". What it keeps of its server is the file `server` in the folder no backup reads, sealed by the key `live.ecran.app.server` of Android's keystore. Its banner `drawable/banner.xml`, its icon `mipmap-anydpi-v26/ic_launcher.xml` over `drawable/ic_launcher_background.xml` and `ic_launcher_foreground.xml` |
+| A door between the Flutter app's Dart and its Kotlin | `live.ecran.app/<what>`, one a thing of Android's own: `live.ecran.app/finding`, `live.ecran.app/keeping`, `live.ecran.app/device`; said once in Dart, in `lib/system/channels.dart`, and once in Kotlin, in `Channels.kt`, a test holding the two equal |
 | Android, in that app | `live.ecran.app` |
 | A desktop, in that app | `live.ecran.desktop` |
 | The Go module | `ecran.live/server`, in `apps/server/core`: the domain as Go writes it, bound to no host of code or folder |

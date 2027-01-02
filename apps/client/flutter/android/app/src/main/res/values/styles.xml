@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The app's ground, as `lib/design/look.dart` has it: a test holds
+         the two equal. -->
+    <color name="ground">#0E0C13</color>
+
+    <!-- What the window shows while the process starts, and behind
+         Flutter's drawing after it: the ground, whatever the system is
+         set to, so that nothing flashes before the first page. -->
+    <style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">
+        <item name="android:windowBackground">@color/ground</item>
+    </style>
+    <style name="NormalTheme" parent="@android:style/Theme.Black.NoTitleBar">
+        <item name="android:windowBackground">@color/ground</item>
+    </style>
+</resources>

@@ -4,12 +4,15 @@ Ecran's app for what is not Apple's: a television with Google TV first,
 then Android phones, Windows and Linux, one app for the four. This page
 is its design record: what each part does, how it is built, and why.
 
-**So far it is the kit and the pages of a first launch**, and nothing
-of it was built for Android yet: the pages are drawn and pressed by
-their tests, and were seen on no screen. The kit has what the first
-pages do and say: finding a server, the page with a code, a server with
-no owner, Home, Series, Films and Anime under a remote. Over it the app
-has the pages that join a server; the library's pages are not made.
+**So far it is the kit, the pages of a first launch and Android's own
+side of them.** The app is built for Android, and in an emulator of a
+television it takes a typed address, shows a server's code and is
+paired by it. **It was run on no television**, and what the emulator
+could not show is said under "Android's own side". The kit has what the
+first pages do and say: finding a server, the page with a code, a
+server with no owner, Home, Series, Films and Anime under a remote.
+Over it the app has the pages that join a server; the library's pages
+are not made.
 
 ## How it is built
 
@@ -202,9 +205,17 @@ one is changed in the other by hand.
   network says is not looked up. What is asked, or why a server was not
   taken, is said in a place of its own under the list, which does not
   move.
-- **The typed address is a field in its entry's place**: the system's
-  own keyboard comes with its focus, and again at a press of the
-  centre; up and down leave it as they leave an entry; Back closes it.
+- **While an address is typed the field stands alone, at the screen's
+  top**: a television's keyboard comes over the lower half of the
+  screen, and the system says nothing of where it is, so a field in the
+  page's middle is under it. What is said of the address (that it is
+  asked, or why it was not taken) is under the field, above the
+  keyboard. **The field keeps its focus, and the keyboard stays, once an
+  address was sent**: one that is not taken is mended where it stands.
+  The system's own keyboard comes with the field's focus, and again at
+  a press of the centre where Back sent it away. **Back sends the
+  keyboard away, as Android has it; Back again closes the field**, and
+  the list is there with its last entry under the focus.
 - **The page with a code draws what `CodePlace` says** (`PairPage`): at
   a name with a certificate the address, then the code; at an address
   of the home's the code and the two ways to the server's pages. Its
@@ -223,6 +234,72 @@ one is changed in the other by hand.
   system's keystore**, and read back strictly: anything off gives
   nothing, never half of a server. The television is called by its
   maker's name for the model, never by the name its owner gave it.
+
+## Android's own side
+
+`android/` is what Flutter's own template writes for an Android app,
+and in it what is the app's: the manifest, three files of Kotlin, and
+the pictures. **No library of others' is built into it**, and a test in
+Dart holds that, with everything below that a text can hold
+(`test/system/android_test.dart`).
+
+- **The app asks Android for the network and for nothing else**: one
+  permission, and no question about what else is installed. It installs
+  from Android 10, and targets the Android whose apps reach the home's
+  network without a grant (`app/build.gradle.kts`, each as a number).
+- **Nothing the app keeps is copied off the device**: the manifest says
+  no backup, and for a move to another device names every place the app
+  writes in as left out (`res/xml/nothing_leaves.xml`).
+- **A television's home screen lists the app by its banner**; a touch
+  screen is not needed, and neither is a television.
+- **The three doors answer what they are asked and decide nothing**
+  (`MainActivity.kt`): their names are said once in Kotlin
+  (`Channels.kt`) and once in Dart, held equal by a test.
+- **The finder** (`Finding.kt`) looks through the network for
+  `_ecran._tcp` while a page listens, and no longer. A server is said
+  by its name as soon as it is found, and with its address once the
+  finder was asked for it: one ask at a time, on every Android, since
+  an older one refuses a second while one stands, and one way for all
+  is one way that is run. An address is said in numbers, one of the
+  older kind before one of the newer; no name is handed on.
+- **What is kept of a server** (`Keeping.kt`) is one file in the folder
+  no backup reads, sealed with AES-GCM by a key that is made in
+  Android's keystore and never leaves it. The newer file takes the
+  older one's place in one step. What cannot be opened is nothing;
+  forgetting takes the file and the key. The keystore is asked off the
+  thread that draws.
+- **The pictures are drawings in Android's own words for one, written
+  by `tool/make_icons.dart` from `packages/brand`**, never by hand: the
+  banner (the tile and the word on the brand's dark ground, the word as
+  its outlines) and the icon's two layers. Nothing is rendered and no
+  package draws, so a file is the same text on every machine, and a
+  test holds the kept files equal to what the tool writes.
+- **The window is the pages' own ground from the process's first
+  moment** (`res/values/styles.xml`), so that nothing flashes before
+  the first page.
+
+**What was run, and on what.** In an emulator of a television with
+Google TV, on Android 14, against the repository's stage: the first
+page; the system's keyboard over a typed address; an address at which
+nothing answers; the page with a code, and the television paired once
+the stage's owner typed it; what is kept of the server, which is there
+as bytes that read as nothing, and is read back after the app was
+stopped; a server with no owner; Back from each of them, and out of the
+app. **Seen by nothing**:
+
+- **the finder finding a server**: an emulator's network carries none
+  of the home's multicast, so the finder was seen to start, and to find
+  nothing;
+- **the home screen with the banner**: the emulator's home screen lists
+  no app before somebody signs in to Google. Android's own build takes
+  the drawing as a banner; whether a television's home screen draws a
+  banner that is a vector is not known, and Google's pages on a
+  television's banner say nothing of it;
+- **the page of a server that took the television back**: a television
+  that is paired asks its server nothing until the library's pages are
+  made;
+- **anything on a television**, and anything on an Android older
+  than 14.
 
 ## The library
 
@@ -277,6 +354,8 @@ contract's files where they are in this repository.
 (cd apps/client/flutter/kit && flutter analyze)
 (cd apps/client/flutter && flutter pub get && flutter test)       # the pages under a remote: seconds, no device
 (cd apps/client/flutter && flutter analyze)
+(cd apps/client/flutter && dart tool/make_icons.dart)            # the banner and the icon, written anew from packages/brand
+(cd apps/client/flutter && flutter build apk --debug)             # the app for Android: minutes; it needs Android's SDK and a Java
 pnpm --filter @ecran/flutter test      # both, and nothing where Flutter is not installed
 apps/client/flutter/tool/kit-against-a-stage.sh   # the kit's ways against a real server: seconds, no device; it needs Go
 ```
@@ -308,11 +387,8 @@ screen fails the test that drew it.
 
 ## Not built yet
 
-**Android's own side**: the Kotlin behind the finder, the keystore and
-the television's name, the manifest and the launcher's banner. So no
-build for a television was made, and no page was seen on a screen or
-pressed by a remote. The library's pages: a television that is paired
-shows the app's ground and nothing on it. A way to send the server's
+The library's pages: a television that is paired shows the app's ground
+and nothing on it, and asks its server nothing. A way to send the server's
 address from a phone, so that nothing is typed with a remote; the
 picture a phone's camera reads on the page with a code; a play; and
 everything a press on a poster does.

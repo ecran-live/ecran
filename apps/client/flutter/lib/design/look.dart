@@ -30,4 +30,7 @@ abstract final class Look {
   /// How much of the screen's width a page of words and a list take.
   static const double pageWidth = 0.62;
   static const double gap = 14;
+
+  /// How far from the screen's top a page begins that stands there.
+  static const double top = 48;
 }

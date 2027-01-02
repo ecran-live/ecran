@@ -1,0 +1,48 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The server is asked over the network, and Android's own finder
+         looks through the home's. The app asks for nothing else. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- A television's home screen lists the app, and a television has no
+         touch screen: the app needs neither to be there. -->
+    <uses-feature android:name="android.software.leanback" android:required="false"/>
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
+    <!-- Nothing the app keeps is copied off the device: no backup, and
+         nothing handed to the next device (`xml/nothing_leaves.xml`). What
+         is kept of a server is sealed by a key that cannot leave this one. -->
+    <application
+        android:label="Ecran"
+        android:name="${applicationName}"
+        android:icon="@mipmap/ic_launcher"
+        android:banner="@drawable/banner"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/nothing_leaves">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <!-- What the window shows behind Flutter's drawing, once the
+                 process has started: the app's own ground. -->
+            <meta-data
+              android:name="io.flutter.embedding.android.NormalTheme"
+              android:resource="@style/NormalTheme"
+              />
+            <!-- A television's home screen asks for the second category;
+                 Flutter's own tool finds the activity by the first. -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <!-- Read by Flutter's tool: which of its ways into Android the app
+             is built over. -->
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+    </application>
+</manifest>

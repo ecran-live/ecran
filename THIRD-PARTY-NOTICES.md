@@ -71,9 +71,8 @@ One more piece is in the app's own package, as source:
 
 ## The app in Flutter
 
-So far its kit alone (`apps/client/flutter/kit`), from which no app is
-built yet. It names one package, which its tools fetch from pub.dev at
-the version `pubspec.lock` pins:
+Its Dart names one package, which its tools fetch from pub.dev at the
+version `pubspec.lock` pins:
 
 | Package | What it does here | Licence |
 |---|---|---|
@@ -83,6 +82,22 @@ Its tests are run by Flutter's own runner (`flutter_test`, part of
 Flutter's SDK, BSD-3-Clause), which brings the packages the same file
 names as transitive; they are part of nothing that is built to be
 handed on.
+
+The app names no library for Android. What a build for Android links
+comes with Flutter itself, at the versions the Flutter that builds it
+names:
+
+| What | What it does here | Licence |
+|---|---|---|
+| Flutter's engine and its part for Android, the Flutter authors' | draws the pages, runs the Dart | BSD-3-Clause; the engine carries others' work under their own licences, which a built app holds as its `NOTICES` |
+| AndroidX (`core`, `activity`, `fragment`, `lifecycle`, `window`, `tracing` and what they name), the Android Open Source Project's | asked for by Flutter's part for Android | Apache-2.0 |
+| Kotlin's standard library and `kotlinx.coroutines`, JetBrains' | the app's Kotlin, and Flutter's | Apache-2.0 |
+| ReLinker, KeepSafe's; `listenablefuture`, Guava's; JetBrains' annotations; JSpecify | asked for by Flutter's part for Android and by AndroidX | Apache-2.0 |
+
+The build itself is run by Gradle, the Android Gradle plugin and
+Kotlin's plugin for it (each Apache-2.0), fetched at the versions
+`android/settings.gradle.kts` and the wrapper's properties name; none
+is part of what is built.
 
 ## The server
 

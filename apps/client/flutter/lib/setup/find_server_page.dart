@@ -7,7 +7,7 @@ import 'dart:async';
 import 'package:ecran_kit/domain/ports.dart';
 import 'package:ecran_kit/models/find_server.dart';
 import 'package:ecran_kit/phrasebook/phrasebook.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/services.dart' show TextInputAction;
 import 'package:flutter/widgets.dart';
 
 import '../app/back.dart';
@@ -103,63 +103,63 @@ class _FindServerPageState extends State<FindServerPage> {
     final model = widget.model;
     final setup = widget.phrases.setup;
     final says = model.asking ?? model.problem;
+    // What is asked, or why the last one was not taken: in a place of
+    // its own, so that nothing above it moves.
+    final word = SizedBox(
+      height: 52,
+      child: Text(
+        says ?? '',
+        key: const ValueKey('find.word'),
+        style: Look.quiet.copyWith(color: model.asking == null && says != null ? Look.fault : Look.soft),
+        textAlign: TextAlign.center,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+      ),
+    );
+    final title = Text(setup.connectToYourServer, style: Look.title, textAlign: TextAlign.center);
     return OnBack(
       onBack: _back,
-      child: WordsPage(children: [
-        Text(setup.connectToYourServer, style: Look.title, textAlign: TextAlign.center),
-        Text(setup.onYourNetwork, style: Look.quiet),
-        for (final FoundServer server in model.servers)
-          ListEntry(
-            key: ValueKey('find.server.${server.name}'),
-            says: server.name,
-            beside: server.address?.shown,
-            focusNode: _node(server.name),
-            onPress: () => unawaited(_take(model.choose(server))),
-          ),
-        if (model.servers.isEmpty)
-          Text(
-            model.hasSettled ? setup.noServerFoundYet : setup.lookingForServers,
-            key: const ValueKey('find.none'),
-            style: Look.quiet,
-            textAlign: TextAlign.center,
-          ),
-        if (_isTyping)
-          _field_()
-        else
-          ListEntry(
-            key: const ValueKey('find.type'),
-            says: setup.typeAnAddress,
-            isQuiet: true,
-            focusNode: _typeEntry,
-            autofocus: true,
-            onPress: _type,
-          ),
-        // What is asked, or why the last one was not taken: in a place of
-        // its own, so that the list above it does not move.
-        SizedBox(
-          height: 52,
-          child: Text(
-            says ?? '',
-            key: const ValueKey('find.word'),
-            style: Look.quiet.copyWith(color: model.asking == null && says != null ? Look.fault : Look.soft),
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-      ]),
+      child: _isTyping
+          // While an address is typed the field stands alone, at the
+          // screen's top: the system's keyboard comes over the lower
+          // half, and what is typed has to be in sight above it.
+          ? WordsPage(atTheTop: true, children: [title, _field_(), word])
+          : WordsPage(children: [
+              title,
+              Text(setup.onYourNetwork, style: Look.quiet),
+              for (final FoundServer server in model.servers)
+                ListEntry(
+                  key: ValueKey('find.server.${server.name}'),
+                  says: server.name,
+                  beside: server.address?.shown,
+                  focusNode: _node(server.name),
+                  onPress: () => unawaited(_take(model.choose(server))),
+                ),
+              if (model.servers.isEmpty)
+                Text(
+                  model.hasSettled ? setup.noServerFoundYet : setup.lookingForServers,
+                  key: const ValueKey('find.none'),
+                  style: Look.quiet,
+                  textAlign: TextAlign.center,
+                ),
+              ListEntry(
+                key: const ValueKey('find.type'),
+                says: setup.typeAnAddress,
+                isQuiet: true,
+                focusNode: _typeEntry,
+                autofocus: true,
+                onPress: _type,
+              ),
+              word,
+            ]),
     );
   }
 
   /// The field an address is typed into. The system's own keyboard comes
-  /// with its focus, and again at a press of the centre; up and down
-  /// leave it as they leave an entry, which a field of Flutter's does
-  /// not let them do unless it is told to.
-  Widget _field_() => Shortcuts(
-        shortcuts: const {
-          SingleActivator(LogicalKeyboardKey.arrowUp): DirectionalFocusIntent(TraversalDirection.up, ignoreTextFields: false),
-          SingleActivator(LogicalKeyboardKey.arrowDown): DirectionalFocusIntent(TraversalDirection.down, ignoreTextFields: false),
-        },
+  /// with its focus, and again at a press of the centre where Back sent
+  /// it away.
+  Widget _field_() => KeyedSubtree(
+        key: const ValueKey('find.field'),
         child: Actions(
           actions: {
             ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) {
@@ -187,6 +187,11 @@ class _FindServerPageState extends State<FindServerPage> {
                 autocorrect: false,
                 enableSuggestions: false,
                 maxLines: 1,
+                // The field keeps its focus, and the keyboard stays, once
+                // an address was sent: one that is not taken is mended
+                // where it stands. Left to itself the field would give
+                // its focus up, and the centre would then press nothing.
+                onEditingComplete: () {},
                 onSubmitted: (typed) => unawaited(_take(widget.model.chooseTyped(typed))),
               ),
             ]),

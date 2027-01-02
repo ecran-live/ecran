@@ -132,9 +132,14 @@ class ListEntry extends StatelessWidget {
 /// A page of words in the screen's middle: what the first launch's pages
 /// are laid out in.
 class WordsPage extends StatelessWidget {
-  const WordsPage({super.key, required this.children, this.width = Look.pageWidth, this.gap = Look.gap});
+  const WordsPage({super.key, required this.children, this.width = Look.pageWidth, this.gap = Look.gap, this.atTheTop = false});
 
   final List<Widget> children;
+
+  /// Whether it stands at the screen's top, and not in its middle: a
+  /// television's keyboard comes over the lower half of the screen, and
+  /// the system says nothing of where it is.
+  final bool atTheTop;
 
   /// How much of the screen's width it takes, and the room between two
   /// of its pieces: a page that says much is wider and closer.
@@ -144,14 +149,18 @@ class WordsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ColoredBox(
         color: Look.ground,
-        child: Center(
-          child: FractionallySizedBox(
-            widthFactor: width,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final (at, child) in children.indexed) ...[if (at > 0) SizedBox(height: gap), child],
-              ],
+        child: Align(
+          alignment: atTheTop ? Alignment.topCenter : Alignment.center,
+          child: Padding(
+            padding: EdgeInsets.only(top: atTheTop ? Look.top : 0),
+            child: FractionallySizedBox(
+              widthFactor: width,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final (at, child) in children.indexed) ...[if (at > 0) SizedBox(height: gap), child],
+                ],
+              ),
             ),
           ),
         ),

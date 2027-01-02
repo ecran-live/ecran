@@ -4,6 +4,7 @@
 import 'dart:async';
 
 import 'package:ecran/app/back.dart';
+import 'package:ecran/design/pressable.dart';
 import 'package:ecran/setup/find_server_page.dart';
 import 'package:ecran_kit/domain/address.dart';
 import 'package:ecran_kit/domain/ports.dart';
@@ -120,6 +121,8 @@ void main() {
     await tester.pump();
     expect(said(tester, 'find.word'), english.setup.notAnAddress);
     expect(fakes.joining.looked, isEmpty, reason: 'what is no address is sent to nobody');
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'the address', reason: 'what was not taken is mended where it stands');
+    expect(tester.testTextInput.hasAnyClients, isTrue, reason: 'and the keyboard stays for it');
 
     await tester.enterText(find.byType(EditableText), 'server.example.com');
     await tester.testTextInput.receiveAction(TextInputAction.go);
@@ -148,18 +151,39 @@ void main() {
     expect(chosen.single.name, isNull);
   });
 
-  testWidgets('up and down leave the field as they leave an entry', (tester) async {
-    await page(tester);
+  testWidgets('while an address is typed the field stands alone, above where the system\'s keyboard comes', (tester) async {
+    final backs = await page(tester);
     await finds(tester, [found('Ecran', '192.168.1.20')]);
     await settles(tester);
     await down(tester);
     await centre(tester);
     await tester.pump();
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'the address');
+    expect(find.byKey(const ValueKey('find.server.Ecran')), findsNothing);
+    expect(find.byKey(const ValueKey('find.type')), findsNothing);
+    // A television's keyboard comes over the lower half of the screen:
+    // the field, and what is said under it, end above the middle.
+    final middle = tester.getSize(find.byType(WordsPage)).height / 2;
+    expect(tester.getBottomLeft(find.byKey(const ValueKey('find.field'))).dy, lessThan(middle));
+    expect(tester.getBottomLeft(find.byKey(const ValueKey('find.word'))).dy, lessThanOrEqualTo(middle));
+
+    // Nothing else is there to go to: the arrows leave the focus in it.
     await up(tester);
-    expect(focused(), 'find.server.Ecran');
     await down(tester);
     expect(FocusManager.instance.primaryFocus?.debugLabel, 'the address');
+
+    // What is said of a typed address is said there, in its two lines.
+    await tester.enterText(find.byType(EditableText), 'server.example.com');
+    await tester.testTextInput.receiveAction(TextInputAction.go);
+    await tester.pump();
+    expect(said(tester, 'find.word'), english.setup.needsHttps('server.example.com'));
+    expect(tester.getBottomLeft(find.byKey(const ValueKey('find.word'))).dy, lessThanOrEqualTo(middle));
+
+    expect(backs.back(), isTrue);
+    await tester.pump();
+    await tester.pump();
+    expect(find.byKey(const ValueKey('find.server.Ecran')), findsOneWidget);
+    expect(focused(), 'find.type');
   });
 
   for (final language in AppLanguage.values) {

@@ -7,6 +7,7 @@
   "scripts": {
     "test": "if command -v flutter >/dev/null 2>&1; then (cd kit && flutter test) && flutter test; else echo 'The Flutter app is tested where Flutter is: skipped here.'; fi",
     "lint": "if command -v flutter >/dev/null 2>&1; then (cd kit && flutter analyze) && flutter analyze; else echo 'The Flutter app is analysed where Flutter is: skipped here.'; fi",
+    "icons": "dart tool/make_icons.dart",
     "stage": "tool/kit-against-a-stage.sh"
   },
   "devDependencies": {

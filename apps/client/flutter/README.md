@@ -556,7 +556,12 @@ rows, its shelves, a title and a picture over a connection held to the
 server's key, and who is refused; and the pages' models from an address
 typed to the home page, the code typed by the stage as the server's
 owner. `flutter test` by itself starts no server, and does not run
-them. **A mistyped code was run against no real server**: what the
+them. **The CI runs the three layers on Linux** (the job `flutter` of
+`.github/workflows/ci.yml`), with Flutter at the version that job
+names, held to its hash, and with OpenSSL: the analysis, the kit's
+tests, the pages under a remote, and the kit's ways against the stage.
+It installs nothing of Android, and builds nothing for a device.
+**A mistyped code was run against no real server**: what the
 owner typed stands there for a minute, so that is held against the
 tests' own server's side alone. **The pages under a remote**
 (`flutter test` in the app's folder): each page drawn in memory at a

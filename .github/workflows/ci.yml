@@ -198,6 +198,76 @@ jobs:
     if: ${{ !github.event.repository.private }}
     uses: ./.github/workflows/apple.yml
 
+  # The Flutter app's own tests, which need Flutter: the first job has
+  # none, and there the package's scripts say so and do nothing. The
+  # app's kit is held to the contract's files, so a change to the
+  # contract that an app must follow is seen here. Flutter is fetched
+  # from its maker's own storage at the version named here and held to
+  # its hash; nothing of Android is installed and nothing is built for a
+  # device. Last, the kit's ways to a server against the repository's
+  # stage, started three times: with a catalogue, with no key for one,
+  # and left at its first start.
+  flutter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      FLUTTER_VERSION: 3.50.4
+      FLUTTER_SHA256: 42e2c5ae1fb14b1653570b17d5f7b30d11cc3fb412d03e695ef8150bb8abf468
+      # Flutter's tools report their use to their maker unless told not to.
+      FLUTTER_SUPPRESS_ANALYTICS: true
+      DO_NOT_TRACK: 1
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The stage is the server, built here.
+      - name: Setup Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: apps/server/core/go.mod
+          cache-dependency-path: apps/server/core/go.sum
+
+      - name: Install Flutter
+        run: |
+          curl -sSfL -o flutter.tar.xz "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz"
+          echo "${FLUTTER_SHA256}  flutter.tar.xz" | sha256sum --check
+          tar -xJf flutter.tar.xz -C "$RUNNER_TEMP"
+          rm flutter.tar.xz
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Flutter's tools report nothing
+        run: |
+          flutter --disable-analytics
+          dart --disable-analytics
+          flutter --version
+
+      # The kit's tests of a connection held to a key make a certificate
+      # with OpenSSL for the run, and are passed over where it is not:
+      # here it has to be, so that they are not passed over unseen.
+      - name: OpenSSL is here
+        run: openssl version
+
+      - name: Fetch the packages, as the lock files name them
+        run: |
+          (cd apps/client/flutter/kit && flutter pub get --enforce-lockfile)
+          (cd apps/client/flutter && flutter pub get --enforce-lockfile)
+
+      - name: Analyse
+        run: |
+          (cd apps/client/flutter/kit && flutter analyze)
+          (cd apps/client/flutter && flutter analyze)
+
+      - name: Test the kit
+        working-directory: apps/client/flutter/kit
+        run: flutter test
+
+      - name: Test the pages, under a remote
+        working-directory: apps/client/flutter
+        run: flutter test
+
+      - name: The kit's ways to a server, against a stage
+        run: apps/client/flutter/tool/kit-against-a-stage.sh
+
   # Keys and tokens, and the former name, over the files and the whole
   # history. The private list is not here, so that check is skipped; it
   # runs on the maintainers' machines before every commit.

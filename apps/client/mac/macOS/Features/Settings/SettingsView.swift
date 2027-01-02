@@ -7,7 +7,8 @@ import SwiftUI
 /// which server the app is connected to, the language it speaks, the
 /// subtitles of whoever is watching, whether intros are gone past by
 /// themselves, whether a long sitting is asked about, the history shared
-/// with other devices, and what this Mac remembers.
+/// with other devices, what this Mac remembers, and a newer version of
+/// the app itself.
 ///
 /// The window stays open beside a play. What would take the play away
 /// (another language makes every page anew; another server ends it) is
@@ -28,6 +29,10 @@ struct SettingsView: View {
     var body: some View {
         let phrases = dependencies.language.phrasebook
         let plays = dependencies.session.isPlaying
+        // The part of a newer version is the last but one: whoever asked
+        // for it (the menu's "Check for Updates…", the side bar's line)
+        // is shown it, and not the window's top.
+        ScrollViewReader { parts in
         Form {
             Section(phrases.settings.server) {
                 Text(dependencies.session.link?.host ?? phrases.settings.notConnected)
@@ -83,6 +88,8 @@ struct SettingsView: View {
                 Button(phrases.settings.clearWhatWasWatched, role: .destructive) { isConfirmingClear = true }
                     .accessibilityIdentifier("settings.clear")
             }
+            UpdateSettings(model: dependencies.updates)
+                .id(Self.updates)
             Section {
                 LabeledContent("Ecran", value: phrases.settings.version(ThisApp.version))
                 // Whose data the catalogue is, and the history shared
@@ -114,6 +121,15 @@ struct SettingsView: View {
             make()
         }
         .onChange(of: dependencies.language.language) { make() }
+        // Asked for while the window was closed, or while it shows.
+        .task(id: dependencies.showsUpdates) {
+            guard dependencies.showsUpdates else { return }
+            dependencies.showsUpdates = false
+            // A window that was only now opened has its parts laid out a
+            // moment after it shows: the scroll waits for that.
+            try? await Task.sleep(for: .milliseconds(200))
+            withAnimation { parts.scrollTo(Self.updates, anchor: .top) }
+        }
         .sheet(isPresented: $isReplacing) {
             dependencies.joiningPage(onCancel: { isReplacing = false }, onJoined: { isReplacing = false })
                 .frame(width: 640, height: 480)
@@ -135,7 +151,11 @@ struct SettingsView: View {
             Text(dependencies.keepsAHistory ? phrases.settings.whatClearingDoes + " " + phrases.settings.clearingEmptiesTheHistory
                 : phrases.settings.whatClearingDoes)
         }
+        }
     }
+
+    /// The name the part of a newer version is scrolled to by.
+    private static let updates = "updates"
 
     /// The models of what is whoever's that watches, in the language the
     /// app speaks now. A sign-in under way is the profile's that began it.

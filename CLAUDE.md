@@ -35,7 +35,7 @@ profiles, places, the history, a list, the choices, a title and its
 pictures, what a press does; and a plugin's side), the Apple TV app, which finds a server, pairs with
 it, shows its rows and plays from it, the Mac app
 (`apps/client/mac`: it finds a server, pairs with it, shows its library and
-plays from it, and is built for other Macs as a signed image, with what puts a newer version in its place inside it), the app for iPhone and iPad
+plays from it, and is built for other Macs as a signed image, with what puts a newer version in its place inside it; a release of it asks the update feed for a newer version of itself), the app for iPhone and iPad
 (`apps/client/ios`: it finds a server, pairs with it, shows its library
 and plays from it), the Swift packages they are built over
 (`packages/apple-kit`, and the playback engine, `packages/apple-player`),
@@ -69,7 +69,7 @@ tools/release.sh sign <a list> <a key>    # a list signed by OpenSSH's own tool;
 tools/release.sh held <a list> <its .sig> # a release's list held to the project's keys, by OpenSSH's own tool
 tools/release.sh feed <a list> <its .sig> # what the update feed gives of a release, written out: the list, and its signature's lines after it
 tools/release.sh over <what stands | none> <a feed's file>   # whether a feed's file is put where another stands: `put`, `same`, or refused over a newer one
-tools/release.sh fetched <a list>         # the files of a list that a server fetches from the update feed, a name a line
+tools/release.sh fetched <a list>         # the files of a list that are fetched from the update feed, a name a line: those a server fetches, and the image Ecran on a Mac fetches for itself
 tools/release.sh together 0.1.0 <a folder> <a file>   # the two images for Linux in the folder as the one a registry is handed, and its digest
 tools/release.sh page 0.1.0 <a list>      # what a release's page says, with the release's own words under it
 tools/release.sh mac 0.1.0 <a folder> <a Developer ID> <a profile>   # on a Mac: the app and its image, from a release built into the folder; `none` for the profile sends nothing to Apple; a keychain other than the login's is named last
@@ -1213,8 +1213,8 @@ a number is what it is. Until each has a change of its own:
   the docs say so.**
 - **A newer version is asked for by the app itself, of the update feed,
   and the feed is told nothing of it** (the kit's `UpdatesModel`, over
-  the rules of `Releases` and the adapters of `Updating`; no app is
-  wired to it yet): once a day, which is kept from one run to the next,
+  the rules of `Releases` and the adapters of `Updating`): once a day,
+  which is kept from one run to the next,
   and a minute apart at the least (`UpdateFeed.isDue`); the ask says
   that an Ecran for a Mac asks and never a version (`UpdateFeed.asker`),
   and follows nobody on (`HTTPDownload`). **Nothing of an answer is read
@@ -1237,6 +1237,25 @@ a number is what it is. Until each has a change of its own:
   the last of them there. The server's rules of the same things are
   written a second time here, in Swift, and a rule of either that
   changes is looked for in the other.
+- **The Mac's app draws what that model says of a newer version, and
+  decides nothing of one** (the README's "In the app"): one model, made
+  by the root (`Dependencies.updates`), looked at from the app's start
+  under whichever window shows (`lookForANewerVersion`), and when the
+  app is in front again. The settings' part (`UpdateSettings`) draws a
+  line where the model has one and dims the button that installs where
+  the model says so; "Check for Updates…" in the app's own menu and
+  the one line at the side bar's foot lead there, and nothing of it is
+  over a play. **The way to the installer hands over and reads
+  nothing** (`TheInstaller`, `macOS/Engine`): a connection an ask, each
+  **answered exactly once** (the kit's `AnsweredOnce`: by the installer,
+  by the connection's failure, or by the end of its time). **A quit
+  that installs is answered through the run loop, never the main
+  actor** (`AppDelegate`): AppKit runs the run loop inside the call
+  that asked to quit, and a main queue that made that call runs nothing
+  more. **A run apart is no release, whatever its bundle says**: it
+  asks nobody, so no version is ever ready in it, and nothing is
+  installed over the app as it is used on that Mac. **Nobody ran any of it in the app, and the README says
+  so.**
 - **A test runs nothing from inside a bundle that looks like an app.**
   The system's gate judges a program started from one, and says on the
   screen of whoever uses the Mac that an app put together by a test is
@@ -1512,7 +1531,8 @@ on no television.
 | A newer Ecran on a Mac, while it takes the old one's place | `.Ecran (coming).app` beside the installed app, and the old one as `.Ecran (going).app` until it is taken away |
 | The version whole, in the bundle of Ecran for a Mac | the key `EcranVersion` of the app's `Info.plist`, written by `tools/release.sh mac-app`, as the app that starts the server has it; a build that is no release has none |
 | A release's list, in Swift | the kit's target `Releases`: `ReleaseVersion`, `Release` and `ReleaseFile` (a list and a line of it), `ReleaseSignature` and `ReleaseKeys` (the signature, and the project's keys), `HeldRelease` and `Updates` (what is made of the newest list of each kind), `UpdateChannel`, `UpdateCheck`, `Install` (the rules of an install) |
-| An app's own updates, in Swift | the kit's target `Releases` has their rules and their ports: `UpdateFeed` (where the feed is asked, how much and how often, and what is made of an answer), `UpdateChoice` (what somebody chose, the device's own), `UpdateAsk`, `QuitInstall`, `InstallAnswer`, and the ports `UpdateFeedAsking`, `UpdateImages` with `ComingImage`, `UpdateKeeping` and `InstallerReaching`; the target `Updating` has their adapters (`HTTPUpdateFeed`, `FolderImages`, `DefaultsUpdates`); the page's model is `UpdatesModel`, and its words the phrasebook's page `updates` (`UpdatePhrases`) |
+| An app's own updates, in Swift | the kit's target `Releases` has their rules and their ports: `UpdateFeed` (where the feed is asked, how much and how often, and what is made of an answer), `UpdateChoice` (what somebody chose, the device's own), `UpdateAsk`, `QuitInstall`, `InstallAnswer`, and the ports `UpdateFeedAsking`, `UpdateImages` with `ComingImage`, `UpdateKeeping` and `InstallerReaching`, with `AnsweredOnce` (an answer that several may give, given once); the target `Updating` has their adapters (`HTTPUpdateFeed`, `FolderImages`, `DefaultsUpdates`); the page's model is `UpdatesModel`, and its words the phrasebook's page `updates` (`UpdatePhrases`). In the Mac's app `TheInstaller` (the way to the installer), `AppDelegate` (the quit, and the app in front again), `UpdateSettings` (the settings' part "Updates"), `ThisApp.release` (the version that runs, from the bundle's `EcranVersion`: in Swift the key is `Install.versionKey`) |
+| Where Ecran for a Mac keeps a newer version's image | the folder `updates` in the caches of the app's container (`~/Library/Containers/live.ecran.app/Data/Library/Caches/updates`): one file at the most, under the release's own name for it; `coming.new-file` while one comes. In Swift `ThisApp.updates`; a run apart has `updates-<its name>` |
 | What an app's own ask of the update feed says it is | `Ecran-macOS (https://ecran.live)`: that an Ecran for a Mac asks, and never its version. In Swift `UpdateFeed.asker(on:)` |
 | Why an app's ask of the update feed learnt nothing | one word each, which the app has the sentence for: `not-reached`, `nothing-to-give`, `too-large`, `not-signed`, `no-list`, `other-kind`, `older`. In Swift `NotHeard` |
 | Why an app did not fetch a newer version's file | one word each: `not-reached`, `not-there`, `too-large`, `not-the-file`, `not-kept`. In Swift `NotFetched` |
@@ -1592,8 +1612,8 @@ on no television.
 | A channel | which releases a server follows: `stable`, or `beta`, which is the betas too. It is also the kind a release is, by its version's shape. On the page "Stable" and "Beta"; in Go `domain.UpdateChannel` |
 | What a server's owner is told of | `all` (every newer release), `security` (those alone that mend the version that runs), `off` (nothing, and nobody is asked). On the page "Check for updates": "All releases", "Security fixes only", "Off"; in Go `domain.UpdateCheck` |
 | The update feed | `updates.ecran.live`: the one host a server asks whether a newer version is out. `https://updates.ecran.live/stable.txt` is the newest stable release's list, `https://updates.ecran.live/beta.txt` the newest beta's, each with its signature's lines after it |
-| A release's file at the update feed | `https://updates.ecran.live/releases/<version>/<the file's name>`: a file that a server fetches, and no other file of a release. Today the two setups for Windows and the image for a Mac; in Go `domain.UpdateFileAddress`, and which they are `tools/release.sh fetched` |
-| Where the update feed's files are kept | a bucket at Cloudflare's R2, `ecran-updates`, which the name `updates.ecran.live` is connected to: `stable.txt`, `beta.txt`, a release's files that a server fetches under `releases/<version>/`, and a dry run's under `dry-run/`, where no server asks. Written by the release's run alone (its job `publish`) |
+| A release's file at the update feed | `https://updates.ecran.live/releases/<version>/<the file's name>`: a file that a server fetches, or that an app fetches for itself, and no other file of a release. Today the two setups for Windows and the image for a Mac, which a server fetches, and the image of Ecran for a Mac, which that app fetches; in Go `domain.UpdateFileAddress`, in Swift `UpdateFeed.address(of:in:)`, and which they are `tools/release.sh fetched` |
+| Where the update feed's files are kept | a bucket at Cloudflare's R2, `ecran-updates`, which the name `updates.ecran.live` is connected to: `stable.txt`, `beta.txt`, a release's files that a server or an app fetches under `releases/<version>/`, and a dry run's under `dry-run/`, where no server asks. Written by the release's run alone (its job `publish`) |
 | What installs a newer version where a server runs | what the server's starter says in `ECRAN_INSTALLED_BY`: `setup`, a release's setup for Windows; `image`, the app in a release's image for a Mac; and `hand`, that app where it cannot put a newer one in its own place, for which nothing is fetched. In Go `domain.Installer`, `domain.InstalledBy` (with the processor); a server told of none fetches no file |
 | When a newer version's file is fetched | `itself` (once its owner is told of the version) or `press` (on the page's button alone). On the page "Fetch a newer version by itself", a box; in Go `domain.UpdateFetch` |
 | When a newer version that was fetched is installed | on its owner's press alone, which is what records that say nothing say, or `itself`: by the server's own word too, once no device has played from it for 30 minutes, one try a version. On the page "Install a newer version by itself", a box that is not ticked at first; in Go `domain.UpdateInstall` (`InstallPress`, `InstallItself`), the one try `domain.InstallTry`, the time `domain.InstallQuiet`, and how the server stands with its plays `domain.Quiet` |

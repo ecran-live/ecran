@@ -1,4 +1,5 @@
 import Foundation
+import Releases
 
 /// What this build of the app says of itself.
 enum ThisApp {
@@ -26,6 +27,24 @@ enum ThisApp {
     static let apart: String? = UserDefaults.standard.string(forKey: "apart").flatMap { name in
         !name.isEmpty && name.allSatisfy { $0.isLetter || $0.isNumber } ? name : nil
     }
+
+    /// The version whole, as a release's build writes it into the bundle
+    /// (`EcranVersion`): the system's own two keys say three numbers, so
+    /// two betas say the same there. The version of no release where the
+    /// bundle says none, as a build from the repository does; and in a run
+    /// apart, which asks nobody whether a newer version is out.
+    static let release: ReleaseVersion = {
+        guard apart == nil, let written = Bundle.main.infoDictionary?[Install.versionKey] as? String else { return .none }
+        return ReleaseVersion(written) ?? .none
+    }()
+
+    /// Where a newer version's image is kept: a folder of the app's
+    /// caches, since it can be fetched again. A run apart has its own.
+    static var updates: URL { caches.appendingPathComponent(apart.map { "updates-\($0)" } ?? "updates", isDirectory: true) }
+
+    /// The installer inside the app, as the system knows its service: by
+    /// the app's identifier and its ending.
+    static let installer = identifier + Install.ending
 
     /// The name of the app's one window, under which the system keeps
     /// where the window was and how its side bar stood. A run apart has

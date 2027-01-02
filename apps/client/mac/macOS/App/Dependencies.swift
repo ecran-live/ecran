@@ -6,9 +6,11 @@ import Observation
 import Phrasebook
 import Playback
 import Presentation
+import Releases
 import Storage
 import SwiftUI
 import Trakt
+import Updating
 
 /// The composition root: the one place that knows which adapter stands
 /// behind each port. Views ask it for their screen models and never see
@@ -29,6 +31,16 @@ final class Dependencies {
     /// Whether a long sitting ends in "Are you still watching?": off
     /// until somebody turns it on in the settings.
     let stillWatching: StillWatchingModel
+    /// A newer version of the app itself: what is asked of the update
+    /// feed, what is fetched, and what the installer is handed. This
+    /// Mac's own: no server is told of it, and it follows no person.
+    let updates: UpdatesModel
+    /// The settings are to show their part of a newer version: the
+    /// menu's "Check for Updates…" and the side bar's line ask for it,
+    /// and the settings take it once they show.
+    var showsUpdates = false
+    /// The installer inside the app, as the quit asks it.
+    private let installer: any InstallerReaching
 
     /// The ways to the server the app is connected to.
     private let server: any ServerWays
@@ -256,11 +268,62 @@ final class Dependencies {
         server.whenAnotherAnswers { on in
             Task { @MainActor in session.anotherAnswers(on: on) }
         }
+        // A newer version of the app itself. The update feed is asked by
+        // an ask of its own, which says that an Ecran for a Mac asks and
+        // nothing of this one; the image is kept in the app's caches;
+        // what was chosen in its preferences. A run apart is no release,
+        // whatever its bundle says (`ThisApp.release`): it asks nobody,
+        // so no version is ever ready, and nothing is installed over the
+        // app as it is used on this Mac.
+        let installer = TheInstaller()
+        self.installer = installer
+        updates = UpdatesModel(own: ThisApp.release,
+                               feed: HTTPUpdateFeed(download: URLSessionHTTPDownload(userAgent: UpdateFeed.asker(on: "macOS"))),
+                               images: FolderImages(folder: ThisApp.updates),
+                               keeping: DefaultsUpdates(defaults: ThisApp.defaults),
+                               installer: installer, log: log, phrases: { language.phrasebook },
+                               plays: { session.isPlaying },
+                               // A press handed the newer version over:
+                               // the app ends, and the newer one opens.
+                               quits: { NSApp.terminate(nil) })
         // A play that was ended from outside leaves its file behind.
         let left = ByteStore.removeAll()
         if left.files > 0 {
             log.note(String(format: "launch: removed %d file(s) a play left behind, %.1f MB", left.files, Double(left.bytes) / 1e6))
         }
+    }
+
+    /// Looks for a newer version of the app for as long as the app runs:
+    /// the installer is asked how the app stands where it is, once; then
+    /// the update feed where its time has come, looked at every minute.
+    /// The kit's model decides when that is, and whether anybody is asked
+    /// at all.
+    func lookForANewerVersion() async {
+        await updates.begin()
+        while !Task.isCancelled {
+            await updates.tick()
+            try? await Task.sleep(for: .seconds(60))
+        }
+    }
+
+    /// "Check for Updates…": the settings show their part of a newer
+    /// version, and the update feed is asked now, where it may be.
+    func checkForUpdates() {
+        showsUpdates = true
+        Task { await updates.askNow() }
+    }
+
+    /// The app is asked to quit. Where a quit installs the newer version
+    /// that is kept, it is handed to the installer, and `then` is said
+    /// once the installer answered, on whatever thread that is. False:
+    /// nothing is handed over, and nothing is to be waited for.
+    func installAtQuit(then: @escaping @Sendable () -> Void) -> Bool {
+        guard let quit = updates.atQuit() else { return false }
+        installer.install(quit.handed, opens: false) { answer in
+            quit.said(answer)
+            then()
+        }
+        return true
     }
 
     /// The page that joins a server (`ServerJoining.page`): the first

@@ -756,8 +756,9 @@ jobs:
             --notes-file "$RUNNER_TEMP/page.md" "$RUNNER_TEMP"/release/*
           gh release edit "v$VERSION" --draft=false $kind
 
-      # The files a server fetches, where it fetches them: before the list,
-      # so that no server is told of a version whose file is not there. Each
+      # The files a server fetches, where it fetches them, and with them
+      # the image that Ecran on a Mac fetches for itself: before the list,
+      # so that nobody is told of a version whose file is not there. Each
       # is put once and never over: one that stands there with other bytes
       # fails the run, and one with the very bytes is left. Then each is
       # read back as a server fetches it, with nothing followed and nothing

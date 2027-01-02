@@ -411,6 +411,10 @@ public final class UpdatesModel {
 
     /// "This is version 0.1.0, …", or why nothing is asked here.
     public var standing: String {
+        // The version of no release is said of no build: such a build
+        // says that it is none, whatever its installer finds, and before
+        // the installer answered.
+        guard !updates.own.isNone else { return page.noRelease }
         guard hasBegun else { return page.thisIs(updates.own) }
         switch here {
         case .installs, .tells: return page.thisIs(updates.own)

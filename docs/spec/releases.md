@@ -27,7 +27,8 @@ switched that on.
  the release: those files, the list, its signature
      │  anybody builds the tag and holds the list to what they built
      │  (tools/release.sh same)
-     │  at the update feed: the files a server fetches, under
+     │  at the update feed: the files a server fetches, and the one
+     │  Ecran on a Mac fetches for itself, under
      │  releases/<version>/, and then the newest list of each kind with
      │  its signature, as one file: stable.txt, beta.txt
      ▼
@@ -302,9 +303,11 @@ job a step:
      for what, how the list is held) and under it the release's own
      words;
    - **the files a server fetches, at the update feed** (below), each
-     where a server fetches it;
-   - **the list at the update feed** (below), last: no server is told
-     of a version whose files cannot be downloaded, or fetched;
+     where a server fetches it, and with them the image that Ecran on a
+     Mac fetches for itself;
+   - **the list at the update feed** (below), last: no server and no
+     app is told of a version whose files cannot be downloaded, or
+     fetched;
    - **the names at the registry that move**.
 
    A step that finds its work done does not do it again, so the job is
@@ -362,16 +365,23 @@ A server that something installs a newer version for fetches one file
 of a release (below, "A newer version, fetched"). Those files stand in
 the same bucket, at
 `https://updates.ecran.live/releases/<version>/<the file's name>`:
-the two setups for Windows and the image for a Mac, and no other file
-of a release. Every file
-of a release is on the release's page, which is where a person
+the two setups for Windows and the image for a Mac. **One more stands
+with them, which no server fetches**: the image of Ecran for a Mac, the
+app that plays, `ecran-<version>-macos.dmg`. That app asks the feed
+itself whether a newer version of it is out, reads the same two lists
+as a server does, and fetches its own image there
+([the app's README](../../apps/client/mac/README.md), "A newer
+version", has what it asks, what it holds, and what the feed's host
+then sees of a Mac). No other file of a release is at the feed. Every
+file of a release is on the release's page, which is where a person
 downloads one.
 
 - **Which they are is one word of the script** (`tools/release.sh
-  fetched`), held by a test to the names a server writes: a list that
-  lacks one is no release's.
-- **Put before the list**, so that no server is told of a version whose
-  file is not there.
+  fetched`), held by a test to the names a server writes and to the
+  name the app writes for its own: a list that lacks one is no
+  release's.
+- **Put before the list**, so that no server and no app is told of a
+  version whose file is not there.
 - **Each is put once, and never over.** The put says that nothing may
   stand there; where something does, the run reads it, and goes on only
   where it is the very bytes. Two runs of one tag that made different
@@ -385,8 +395,8 @@ downloads one.
 
 What the feed's key can do here is what it can do to a list: put any
 file, or take one away. A server throws away what is not its line of a
-signed list, so whoever holds the key keeps a server from having the
-file, and gives it nothing.
+signed list, and so does the app, so whoever holds the key keeps a
+server or an app from having the file, and gives it nothing.
 
 ## A newer version
 

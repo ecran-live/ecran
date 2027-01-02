@@ -218,6 +218,8 @@ import TestSupport
             await model.askNow()
             #expect(!model.asks && made.feed.asked.isEmpty && made.feed.fetched.isEmpty, "\(own)")
             #expect(model.label == nil && model.news == nil && model.asking == nil && model.foot == nil && !model.hasChoices)
+            // The version of no release is said of no build, wherever its installer says it stands.
+            #expect(model.standing.hasPrefix("This Ecran is no release of the project's"), "\(own)")
         }
         let made = Made()
         made.installer = FakeInstaller(here: .nothing)

@@ -42,7 +42,16 @@ enum BrandFiles {
 
     /// A colour of the brand's by its name there, as red, green and blue from 0 to 1.
     static func colour(_ name: String) -> (red: Double, green: Double, blue: Double) {
-        guard let text = brand.colours[name], text.hasPrefix("#"), let hex = UInt32(text.dropFirst(), radix: 16) else {
+        parts(of: brand.colours[name], called: name)
+    }
+
+    /// The lighter of the brand's two other violets, and its colour for
+    /// a fault as it is read on a dark ground.
+    static var lighterViolet: (red: Double, green: Double, blue: Double) { parts(of: brand.violets["lighter"], called: "the lighter violet") }
+    static var faultOnDark: (red: Double, green: Double, blue: Double) { parts(of: brand.states["fault"]?["onDark"], called: "a fault, on dark") }
+
+    private static func parts(of text: String?, called name: String) -> (red: Double, green: Double, blue: Double) {
+        guard let text, text.hasPrefix("#"), let hex = UInt32(text.dropFirst(), radix: 16) else {
             preconditionFailure("the brand has no colour called \(name)")
         }
         return (Double((hex >> 16) & 0xff) / 255, Double((hex >> 8) & 0xff) / 255, Double(hex & 0xff) / 255)
@@ -70,6 +79,8 @@ enum BrandFiles {
         }
 
         let colours: [String: String]
+        let violets: [String: String]
+        let states: [String: [String: String]]
         let fold: Fold
     }
 

@@ -5,7 +5,9 @@ import SwiftUI
 
 /// The window's left edge: the brand's word, the search's field, the
 /// app's sections and the list to click, and at its foot the server,
-/// who is watching (to change), and the way to the settings.
+/// one line where a newer version of the app is ready or the one that
+/// runs has a fault of security, who is watching (to change), and the
+/// way to the settings.
 struct SideBar: View {
     @Binding var open: SideBarEntry
     /// The menu bar asked for the search: the field takes the keys.
@@ -17,6 +19,7 @@ struct SideBar: View {
     let searchBegan: () -> Void
     @Environment(\.phrases) private var phrases
     @Environment(Dependencies.self) private var dependencies
+    @Environment(\.openSettings) private var openSettings
 
     /// The sections that are pages to browse, in the app's order.
     static let sections: [AppSection] = [.home, .series, .films, .anime]
@@ -64,6 +67,23 @@ struct SideBar: View {
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .truncationMode(.middle)
+            // A newer version is ready, or the one that runs has a fault
+            // of security: the one line about it outside the settings,
+            // and the way to their part of it.
+            if let newer = dependencies.updates.foot {
+                Button {
+                    dependencies.showsUpdates = true
+                    openSettings()
+                } label: {
+                    Label(newer, systemImage: "arrow.down.circle")
+                        .font(.caption)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(dependencies.updates.isAFault ? Brand.fault : Brand.lighter)
+                .accessibilityIdentifier("sidebar.updates")
+            }
             Divider()
             HStack(spacing: 6) {
                 WhoIsWatching()

@@ -29,7 +29,7 @@ what a Mac does differently, and why.
 |---|---|
 | **Connect to your server** | The app's first page while it has no server. The servers found on the home's network, each to click, and under them an address to type, with a button beside it. A server found later moves nothing that is there. macOS asks whoever uses the Mac, once, whether Ecran may look on the local network. |
 | **Pair this Mac** | A code of eight digits, and where it is typed: at the server's own pages, under Devices, "Pair a device". Whoever owns the server signs in there and types the code; the Mac sends it nowhere. **The page says where those pages open** (the kit's `CodePlace`; "Where the code is typed", below). Chosen at a name with a certificate, it names that address, and **"Open the server's page" opens it in the Mac's browser**. Chosen at an address of the home's, where a browser on another machine is shown no page of the server's, it names the two ways that are open: Ecran on a Mac, an iPhone or an iPad of the home, at "Manage this server…" in its settings, and a browser on the server's own machine, at `http://localhost:` and the server's port. **The button is then there only on the Mac the server runs on, and opens `localhost`.** The code is typed by a hand. "Choose another server" goes back. |
-| **The library** | One window. Down its left edge, the brand's word, the search's field, and what there is to open: Home, Series, Films, Anime, then My List and, where the server keeps one, History; at its foot the server, who is watching, and the way to the settings. Beside them the page of the one that is open. A section's page: a large picture of a title across the top, then rows of posters. The page moves up and down as one, and is as wide as the window. A click on a card of "Continue watching" plays it from where it was left. **A click on a poster opens its title's page**; a right-click offers Play, its versions, and to put it on My List or take it off. Under the large picture's words the same two things stand as buttons (Play, or Resume where it was left; My List), and a click anywhere else on it opens its title's page. |
+| **The library** | One window. Down its left edge, the brand's word, the search's field, and what there is to open: Home, Series, Films, Anime, then My List and, where the server keeps one, History; at its foot the server, one line where a newer version of the app is ready to install or the one that runs has a fault of security, who is watching, and the way to the settings. Beside them the page of the one that is open. A section's page: a large picture of a title across the top, then rows of posters. The page moves up and down as one, and is as wide as the window. A click on a card of "Continue watching" plays it from where it was left. **A click on a poster opens its title's page**; a right-click offers Play, its versions, and to put it on My List or take it off. Under the large picture's words the same two things stand as buttons (Play, or Resume where it was left; My List), and a click anywhere else on it opens its title's page. |
 | **A title's page** | In the library's place, with the way back in the window's bar (and ⌘[). At its top the title's wide picture, its name as artwork, when it is from, how long it runs, what it is about; then its buttons: **Play** (or "Resume", or "Play S1 · E1": what is next for whoever watches), "From the beginning" where a play was left, My List, Versions; and under them how far the play is. **A series has its seasons to choose from and the chosen one's episodes one under another**, each with its picture, its name, what it is about and how much of it was watched: a click plays one, a right-click offers its versions. A film has what the catalogue knows of it, each under its heading. The page moves up and down as one. |
 | **The search** | The field at the side bar's head, typed into from the keyboard; a click in it, "Search" under View (⌘F) or a first letter opens its page in the library's place. **The series and the films that fit come while the letters are typed**, a row of each. Over them, names to pick, each typed whole by a click: before anything is typed the ones of whoever is watching (their list, what they watched), then the ones that finish what was typed. What is on My List is marked. Esc, or the cross at the field's end, empties it; what was typed stays while another section is open. |
 | **My List** | Its own entry of the side bar (⌘5): every title whoever is watching put aside, as a wall of posters, as many across as the window has room for. Over them, the order (the newest first, or A to Z) and, where the list has both, the kind that is shown; the page opens the way it was left. A right-click takes a title off. **Where the server keeps its people's lists, the list is the same on every device of the home**: a title put on it here is on the Apple TV's, in the same place, and one taken off there is gone here. It is so here at once and told behind; the server is asked what changed when the page shows, when the library opens, when the app is in front again and every 60 s while the library shows, and the catalogue is asked what a title is that came from elsewhere. The 100 put on last are on it. How the page was left, its order and its kind, stays this Mac's. |
@@ -38,7 +38,8 @@ what a Mac does differently, and why.
 | **Who is watching** | At the side bar's foot: their picture and their name, and behind the name the profiles of this Mac to choose from. Whoever is chosen has the library anew: their own "Continue watching", their list, their choices of sound and subtitles. The same menu adds a profile, and changes or removes the one that watches. **The sheet that adds one opens with a picture and that picture's name already given**: Return makes it, and nobody has to type. Another picture brings its name along until a name was chosen or typed. A profile that is removed goes with what this Mac remembers for it, once that was confirmed. **Where the server keeps profiles, they are the same on every device of the home**: one made here is on the Apple TV, and one removed there is gone here, each when the library is next opened; who is watching stays this Mac's own. A guest is told once, in an alert over the library, what the server keeps of them. The rules are the package's, and the Apple TV's README has them ("Profiles"). |
 | **A film left on another device** | Where the server keeps where its people's films stand, what was left on the Apple TV is under "Continue watching" here at the minute it stopped, an episode finished there is finished here, and a card taken off here goes from there. The server is told behind a play (every 30 s, and at once when the play is paused, left or closed) and asked what changed when the library opens, when a play ends, when the app is in front again and every 60 s while the library shows; nothing waits for it. It is the Apple TV's own (`StandingsTogether`, in the package; the Apple TV app's README has how), and needs no account anywhere. **A play tells the server that it is this Mac's own**, and the server's history of the profile has its line; what this Mac only knew of, from before or from elsewhere, is told as a place and is no line. Clearing the history in the settings takes each title out on the profile's other devices too, and every line of the profile's history at the server with them: the question says so. |
 | **What was chosen on another device** | Where the server keeps what its people chose, four things follow whoever is watching to this Mac: which subtitles are on by themselves, their size and the box behind them, whether intros are gone past by themselves, and the sound and the subtitles chosen for a film or a series. Each has a moment of its own, and the later stands: a size chosen here does not undo a language chosen on the Apple TV. They are so here at once and told behind, and asked for with the list; a play reads them as it begins, so what is chosen elsewhere while a film plays here is there at the next play. **A track is said by its language and its own name as the file says it**, so a commentary chosen there is the commentary here. Clearing the history in the settings clears the tracks chosen for the titles on the profile's other devices too, in one word that names no title; the other three are not cleared. The sound's level, and whether a long sitting is asked about, are this Mac's own. It is the package's (`ChoicesTogether`, and `ListTogether` for the list). |
-| **The settings** | A window of their own, as a Mac's are (⌘,, the app's own menu, and the gear at the side bar's foot): the server (use another, forget this one); the language the app speaks, each under its own name; the subtitles of whoever is watching (the language that is on by itself, their size, a dark box behind them); whether intros are gone past by themselves; whether a long sitting is asked about; the history shared with other devices; what this Mac remembers of what was watched, to clear. What a setting does stands under it in small print. |
+| **The settings** | A window of their own, as a Mac's are (⌘,, the app's own menu, and the gear at the side bar's foot): the server (use another, forget this one); the language the app speaks, each under its own name; the subtitles of whoever is watching (the language that is on by itself, their size, a dark box behind them); whether intros are gone past by themselves; whether a long sitting is asked about; the history shared with other devices; what this Mac remembers of what was watched, to clear; and a newer version of the app itself ("Updates", the next row). What a setting does stands under it in small print. |
+| **A newer version** | "Updates", in the settings: which version this is; what is out, and of when; where the newer version's file stands (it is being fetched, it is fetched and is the file the project's signed list names, or why it is not); **"Install version … and restart"**, dimmed while something plays; what was chosen ("Check for updates": "All releases", "Security fixes only", "Off"; "Channel": "Stable", "Beta"; and, where the app can put a newer one in its own place, two boxes that are ticked at first, "Fetch a newer version by itself" and "Install a newer version when Ecran is quit"); when the update feed was last asked, with "Ask now"; and what the feed's host learns by being asked. **"Check for Updates…", in the app's own menu under "About Ecran", opens the settings at that part and asks now.** Outside the settings there is one line, at the side bar's foot, and only where a version is ready to install or the one that runs has a fault of security: a click on it opens that part. Nothing of it is over a play. A build that is no release says so in that part, in one sentence, and asks nobody ("A newer version", below). |
 | **The versions** | A sheet over the window: every version the server has of the film or the episode, how sharp, how big, where from, the app's own choice first. A click plays that one. Over a play (Playback, "Versions…") the one that plays is marked, and another that is chosen takes its place from where it was. |
 | **A play** | The picture has the window whole, and the library is under it as it was left. While the app finds a version and the file starts: the title's artwork, its name and one sentence of what is waited for. Nothing is over the picture while it plays. **The bar comes when the pointer moves, and on a pause, and goes by itself**: at its top the way back and what plays; at its foot the line of the file, with what of it is already on this Mac in a lighter shade, where the play is and what is left, and a button for each thing the player can do now (pause or play, past the intro, the next episode, the subtitles, which sound of the file's), and at their end how loud: a button that silences, and the level to drag. **The pointer over the line is shown the scene at that place, with its time; pressed, it has the line's knob, which goes with it until it is let go; a click on the line goes there; a click on the picture, or Space, pauses and plays; left and right go ten seconds back and forward, said at the picture's side for a moment, and held down they run the line's knob; up and down are the sound, and M silences it; F, or a double click, is full screen; S goes past an intro; Esc leaves full screen, else takes the bar away, then leaves.** Everything a play can do is in the menu bar too, each with its key. The corner offers "Skip intro" and the next episode as buttons, and an episode's end the next one, as on the Apple TV. |
 | **The server's own pages** | "Manage this server…", in the settings under the server's address and in the app's own menu under the settings: **a window of its own with the pages the server's owner manages it by** (its devices, its guests, who is kept, its collection, its catalogue, its plugins, its name, the password), drawn by the server as a browser is shown them, and here encrypted. The window is called as the server is, and says under its name that it is encrypted and held to the server's key; its one button asks for the page again (⌘R). The first time, and whenever the server's sign-in has run out, the server's own sign-in comes first: **the password is typed into the server's page, and the app reads and keeps none of it**. The window stays open beside the library and beside a play. A link that leads to somebody else's site opens in the Mac's own browser. Where the server does not answer, a sentence says so with "Try again"; where another server answers at its address, the window closes and the app says so on its own page. **A guest's Mac is shown no such button**, and the menu's item is dimmed there. |
@@ -101,9 +102,11 @@ what a Mac does differently, and why.
   made way for the bar then would move from under the pointer, and the
   click would fall on the bar's button that came there.
 - **The menu bar says what the app can do.** The app's own menu has
-  "Acknowledgements" under "About Ecran", and "Manage This Server…"
-  under the settings, dimmed where there is no server or the Mac is a
-  guest's. View has the library's
+  "Check for Updates…" and "Acknowledgements" under "About Ecran", and
+  "Manage This Server…" under the settings, dimmed where there is no
+  server or the Mac is a guest's. "Check for Updates…" is never dimmed:
+  where nobody is asked, the settings' part it opens says why. View has
+  the library's
   sections, My List, History and the search, as the side bar has them
   (⌘1 to ⌘6, ⌘F; "History" dimmed where the server keeps none), over the system's own items for the side bar and full screen,
   with "Back" (⌘[) from a page that is open over the side bar's own; Playback has everything a play
@@ -214,7 +217,7 @@ playback engine, shared likewise; it alone names libmpv.
 |---|---|
 | `App/` | `EcranApp` (the entry point: the one window, and the one place that says which server the app speaks to, by the `ServerJoining` it hands on), `Dependencies` (the composition root: the one place that names an adapter, the server's excepted, which it is handed), `RootView` (the page that joins a server until there is one, the app after), `MainView` (the side bar and the open section's page, the pages opened over it, and a play over all), `Route` (those pages, how one is asked for, and how a film's or an episode's versions are), `StartPlay` (how a page asks for a play), `PosterVerbs` (what a poster's menu does with its title), `ThisApp` (what the build says of itself: its version, what it tells a server it is, the Mac's name), the stderr log |
 | `Features/<page>/` | the views of one page each: `Setup` (finding a server, the code that pairs, the page of a server that took this Mac back), `SideBar` (with what it opens, `SideBarEntry`), `Browse` (the large picture, a row and its arrows, a poster and what a click and a right-click on it do, what continues, the tile of what was finished), `Search` (the side bar's field, and what was found), `MyList`, `Watched`, `History` (the plays of whoever is watching, as the server keeps them, and a line of them), `Profiles` (who is watching, and the sheet that adds or changes a profile), `Settings` (the window, the subtitles, the history shared with other devices and its sign-in), `Title` (a title's page, a season's episodes, a film's facts), `Versions` (the sheet that lists them), `Player` (from the click to the picture, the player, its bar, what it says over the picture, the corner's offers, the tracks to choose from), `Acknowledgements` (the window that says what others wrote, and `AcknowledgedFiles`, which reads the folder it is said from), `ServerPages` (the window of the server's own pages, and the system's web view under it) |
-| `Engine/` | the Mac's own side of a play: `SystemPlaybackHost` (the screen kept awake, Now Playing, the keyboard's play and pause key); that there is no TV set to ask is the kit's `NoDisplay`; and `PagesStores`, which takes away what the pages of a server the Mac left kept here |
+| `Engine/` | the Mac's own side of a play: `SystemPlaybackHost` (the screen kept awake, Now Playing, the keyboard's play and pause key); that there is no TV set to ask is the kit's `NoDisplay`; `PagesStores`, which takes away what the pages of a server the Mac left kept here; and `TheInstaller`, the way to the installer inside the app, which hands over what it is handed and decides nothing |
 | `DesignSystem/` | what the pages share: the brand (below), the sizes, a picture from the catalogue and where pictures are kept, a title's logo, its wide picture and the line of facts under its name, a thin line for how much has played, a profile's picture, an address as a picture for a phone's camera, the note a page shows in place of content it could not have |
 | `Assets.xcassets` | the app's icon and the accent colour, written whole by `Config/make-icons.swift` from the brand's file (`pnpm --filter @ecran/mac icons`), never by hand |
 
@@ -223,7 +226,7 @@ package's `InstallerProgram` ("A newer version", below). It links the
 package's `Releases` and `Installer` and nothing else of it.
 
 - **Every page is SwiftUI.** AppKit is for what SwiftUI has no way to
-  do, each use named here when it is made. There are four. Two are
+  do, each use named here when it is made. There are five. Two are
   the surface mpv draws into: `MPVSurface` of the player's package (a
   view controller with the Metal layer mpv is handed, which it scales
   and places in its view), and `SurfaceHost`, which shows it in the
@@ -239,7 +242,10 @@ package's `Releases` and `Installer` and nothing else of it.
   for as long as this app is in front. The fourth is the system's web
   view under the server's own pages (`ServerPagesWeb`, WebKit's
   `WKWebView`): SwiftUI's own is of a newer system than the oldest the
-  app runs on.
+  app runs on. The fifth is the app's delegate (`AppDelegate`): that
+  the app is asked to quit, in time to answer "not yet" while the
+  installer is handed a newer version, and that it is in front again,
+  whichever window is; SwiftUI says neither of an app.
 - **The brand is read, not written again.** The app carries two files
   of [packages/brand](../../../packages/brand): `brand.json` (the colours
   and the mark's numbers) and `wordmark.json` (the word's outlines).
@@ -565,12 +571,15 @@ the app, and no password was chosen through it.
 
 ## A newer version
 
-**Made so far: the installer and the rules it goes by; and, in the
-package, what asks the update feed, fetches a newer version's image and
-hands it to the installer ("What asks, fetches and hands over", below).
-The app itself is not wired to it yet: it asks nobody whether a newer
-version is out, fetches nothing and shows nothing of one** ("Not built
-yet").
+A release of Ecran for a Mac asks the update feed whether a newer
+version of itself is out, fetches that version's image, and has it put
+in its own place by its installer: on a press, or when it is quit
+anyway. Three parts, each under its heading: the installer, which
+trusts nothing the app says (here); what asks, fetches and hands over,
+which is the package's ("What asks, fetches and hands over"); and what
+the app itself does with them, which is wiring and a page ("In the
+app"). **Nobody ran the whole**: what was run, and what was not, is
+said at the end of each part.
 
 The app is in the sandbox and cannot write where it is installed. A
 newer Ecran is put in its place by a program of the app's own that is
@@ -682,14 +691,15 @@ to reach it.
   the app end; two apps that are open each have a service of their own,
   and each sees every program that runs from the app, of another
   account too. **Nobody ran the installer in a signed, notarized app,
-  and nobody ran the whole**: no app asks it yet, and no release of
-  Ecran was put in another's place by it.
+  and nobody ran the whole**: no release of Ecran was put in another's
+  place by it.
 
 ### What asks, fetches and hands over
 
 It is in the package (`UpdatesModel`, in `Presentation`; its rules and
 its ports in `Releases`; its adapters in `Updating`), held by the
-package's tests, and no page shows it yet.
+package's tests; the app's settings draw what it says ("In the app",
+below).
 
 - **The app asks the update feed itself, and not its server**: a Mac
   that is paired with no server, or whose server is no release, hears
@@ -738,6 +748,77 @@ package's tests, and no page shows it yet.
 - **Where the app cannot be replaced** (the installer's own answer) it
   tells of a newer version and fetches nothing; a build that is no
   release, or that nobody signed, asks nobody.
+- **What of this was run.** The package's tests hold all of it against
+  doubles and a host of their own on the loopback. The adapters were
+  run once against the feed itself, from a program put together for
+  it: the stable releases' address answered that there is none, the
+  newest beta's list was held to its signature, a file of that list
+  came whole and was its line, and the same file asked for with a line
+  one byte short was refused. No app did any of it.
+
+### In the app
+
+The app makes one model of it (`Dependencies.updates`) and draws what
+that says; it decides nothing of a newer version itself.
+
+- **Which version the app is** is the key `EcranVersion` of its bundle
+  (`ThisApp.release`), which a release's build writes. A build from the
+  repository has none: it is the version of no release, asks nobody,
+  and its settings say so in one sentence.
+- **The way to the installer** is `TheInstaller` (`macOS/Engine`): the
+  service of the app's own bundle, by the app's identifier and
+  `.installer`, a connection an ask, ended once it is answered. **An
+  ask is answered exactly once** (the kit's `AnsweredOnce`): by the
+  installer, by the connection's failure, or by the end of the time it
+  is waited for, which is ten seconds for how the app stands where it
+  is and two minutes for an install; and on whatever thread that is.
+  It reads nothing of what it hands over.
+- **The feed is asked under whichever window shows, and under none**:
+  the entry point starts the look as the app starts
+  (`Dependencies.lookForANewerVersion`), which asks the installer once
+  how the app stands where it is and then has the model look every
+  minute; the app coming to the front has it look too
+  (`AppDelegate`). When the feed is in fact asked is the model's: once
+  a day.
+- **The image is kept in the app's caches** (`Library/Caches/updates`
+  of its container), since it can be fetched again: one file at the
+  most. Where the system took it away meanwhile, the next start finds
+  none and fetches it again; a quit then installs nothing.
+- **The settings' part draws the model's lines, each where the model
+  has one** (`UpdateSettings`): a line that is not said is not drawn,
+  the button that installs is dimmed where the model says a press may
+  not install now, and a choice that is changed is handed to the model
+  whole. The two boxes are there only where the installer said that it
+  installs here. "Check for Updates…" and the side bar's line ask the
+  settings for that part (`Dependencies.showsUpdates`), which the
+  settings' window scrolls to once it shows.
+- **The quit** (`AppDelegate.applicationShouldTerminate`). Where a
+  quit installs (the model's `atQuit`: that was chosen, a version is
+  kept, and it was not tried at a quit before), the app answers "not
+  yet", hands the newer version to the installer, and ends once the
+  installer answered: the system ends the installer with the app, so
+  an app that ended at once would have handed it to nobody. **The
+  quit is answered through the run loop, never through the main
+  actor**: while a quit waits, AppKit runs the run loop inside the
+  call that asked, and where that call came from a block of the main
+  queue the queue runs nothing more. An app put together to try it
+  hung so, and ended where the answer came through the run loop. A
+  quit that installs takes as long as the installer takes to hold and
+  copy the newer app, some seconds, and two minutes at the most.
+- **"Install version … and restart"** hands the same over with the
+  word to open what then stands there, and ends the app; the quit that
+  follows has nothing more to hand over.
+- **A run apart (`-apart`) is no release, whatever its bundle says**:
+  it asks nobody, so no version is ever ready in it, and nothing is
+  installed over the app as it is used on that Mac; its folder for an
+  image is its own. Its installer is asked how the app stands all the
+  same, which reads and changes nothing. The spec therefore sees the
+  one sentence of a build that asks nobody, and none of the rest.
+- **What of this was run.** The app was built. **Nobody ran it**: no
+  page of it was seen on a screen, the app's way to its installer was
+  not run in this app (an app put together for it reached such a
+  service), and no quit of this app waited for an installer. The
+  spec's part is written and was not run.
 
 ## What the app may do on a Mac
 
@@ -745,8 +826,10 @@ It runs in Apple's sandbox from its first build
 (`Config/Ecran.entitlements`, written by `project.yml`): it reaches its
 own container, and what an entitlement names. There is one: it connects
 out (`com.apple.security.network.client`), to its server, to the
-catalogue, and, where the build names a Trakt app and a profile signed
-in, to Trakt. Nothing connects to it, and it opens no file of the Mac's.
+catalogue, to the update feed where the app is a release ("A newer
+version", above: `updates.ecran.live`, told nothing of the Mac), and,
+where the build names a Trakt app and a profile signed in, to Trakt.
+Nothing connects to it, and it opens no file of the Mac's.
 An entitlement is added with what it is for.
 
 **One program of the app is outside the sandbox, and has no
@@ -778,8 +861,12 @@ entitlement; nothing else on the Mac is connected to it.
   field of a server's word, by the system's own paste button ("A
   server with no owner", above). Nothing is read from it at any other
   moment, and nothing is written to it.
+- **What somebody chose of the app's own updates**, what the update
+  feed last gave and when it was asked are in the app's preferences,
+  and are this Mac's own: told to no server.
 - **What it can fetch again** (the catalogue's answers, pictures, the
-  file of a play, its log) is in its container's caches. A play's file
+  file of a play, a newer version's image, its log) is in its
+  container's caches. A play's file
   is the downloader's, as on the Apple TV: mpv reads it from there and
   is itself never on the network.
 
@@ -1029,7 +1116,10 @@ And of who is watching and the settings, in a sixth:
    anew, and the foot says its name; it is removed again, once that
    was confirmed, and is gone from the server's page too;
 4. ⌘, opens the settings, which say that this build names no Trakt
-   app;
+   app; and, of a newer version of the app, the one sentence of a run
+   that is no release and asks nobody: no button asks the update feed
+   or installs, the side bar's foot has no line of it, and the app's
+   own menu has "Check for Updates…";
 5. another language is chosen there, and the side bar says its
    sections in it; English again.
 
@@ -1130,8 +1220,8 @@ failed would show it: the word of a stage that ends with the run.
 
 **That eleventh, the twelfth and the class of a server with no owner
 were written and run by nobody**, and
-neither was the line of the sixth that holds the settings to TMDB's
-logo. What they say was held without a screen: the kit's ways to a
+neither were the lines of the sixth that hold the settings to TMDB's
+logo and to what they say of a newer version. What they say was held without a screen: the kit's ways to a
 server against the stage (its own pages among them, over a connection
 held to its key), the pages' models in the package's tests, and the
 logo drawn from the built app's own images.
@@ -1283,13 +1373,10 @@ shows is the spec's.
   button opens the page; a guest with a phone reads the address. At an
   address of the home's there is none to make: a phone's browser is
   shown no page there.
-- **A newer version, asked for and shown.** The installer and its
-  rules are made ("A newer version"); the app does not ask the update
-  feed, fetches no image, and has nothing in its settings or its menu
-  about a newer version. Until it has, a newer Ecran is downloaded and
-  dragged into the old one's place.
-- **A release.** The script that builds one for other Macs is here; no
-  release is out, and nothing is published to download.
+- **A stable release.** The releases so far are betas, each on the
+  project's page of releases with its image for a Mac; none of them
+  asks for a newer version of itself, so the first that does is
+  downloaded and dragged into the old one's place, as they were.
 - **Some lines of the log name an Apple TV** where they mean the
   device (a file kept ready, its picture decoded by the hardware):
   they are the player's own, written before a second device, and the

@@ -37,10 +37,11 @@
 #                                               bytes stand already; refused over a newer version,
 #                                               and over the same one with other bytes
 #   tools/release.sh newest <version> <version> the newer of two versions
-#   tools/release.sh fetched <list>             the files of a list that a server fetches from the
-#                                               update feed, a name a line: those that something
-#                                               installs where a server runs, the two setups for
-#                                               Windows
+#   tools/release.sh fetched <list>             the files of a list that are fetched from the update
+#                                               feed, a name a line: those that something installs
+#                                               where a server runs, the two setups for Windows and
+#                                               the image for a Mac; and the image of Ecran for a
+#                                               Mac, which that app fetches for itself
 #   tools/release.sh together <version> <folder> <file>
 #                                               the two images for Linux that are in the folder as
 #                                               the one image a registry is handed, and its digest
@@ -65,8 +66,9 @@
 # there, and `mac` and `mac-app` on a Mac; then `list` over the files as
 # they are signed, and `sign`; then the release is made public, with what
 # `page` says, its image handed to the registry as `together` writes it, the
-# files that `fetched` names put at the update feed where a server fetches
-# them, and last what `feed` writes put there, where `over` lets it.
+# files that `fetched` names put at the update feed where a server, or
+# Ecran on a Mac, fetches them, and last what `feed` writes put there,
+# where `over` lets it.
 # Anybody may run `build` and `same` over what
 # they downloaded, and `held`: a list's line is the tagged source, built as
 # this script builds it. Two files are not held so, since each is made on
@@ -406,10 +408,13 @@ over() {
   echo put
 }
 
-# The files of a list that a server fetches from the update feed: those
-# that something installs where a server runs, which are the two setups for
-# Windows and the image for a Mac, each by the name a server writes for it. A list that lacks one is
-# no release's: a server there would be told of a version it cannot fetch.
+# The files of a list that are fetched from the update feed. Those that
+# something installs where a server runs, which are the two setups for
+# Windows and the image for a Mac, each by the name a server writes for it;
+# and the image of Ecran for a Mac, the app that plays, which asks the feed
+# itself and fetches its own, by the name that app writes for it. A list
+# that lacks one is no release's: a server or an app there would be told of
+# a version it cannot fetch.
 fetched() {
   [ -f "$1" ] || die "$1 is no list"
   version=$(feed_version "$1")
@@ -421,6 +426,9 @@ fetched() {
   done
   name=ecran-server-$version-macos.dmg
   [ "$(awk -v name="$name" 'NR > 4 && NF == 3 && $3 == name' "$1" | wc -l | tr -d ' ')" = 1 ] || die "the list of $version does not name $name, which a server on a Mac fetches"
+  echo "$name"
+  name=ecran-$version-macos.dmg
+  [ "$(awk -v name="$name" 'NR > 4 && NF == 3 && $3 == name' "$1" | wc -l | tr -d ' ')" = 1 ] || die "the list of $version does not name $name, which Ecran on a Mac fetches"
   echo "$name"
 }
 

@@ -6,10 +6,19 @@ import SwiftUI
 
 @main
 struct EcranApp: App {
-    @State private var dependencies = Dependencies(joining: .ecran())
+    @State private var dependencies: Dependencies
+    /// What AppKit alone tells an app: that it is asked to quit, and that
+    /// it is in front again.
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
 
     init() {
+        let dependencies = Dependencies(joining: .ecran())
+        _dependencies = State(initialValue: dependencies)
         ThisApp.beginApart()
+        AppDelegate.root = dependencies
+        // A newer version of the app is looked for from the start, under
+        // whichever window shows, and under none.
+        Task { await dependencies.lookForANewerVersion() }
     }
 
     var body: some Scene {
@@ -23,7 +32,7 @@ struct EcranApp: App {
         // The window's bar says no name: the side bar has the brand's
         // word, and a play its film's.
         .windowToolbarStyle(.unified(showsTitle: false))
-        .commands { EcranCommands(language: dependencies.language, managesAServer: dependencies.managedServer != nil) }
+        .commands { EcranCommands(root: dependencies, language: dependencies.language, managesAServer: dependencies.managedServer != nil) }
         // The settings, in a window of their own, as a Mac's are: the
         // system puts them under the app's own menu, with ⌘,.
         Settings {

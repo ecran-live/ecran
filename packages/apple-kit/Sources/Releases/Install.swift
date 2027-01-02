@@ -24,6 +24,11 @@ public enum Install {
     public static let service = "Contents/XPCServices/\(program).xpc"
     /// What an installer's identifier ends with, after the app's own.
     public static let ending = ".installer"
+    /// The key of a bundle that says its version whole: the system's own
+    /// two say three numbers, so two betas say the same there. A
+    /// release's build writes it; an app built from the repository has
+    /// none, and is the version of no release.
+    public static let versionKey = "EcranVersion"
 
     /// The name of the image of a version, as a release's list names it.
     /// The installer writes it itself from the list's version, and takes

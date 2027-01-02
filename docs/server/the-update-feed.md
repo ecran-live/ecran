@@ -12,6 +12,13 @@ is in [releases.md](../spec/releases.md).
 hosts its owner approved: [file-plugins.md](../spec/file-plugins.md). A
 service plugin is the operator's own program and no outside service.)
 
+(An app that plays asks the server nothing of this, and the server
+tells an app nothing of it. Ecran for a Mac asks the same feed by
+itself whether a newer version of that app is out: what it sends, and
+what the feed then sees of a Mac, is in
+[the app's README](../../apps/client/mac/README.md), "A newer
+version".)
+
 ## What is asked, and when
 
 The update feed is one host of the project's, `updates.ecran.live`,

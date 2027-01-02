@@ -6,6 +6,11 @@ import SwiftUI
 enum Brand {
     static let accent = colour("violet")
     static let accentDeep = colour("indigo")
+    /// The violet that small words are read in on the ink: the mark's
+    /// own is too dark for them there.
+    static let lighter = tone(BrandFiles.lighterViolet)
+    /// What says that something is wrong and is to be mended, on the ink.
+    static let fault = tone(BrandFiles.faultOnDark)
     /// Behind everything.
     static let ground = colour("ink")
     /// A card with nothing in it yet.
@@ -18,7 +23,10 @@ enum Brand {
     }
 
     private static func colour(_ name: String) -> Color {
-        let parts = BrandFiles.colour(name)
-        return Color(red: parts.red, green: parts.green, blue: parts.blue)
+        tone(BrandFiles.colour(name))
+    }
+
+    private static func tone(_ parts: (red: Double, green: Double, blue: Double)) -> Color {
+        Color(red: parts.red, green: parts.green, blue: parts.blue)
     }
 }

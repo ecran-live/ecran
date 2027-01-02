@@ -28,6 +28,10 @@ npm-debug.log*
 .claude/settings.local.json
 CLAUDE.local.md
 
+# What Swift's package manager writes where a package is resolved by
+# itself: each app keeps the versions it is built with in its own project
+packages/*/Package.resolved
+
 # Test output
 test-results/
 coverage/

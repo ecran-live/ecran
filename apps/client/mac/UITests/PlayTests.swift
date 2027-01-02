@@ -423,6 +423,15 @@ final class PlayTests: XCTestCase {
         XCTAssertTrue(words(of: sharing).contains("no Trakt app"), "a build that names no Trakt app does not say so: \(words(of: sharing))")
         // Whose data the catalogue is: TMDB's logo over the sentence its terms ask for.
         XCTAssertTrue(app.images["settings.tmdb.logo"].exists, "the settings do not show TMDB's logo")
+        // A newer version of the app itself: a run apart is no release, says so, and has nothing to ask the
+        // update feed with; the app's own menu has the way to that part all the same.
+        let standing = app.staticTexts["settings.updates.standing"]
+        XCTAssertTrue(standing.exists, "the settings say nothing of a newer version of the app")
+        XCTAssertTrue(words(of: standing).contains("no release"), "a run apart does not say that it asks nobody for a newer version: \(words(of: standing))")
+        XCTAssertFalse(app.buttons["settings.updates.asknow"].exists, "a run apart has a button that asks the update feed")
+        XCTAssertFalse(app.buttons["settings.updates.install"].exists, "a run apart has a button that installs a newer version")
+        XCTAssertFalse(app.buttons["sidebar.updates"].exists, "the side bar says that a newer version is ready, in a run that asks nobody")
+        XCTAssertTrue(app.menuBars.menuItems["Check for Updates…"].exists, "the app's menu has no way to the settings' part of a newer version")
         keep("the settings", of: app.windows.containing(.any, identifier: "settings.language").firstMatch)
 
         // Another language: the side bar says its sections in it. English again.

@@ -6,8 +6,10 @@ import SwiftUI
 /// The menu bar's own: what the app can do, each with its key, an item
 /// dimmed where it cannot be used now and never hidden.
 ///
-/// - **The app's own menu**: under "About", what the app contains that
-///   others wrote, in a window of its own; under the settings, the
+/// - **The app's own menu**: under "About", "Check for Updates…", which
+///   opens the settings at their part of a newer version and asks the
+///   update feed now, where it may be asked; then what the app contains
+///   that others wrote, in a window of its own; under the settings, the
 ///   server's own pages, in theirs.
 /// - **View**: the sections of the library, the list and the search,
 ///   as the side bar has them. Then the way back from a page that is
@@ -20,6 +22,8 @@ import SwiftUI
 /// is open, and a play hands over its model, each as a value of the
 /// window's that is there only while it has a use.
 struct EcranCommands: Commands {
+    /// The composition root: "Check for Updates…" is its to do.
+    let root: Dependencies
     let language: LanguageModel
     /// Whether there is a way to the server's own pages now: the app is
     /// connected to a server, and this Mac is no guest's.
@@ -31,10 +35,16 @@ struct EcranCommands: Commands {
     @FocusedValue(\.asksForVersions) private var asksForVersions
     @FocusedValue(\.keepsAHistory) private var keepsAHistory
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.openSettings) private var openSettings
 
     var body: some Commands {
         let phrases = language.phrasebook
         CommandGroup(after: .appInfo) {
+            // Never dimmed: where nobody is asked, the settings say why.
+            Button(phrases.menus.checkForUpdates) {
+                root.checkForUpdates()
+                openSettings()
+            }
             Button(phrases.menus.acknowledgements) { openWindow(id: ThisApp.acknowledgements) }
         }
         CommandGroup(after: .appSettings) {

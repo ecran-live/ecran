@@ -21,9 +21,8 @@ public enum Installed {
         return version
     }
 
-    /// The key of a bundle that says its version whole: the system's own
-    /// two say three numbers, so two betas say the same there.
-    public static let key = "EcranVersion"
+    /// The key of a bundle that says its version whole.
+    public static let key = Install.versionKey
 }
 
 extension Install.Spot {

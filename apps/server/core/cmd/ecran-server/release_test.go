@@ -314,11 +314,11 @@ func TestAListIsNotPutOverANewerOne(t *testing.T) {
 	}
 }
 
-// The files of a list that the script says a server fetches are the ones a
+// The files of a list that the script says are fetched are the ones a
 // server writes the names of, for each processor a setup is built for and
-// for a Mac; and
-// a list that lacks one is refused, since a server there would be told of a
-// version it cannot fetch.
+// for a Mac, and the one Ecran for a Mac writes the name of for itself; and
+// a list that lacks one is refused, since a server or an app there would be
+// told of a version it cannot fetch.
 func TestTheFilesTheScriptSaysAreFetchedAreTheOnesAServerFetches(t *testing.T) {
 	const written = "0.2.0-beta.3"
 	version, _ := domain.ReadReleaseVersion(written)
@@ -335,16 +335,35 @@ func TestTheFilesTheScriptSaysAreFetchedAreTheOnesAServerFetches(t *testing.T) {
 		t.Fatal("no image installs on a Mac")
 	}
 	want += onAMac.File(version) + "\n"
+	// The image Ecran for a Mac fetches for itself: the app writes its
+	// name, in the Swift package, and no server does.
+	kit, err := os.ReadFile(filepath.Join("..", "..", "..", "..", "..", "packages", "apple-kit", "Sources", "Releases", "Install.swift"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(kit), `"ecran-\(version)-macos.dmg"`) {
+		t.Fatal("the Swift package no longer writes the name of the app's image as ecran-<version>-macos.dmg: the script's word for it is held to that")
+	}
+	theApps := "ecran-" + written + "-macos.dmg"
+	want += theApps + "\n"
+	// A list's files are in the order of their names: the app's image
+	// before every file of the server's.
+	withSetups := doubles.ReleaseListWithSetups(written, "0.0.1")
+	head, files, cut := strings.Cut(string(withSetups), "safe 0.0.1\n")
+	if !cut {
+		t.Fatal("the double's list has no line of its lowest safe version")
+	}
+	whole := []byte(head + "safe 0.0.1\n" + strings.Repeat("cd", 32) + "  47187480  " + theApps + "\n" + files)
 	folder := t.TempDir()
 	list := filepath.Join(folder, "list")
-	if err := os.WriteFile(list, doubles.ReleaseListWithSetups(written, "0.0.1"), 0o600); err != nil {
+	if err := os.WriteFile(list, whole, 0o600); err != nil {
 		t.Fatal(err)
 	}
 	if said, ok := scripted(t, "fetched", list); !ok || said != want {
-		t.Fatalf("the script says a server fetches %q, and a server fetches %q", said, want)
+		t.Fatalf("the script says that %q are fetched, and what is fetched is %q", said, want)
 	}
 	// Every name the script says is one of the list's own lines.
-	release, err := domain.ReadRelease(doubles.ReleaseListWithSetups(written, "0.0.1"))
+	release, err := domain.ReadRelease(whole)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -360,10 +379,19 @@ func TestTheFilesTheScriptSaysAreFetchedAreTheOnesAServerFetches(t *testing.T) {
 	if said, ok := scripted(t, "fetched", bare); ok {
 		t.Fatalf("a list with no setup: %q", said)
 	}
-	// And one that has the setups and no image for a Mac.
+	// One that has everything a server fetches and no image of the app's.
+	noApp := filepath.Join(folder, "no app")
+	if err := os.WriteFile(noApp, withSetups, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if said, ok := scripted(t, "fetched", noApp); ok {
+		t.Fatalf("a list with no image of Ecran for a Mac: %q", said)
+	}
+	// And one that has the setups and the app's image, and no image of
+	// the server's for a Mac.
 	var lines []string
-	for _, line := range strings.SplitAfter(string(doubles.ReleaseListWithSetups(written, "0.0.1")), "\n") {
-		if !strings.Contains(line, "-macos.dmg") {
+	for _, line := range strings.SplitAfter(string(whole), "\n") {
+		if !strings.Contains(line, "ecran-server-"+written+"-macos.dmg") {
 			lines = append(lines, line)
 		}
 	}
